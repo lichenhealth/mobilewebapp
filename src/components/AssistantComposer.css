@@ -105,10 +105,12 @@
 @media (prefers-reduced-motion: reduce) { .assist-composer__thinking i { animation: none; } }
 /* TWO WAYS TO TALK (2026-11-30). The voice pill: tap to talk, × turns voice
    off (or hands-free off, when lit). */
-.assist-composer__vpill { display: inline-flex; align-items: center; height: 32px; border-radius: 999px; border: 1px solid var(--peach); background: var(--peach-tint); color: var(--peach-deep); overflow: hidden; flex-shrink: 1; min-width: 0; }
+.assist-composer__vpill { display: inline-flex; align-items: center; height: 32px; border-radius: 999px; border: 1px solid var(--peach); background: #fff; color: var(--peach-deep); overflow: hidden; flex-shrink: 1; min-width: 0; }
 .assist-composer__vpill-main { display: inline-flex; align-items: center; gap: 6px; height: 100%; padding: 0 4px 0 12px; border: 0; background: none; color: inherit; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.assist-composer__vpill-x { height: 100%; padding: 0 10px 0 6px; border: 0; background: none; color: inherit; font-size: 17px; line-height: 1; cursor: pointer; }
-.assist-composer__hands { flex-shrink: 0; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--bone-edge); background: #fff; color: var(--ink-soft); font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.assist-composer__vpill-main:not(.is-on) { color: var(--ink-soft); padding-right: 10px; }
+.assist-composer__vpill-wake { height: 100%; padding: 0 10px; border: 0; border-left: 1px solid var(--peach); background: none; color: var(--ink-soft); font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+.assist-composer__vpill-main.is-on, .assist-composer__vpill-wake.is-on { background: var(--peach-tint); color: var(--peach-deep); }
+.assist-composer__vpill-x { height: 100%; padding: 0 10px 0 8px; border: 0; border-left: 1px solid var(--peach); background: none; color: inherit; font-size: 17px; line-height: 1; cursor: pointer; }
 /* THE RECORDING BAR — Claude's own shape: × · ticker · ■ · ↑ */
 .assist-composer__rec { gap: 10px; align-items: center; flex-wrap: nowrap; }
 .assist-composer__recbtn { flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--bone-edge); background: #fff; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
