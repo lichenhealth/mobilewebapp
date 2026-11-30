@@ -37,7 +37,7 @@ export function speechRecognition(): (new () => SpeechRecognitionLike) | null {
   return w.webkitSpeechRecognition ?? w.SpeechRecognition ?? null;
 }
 
-export interface DictationSession { stop: () => void }
+export interface DictationSession { stop: () => void; abort?: () => void }
 
 function isIOS(): boolean {
   return /iP(hone|ad|od)/.test(navigator.userAgent)
@@ -168,7 +168,13 @@ export function startDictation(opts: {
   }
   const Ctor = speechRecognition();
   if (!Ctor) return null;
-  if (!opts.background) for (const b of [...background]) b.stop();
+  // A TAP WHILE "HEY BRAIN" IS LISTENING HEARD NOTHING (founder 2026-11-30,
+  // iPhone: the orange mic dot lit, yet "Didn't hear anything"): the wake
+  // listener still held the microphone when the new session started in the
+  // same tick, so the new one got no audio. Abort the background session
+  // outright and give the phone a beat to release the mic before starting.
+  let yielded = 0;
+  if (!opts.background) for (const b of [...background]) { yielded++; b.abort ? b.abort() : b.stop(); }
   const rec = new Ctor();
   rec.lang = navigator.language || 'en-US';
   // iPhone Safari heard nothing with live rough words switched on (founder
@@ -247,12 +253,27 @@ export function startDictation(opts: {
   };
   // A refused start (mic permission, engine state) is "no session" — the
   // caller never lights the button for it.
-  try { rec.start(); } catch { return null; }
+  let cancelled = false;
+  if (yielded) {
+    window.setTimeout(() => {
+      if (cancelled || ended) return;
+      try { rec.start(); } catch { hushers.delete(hush); opts.onError?.('start'); end(); }
+    }, 450);
+  } else {
+    try { rec.start(); } catch { return null; }
+  }
   // iPhones sometimes never fire onend after stop(): the session then looked
   // alive forever and every later tap went nowhere. Give it 1.5s, then abort
   // and end it ourselves.
   session = {
+    abort: () => {
+      cancelled = true;
+      try { rec.abort?.(); } catch { /* */ }
+      hushers.delete(hush);
+      window.setTimeout(() => { if (!ended) { settle(); end(); } }, 300);
+    },
     stop: () => {
+      if (yielded && !ended) cancelled = true;
       try { rec.stop(); } catch { end(); return; }
       window.setTimeout(() => { if (!ended) { try { rec.abort?.(); } catch { /* */ } hushers.delete(hush); settle(); end(); } }, 1500);
     },
