@@ -1449,7 +1449,7 @@ export default function AssistantBrief() {
             <button type="button" className={'abrief__sumbtn' + (sumShown ? ' is-on' : '')}
               aria-expanded={sumShown} onClick={() => setSumShown((v) => !v)}>
               <Icon name="brain" size={15} /> Summary
-              <Icon name="chevron-right" size={13} />
+              <span className="abrief__sumchev"><Icon name="chevron-right" size={13} /></span>
             </button>
             {sumShown && doorOn && state === 'ready' && (
               <span className="abrief__panemeta">
