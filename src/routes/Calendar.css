@@ -921,3 +921,22 @@
 .calp__leave-stay { margin-left: auto; }
 .calp__pickdoor { margin: 6px 0 2px; }
 .calp__rem-items { color: var(--ink-muted); font-variant-numeric: tabular-nums; font-weight: 400; }
+
+/* One card per person in the invite type-ahead (2026-11-30). */
+.calp__pcard { width: 100%; max-width: 560px; border: 1px solid var(--bone-edge); border-radius: 14px; background: #fff; overflow: hidden; }
+.calp__pcard:hover { border-color: var(--peach); }
+.calp__pcard-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.calp__pcard-head .calp__person-avatar { flex-shrink: 0; }
+.calp__pcard-name { font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.calp__pcard-tag { flex-shrink: 0; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--peach-tint); color: var(--peach-deep); }
+.calp__pcard-go { margin-left: auto; flex-shrink: 0; font-size: 13px; color: var(--peach-deep); }
+.calp__pcard-ways { display: flex; flex-direction: column; gap: 2px; padding: 0 14px 10px 56px; }
+.calp__pway { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 13px; color: var(--ink-soft); padding: 3px 0; border: 0; background: none; font-family: inherit; text-align: left; }
+.calp__pway em { font-style: normal; color: var(--ink-muted); font-size: 12px; }
+.calp__pway em::before { content: '· '; }
+.calp__pway--btn, .calp__pway--add { cursor: pointer; }
+.calp__pway--btn:hover, .calp__pway--add:hover { color: var(--peach-deep); }
+.calp__pway--add { color: var(--ink-muted); }
+.calp__pcard .calp__addcontact { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 4px; }
+.calp__pcard .calp__addcontact .cedit__input { flex: 1 1 200px; }
+.calp__pcard .calp__addcontact .calp__match-soft { flex-basis: 100%; }

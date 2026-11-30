@@ -1268,45 +1268,61 @@ export default function EventComposer() {
           {spaceNotes.length > 0 && dateMode !== 'flex' && (
             <p className="calp__match-soft">{spaceNotes[spaceNotes.length - 1]}</p>
           )}
-          {matches.map((m) => (
-            <div key={m.id} className="calp__matchgroup">
-              <button
-                className="calp__match"
-                onClick={() => { setInvitees((cur) => [...cur, m]); setQuery(''); }}
-              >
+          {matches.map((m) => {
+            // ONE TIDY CARD PER PERSON (founder 2026-11-30: "a really kind of
+            // ugly organization… but I like the flexibility of being able to
+            // identify how you want to contact that person on or off Lichen"):
+            // the name + an On Lichen tag lead; under them, each way to reach
+            // them is its own short line — their signup email, their phone,
+            // addresses from your lists (tap to add) — and a quiet "+ Add".
+            const first = (m.full_name ?? 'them').split(' ')[0];
+            const h = kind === 'event' ? hints[m.id] : undefined;
+            const extra = kind === 'event' ? contactsFor(m.full_name) : [];
+            const add = () => { setInvitees((cur) => cur.some((x) => x.id === m.id) ? cur : [...cur, m]); setQuery(''); };
+            return (
+            <div key={m.id} className="calp__pcard">
+              <button className="calp__pcard-head" onClick={add}>
                 <span className="calp__person-avatar" style={{ background: colorFor(m.id) }}>{monogramFor(m.full_name ?? 'Member')}</span>
-                {m.full_name ?? 'Member'} <span className="calp__match-soft">— on Lichen{kind === 'event' && hints[m.id]?.email ? ` · their invitation goes to ${hints[m.id].email}, the email they signed up with` : ''}{kind === 'event' && hints[m.id]?.phone ? ` · phone ${hints[m.id].phone}` : ''}</span>
+                <span className="calp__pcard-name">{m.full_name ?? 'Member'}</span>
+                <span className="calp__pcard-tag">On Lichen</span>
+                <span className="calp__pcard-go">Invite ›</span>
               </button>
-              {kind === 'event' && contactsFor(m.full_name).map((c) => (
-                <button key={c.entry.kind + c.entry.value} className="calp__match calp__match--sub"
-                  onClick={() => {
-                    setInvitees((cur) => cur.some((x) => x.id === m.id) ? cur : [...cur, m]);
-                    addOffGuest(c.entry); if (c.entry.kind === 'email') setSendCal(true); setQuery('');
-                  }}>
-                  <Icon name={c.entry.kind === 'email' ? 'calendar' : 'chat'} size={13} />
-                  {c.entry.kind === 'email' ? c.entry.value : c.entry.sms}
-                  <span className="calp__match-soft"> — from your {c.list} list{c.entry.kind === 'email' ? '; send to this email' : ''}</span>
-                </button>
-              ))}
-              {kind === 'event' && (addFor === m.id ? (
-                <div className="calp__match calp__match--sub calp__addcontact">
-                  <input className="cedit__input" autoFocus value={addVal} placeholder={`Another email or phone for ${(m.full_name ?? 'them').split(' ')[0]}`}
-                    autoCapitalize="none" autoCorrect="off" spellCheck={false}
-                    onChange={(e) => { setAddVal(e.target.value); setAddMsg(''); }}
-                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void saveContactFor(m); } }} />
-                  <button className="btn evlink__btn" onClick={() => void saveContactFor(m)} disabled={!addVal.trim()}>Save &amp; add</button>
-                  <button className="btn evlink__btn" onClick={() => { setAddFor(null); setAddVal(''); setAddMsg(''); }}>✕</button>
-                  {addMsg ? <span className="calp__match-soft">{addMsg}</span>
-                    : <span className="calp__match-soft">Saved to your “My contacts” list under {m.full_name ?? 'their name'} — it shows up here from now on.</span>}
+              {kind === 'event' && (
+                <div className="calp__pcard-ways">
+                  {h?.email && (
+                    <span className="calp__pway"><Icon name="mail" size={13} /> {h.email}<em>signup email · gets the invitation</em></span>
+                  )}
+                  {h?.phone && (
+                    <span className="calp__pway"><Icon name="phone" size={13} /> {h.phone}</span>
+                  )}
+                  {extra.map((c) => (
+                    <button key={c.entry.kind + c.entry.value} className="calp__pway calp__pway--btn"
+                      onClick={() => { add(); addOffGuest(c.entry); if (c.entry.kind === 'email') setSendCal(true); }}>
+                      <Icon name={c.entry.kind === 'email' ? 'mail' : 'phone'} size={13} />
+                      {c.entry.kind === 'email' ? c.entry.value : c.entry.sms}
+                      <em>from your {c.list} list · {c.entry.kind === 'email' ? 'send here too' : 'add'}</em>
+                    </button>
+                  ))}
+                  {addFor === m.id ? (
+                    <div className="calp__addcontact">
+                      <input className="cedit__input" autoFocus value={addVal} placeholder={`Another email or phone for ${first}`}
+                        autoCapitalize="none" autoCorrect="off" spellCheck={false}
+                        onChange={(e) => { setAddVal(e.target.value); setAddMsg(''); }}
+                        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void saveContactFor(m); } }} />
+                      <button className="btn evlink__btn" onClick={() => void saveContactFor(m)} disabled={!addVal.trim()}>Save &amp; add</button>
+                      <button className="btn evlink__btn" aria-label="Cancel" onClick={() => { setAddFor(null); setAddVal(''); setAddMsg(''); }}>✕</button>
+                      <span className="calp__match-soft">{addMsg || `Saved to your “My contacts” list under ${m.full_name ?? 'their name'}.`}</span>
+                    </div>
+                  ) : (
+                    <button className="calp__pway calp__pway--add" onClick={() => { setAddFor(m.id); setAddVal(''); setAddMsg(''); }}>
+                      <Icon name="plus" size={13} /> Add another email or phone
+                    </button>
+                  )}
                 </div>
-              ) : (
-                <button className="calp__match calp__match--sub" onClick={() => { setAddFor(m.id); setAddVal(''); setAddMsg(''); }}>
-                  <Icon name="plus" size={13} /> Another email or phone for {(m.full_name ?? 'them').split(' ')[0]}
-                  <span className="calp__match-soft"> — e.g. a work or personal address</span>
-                </button>
-              ))}
+              )}
             </div>
-          ))}
+            );
+          })}
           {kind === 'event' && contactMatches.map((c) => (
             <button key={'c-' + c.entry.kind + c.entry.value} className="calp__match"
               onClick={() => { addOffGuest(c.entry); if (c.entry.kind === 'email') setSendCal(true); setQuery(''); }}>
