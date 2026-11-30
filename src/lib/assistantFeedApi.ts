@@ -633,10 +633,24 @@ export function groupConvos(rows: FeedPostRow[], names?: Record<string, string>)
     const arr = byThread.get(g.thread);
     if (arr) arr.push(g); else byThread.set(g.thread, [g]);
   });
+  // A REPLY TO A SUMMARY READS "Summary N" (founder 2026-11-30: "the name
+  // is summary like 57… and then you can rename it"): a conversation whose
+  // first message carried a brief_ctx with reply:true is numbered among the
+  // member's summary replies; everything else keeps Untitled «Thread» N.
+  const isSummaryReply = (g: ConvoGroup) => {
+    const first = g.entries.find((e) => e.author === 'member');
+    return !!first?.attachments?.some((a) => a.type === 'brief_ctx' && (a as { reply?: boolean }).reply);
+  };
+  const summaries = groups.filter(isSummaryReply)
+    .sort((a, b) => +new Date(a.entries[0].created_at) - +new Date(b.entries[0].created_at));
+  summaries.forEach((g, i) => { g.title = names?.[g.id] ?? `Summary ${i + 1}`; });
   byThread.forEach((list) => {
     list.sort((a, b) => +new Date(a.entries[0].created_at) - +new Date(b.entries[0].created_at));
-    list.forEach((g, i) => {
-      g.title = names?.[g.id] ?? `Untitled ${threadLabel(g.thread)} ${i + 1}`;
+    let n = 0;
+    list.forEach((g) => {
+      if (isSummaryReply(g)) return;
+      n += 1;
+      g.title = names?.[g.id] ?? `Untitled ${threadLabel(g.thread)} ${n}`;
     });
   });
   return groups.sort((a, b) => +new Date(b.last.created_at) - +new Date(a.last.created_at));
