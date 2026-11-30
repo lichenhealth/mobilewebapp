@@ -1,4 +1,4 @@
-import { canListen, canSpeak, chosenVoiceName, devicePlatform, PLATFORM_LABEL, setDefaultVoice, setVoiceName, useDefaultVoiceName, setHandsFree, setHandsFreeWake, setVoiceOn, speak, useHandsFree, useHandsFreeWake, useVoiceMode, useVoices } from '../lib/voice';
+import { canListen, canSpeak, chosenVoiceName, devicePlatform, PLATFORM_LABEL, setDefaultVoice, setVoiceName, useDefaultVoiceName, setHandsFree, setVoiceOn, speak, useHandsFree, useVoiceMode, useVoices } from '../lib/voice';
 import { ensureLocalSpeech, usesLocalSpeech } from '../lib/dictation';
 import {
   forgetLocalSpeech, localSpeechAgreed, localSpeechOnly, localSpeechSupported, setLocalSpeechOnly,
@@ -20,7 +20,6 @@ import './VoiceSettings.css';
 export default function VoiceSettings({ compact = false }: { compact?: boolean }) {
   const voice = useVoiceMode();
   const hands = useHandsFree();
-  const wake = useHandsFreeWake();
   useLocalSpeechPrefs();
   const st = useLocalSpeechStatus();
   const listen = canListen();
@@ -44,7 +43,7 @@ export default function VoiceSettings({ compact = false }: { compact?: boolean }
       {!compact && (
         <label className="vset__row">
           <input type="checkbox" checked={voice} onChange={(e) => setVoiceOn(e.target.checked)} />
-          <span><strong>Voice mode</strong> — the brain reads its replies aloud, and listens for your answer.</span>
+          <span><strong>Voice mode</strong> — tap to talk, then say “send” or tap the arrow; the brain reads its replies aloud.</span>
         </label>
       )}
       {voices.length > 1 && (
@@ -77,7 +76,7 @@ export default function VoiceSettings({ compact = false }: { compact?: boolean }
         <input type="checkbox" checked={hands && listen} disabled={!listen}
           onChange={(e) => { const v = e.target.checked; if (!v) { setHandsFree(false); return; } void ensureLocalSpeech('talk').then((ok) => { if (ok) setHandsFree(true); }); }} />
         <span>
-          <strong>Hands-free</strong> — talk with the brain without touching the screen: pause and it sends, it answers aloud, then listens again.
+          <strong>Hands-free</strong> — no taps: start with “Hey Brain” (or “Hey Claude”), then say what you need, and the brain answers aloud. Voices that don’t start with it are ignored. Say “hands-free off” to stop.
           {listen && !iosApp
             ? ' Listens only while Lichen is open on your screen.'
             : iosApp
@@ -86,12 +85,6 @@ export default function VoiceSettings({ compact = false }: { compact?: boolean }
           {local && listen && ' Uses more battery while on.'}
         </span>
       </label>
-      {hands && listen && (
-        <label className="vset__row vset__row--nested">
-          <input type="checkbox" checked={wake} onChange={(e) => setHandsFreeWake(e.target.checked)} />
-          <span><strong>Only answer when I start with “Hey Brain”</strong> (or “Hey Claude”) — for keeping hands-free on all day, or when other people are talking nearby. You can also just say “turn on Hey Brain” or “turn off Hey Brain”.</span>
-        </label>
-      )}
       {iosApp && <OpenInBrowser flags={{ voice: '1', hf: '1' }} />}
       {!compact && browserCanToo && (
         <label className="vset__row">

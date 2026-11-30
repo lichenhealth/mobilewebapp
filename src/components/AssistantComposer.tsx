@@ -6,11 +6,8 @@ import { iosCantListen } from '../lib/browserHandoff';
 import { askIosVoice, askVoiceChoice, canDictate, startDictation, usesLocalSpeech, type DictationSession } from '../lib/dictation';
 import { localSpeechAgreed, localSpeechStatusNow, useLocalSpeechStatus } from '../lib/localSpeech';
 import { revealBelow } from '../lib/smartReveal';
-import VoiceSettings from './VoiceSettings';
-import VoiceMeter from './VoiceMeter';
-import { applyHandsFreeCommand, canListen, canSpeak, handsFreeCommand, heardOwnWords, pushWakeHandler, setHandsFree, setVoiceOn, speak, unlockSpeech, stopSpeaking, useHandsFree, useHandsFreeWake, useSpeaking, useVoiceMode } from '../lib/voice';
-import { useAuth } from '../auth/AuthProvider';
-import { loadPrompts, markPrompt, promptSeen } from '../lib/promptsApi';
+import VoiceTicker from './VoiceTicker';
+import { applyHandsFreeCommand, canListen, canSpeak, handsFreeCommand, heardOwnWords, pushWakeHandler, setHandsFree, setVoiceOn, speak, unlockSpeech, stopSpeaking, useHandsFree, useSpeaking, useVoiceMode, voiceOn } from '../lib/voice';
 import './AssistantComposer.css';
 
 /** The text box every surface that talks to Claude sends through — the
@@ -147,13 +144,16 @@ export default function AssistantComposer({
     // deliveries re-set the same text instead of appending it again
     // (src/lib/dictation.ts has the whole story).
     const base = ask.trim() ? ask.replace(/\s+$/, '') + ' ' : '';
+    sessionBase.current = base;
+    stoppedByHand.current = false;
     const my = ++gen.current;
     let final = '';
     const s = startDictation({
       onPhrase: (phrase) => { if (my !== gen.current) return; final = phrase; live(base, final, ''); setPulse((n) => n + 1); },
       onInterim: (r) => { if (my !== gen.current) return; live(base, final, r); if (r) setPulse((n) => n + 1); },
-      onEnd: () => { setListening(false); setHearState(null); setRough(''); dictation.current = null; },
+      onEnd: () => { setListening(false); setHearState(null); setRough(''); setSoundOn(false); dictation.current = null; },
       onError: micErr,
+      onSound: setSoundOn,
       // Plain voice-to-text keeps listening across pauses until the mic is
       // tapped again (founder 2026-11-26: "it stopped recording the stuff I
       // said after that").
@@ -174,46 +174,31 @@ export default function AssistantComposer({
   // does the hearing.
   const voice = useVoiceMode();
   const speakingNow = useSpeaking();
-  // HANDS-FREE (founder 2026-11-30): a voice conversation with no taps. Plain
-  // hands-free: a pause sends what you said, the reply is read aloud, it
-  // listens again. With "Hey Brain" on, the one app-wide wake listener
-  // (GlobalWake) hears only what starts with the wake words and hands it to
-  // THIS box — so other voices in the room are ignored. Spoken switches
-  // ("hands-free off", "turn on Hey Brain") work in any voice mode.
+  // TWO WAYS TO TALK (founder 2026-11-30: "either hands-free, where it says,
+  // say, hey, Claude, or hey, brain, and then the conversation one… say send
+  // to send, or press send"). VOICE MODE: tap, talk, say "send" or tap the
+  // arrow. HANDS-FREE: this box stops its own listening and takes what the
+  // one wake listener (GlobalWake) hears after "Hey Brain" / "Hey Claude".
+  // Spoken switches ("hands-free on/off") work in both.
   const handsOn = useHandsFree();
-  const hfWake = useHandsFreeWake();
-  const handsLoop = voice && handsOn && !hfWake && !secondary;
-  const wakeMode = voice && handsOn && hfWake && !secondary;
-  const handsLoopRef = useRef(handsLoop);
-  handsLoopRef.current = handsLoop;
+  const wakeMode = voice && handsOn && !secondary;
   const wakeModeRef = useRef(wakeMode);
   wakeModeRef.current = wakeMode;
-  const roughNow = useRef('');
-  roughNow.current = rough;
-  const pauseTimer = useRef<number | null>(null);
-  const clearPause = () => { if (pauseTimer.current) { window.clearTimeout(pauseTimer.current); pauseTimer.current = null; } };
-  // TEACH ONCE (member_prompts — never again on any device once dismissed).
-  const { user } = useAuth();
-  const me = user?.id ?? null;
-  const [taught, setTaught] = useState(true);
-  useEffect(() => {
-    if (!me || !handsOn || secondary) return;
-    let live = true;
-    void loadPrompts(me).then(() => { if (live) setTaught(promptSeen('hands-free')); });
-    return () => { live = false; };
-  }, [me, handsOn, secondary]);
-  const dismissTeach = () => { setTaught(true); if (me) void markPrompt(me, 'hands-free'); };
-  /** A spoken switch: apply it, say what changed, then carry on listening
-   *  (unless "Hey Brain" now does the listening). */
+  // Where the box stood when a listening session began — × puts it back.
+  const sessionBase = useRef('');
+  // ■ ends a session on purpose: no "nothing heard" note after it.
+  const stoppedByHand = useRef(false);
+  const [soundOn, setSoundOn] = useState(false);
+  /** A spoken switch: apply it, say what changed, then carry on (voice mode
+   *  listens again; hands-free waits for "Hey Brain"). */
   function runCommand(c: NonNullable<ReturnType<typeof handsFreeCommand>>) {
     gen.current++;
-    clearPause();
     voiceSent.current = true;
     dictation.current?.stop();
-    setAsk(''); setRough(''); setVoiceNote(null);
+    setAsk(sessionBase.current.trim()); setRough(''); setVoiceNote(null);
     const said = applyHandsFreeCommand(c);
     void speak(said).then(() => {
-      window.setTimeout(() => { if (handsLoopRef.current) voiceListen(); }, 900);
+      window.setTimeout(() => { if (voiceOn() && !wakeModeRef.current) voiceListen(); }, 900);
     });
   }
   const voicePhrase = useRef('');
@@ -279,6 +264,8 @@ export default function AssistantComposer({
     setVoiceNote(null);
     let errored = false;
     const base = askNow.current.trim() ? askNow.current.replace(/\s+$/, '') + ' ' : '';
+    sessionBase.current = base;
+    stoppedByHand.current = false;
     const sendIt = (text: string) => {
       if (voiceSent.current) return;
       voiceSent.current = true;
@@ -286,30 +273,10 @@ export default function AssistantComposer({
       const said = text.trim();
       // The brain's own reply coming back through the speakers is never
       // sent as the person's words.
-      if (!said || heardOwnWords(said)) {
-        setAsk('');
-        if (said && !handsLoopRef.current) setVoiceNote('That was me talking — tap here, then talk');
-        else if (handsLoopRef.current) window.setTimeout(() => { if (handsLoopRef.current && !dictation.current) voiceListen(); }, 400);
-        return;
-      }
+      if (!said || heardOwnWords(said)) { setAsk(''); if (said) setVoiceNote('That was me talking — tap to talk'); return; }
       const c = handsFreeCommand(said);
       if (c) { runCommand(c); return; }
       void submitRef.current(said);
-    };
-    // A PAUSE: a spoken switch takes effect; in hands-free the words send.
-    const armPause = () => {
-      clearPause();
-      pauseTimer.current = window.setTimeout(() => {
-        pauseTimer.current = null;
-        if (voiceSent.current || my !== gen.current) return;
-        if (roughNow.current) { armPause(); return; }
-        const c = handsFreeCommand(voicePhrase.current);
-        if (c) { runCommand(c); return; }
-        if (handsLoopRef.current && voicePhrase.current.trim()) {
-          const t = (base + voicePhrase.current).trim();
-          setAsk(t); sendIt(t);
-        }
-      }, 1400);
     };
     let mine: DictationSession | null = null;
     const my = ++gen.current;
@@ -321,38 +288,23 @@ export default function AssistantComposer({
         if (saidSend(voicePhrase.current, phrase)) { const t = (base + phrase.replace(SEND_TAIL, '')).trim(); setRough(''); setAsk(t); sendIt(t); return; }
         voicePhrase.current = phrase;
         live(base, phrase, '');
-        armPause();
       },
       onInterim: (r) => {
         if (voiceSent.current || my !== gen.current) return;
         live(base, voicePhrase.current, r);
-        if (r) { setPulse((n) => n + 1); armPause(); }
+        if (r) setPulse((n) => n + 1);
       },
       onState: setHearState,
-      onError: (code) => {
-        // Silence in hands-free is just waiting — it listens again on its own.
-        if (code === 'no-speech' && handsLoopRef.current) return;
-        errored = true; micErr(code); if (code === 'no-speech') setVoiceNote('Didn’t hear anything — tap to talk');
-      },
+      onError: (code) => { errored = true; micErr(code); },
+      onSound: setSoundOn,
       onEnd: () => {
         // A replaced session ending late must not clear the live one.
         if (dictation.current && dictation.current !== mine) return;
-        setListening(false); setHearState(null); setRough(''); dictation.current = null;
-        if (voiceSent.current) return;
-        // Hands-free: what was said sends; an empty session just listens again.
-        if (handsLoopRef.current && !errored && my === gen.current) {
-          clearPause();
-          const c = handsFreeCommand(voicePhrase.current);
-          if (c) { runCommand(c); return; }
-          const t = (base + voicePhrase.current).trim();
-          if (voicePhrase.current.trim()) { setAsk(t); sendIt(t); return; }
-          window.setTimeout(() => { if (handsLoopRef.current && !dictation.current) voiceListen(); }, 300);
-          return;
-        }
-        // The phone stopped listening on its own (a long silence): the words
-        // stay in the box for the arrow; one tap keeps talking.
-        if (voicePhrase.current.trim()) setVoiceNote('Paused — tap here to keep talking, or tap the arrow to send');
-        else if (!errored) setVoiceNote('Didn’t catch that — tap to talk');
+        setListening(false); setHearState(null); setRough(''); setSoundOn(false); dictation.current = null;
+        // Stopped by hand, sent, or nothing heard: the pill already says
+        // "Tap to talk" — no extra note (founder 2026-11-30: "way too many
+        // notifications"). The words, if any, wait in the box for the arrow.
+        void errored;
       },
     });
     if (!s && retried) { window.setTimeout(() => voiceListen(), 400); return; }
@@ -361,12 +313,26 @@ export default function AssistantComposer({
     setListening(!!s);
     if (!s) setVoiceNote('Couldn’t start listening — tap to try again');
   }
+  /** × — stop and throw away what this session heard. */
+  function cancelListening() {
+    gen.current++;
+    voiceSent.current = true;
+    stoppedByHand.current = true;
+    dictation.current?.stop();
+    setRough('');
+    setAsk(sessionBase.current.trim());
+  }
+  /** ■ — stop listening; the words stay in the box for the arrow. */
+  function stopListening() {
+    stoppedByHand.current = true;
+    dictation.current?.stop();
+  }
   function toggleVoice() {
     unlockSpeech();
     // While the brain is reading aloud, a tap means "stop — I'll talk now",
     // not "voice off" (founder 2026-11-27: stuck on Speaking…).
     if (voice && speakingNow) { stopSpeaking(); window.setTimeout(() => voiceListen(), 250); return; }
-    if (voice) { clearPause(); dictation.current?.stop(); stopSpeaking(); setVoiceOn(false); setVoiceNote(null); return; }
+    if (voice) { voiceListen(); return; }
     if (iosApp) {
       void askIosVoice('talk').then((c) => {
         if (c === 'talk') setVoiceOn(true);
@@ -385,35 +351,23 @@ export default function AssistantComposer({
     return () => window.removeEventListener('lichen:voice-listen', go);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [voice, secondary]);
-  useEffect(() => () => { clearPause(); dictation.current?.stop(); }, []);
+  useEffect(() => () => { dictation.current?.stop(); }, []);
   // "HEY BRAIN" MODE: this box stops its own listening and takes the words
   // the wake listener hears (a spoken switch, or a message to send).
   useEffect(() => {
     if (!wakeMode) return;
-    clearPause();
     gen.current++;
     dictation.current?.stop();
     return pushWakeHandler((said) => {
-      const c = handsFreeCommand(said) ?? (/^(?:off|stop)$/i.test(said.trim()) ? 'wake_off' : null);
+      const c = handsFreeCommand(said) ?? (/^(?:off|stop)$/i.test(said.trim()) ? 'off' : null);
       if (c) { runCommand(c); return; }
       if (heardOwnWords(said)) return;
       void submitRef.current(said);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wakeMode]);
-  // Hands-free switched on elsewhere (the settings strip, a spoken switch):
-  // start listening if nothing is.
-  useEffect(() => {
-    if (handsLoop && !dictation.current && !speakingNow && !sending) voiceListen();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [handsLoop]);
-  /** The Hands-free pill: on → listening starts inside this tap. */
-  function toggleHands() {
-    unlockSpeech();
-    if (handsOn) { clearPause(); setHandsFree(false); return; }
-    setHandsFree(true);
-    if (!hfWake) voiceListen();
-  }
+  /** Voice off altogether (the small × on the pill). */
+  function voiceOff() { dictation.current?.stop(); stopSpeaking(); setVoiceOn(false); setVoiceNote(null); }
 
   async function addFiles(files: File[]) {
     if (!uploaderId || !files.length) return;
@@ -529,6 +483,29 @@ export default function AssistantComposer({
           </div>
         )}
       </div>
+      {listening ? (
+        /* THE RECORDING BAR (founder 2026-11-30, "have it look like this
+           screen" — Claude's own): × throws it away, the ticker runs left
+           with your voice, ■ stops (words stay), ↑ sends. */
+        <div className="assist-composer__row assist-composer__rec">
+          <button type="button" className="assist-composer__recbtn" onClick={cancelListening} aria-label="Cancel — throw this away">
+            <Icon name="close" size={18} />
+          </button>
+          {usesLocalSpeech() && localSt.state === 'loading'
+            ? <span className="assist-composer__voiceword assist-composer__recword">Getting ready… {localSt.pct}%</span>
+            : usesLocalSpeech() && hearState === 'thinking'
+              ? <span className="assist-composer__voiceword assist-composer__recword">Writing it out…</span>
+              : <VoiceTicker active pulse={pulse} sound={soundOn || hearState === 'hearing'} className="assist-composer__ticker" />}
+          <button type="button" className="assist-composer__recbtn assist-composer__recstop" onClick={stopListening} aria-label="Stop listening">
+            <span aria-hidden="true" />
+          </button>
+          <button className="assist-composer__send" type="submit"
+            disabled={(!ask.trim() && images.length === 0 && !attachment) || sending || upBusy}
+            aria-label="Send to your assistant">
+            <Icon name="send" size={15} />
+          </button>
+        </div>
+      ) : (
       <div className="assist-composer__row">
         {uploaderId && (
           <label className={'assist-composer__btn' + (upBusy ? ' is-live' : '')} aria-label="Add a photo">
@@ -537,57 +514,46 @@ export default function AssistantComposer({
               onChange={(e) => { void addFiles([...(e.target.files ?? [])]); e.target.value = ''; }} />
           </label>
         )}
-        {(SR || iosApp) && (
-          <button type="button" className={'assist-composer__btn' + (listening ? ' is-live' : '')}
-            onClick={dictate} aria-label="Speak instead">
+        {(SR || iosApp) && !voice && (
+          <button type="button" className="assist-composer__btn" onClick={dictate} aria-label="Speak instead">
             <Icon name="mic" size={17} />
           </button>
         )}
-        {listening && !voice && !usesLocalSpeech() && (
-          <span className="assist-composer__voiceword"><VoiceMeter active pulse={pulse} />Listening — tap the mic when done</span>
-        )}
         {kbHint && <span className="assist-composer__voiceword">Tap the mic on your keyboard</span>}
-        {/* VOICE ON, NOBODY LISTENING (founder 2026-11-27: "opened up voice
-            mode and spoke again but nothing happened"): switching voice on in
-            settings, or arriving with it on, can't start the mic by itself —
-            a phone needs a tap. Say so, and make the line the tap. */}
-        {wakeMode && !speakingNow && !sending && !thinking && (
-          <span className="assist-composer__voicenote is-hint">Waiting for “Hey Brain…” — then just say what you need</span>
-        )}
-        {voice && !wakeMode && !voiceNote && !listening && !speakingNow && !sending && !thinking && (
-          <button type="button" className="assist-composer__voicenote"
-            onClick={() => { if (SR && !iosApp) voiceListen(); else { taRef.current?.focus(); setKbHint(true); window.setTimeout(() => setKbHint(false), 6000); } }}>
-            {SR && !iosApp ? 'Voice is on — tap here, then talk' : 'Voice is on — tap the box, then the mic on your keyboard, to talk'}
-          </button>
-        )}
-        {voice && listening && !usesLocalSpeech() && (
-          <span className="assist-composer__voicenote is-hint">{handsLoop ? 'Hands-free — just talk; a pause sends it' : 'Talk as long as you like — say “send” or tap the arrow'}</span>
-        )}
-        {voiceNote && !listening && !speakingNow && (
+        {voiceNote && !speakingNow && (
           <button type="button" className="assist-composer__voicenote"
             onClick={() => { if (voice) voiceListen(); else { setVoiceNote(null); dictate(); } }}>
             {voiceNote}
           </button>
         )}
-        {listening && usesLocalSpeech() && (localSt.state === 'loading'
-          ? <span className="assist-composer__voiceword">Getting ready… {localSt.pct}%</span>
-          : hearState === 'thinking' ? <span className="assist-composer__voiceword">Writing it out…</span>
-          : !voice && hearState ? <span className="assist-composer__voiceword">Listening… tap the mic when done</span>
-          : null)}
-        {canSpeak() && (
-          <button type="button" className={'assist-composer__btn assist-composer__voice' + (voice ? ' is-live' : '')}
-            onClick={toggleVoice} aria-pressed={voice}
-            aria-label={voice ? 'Turn voice mode off' : 'Voice mode — talk, and hear the reply'}
-            data-tip={voice ? (speakingNow ? 'Tap to stop and talk' : 'Voice mode on — tap to turn off') : 'Voice mode'}>
+        {canSpeak() && !voice && (
+          <button type="button" className="assist-composer__btn assist-composer__voice"
+            onClick={toggleVoice} aria-label="Voice mode — talk, and hear the reply" data-tip="Voice mode">
             <Icon name="speaker" size={17} />
-            {voice && <span className="assist-composer__voiceword">{speakingNow ? 'Speaking… tap to talk' : listening ? <><VoiceMeter active pulse={pulse} />Listening</> : thinking ? <><span className="assist-composer__thinking" aria-hidden="true"><i /><i /><i /></span>Thinking…</> : canListen() ? 'Voice on' : 'Replies read aloud'}</span>}
           </button>
         )}
-        {voice && !secondary && canListen() && (
-          <button type="button" className={'assist-composer__hands' + (handsOn ? ' is-on' : '')}
-            onClick={toggleHands} aria-pressed={handsOn}
-            data-tip={handsOn ? 'Hands-free on — tap to turn off' : 'Hands-free: pause to send, no taps'}>
-            {handsOn && hfWake ? 'Hey Brain' : 'Hands-free'}
+        {voice && (
+          <span className={'assist-composer__vpill' + (wakeMode ? ' is-hands' : '')}>
+            <button type="button" className="assist-composer__vpill-main"
+              onClick={() => { if (wakeMode && !speakingNow) return; toggleVoice(); }}
+              aria-label={speakingNow ? 'Stop reading and talk' : wakeMode ? 'Hands-free — say Hey Brain' : 'Tap to talk'}>
+              <Icon name="speaker" size={15} />
+              <span>{speakingNow ? 'Speaking… tap to talk'
+                : thinking ? <><span className="assist-composer__thinking" aria-hidden="true"><i /><i /><i /></span>Thinking…</>
+                : wakeMode ? 'Say “Hey Brain…”'
+                : SR && !iosApp ? 'Tap to talk'
+                : canListen() ? 'Voice on' : 'Replies read aloud'}</span>
+            </button>
+            <button type="button" className="assist-composer__vpill-x"
+              onClick={() => (wakeMode ? setHandsFree(false) : voiceOff())}
+              aria-label={wakeMode ? 'Turn hands-free off' : 'Turn voice off'}>×</button>
+          </span>
+        )}
+        {voice && !wakeMode && !secondary && canListen() && (
+          <button type="button" className="assist-composer__hands"
+            onClick={() => { unlockSpeech(); setHandsFree(true); }}
+            aria-label="Hands-free — answer only after “Hey Brain”">
+            Hands-free
           </button>
         )}
         <button className="assist-composer__send" type="submit"
@@ -596,16 +562,7 @@ export default function AssistantComposer({
           <Icon name="send" size={15} />
         </button>
       </div>
-      {handsOn && voice && !secondary && !taught && (
-        <div className="assist-composer__teach" role="note">
-          <strong>Hands-free is on.</strong> Just talk — when you pause, it sends, and I answer out loud, then listen again.
-          {' '}Keeping it on all day, or people talking nearby? Say <em>“turn on Hey Brain”</em> and I’ll only answer what starts with “Hey Brain”.
-          {' '}Say <em>“turn off Hey Brain”</em> to go back, or <em>“hands-free off”</em> to stop.
-          <button type="button" className="assist-composer__teach-ok" onClick={dismissTeach}>Got it</button>
-        </div>
       )}
-      {/* With voice mode on, the hands-free choices sit right here. */}
-      {voice && !secondary && <VoiceSettings compact />}
     </form>
   );
 }

@@ -23,7 +23,7 @@ export default function GlobalWake() {
       const h = topWakeHandler();
       if (h) { h(said); return; }
       // Spoken switches ("Hey Brain, turn off Hey Brain", "hands-free off").
-      const c = handsFreeCommand(said) ?? (/^(?:off|stop)$/i.test(said.trim()) ? 'wake_off' : null);
+      const c = handsFreeCommand(said) ?? (/^(?:off|stop)$/i.test(said.trim()) ? 'off' : null);
       if (c) { void speak(applyHandsFreeCommand(c)); return; }
       setVoiceOn(true);
       void postToAssistantFeed(said, undefined, 'general').then((row) => {

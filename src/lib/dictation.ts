@@ -138,6 +138,10 @@ export function startDictation(opts: {
    *  still on screen when a session ends are handed over through onPhrase,
    *  so nothing seen is lost. */
   onInterim?: (rough: string) => void;
+  /** Sound / speech heard right now (the engine's own soundstart/speechstart
+   *  events) — moves the voice ticker on phones, where Lichen can't open a
+   *  second microphone stream to read real loudness. */
+  onSound?: (on: boolean) => void;
 }): DictationSession | null {
   if (opts.background && foreground > 0) return null;
   // ON-PHONE WHISPER (2026-11-26): where the browser can't listen (an
@@ -183,6 +187,13 @@ export function startDictation(opts: {
   rec.interimResults = !!opts.onInterim && !isIOS();
   rec.continuous = !!opts.continuous && !opts.background;
   rec.maxAlternatives = 1;
+  if (opts.onSound) {
+    const r = rec as unknown as Record<string, unknown>;
+    r.onsoundstart = () => opts.onSound?.(true);
+    r.onspeechstart = () => opts.onSound?.(true);
+    r.onspeechend = () => opts.onSound?.(false);
+    r.onsoundend = () => opts.onSound?.(false);
+  }
   let ended = false;
   let session: DictationSession | null = null;
   const end = () => {
