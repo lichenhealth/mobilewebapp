@@ -1,4 +1,4 @@
-import { canListen, canSpeak, chosenVoiceName, devicePlatform, PLATFORM_LABEL, setDefaultVoice, setVoiceName, useDefaultVoiceName, setVoiceOn, setWakeAlways, speak, useVoiceMode, useVoices, useWakeAlways } from '../lib/voice';
+import { canListen, canSpeak, chosenVoiceName, devicePlatform, PLATFORM_LABEL, setDefaultVoice, setVoiceName, useDefaultVoiceName, setHandsFree, setHandsFreeWake, setVoiceOn, speak, useHandsFree, useHandsFreeWake, useVoiceMode, useVoices } from '../lib/voice';
 import { ensureLocalSpeech, usesLocalSpeech } from '../lib/dictation';
 import {
   forgetLocalSpeech, localSpeechAgreed, localSpeechOnly, localSpeechSupported, setLocalSpeechOnly,
@@ -11,16 +11,16 @@ import { iosCantListen } from '../lib/browserHandoff';
 import OpenInBrowser from './OpenInBrowser';
 import './VoiceSettings.css';
 
-/** THE AUDIO SETTINGS (founder 2026-11-26: "we can have a setting for audio,
- *  which is that Claude is always listening or the brain is always listening
- *  for Hey Brain or Hey Claude"). Per device — each phone or computer keeps
+/** THE AUDIO SETTINGS (founder 2026-11-26; since 2026-11-30 "Always listen"
+ *  became HANDS-FREE, with "Hey Brain" an optional switch inside it). Per device — each phone or computer keeps
  *  its own choice. `compact` = the strip under a brain composer.
  *  Where this device hears with on-phone Whisper (2026-11-26: the iPhone
  *  home-screen app, or anyone who picks private listening), the words are
  *  made right here and the audio never leaves the device. */
 export default function VoiceSettings({ compact = false }: { compact?: boolean }) {
   const voice = useVoiceMode();
-  const wake = useWakeAlways();
+  const hands = useHandsFree();
+  const wake = useHandsFreeWake();
   useLocalSpeechPrefs();
   const st = useLocalSpeechStatus();
   const listen = canListen();
@@ -74,19 +74,25 @@ export default function VoiceSettings({ compact = false }: { compact?: boolean }
         </div>
       )}
       <label className={'vset__row' + (listen ? '' : ' is-off')}>
-        <input type="checkbox" checked={wake && listen} disabled={!listen}
-          onChange={(e) => { const v = e.target.checked; if (!v) { setWakeAlways(false); return; } void ensureLocalSpeech('talk').then((ok) => { if (ok) setWakeAlways(true); }); }} />
+        <input type="checkbox" checked={hands && listen} disabled={!listen}
+          onChange={(e) => { const v = e.target.checked; if (!v) { setHandsFree(false); return; } void ensureLocalSpeech('talk').then((ok) => { if (ok) setHandsFree(true); }); }} />
         <span>
-          <strong>Always listen for “Hey Brain”</strong> (or “Hey Claude”) — then just say what you need, from any screen.
+          <strong>Hands-free</strong> — talk with the brain without touching the screen: pause and it sends, it answers aloud, then listens again.
           {listen && !iosApp
-            ? ' Listens only while Lichen is open on your screen; nothing that doesn’t start with “Hey Brain” is ever sent.'
+            ? ' Listens only while Lichen is open on your screen.'
             : iosApp
-              ? ' Best in Safari — Lichen opens there signed in with Hey Brain on, using Apple’s speech recognition. On an iPhone only Safari can listen — not the home-screen app, and not Chrome.'
+              ? ' Best in Safari — Lichen opens there signed in with hands-free on, using Apple’s speech recognition. On an iPhone only Safari can listen — not the home-screen app, and not Chrome.'
               : ' This browser can’t listen — try Chrome or Safari.'}
           {local && listen && ' Uses more battery while on.'}
         </span>
       </label>
-      {iosApp && <OpenInBrowser flags={{ voice: '1', wake: '1' }} />}
+      {hands && listen && (
+        <label className="vset__row vset__row--nested">
+          <input type="checkbox" checked={wake} onChange={(e) => setHandsFreeWake(e.target.checked)} />
+          <span><strong>Only answer when I start with “Hey Brain”</strong> (or “Hey Claude”) — for keeping hands-free on all day, or when other people are talking nearby. You can also just say “turn on Hey Brain” or “turn off Hey Brain”.</span>
+        </label>
+      )}
+      {iosApp && <OpenInBrowser flags={{ voice: '1', hf: '1' }} />}
       {!compact && browserCanToo && (
         <label className="vset__row">
           <input type="checkbox" checked={localSpeechOnly()}
