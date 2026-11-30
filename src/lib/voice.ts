@@ -156,11 +156,23 @@ export function speak(text: string): Promise<void> {
   if (!clean) return Promise.resolve();
   closeVoiceStream();
   const my = ++token;
-  try { window.speechSynthesis.cancel(); } catch { /* */ }
+  // iPHONE SAFARI WENT SILENT (founder 2026-11-30: "Hear it… goes from voice
+  // on to speaking, but it doesn't play"): two iOS traps. (1) cancel() then
+  // speak() in the same tick drops the new utterance — cancel only when
+  // something is actually playing, and give it a beat. (2) While a
+  // microphone session ("Hey Brain" listening, voice mode) holds the audio
+  // session, speech plays muted — after hushing the listeners, wait for the
+  // phone to hand the audio back. unlockSpeech() runs first, inside the tap.
+  const synth = window.speechSynthesis;
+  const wasBusy = synth.speaking || synth.pending;
+  if (wasBusy) { try { synth.cancel(); } catch { /* */ } }
   speaking = true; emit();
-  hushAllListening();
+  const hushed = hushAllListening();
+  unlockSpeech();
   lastSpoken = clean; spokeUntil = Infinity;
-  return runChunks(chunksOf(clean), my).then(() => {
+  const wait = hushed ? 700 : wasBusy ? 150 : 0;
+  const start = wait ? new Promise<void>((r) => window.setTimeout(r, wait)) : Promise.resolve();
+  return start.then(() => (my === token ? runChunks(chunksOf(clean), my) : 'ok')).then(() => {
     if (my === token) { speaking = false; spokeUntil = Date.now(); emit(); }
   });
 }

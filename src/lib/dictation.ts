@@ -98,7 +98,7 @@ let foreground = 0;
 // session can be HUSHED — its words dropped, then ended — the moment the
 // brain starts speaking (voice.ts speak()).
 const hushers = new Set<() => void>();
-export function hushAllListening() { for (const h of [...hushers]) h(); }
+export function hushAllListening(): number { const n = hushers.size; for (const h of [...hushers]) h(); return n; }
 export const foregroundListening = () => foreground > 0;
 
 /** One dictation session, duplicate-proof — THE one way every mic button
