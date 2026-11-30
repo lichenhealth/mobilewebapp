@@ -533,28 +533,36 @@ export default function AssistantComposer({
           </button>
         )}
         {voice && (
-          <span className={'assist-composer__vpill' + (wakeMode ? ' is-hands' : '')}>
-            <button type="button" className="assist-composer__vpill-main"
-              onClick={() => { if (wakeMode && !speakingNow) return; toggleVoice(); }}
-              aria-label={speakingNow ? 'Stop reading and talk' : wakeMode ? 'Hands-free — say Hey Brain' : 'Tap to talk'}>
+          // BOTH WAYS, ALWAYS SHOWN (founder 2026-11-30: "it should give me two
+          // options… just speak and send, or hey brain. But it just now prompts
+          // me to say hey brain"): one switch — Tap to talk | Hey Brain — the
+          // way you're in lit, the other one tap away; × turns voice off.
+          <span className="assist-composer__vpill">
+            <button type="button" className={'assist-composer__vpill-main' + (!wakeMode ? ' is-on' : '')}
+              onClick={() => {
+                if (wakeMode && !speakingNow) { unlockSpeech(); setHandsFree(false); voiceListen(); return; }
+                toggleVoice();
+              }}
+              aria-pressed={!wakeMode}
+              aria-label={speakingNow ? 'Stop reading and talk' : 'Tap to talk, then say send'}>
               <Icon name="speaker" size={15} />
-              <span>{speakingNow ? 'Speaking… tap to talk'
+              <span>{speakingNow ? 'Speaking… tap'
                 : thinking ? <><span className="assist-composer__thinking" aria-hidden="true"><i /><i /><i /></span>Thinking…</>
-                : wakeMode ? 'Say “Hey Brain…”'
+                : wakeMode ? 'Tap to talk'
                 : SR && !iosApp ? 'Tap to talk'
                 : canListen() ? 'Voice on' : 'Replies read aloud'}</span>
             </button>
+            {!secondary && canListen() && (
+              <button type="button" className={'assist-composer__vpill-wake' + (wakeMode ? ' is-on' : '')}
+                onClick={() => { if (!wakeMode) { unlockSpeech(); setHandsFree(true); } }}
+                aria-pressed={wakeMode}
+                aria-label="Hands-free — answer only after “Hey Brain”">
+                {wakeMode ? 'Say “Hey Brain…”' : 'Hey Brain'}
+              </button>
+            )}
             <button type="button" className="assist-composer__vpill-x"
-              onClick={() => (wakeMode ? setHandsFree(false) : voiceOff())}
-              aria-label={wakeMode ? 'Turn hands-free off' : 'Turn voice off'}>×</button>
+              onClick={voiceOff} aria-label="Turn voice off">×</button>
           </span>
-        )}
-        {voice && !wakeMode && !secondary && canListen() && (
-          <button type="button" className="assist-composer__hands"
-            onClick={() => { unlockSpeech(); setHandsFree(true); }}
-            aria-label="Hands-free — answer only after “Hey Brain”">
-            Hands-free
-          </button>
         )}
         <button className="assist-composer__send" type="submit"
           disabled={(!ask.trim() && images.length === 0 && !attachment) || sending || upBusy}

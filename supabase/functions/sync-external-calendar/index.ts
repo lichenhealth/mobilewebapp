@@ -108,7 +108,7 @@ function parseIcs(ics: string, fallbackTz: string): IcsEvent[] {
   for (const line of lines) {
     if (line === 'BEGIN:VEVENT') { cur = { exdates: new Set(), cancelled: false, title: '', recurrenceId: null, rrule: null, end: null, durationMs: null }; continue; }
     if (line === 'END:VEVENT') {
-      if (cur?.uid && cur.start && (cur.start.utc != null || cur.start.date)) events.push(cur as IcsEvent);
+      if (cur?.uid && !isLichenEcho(cur.uid) && cur.start && (cur.start.utc != null || cur.start.date)) events.push(cur as IcsEvent);
       cur = null; continue;
     }
     if (!cur) continue;
@@ -304,14 +304,20 @@ function expand(events: IcsEvent[], tz: string, windowStart: number, windowEnd: 
 // The Calendar API with singleEvents=true expands recurrence for us — richer
 // and fresher than the secret-ICS feed. Tokens live in a deny-all table; only
 // this service-role path can read them.
-type GItem = { id?: string; status?: string; summary?: string; htmlLink?: string;
+type GItem = { id?: string; iCalUID?: string; status?: string; summary?: string; htmlLink?: string;
   start?: { date?: string; dateTime?: string };
   end?: { date?: string; dateTime?: string } };
+
+const isLichenEcho = (uid?: string | null) => !!uid && /@lichen\.health$/i.test(uid.trim());
 
 function googleItemsToRows(items: GItem[], tz: string, sub: { id: string; color: string | null }): BusyRow[] {
   const rows: BusyRow[] = [];
   for (const it of items) {
     if (it.status === 'cancelled') continue;
+    // Lichen's own outbound feed, subscribed back in Google, would echo every
+    // Lichen event as a second copy (founder 2026-11-30: two "Morgan Weekly"
+    // pairs). Its UIDs end @lichen.health — never import Lichen back into Lichen.
+    if (isLichenEcho(it.iCalUID)) continue;
     const title = (it.summary ?? '').slice(0, 200);
     const source_url = it.htmlLink ?? null;   // Google's direct link to this event
     const mine: BusyRow[] = [];
@@ -400,7 +406,7 @@ async function fetchGoogleRows(
     for (let page = 0; page < 3; page++) {
       const url = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calId)}/events`
         + `?timeMin=${new Date(windowStart).toISOString()}&timeMax=${new Date(windowEnd).toISOString()}`
-        + '&singleEvents=true&maxResults=2500&fields=items(id,status,summary,start,end,htmlLink),nextPageToken'
+        + '&singleEvents=true&maxResults=2500&fields=items(id,iCalUID,status,summary,start,end,htmlLink),nextPageToken'
         + (pageToken ? `&pageToken=${pageToken}` : '');
       const res = await fetch(url, { headers: H });
       if (!res.ok) {

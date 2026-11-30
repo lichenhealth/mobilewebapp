@@ -170,7 +170,6 @@ export function speak(text: string): Promise<void> {
   if (wasBusy) { try { synth.cancel(); } catch { /* */ } }
   speaking = true; emit();
   const hushed = hushAllListening();
-  unlockSpeech();
   lastSpoken = clean; spokeUntil = Infinity;
   const wait = hushed ? 700 : wasBusy ? 150 : 0;
   const start = wait ? new Promise<void>((r) => window.setTimeout(r, wait)) : Promise.resolve();
@@ -204,6 +203,7 @@ function runChunks(chunks: string[], my: number): Promise<'ok' | 'refused'> {
     let finished = false;
     let timer = 0;
     const done = (how: 'ok' | 'refused' = 'ok') => {
+      if (how === 'refused') unlocked = false;
       if (finished) return; finished = true; window.clearTimeout(timer);
       resolve(how);
     };
@@ -324,8 +324,21 @@ export async function openVoiceStream(id: string): Promise<void> {
 /** iPhones only let speech start from a tap — call this inside one (voice
  *  switch, send, "tap here, then talk") and later replies can speak. */
 let unlocked = false;
+// Any tap anywhere unlocks speech while voice mode is on, so a reply that
+// arrives later (a typed send, a "Hey Brain" send) can be read aloud.
+if (typeof window !== 'undefined') {
+  const g = () => { if (on) unlockSpeech(); };
+  for (const ev of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(ev, g, { capture: true, passive: true });
+}
 export function unlockSpeech() {
   if (unlocked || !canSpeak()) return;
+  // SAFARI STAYED SILENT (founder 2026-11-30: "it sends me a message back via
+  // text, but it doesn't speak"): this used to run from speak() itself — on a
+  // reply arriving with no tap — so iOS refused the silent utterance yet the
+  // flag said "unlocked", and every later tap skipped the real unlock. Only a
+  // call inside a tap counts now (where the browser can say so).
+  const ua = (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation;
+  if (ua && !ua.isActive) return;
   try {
     const u = new SpeechSynthesisUtterance(' ');
     u.volume = 0;
