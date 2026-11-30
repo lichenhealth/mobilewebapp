@@ -68,7 +68,13 @@ export default function BrainCompanion() {
 
   const openPanel = () => { if (!src) { const u = startUrl(); setSrc(u); at.current = u; } setOpen(true); };
   const fresh = () => { setSrc(FRESH); at.current = FRESH; setFrameKey((k) => k + 1); };
-  const expand = () => { setOpen(false); navigate(at.current || FRESH); };
+  // A fresh panel opens the brain's landing (the brief — Summary, the new
+  // box, every conversation); an open conversation opens that conversation.
+  const expand = () => {
+    setOpen(false);
+    const cur = at.current || FRESH;
+    navigate(cur.includes('convo=new') ? '/assistant?section=home' : cur);
+  };
   const chatThread = /^\/chat\/[^/]+$/.test(pathname);
 
   return (

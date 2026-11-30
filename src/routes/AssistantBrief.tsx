@@ -5,6 +5,8 @@ import { supabase } from '../lib/supabase';
 import { listSpacesByKind } from '../lib/spacesApi';
 import { Icon, type IconName } from '../components/Icon';
 import AssistantComposer from '../components/AssistantComposer';
+import Avatar from '../components/Avatar';
+import './AssistantFeed.css';
 import MailRefCard, { type MailRef } from '../components/MailRefCard';
 import {
   threadForSection, loadAssistantFeed, latestConvoIn, groupConvos, loadConvoNames,
@@ -29,7 +31,7 @@ import { type Scope, type Section } from '../lib/sections';
 import { aiDoorOn, setAiDoor } from '../components/AssistantDoor';
 import './AssistantBrief.css';
 import './Snapshot.css';
-import { loadChatList, recentMessagesAcross } from '../lib/chatApi';
+import { loadChatList, recentMessagesAcross, CLAUDE_PROFILE_ID } from '../lib/chatApi';
 import { mailEnabled, loadInbox, listMailAccounts, senderName as mailSender } from '../lib/mailApi';
 import { myBalance, myStatement } from '../lib/ledgerApi';
 import { loadMyWeb, loadMyRecommendations } from '../lib/myceliumApi';
@@ -992,7 +994,7 @@ export default function AssistantBrief() {
    *  relationship that's about gathering context over time) — the same
    *  daily cap, the same answering trigger — and we land you there to read
    *  the reply. */
-  async function sendToClaude(text: string, images?: string[], mode: 'auto' | 'summary' = 'auto') {
+  async function sendToClaude(text: string, images?: string[], mode: 'auto' | 'summary' | 'new' = 'auto') {
     if (!me) return;
     // A send CONTINUES the thread's conversation while it is still fresh
     // (the 6-hour self-organizing rule — founder 2026-10-06: toggling away
@@ -1003,7 +1005,7 @@ export default function AssistantBrief() {
     let convo: string | null | undefined = spaceParam ? null : undefined;
     // A reply to the SUMMARY starts its own conversation, the summary riding
     // along — never tacked onto whatever the last conversation was about.
-    if (mode === 'summary') { /* convo stays undefined: a fresh one */ }
+    if (mode === 'summary' || mode === 'new') { /* convo stays undefined: a fresh one */ }
     else if (!spaceParam && lastConvo && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(lastConvo.id)) {
       convo = lastConvo.id;
     } else if (!spaceParam) {
@@ -1149,7 +1151,57 @@ export default function AssistantBrief() {
   // NEW CONVERSATION OPENS ITS OWN WINDOW (founder 2026-11-26: "it should
   // just go to a new conversation window because the back button will take
   // me back to the summary… I don't need that summary to come with me").
-  const openNewConvo = () => navigate(`/assistant/feed?thread=${feedThread}&convo=new${sectionTag ? `&sec=${sectionTag}` : ''}${backTo ? `&back=${encodeURIComponent(backTo)}` : ''}`);
+  // THE BRIEF IS THE NEW-CONVERSATION SCREEN (founder 2026-11-30: "I like
+  // the cleanness of this interface… have summary be a button above the new
+  // convo box with all old convos below"): on a section brief the + simply
+  // brings you to the box; a person briefing keeps its own window.
+  const composerRef = useRef<HTMLDivElement>(null);
+  const openNewConvo = () => {
+    if (!memberId && !spaceParam && composerRef.current) {
+      composerRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      composerRef.current.querySelector('textarea')?.focus();
+      return;
+    }
+    navigate(`/assistant/feed?thread=${feedThread}&convo=new&keep=1${sectionTag ? `&sec=${sectionTag}` : ''}${backTo ? `&back=${encodeURIComponent(backTo)}` : ''}`);
+  };
+  const clean = !memberId && !spaceParam;
+  const consentBox = (
+      <label className="abrief__consent">
+        <input
+          type="checkbox"
+          checked={doorOn}
+          onChange={(e) => {
+            const on = e.target.checked;
+            setAiDoor(section, on);
+            setDoorOn(on);
+            if (!on) cache.delete(section);
+          }}
+        />
+        <span>Let the assistant see this section <em>— off means its data never reaches the assistant</em></span>
+      </label>
+  );
+  const summaryText = (
+    <>
+        {!doorOn && (
+          <p className="abrief__text">
+            The assistant is <strong>off</strong> for this part of your Lichen life — nothing
+            here is gathered or shared with it. You lose its briefings and help in this
+            section; everything still lives in your bell and queues. Your choice, always.
+          </p>
+        )}
+        {doorOn && state === 'thinking' && <p className="abrief__thinking">Reading what&rsquo;s waiting…</p>}
+        {doorOn && state === 'ready' && (
+          <p className="abrief__text">{renderBold(brief ?? '', (t) => linkify(t, refs))}</p>
+        )}
+        {doorOn && state === 'capped' && (
+          <p className="abrief__text">Today&rsquo;s briefing budget is used up, so fresh summaries rest until tomorrow — a daily guardrail on AI costs, not a problem. Your bell and queues hold everything, and the conversations still answer.</p>
+        )}
+        {doorOn && state === 'quietly-unavailable' && (
+          <p className="abrief__text">The briefing isn&rsquo;t available right now — your bell and queues hold everything in the meantime.</p>
+        )}
+    </>
+  );
+  const [sumShown, setSumShown] = useState(false);
   const lastConvo = !spaceParam ? (briefConvos[0] ?? null) : null;
   const showRight = !spaceParam && !!lastConvo;
   const lastEndRef = useRef<HTMLDivElement>(null);
@@ -1218,6 +1270,20 @@ export default function AssistantBrief() {
           picture, then the name under it. The mark wears an Si badge in the
           silicon blue the About page already gives it — the assistant is a
           partner with an identity, not a feature with an icon. */}
+      {clean ? (
+        <header className="afeed__head">
+          <Avatar id={CLAUDE_PROFILE_ID} name="Claude" url="/claude-avatar.svg" size={44} />
+          <div className="afeed__head-text">
+            <h1 className="afeed__title">Claude</h1>
+            <p className="afeed__eyebrow">Your Lichen Partner</p>
+            <p className="afeed__sub">
+              {section === 'home'
+                ? 'Everything you’ve shared and asked — the whole weave, drawing on every thread.'
+                : `Your ${railItems.find((it) => it.section === section)?.label ?? 'section'} conversations — kept with that section, and part of the whole weave.`}
+            </p>
+          </div>
+        </header>
+      ) : (
       <div className="abrief__head">
         <span className="abrief__avatar-wrap">
           {/* The brain as a glyph, not the peach-filled avatar file — it has
@@ -1237,6 +1303,7 @@ export default function AssistantBrief() {
           </p>
         )}
       </div>
+      )}
 
       {/* TOOLS ABOVE THE RAIL — the brain feed's stacked shape, now the
           overall UI (founder 2026-10-12, arrows on the Current-cy brief:
@@ -1333,21 +1400,7 @@ export default function AssistantBrief() {
         </>
       )}
 
-      {/* The consent switch sits ABOVE what it governs (founder 2026-08-17:
-          "move the toggle up the page") — you see the door before the room. */}
-      <label className="abrief__consent">
-        <input
-          type="checkbox"
-          checked={doorOn}
-          onChange={(e) => {
-            const on = e.target.checked;
-            setAiDoor(section, on);
-            setDoorOn(on);
-            if (!on) cache.delete(section);
-          }}
-        />
-        <span>Let the assistant see this section <em>— off means its data never reaches the assistant</em></span>
-      </label>
+      {!clean && consentBox}
 
       {section === 'profile' && buildIntent && buildCard}
 
@@ -1386,6 +1439,44 @@ export default function AssistantBrief() {
           </button>
         </div>
       )}
+      {clean ? (
+        <>
+          {/* THE SUMMARY IS A BUTTON (founder 2026-11-30: "have summary be a
+              button above the new convo box with all old convos below") —
+              the briefing waits behind it; the box under it always starts a
+              NEW conversation (replying to the summary while it's open). */}
+          <div className="abrief__sumrow">
+            <button type="button" className={'abrief__sumbtn' + (sumShown ? ' is-on' : '')}
+              aria-expanded={sumShown} onClick={() => setSumShown((v) => !v)}>
+              <Icon name="brain" size={15} /> Summary
+              <Icon name="chevron-right" size={13} />
+            </button>
+            {sumShown && doorOn && state === 'ready' && (
+              <span className="abrief__panemeta">
+                {updatedAt != null && <>Updated {timeAgo(updatedAt)} · </>}
+                <button type="button" className="abrief__refresh" onClick={refresh}>Refresh</button>
+              </span>
+            )}
+          </div>
+          {sumShown && (
+            <div className="abrief__sumcard">
+              {/* The consent switch sits above what it governs — the summary. */}
+              {consentBox}
+              <div className="abrief__bubble">{summaryText}</div>
+            </div>
+          )}
+          <div ref={composerRef} className="abrief__newbox">
+            <AssistantComposer
+              key={params.get('ask') ?? 'blank'}
+              onSend={(t, imgs) => sendToClaude(t, imgs, sumShown ? 'summary' : 'new')}
+              initialText={params.get('ask') ?? undefined}
+              uploaderId={me || undefined}
+              attachment={mailRef ? <MailRefCard m={mailRef} onRemove={() => setMailRef(null)} /> : undefined}
+              placeholder={mailRef ? 'Add any context — or just send, and I’ll summarize it and suggest a reply' : sumShown && doorOn && state === 'ready' ? 'Reply to the summary, or ask anything…' : 'Say something…'}
+            />
+          </div>
+        </>
+      ) : (
       <div className={'abrief__split' + (showRight ? ' has-two' : '')}>
       <section className="abrief__pane abrief__pane--sum" aria-label="Your summary">
         <div className="abrief__panehead">
@@ -1410,23 +1501,7 @@ export default function AssistantBrief() {
       >
         <div className="abrief__bubble">
         <div ref={sumTextRef} className="abrief__sumtext">
-        {!doorOn && (
-          <p className="abrief__text">
-            The assistant is <strong>off</strong> for this part of your Lichen life — nothing
-            here is gathered or shared with it. You lose its briefings and help in this
-            section; everything still lives in your bell and queues. Your choice, always.
-          </p>
-        )}
-        {doorOn && state === 'thinking' && <p className="abrief__thinking">Reading what&rsquo;s waiting…</p>}
-        {doorOn && state === 'ready' && (
-          <p className="abrief__text">{renderBold(brief ?? '', (t) => linkify(t, refs))}</p>
-        )}
-        {doorOn && state === 'capped' && (
-          <p className="abrief__text">Today&rsquo;s briefing budget is used up, so fresh summaries rest until tomorrow — a daily guardrail on AI costs, not a problem. Your bell and queues hold everything, and the conversations still answer.</p>
-        )}
-        {doorOn && state === 'quietly-unavailable' && (
-          <p className="abrief__text">The briefing isn&rsquo;t available right now — your bell and queues hold everything in the meantime.</p>
-        )}
+        {summaryText}
         </div>
       {/* The caret sits centered at the bubble's foot, under the words it
           opens (founder 2026-11-26: "in the wrong place"). */}
@@ -1498,16 +1573,17 @@ export default function AssistantBrief() {
       </section>
       )}
       </div>
+      )}
 
       {/* EARLIER CONVERSATIONS (founder 2026-10-06) — the history log this
           screen was missing: the general brain lists every thread's
           conversations, section-labeled; a section's brain lists only its
           own. Each row opens the real exchange in the feed. Not the retired
           generic pills — this is the member's own history, in context. */}
-      {briefConvos.length > (lastConvo ? 1 : 0) && (
+      {briefConvos.length > (lastConvo && !clean ? 1 : 0) && (
         <div className="afeed__convos abrief__convos">
-          <p className="abrief__convos-h">Earlier conversations</p>
-          {briefConvos.filter((c) => c.id !== lastConvo?.id).map((c) => {
+          <p className="abrief__convos-h">{clean ? 'Your conversations' : 'Earlier conversations'}</p>
+          {briefConvos.filter((c) => clean || c.id !== lastConvo?.id).map((c) => {
             const renaming = briefRename === c.id;
             const nameable = /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(c.id);
             const open = () => navigate(`/assistant/feed?thread=${encodeURIComponent(c.thread)}&convo=${encodeURIComponent(c.id)}${sectionTag && c.thread !== section ? `&sec=${sectionTag}` : ''}`);
