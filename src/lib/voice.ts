@@ -417,72 +417,52 @@ export function startWakeWord(onAsk: (said: string) => void): { stop: () => void
   return { stop: () => { active = false; cur?.stop(); } };
 }
 
-/* ── HANDS-FREE (founder 2026-11-30, replacing the app-wide "always listen
-   for Hey Brain" switch: "an elegant hands-free mode for voice
-   conversations… you can tap the hands-free mode whenever you want… for
-   hands-free mode, conversations can optionally start with 'Hey brain' if you
-   want to keep hands-free mode on all the time, or have other people in the
-   background not messing with it… you can voice command… keep voice mode but
-   turn off 'Hey brain,' or keep voice mode, turn on 'Hey brain'") ──────────
-   Two per-device switches. HANDS-FREE: a voice conversation with no taps —
-   you talk, a pause sends it, the reply is read aloud, it listens again.
-   HEY BRAIN (only inside hands-free): it acts only on what starts with "Hey
-   Brain" / "Hey Claude", so other voices in the room are ignored and it can
-   stay on all the time. While that's on, one wake listener runs (GlobalWake);
-   a brain screen pushes a handler so the words land in its conversation,
-   elsewhere they go to the brain's general thread. The old always-listen key
-   (lichen.wakeAlways) is deliberately NOT read — nobody is left listening. */
+/* ── TWO WAYS TO TALK (founder 2026-11-30, streamlined the same day: "it's
+   either hands-free, where it says, say, hey, Claude, or hey, brain, and then
+   the conversation one is not hands-free, and it's… say send to send, or
+   press send, and those are our two options to keep it clean"):
+   VOICE MODE — tap, talk, say "send" or tap the arrow; replies read aloud.
+   HANDS-FREE — no taps at all: one wake listener (GlobalWake) acts only on
+   what starts with "Hey Brain" / "Hey Claude", so other voices in the room
+   are ignored and it can stay on. A brain screen pushes a handler so the
+   words land in its conversation; elsewhere they go to the general thread.
+   The old always-listen key (lichen.wakeAlways) is deliberately NOT read. */
 const HKEY = 'lichen.handsFree';
-const HWKEY = 'lichen.handsFreeWake';
 let handsFree = false;
-let handsFreeWake = false;
-try { handsFree = on && localStorage.getItem(HKEY) === '1'; handsFreeWake = localStorage.getItem(HWKEY) === '1'; } catch { /* */ }
+try { handsFree = on && localStorage.getItem(HKEY) === '1'; } catch { /* */ }
 const handlers: ((said: string) => void)[] = [];
 export function useHandsFree(): boolean { return useSyncExternalStore(subscribe, () => handsFree, () => false); }
-export function useHandsFreeWake(): boolean { return useSyncExternalStore(subscribe, () => handsFreeWake, () => false); }
 export function handsFreeNow() { return handsFree; }
-export function handsFreeWakeNow() { return handsFree && handsFreeWake; }
 export function setHandsFree(v: boolean) {
   handsFree = v;
   try { localStorage.setItem(HKEY, v ? '1' : '0'); } catch { /* */ }
   if (v) setVoiceOn(true); else emit();
 }
-export function setHandsFreeWake(v: boolean) {
-  handsFreeWake = v;
-  try { localStorage.setItem(HWKEY, v ? '1' : '0'); } catch { /* */ }
-  emit();
-}
 /** Spoken switches. Only a SHORT utterance counts (≤8 words), so talking
- *  ABOUT hands-free in a longer message never flips anything. */
-export type HandsFreeCommand = 'on' | 'off' | 'wake_on' | 'wake_off';
-const HF = 'hands?[\\s-]?free';
-const HB = 'hey[\\s,]+(?:brain|claude)';
+ *  ABOUT hands-free in a longer message never flips anything. "Turn on/off
+ *  Hey Brain" means the same as hands-free on/off. */
+export type HandsFreeCommand = 'on' | 'off';
+const HF = '(?:hands?[\\s-]?free|hey[\\s,]+(?:brain|claude))';
 export function handsFreeCommand(text: string): HandsFreeCommand | null {
   const t = text.toLowerCase().replace(/[.!?,]+$/g, '').trim();
   if (!t || t.split(/\s+/).length > 8) return null;
   const has = (re: string) => new RegExp(re, 'i').test(t);
-  if (has(`\\b(?:turn|switch|shut)\\s+off\\s+${HB}|${HB}\\s+off\\b|\\b(?:stop|no more|don'?t need|without)\\s+(?:listening for\\s+|saying\\s+)?${HB}`)) return 'wake_off';
-  if (has(`\\b(?:turn|switch)\\s+on\\s+${HB}|${HB}\\s+on\\b|\\b(?:listen|wait)\\s+for\\s+${HB}|\\b(?:use|require)\\s+${HB}`)) return 'wake_on';
-  if (has(`\\b(?:turn|switch)\\s+off\\s+${HF}|\\b${HF}\\s+off\\b|\\b(?:stop|end|exit|leave)\\s+${HF}`)) return 'off';
-  if (has(`\\b(?:turn|switch)\\s+on\\s+${HF}|\\b${HF}\\s+(?:on|mode)\\b|\\bgo\\s+${HF}|^${HF}$`)) return 'on';
+  if (has(`\\b(?:turn|switch|shut)\\s+off\\s+${HF}|${HF}\\s+off\\b|\\b(?:stop|end|exit|leave|no more)\\s+${HF}|\\bturn\\s+${HF}\\s+off\\b`)) return 'off';
+  if (has(`\\b(?:turn|switch)\\s+on\\s+${HF}|${HF}\\s+(?:on|mode)\\b|\\bgo\\s+${HF}|\\bturn\\s+${HF}\\s+on\\b|^hands?[\\s-]?free$`)) return 'on';
   return null;
 }
 /** Applies a spoken switch and says what changed, out loud. */
 export function applyHandsFreeCommand(c: HandsFreeCommand): string {
-  if (c === 'on') { setHandsFree(true); return handsFreeWake ? 'Hands-free is on. Start with “Hey Brain” when you want me.' : 'Hands-free is on. Just talk — I’ll answer when you pause.'; }
-  if (c === 'off') { setHandsFree(false); return 'Hands-free is off. Tap when you want to talk.'; }
-  if (c === 'wake_on') { setHandsFree(true); setHandsFreeWake(true); return 'Okay — I’ll only answer when you start with “Hey Brain”.'; }
-  setHandsFreeWake(false);
-  if (!handsFree) setHandsFree(true);
-  return 'Okay — no need to say “Hey Brain”. Just talk.';
+  if (c === 'on') { setHandsFree(true); return 'Hands-free is on. Say “Hey Brain” when you want me.'; }
+  setHandsFree(false);
+  return 'Hands-free is off. Say “send”, or tap the arrow, to send.';
 }
-let handlerTick = 0;
 export function useWakeWanted(): boolean {
-  return useSyncExternalStore(subscribe, () => (handsFree && handsFreeWake) || handlers.length > 0, () => false);
+  return useSyncExternalStore(subscribe, () => handsFree || handlers.length > 0, () => false);
 }
 /** A screen claims the wake words while mounted; returns the release. */
 export function pushWakeHandler(fn: (said: string) => void): () => void {
-  handlers.push(fn); handlerTick++; emit();
-  return () => { const i = handlers.lastIndexOf(fn); if (i >= 0) handlers.splice(i, 1); handlerTick++; emit(); };
+  handlers.push(fn); emit();
+  return () => { const i = handlers.lastIndexOf(fn); if (i >= 0) handlers.splice(i, 1); emit(); };
 }
 export function topWakeHandler(): ((said: string) => void) | null { return handlers[handlers.length - 1] ?? null; }
