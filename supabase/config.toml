@@ -89,3 +89,7 @@ verify_jwt = false
 
 [functions.twilio-inbound]
 verify_jwt = false
+
+[functions.sync-external-calendar]
+# Runs as the signed-in caller (their own JWT reads their own calendars).
+verify_jwt = true
