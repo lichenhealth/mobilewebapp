@@ -273,12 +273,18 @@ export default function AssistantFeed() {
   // (profile/currentcy → a space's room) still go first.
   useEffect(() => {
     if (!personal || builderMode) return;
-    if (convoParam || params.get('ask') || params.get('build') === '1' || params.get('page') === '1') return;
+    // A FRESH conversation lands on the brief too (founder 2026-11-30: the
+    // brief IS the new-conversation screen now — Summary button, the box,
+    // every conversation below). The companion's frame and a person
+    // briefing's own window (keep=1) still open a blank conversation here.
+    if (convoParam && (convoParam !== 'new' || inCompanion() || params.get('keep') === '1')) return;
+    if (params.get('ask') || params.get('build') === '1' || params.get('page') === '1') return;
     if (params.get('search') === '1' || searchOpen) return;
     // Beings stay personal — only a SPACE hat rewrites these threads.
     if ((thread === 'profile' || thread === 'currentcy') && (!actingReady || actor.type === 'space')) return;
     const back = params.get('back');
-    navigate(`/assistant?section=${sectionForThread(thread)}${back ? `&back=${encodeURIComponent(back)}` : ''}`, { replace: true });
+    const sec = params.get('sec');
+    navigate(`/assistant?section=${sec || sectionForThread(thread)}${back ? `&back=${encodeURIComponent(back)}` : ''}`, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [personal, builderMode, convoParam, thread, searchOpen, actingReady, actor, params]);
   const [q, setQ] = useState('');
