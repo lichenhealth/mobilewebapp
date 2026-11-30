@@ -2,11 +2,12 @@ import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { postToAssistantFeed } from '../lib/assistantFeedApi';
-import { canListen, setVoiceOn, startWakeWord, topWakeHandler, useWakeWanted } from '../lib/voice';
+import { applyHandsFreeCommand, canListen, handsFreeCommand, setVoiceOn, speak, startWakeWord, topWakeHandler, useWakeWanted } from '../lib/voice';
 
-/** "HEY BRAIN", APP-WIDE (founder 2026-11-26). While the always-listening
- *  setting is on (or a screen claimed the wake words) and Lichen is open on
- *  screen, one wake listener runs for the whole app. Only a phrase that
+/** "HEY BRAIN" (founder 2026-11-26; since 2026-11-30 it belongs to
+ *  HANDS-FREE — voice.ts). While hands-free with "Hey Brain" is on (or a
+ *  screen claimed the wake words) and Lichen is open on screen, one wake
+ *  listener runs for the whole app. Only a phrase that
  *  starts with "Hey Brain" / "Hey Claude" acts; the rest is never sent. By
  *  default the words go to the brain as a new message, voice mode turns on,
  *  and the reply is spoken; a screen that pushed a handler (a doc's Claude
@@ -21,6 +22,9 @@ export default function GlobalWake() {
     const w = startWakeWord((said) => {
       const h = topWakeHandler();
       if (h) { h(said); return; }
+      // Spoken switches ("Hey Brain, turn off Hey Brain", "hands-free off").
+      const c = handsFreeCommand(said) ?? (/^(?:off|stop)$/i.test(said.trim()) ? 'wake_off' : null);
+      if (c) { void speak(applyHandsFreeCommand(c)); return; }
       setVoiceOn(true);
       void postToAssistantFeed(said, undefined, 'general').then((row) => {
         navRef.current(`/assistant/feed?thread=general${row.convo_id ? `&convo=${row.convo_id}` : ''}`);

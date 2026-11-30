@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { setVoiceOn, setWakeAlways } from '../lib/voice';
+import { setHandsFree, setHandsFreeWake, setVoiceOn } from '../lib/voice';
 
 /** /handoff?c=<code>&to=<path> — the browser side of "open in Safari, still
  *  signed in" (2026-11-26). Trades the one-time code for a sign-in, switches
@@ -15,7 +15,8 @@ export default function Handoff() {
     const safeTo = to.startsWith('/') && !to.startsWith('//') ? to : '/home';
     const finish = () => {
       if (sp.get('voice') === '1') setVoiceOn(true);
-      if (sp.get('wake') === '1') setWakeAlways(true);
+      if (sp.get('hf') === '1') setHandsFree(true);
+      if (sp.get('wake') === '1') { setHandsFree(true); setHandsFreeWake(true); }
       navigate(safeTo, { replace: true });
     };
     void (async () => {
