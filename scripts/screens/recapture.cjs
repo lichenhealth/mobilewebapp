@@ -37,12 +37,17 @@ const HIDE = '[class*="badge"]:not(.top-bar__section-badge),.feed-card__demo,.ex
 const JOBS = [
   { name: 'about-grange', as: T, path: '/spaces/' + S(1) },
   { name: 'about-trail-crew', as: T, path: '/spaces/' + S(2) },
-  { name: 'about-huachuma', as: T, path: '/spaces/' + S(4) },
+  // The steward, wearing the Foundation's hat (founder 2026-12-01): its logo in the corner.
+  { name: 'about-huachuma', as: 'paloma.about@demo.lichen.health', actAs: S(4), path: '/spaces/' + S(4) },
   { name: 'about-rosa', as: T, path: '/members/' + M(1) },
-  { name: 'about-rick', as: T, path: '/members/' + M(4) },
+  // Tango's steward Elena books Rick (founder 2026-12-01: a Mexican-American woman whose
+  // curly hair matches the forehead-to-Tango photo beside the phone).
+  { name: 'about-rick', as: 'elena.about@demo.lichen.health', path: '/members/' + M(4) },
   { name: 'about-stillwater', as: T, path: '/spaces/' + S(3), scrollTo: { text: /Bookable/i, sel: '.prof__h2', offset: 330 } },
   { name: 'about-countryman', as: null, path: '/countrymanstables' },
-  { name: 'about-brain', as: T, path: '/assistant/feed?thread=general&convo=de400006-0000-4000-a000-000000000001' },
+  // Kai Nakamura, steward of the Eagle Cohort (curanderismo), wearing its hat (founder 2026-12-01):
+  // the jars conversation is his — AI for errands, never for the teachings.
+  { name: 'about-brain', as: 'kai.about@demo.lichen.health', actAs: S(6), path: '/assistant/feed?thread=general&convo=de400006-0000-4000-a000-000000000001' },
   { name: 'about-brain-care', as: T, path: '/assistant/feed?thread=concierge&convo=de400006-0000-4000-a000-000000000002' },
   // The founder IS the therapist organizing the retreat (2026-12-01): her account, a conversation
   // in her calendar brain titled "Station 12 retreat (website example)".
@@ -70,7 +75,7 @@ async function mint(email) {
   return v;
 }
 
-async function context(browser, email, height) {
+async function context(browser, email, height, actAs) {
   const ctx = await browser.newContext({ viewport: { width: 390, height }, deviceScaleFactor: 2, timezoneId: 'America/Denver', locale: 'en-US' });
   // The agent proxy resets Chromium's TLS to supabase.co — relay those through Node.
   await ctx.route(/mjqnaevertyzgjlpwynr\.supabase\.co/, async (route) => {
@@ -86,16 +91,20 @@ async function context(browser, email, height) {
   const page = await ctx.newPage();
   await page.goto('https://lichen.health/privacy', { waitUntil: 'domcontentloaded' });
   const sess = email ? await mint(email) : null;
-  await page.evaluate((v) => {
+  await page.evaluate(([v, hat]) => {
     localStorage.setItem('lichen.introSeen', '1');
     if (v) localStorage.setItem('sb-mjqnaevertyzgjlpwynr-auth-token', JSON.stringify(v));
-  }, sess);
+    // The acting hat is a BARE space id under lichen.actingAs.<uid>.
+    if (v && hat) localStorage.setItem('lichen.actingAs.' + v.user.id, hat);
+  }, [sess, actAs || null]);
   return { ctx, page };
 }
 
 async function shoot(browser, job) {
   const site = job.kind === 'site';
-  const { ctx, page } = await context(browser, job.as, 844);
+  // /about phones: 390×796 so PhoneShot's status bar + home strip keep 390:844
+  // with the app's own bottom nav whole (founder 2026-12-01). Project pages: 844.
+  const { ctx, page } = await context(browser, job.as, site ? 844 : 796, job.actAs);
   await page.goto('https://lichen.health' + job.path, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(job.path.startsWith('/assistant') ? 13000 : 9000);
   await page.addStyleTag({ content: HIDE });
@@ -118,7 +127,7 @@ async function shoot(browser, job) {
   const dest = path.join(OUT, job.name + (site ? '.png' : '.jpg'));
   const py = site
     ? `from PIL import Image; Image.open(${JSON.stringify(raw)}).save(${JSON.stringify(dest)}, optimize=True)`
-    : `from PIL import Image; Image.open(${JSON.stringify(raw)}).convert('RGB').crop((0,0,780,1624)).save(${JSON.stringify(dest)}, quality=84, optimize=True, progressive=True)`;
+    : `from PIL import Image; Image.open(${JSON.stringify(raw)}).convert('RGB').save(${JSON.stringify(dest)}, quality=84, optimize=True, progressive=True)`;
   execFileSync('python3', ['-c', py]);
   return dest;
 }
