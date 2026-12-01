@@ -54,9 +54,10 @@ export function useTopIdentityFor(subject: TopIdentity) {
   const name = subject?.name ?? null;
   const avatarUrl = subject?.avatarUrl ?? null;
   const kind = subject?.kind ?? null;
+  const badge = subject?.badge ?? undefined;
   useEffect(() => {
     if (!id || !name || !kind) return;
-    setTopIdentity({ id, name, avatarUrl, kind });
+    setTopIdentity({ id, name, avatarUrl, kind, badge });
     return () => setTopIdentity(null);
-  }, [id, name, avatarUrl, kind]);
+  }, [id, name, avatarUrl, kind, badge]);
 }
