@@ -197,7 +197,7 @@ export default function MemberProfile({ memberId, forcePublic }: { memberId?: st
   }, [id]);
 
   // De-branding (founder 2026-07-30): this member's face takes the top bar.
-  useTopIdentityFor(member ? { id: member.id, name: member.full_name || 'A Lichen member', avatarUrl: member.avatar_url, kind: 'person' } : null);
+  useTopIdentityFor(member ? { id: member.id, name: member.full_name || 'A Lichen member', avatarUrl: member.avatar_url, kind: 'person', badge: 'member-heart' } : null);
 
   useEffect(() => {
     if (!me) return;

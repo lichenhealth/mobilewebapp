@@ -456,7 +456,7 @@ export default function SpaceProfile({ spaceId, forcePublic }: { spaceId?: strin
   useEffect(() => { load(); }, [load]);
 
   // De-branding (founder 2026-07-30): this profile's mark takes the top bar.
-  useTopIdentityFor(space ? { id: space.id, name: space.name, avatarUrl: space.avatar_url, kind: 'space' } : null);
+  useTopIdentityFor(space ? { id: space.id, name: space.name, avatarUrl: space.avatar_url, kind: 'space', badge: KIND_ICON[space.kind] } : null);
 
   async function toggleWeb() {
     if (!me) return;

@@ -286,6 +286,14 @@ export default function TopBar({
           user ? (
             <div className="top-bar__section-mark top-bar__whose" role="img" aria-label={ident.name} title={ident.name}>
               <Avatar id={ident.id} name={ident.name} url={ident.avatarUrl ?? undefined} size={66} />
+              {/* Whose page, and what kind (founder 2026-12-01): the frozen photo
+                  wears its kind — a community's two people, a member's
+                  person-with-heart — the way Concierge wears its heart. */}
+              {ident.badge && (
+                <span className="top-bar__section-badge" aria-hidden>
+                  <Icon name={ident.badge as IconName} size={15} />
+                </span>
+              )}
             </div>
           ) : null
         ) : section ? (

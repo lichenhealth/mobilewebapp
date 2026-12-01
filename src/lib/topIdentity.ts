@@ -10,6 +10,9 @@ export type TopIdentity = {
   name: string;
   avatarUrl?: string | null;
   kind: 'space' | 'person';
+  /** The glyph worn as the badge on the frozen photo — a space's kind mark,
+   *  the member mark for a person (founder 2026-12-01). */
+  badge?: string;
 } | null;
 
 let current: TopIdentity = null;
