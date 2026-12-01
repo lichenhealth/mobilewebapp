@@ -236,13 +236,13 @@ update public.profiles set headline = 'Trucker · weekend deliveries' where id =
 delete from public.assistant_feed_posts where convo_id = 'de400006-0000-4000-a000-000000000005';
 insert into public.assistant_feed_posts (profile_id, author, body, thread, convo_id, sections, attachments, created_at) values
 ('de400001-0000-4000-a000-000000000002', 'claude',
- '**River & Root Farm** is asking for a built-to-order dining table in their own dimensions — 8 feet by 40 inches, to seat their harvest crew. They''re offering a season of organic produce and local honey in trade.',
+ '**River & Root Farm** wants a dining table built to order, 8 feet by 40 inches, for a season of organic produce and local honey.',
  'market', 'de400006-0000-4000-a000-000000000005', '{market}', null, now() - interval '40 minutes'),
 ('de400001-0000-4000-a000-000000000002', 'member',
- 'Yes! But I''m out of wood.',
+ 'Great! Any free beetle-kill wood?',
  'market', 'de400006-0000-4000-a000-000000000005', null, null, now() - interval '35 minutes'),
 ('de400001-0000-4000-a000-000000000002', 'claude',
- 'Station 12''s fire-mitigation crew has beetle-kill pine to spare, and **Hank Doyle** is already volunteering his time on that route — it can reach your shop in three days. Table to farm this time, instead of farm to table. Want me to tell the farm yes?',
+ 'Station 12''s fire-mitigation crew has beetle-kill to spare, and **Hank Doyle** drives that route. He can deliver it in 3 days. Table to farm this time! Tell the farm yes?',
  'market', 'de400006-0000-4000-a000-000000000005', '{market}', null, now() - interval '34 minutes');
 insert into public.assistant_convo_names (profile_id, convo_id, title) values
  ('de400001-0000-4000-a000-000000000002', 'de400006-0000-4000-a000-000000000005', 'Local artisanship')
