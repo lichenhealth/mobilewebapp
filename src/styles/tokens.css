@@ -124,6 +124,13 @@
   --d-slow: 380ms;
 }
 
+/* Phones: the section mark sits as low as a profile photo (founder
+   2026-12-01), so the bar reserves 50px more — keep in step with
+   TopBar.css's phone .top-bar__logo margin. */
+@media (max-width: 1023px) {
+  :root { --top-h: 160px; }
+}
+
 /* Form controls wear the platform peach, never browser blue */
 input[type='checkbox'],
 input[type='radio'] {

@@ -109,7 +109,7 @@ export default function AssistantDoor({ section, label, size = 34, scope }:
           aria-label={label ?? aiTip(section)}
           data-tip={aiTip(section)}
         >
-          <Icon name="chevron-right" size={11} />
+          <Icon name="chevron-right" size={14} />
         </button>
       )}
     </span>

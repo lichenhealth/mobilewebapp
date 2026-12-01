@@ -30,3 +30,9 @@
 .ai-door__tab:hover { background: var(--peach); }
 /* Draws small, taps big — the icon-row__door halo. */
 .ai-door__tab::before { content: ''; position: absolute; inset: -8px -10px -8px 0; }
+
+/* A finger-sized door (founder 2026-12-01: the 15px tab was too narrow to
+   tell "turn the filter off" from "go there"). The tab is a real 26×30
+   target now and pushes the next circle over rather than sitting under it. */
+.ai-door__tab { width: 26px; height: 30px; margin-left: -6px; margin-right: 6px; border-radius: 0 13px 13px 0; padding-left: 4px; }
+.ai-door__tab::before { inset: -6px -4px -6px 0; }

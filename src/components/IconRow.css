@@ -119,3 +119,9 @@
 .icon-row__door { position: relative; }
 .icon-row__door::before { content: ''; position: absolute; inset: -8px -10px -8px 0; }
 .icon-row__lenswrap .icon-row__btn { position: relative; z-index: 1; }
+
+/* A finger-sized door (founder 2026-12-01: the 15px tab was too narrow to
+   tell "turn the filter off" from "go there"). The tab is a real 26×30
+   target now and pushes the next circle over rather than sitting under it. */
+.icon-row__door { width: 26px; height: 30px; margin-left: -6px; margin-right: 6px; border-radius: 0 13px 13px 0; padding-left: 4px; }
+.icon-row__door::before { inset: -6px -4px -6px 0; }

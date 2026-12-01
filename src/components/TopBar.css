@@ -248,8 +248,11 @@
    Sign in pill: nothing is wrong with the member, only the network. */
 .top-bar__signin--wait { opacity: 0.65; font-style: italic; cursor: default; }
 
-/* Phones: the section mark sits a touch lower (founder 2026-11-16, an arrow
-   drawn down from Drive's cloud — it read cramped against the top edge). */
+/* Phones: the section mark sits as low as a profile page's photo does
+   (founder 2026-12-01: "in parity with the profile picture distance from the
+   top of the screen" — measured: a member page's avatar tops out at 78px, the
+   mark at 28px with the bar's 18px padding, so it drops 50px more than the
+   2026-11-16 nudge). The bar grows with it — tokens.css's phone --top-h. */
 @media (max-width: 1023px) {
-  .top-bar__logo { margin-top: 10px; }
+  .top-bar__logo { margin-top: 60px; }
 }

@@ -75,7 +75,7 @@ export default function IconRow({ items, onSelect, className, ariaLabel, trailin
               aria-label={door.label}
               data-tip={door.label}
             >
-              <Icon name="chevron-right" size={11} />
+              <Icon name="chevron-right" size={14} />
             </button>
           </span>
         ) : circle);
