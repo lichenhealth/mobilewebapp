@@ -95,6 +95,10 @@
   border-radius: 4px;
   margin: 0 auto 8px;
   opacity: 0.65;
+  /* A real iPhone draws its own home bar, so ours doubled it (founder
+     2026-12-01, every /about phone wore two). The pill keeps its room so
+     the nav's height (--nav-h) never moves; it just isn't drawn. */
+  visibility: hidden;
 }
 
 /* SEVEN LABELS THAT FIT (founder 2026-12-01: "the nav bar… is all cut off and

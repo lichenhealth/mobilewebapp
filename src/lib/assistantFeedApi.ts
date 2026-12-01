@@ -300,7 +300,7 @@ const EXTRA_SECTION_ICONS: Record<string, { icon: string; label: string }> = {
   travel: { icon: 'plane', label: 'Travel' },
   communities: { icon: 'user-multiple', label: 'Communities' },
   groups: { icon: 'groups', label: 'Groups' },
-  organizations: { icon: 'globe', label: 'Organizations' },
+  organizations: { icon: 'building', label: 'Organizations' },
   places: { icon: 'location', label: 'Places' },
 };
 

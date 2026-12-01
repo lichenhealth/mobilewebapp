@@ -47,7 +47,7 @@ const SECTION_LOGOS: SectionLogo[] = [
   { prefix: '/communities', label: 'Communities', icon: 'user-multiple' },
   { prefix: '/community',   label: 'Communities', icon: 'user-multiple' },
   { prefix: '/groups',      label: 'Groups',      icon: 'groups'        },
-  { prefix: '/organizations', label: 'Organizations', icon: 'globe'     },
+  { prefix: '/organizations', label: 'Organizations', icon: 'building'  },
   { prefix: '/concierge',   label: 'Concierge',   icon: 'concierge'     },
   { prefix: '/chat',        label: 'Inbox',       icon: 'inbox'         },
   { prefix: '/mail',        label: 'Mail',        icon: 'mail'          },

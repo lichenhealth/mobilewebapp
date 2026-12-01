@@ -390,6 +390,13 @@ values ((select id from auth.users where email = 'galyn+claudetest@lichen.health
 on conflict (profile_id, convo_id) do update set title = excluded.title;
 select count(*) from public.assistant_feed_posts where convo_id = 'de400006-0000-4000-a000-000000000002';
 
+-- Founder 2026-12-01: the Huachuma Foundation is an ORGANIZATION (it stewards
+-- the equity the cactus earns), wearing a single-stem cactus; Tango wears a
+-- chestnut with a blaze.
+update public.spaces set kind='organization', avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/huachuma-cactus.jpg' where id='de400002-0000-4000-a000-000000000004';
+update public.profiles set avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/tango.jpg?v=2' where id='de400001-0000-4000-a000-000000000018';
+select kind from public.spaces where id='de400002-0000-4000-a000-000000000004';
+
 -- Screens are retaken from all of this with scripts/screens/recapture.cjs.
 
 -- ── WIPE (run to remove the whole demo world) ──────────────────────────────

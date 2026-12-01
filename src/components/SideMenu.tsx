@@ -87,7 +87,7 @@ const hideOnMobile = (to: string) => MOBILE_HIDDEN.has(to) || to.startsWith('/me
 const SPACE_SECTIONS: { key: string; title: string; href: string; kind: MappableSpace['kind']; icon: IconName }[] = [
   { key: 'communities', title: 'Communities', href: '/communities', kind: 'community', icon: 'user-multiple' },
   { key: 'groups', title: 'Groups', href: '/groups', kind: 'group', icon: 'groups' },
-  { key: 'organizations', title: 'Organizations', href: '/organizations', kind: 'organization', icon: 'globe' },
+  { key: 'organizations', title: 'Organizations', href: '/organizations', kind: 'organization', icon: 'building' },
   { key: 'places', title: 'Places', href: '/places', kind: 'place', icon: 'location' },
 ];
 const SECTIONS: NavSection[] = SPACE_SECTIONS.map((s) =>

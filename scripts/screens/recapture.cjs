@@ -38,7 +38,8 @@ const JOBS = [
   { name: 'about-grange', as: T, path: '/spaces/' + S(1) },
   { name: 'about-trail-crew', as: T, path: '/spaces/' + S(2) },
   // The steward, wearing the Foundation's hat (founder 2026-12-01): its logo in the corner.
-  { name: 'about-huachuma', as: 'paloma.about@demo.lichen.health', actAs: S(4), path: '/spaces/' + S(4) },
+  // Founder 2026-12-01: the steward's hat stays (top-right), but the admin toggle and the change-photo button aren't part of the story.
+  { name: 'about-huachuma', as: 'paloma.about@demo.lichen.health', actAs: S(4), path: '/spaces/' + S(4), hide: '.view-toggle-row,.ppage__ava-solo,.ava-edit' },
   { name: 'about-rosa', as: T, path: '/members/' + M(1) },
   // Tango's steward Elena books Rick (founder 2026-12-01: a Mexican-American woman whose
   // curly hair matches the forehead-to-Tango photo beside the phone).
@@ -108,6 +109,7 @@ async function shoot(browser, job) {
   await page.goto('https://lichen.health' + job.path, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(job.path.startsWith('/assistant') ? 13000 : 9000);
   await page.addStyleTag({ content: HIDE });
+  if (job.hide) await page.addStyleTag({ content: job.hide + '{display:none!important}' });
   if (job.kocWeek) {
     for (let i = 0; i < 60; i++) {
       const lbl = await page.locator('.koc__planlbl').first().textContent().catch(() => '');
