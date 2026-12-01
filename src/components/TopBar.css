@@ -273,7 +273,9 @@
    the steward-face / scope-badge grammar the platform already speaks. */
 .top-bar__whose { position: relative; overflow: visible; }
 .top-bar__whose > .avatar, .top-bar__whose > img { border-radius: var(--r-full); }
-.top-bar__whose--lichen { background: var(--bone-warm); }
+/* Lichen's own circle is as quiet as it gets (founder 2026-12-01): the
+   platform's beige inside, one thin gray line around it. */
+.top-bar__whose--lichen { background: var(--bone); border: 1px solid var(--ink-faint); }
 .top-bar__whose--web { border: 0; }
 .top-bar__section-badge {
   position: absolute; right: -4px; bottom: -4px;
@@ -284,6 +286,13 @@
 }
 .top-bar__section-badge svg { width: 15px; height: 15px; }
 .top-bar__section-mark .top-bar__section-badge svg * { stroke-width: 1.3px; }
+/* The brain badge is the SAME perched brain chat wears on a Brain's photo:
+   white disc, peach ring, peach-deep glyph. */
+.top-bar__section-badge--brain {
+  background: var(--bone-warm); border: 1.5px solid var(--peach); color: var(--peach-deep);
+  box-shadow: 0 0 0 1.5px var(--bone);
+}
+.top-bar__section-mark .top-bar__section-badge--brain svg { color: var(--peach-deep); }
 
 /* The young-person badge on a minor's own chip (2026-12-01). */
 .top-bar__acting { position: relative; overflow: visible; }

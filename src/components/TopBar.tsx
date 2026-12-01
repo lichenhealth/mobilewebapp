@@ -332,7 +332,7 @@ export default function TopBar({
               {whose.kind === 'lichen' ? <LichenMark size={46} />
                 : whose.kind === 'web' ? <MyceliumMark size={66} label="" />
                 : <Avatar id={whose.id} name={whose.name} url={whose.url ?? undefined} size={66} />}
-              <span className="top-bar__section-badge" aria-hidden>
+              <span className={'top-bar__section-badge' + (section.icon === 'brain' ? ' top-bar__section-badge--brain' : '')} aria-hidden>
                 <Icon name={section.icon!} size={15} />
               </span>
             </div>
