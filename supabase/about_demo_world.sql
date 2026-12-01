@@ -232,7 +232,7 @@ update public.profiles set headline = 'Trucker · weekend deliveries' where id =
 -- Marco's Marketplace brain conversation — the /about table phone
 -- (about-table-brain), matching the caption: the farm commissions a table in
 -- its own dimensions, the wood rides with the volunteer trucker in three days,
--- "table to farm", produce and honey in trade (founder 2026-12-01).
+-- "local artisanship" (was "table to farm"), produce and honey in trade (founder 2026-12-01).
 delete from public.assistant_feed_posts where convo_id = 'de400006-0000-4000-a000-000000000005';
 insert into public.assistant_feed_posts (profile_id, author, body, thread, convo_id, sections, attachments, created_at) values
 ('de400001-0000-4000-a000-000000000002', 'claude',
@@ -245,7 +245,7 @@ insert into public.assistant_feed_posts (profile_id, author, body, thread, convo
  'Station 12''s fire-mitigation crew has beetle-kill pine to spare, and **Hank Doyle** is already volunteering his time on that route — it can reach your shop in three days. Table to farm this time, instead of farm to table. Want me to tell the farm yes?',
  'market', 'de400006-0000-4000-a000-000000000005', '{market}', null, now() - interval '34 minutes');
 insert into public.assistant_convo_names (profile_id, convo_id, title) values
- ('de400001-0000-4000-a000-000000000002', 'de400006-0000-4000-a000-000000000005', 'Table to farm')
+ ('de400001-0000-4000-a000-000000000002', 'de400006-0000-4000-a000-000000000005', 'Local artisanship')
  on conflict (profile_id, convo_id) do update set title = excluded.title;
 -- The Grange potluck is a real event (the "Community" project-page screen):
 insert into public.events (id, creator_id, owner_space_id, title, description, location, start_date, end_date, all_day, start_min, end_min, timezone)
