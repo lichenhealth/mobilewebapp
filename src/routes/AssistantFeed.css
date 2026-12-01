@@ -620,6 +620,6 @@
 
 /* The composer row lines up with the bubbles: Claude's photo column (30px +
    the entry gap) on the left, your photo on the right (2026-12-01). */
-.afeed__composerow { display: flex; align-items: flex-end; gap: var(--s-3); padding-left: calc(30px + var(--s-3)); margin-top: var(--s-4); }
+.afeed__composerow { display: flex; margin-top: var(--s-4); }
 .afeed__composerow > .assist-composer { flex: 1; min-width: 0; margin-top: 0; background: #fff; }
 .afeed__composerow > .avatar, .afeed__composerow > .avatar-wrap { flex-shrink: 0; margin-bottom: 4px; }

@@ -1,3 +1,4 @@
+import { revealBelow } from '../lib/smartReveal';
 import { voiceReply, speak, stopSpeaking, canSpeak } from '../lib/voice';
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { isAppleMapsUrl, isGoogleMapsUrl, outsideOrder, rememberNavApp } from '../lib/navApp';
@@ -457,8 +458,14 @@ export default function AssistantFeed() {
     // new entries while you watch still follow to the foot only when the
     // reader is near it or the newest words are their own send. ⚠ The
     // app's scroller is #root, not window.
+    // The composer must stand WHOLE above the bottom nav (founder 2026-12-01:
+    // "have the full say something above the fold and only as much of the
+    // conversation as you can see above it") — scrollIntoView alone parks
+    // the foot behind the fixed nav.
+    const box = end.parentElement?.querySelector<HTMLElement>('.assist-composer') ?? null;
     if (first) {
       end.scrollIntoView({ block: 'end' });
+      revealBelow(box, 'auto');
       // …BUT NEVER PAST THE START OF WHAT'S NEW (founder 2026-11-17: "it
       // should scroll to the unread message that the notification is
       // indicating"): if the first unseen reply's top was carried above the
@@ -474,7 +481,7 @@ export default function AssistantFeed() {
         if (el && el.getBoundingClientRect().top < topH) el.scrollIntoView({ block: 'start' });
       }
     }
-    else if (nearFoot || lastIsMine) end.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    else if (nearFoot || lastIsMine) { end.scrollIntoView({ block: 'end', behavior: 'smooth' }); window.setTimeout(() => revealBelow(box, 'smooth'), 450); }
   }, [loading, listMode, viewEntries, thread, openConvo]);
 
   // THE DRAFT'S STATE, FOR THE BUTTONS (founder 2026-08-31): a Claude reply
@@ -1764,7 +1771,9 @@ export default function AssistantFeed() {
          bubbles you can speak into or type into be as wide as the conversation
          bubbles… have your profile picture to the right"). It steps in by
          Claude's photo column on the left and wears YOUR photo on the right,
-         exactly where your sent words will sit. */
+         exactly where your sent words will sit. REVERSED the same day (founder:
+         "the say something being wider is fine as long as you can see all of
+         it") — full width again; the landing scroll keeps it whole. */
       <div className="afeed__composerow">
         <AssistantComposer
           key={params.get('ask') ?? 'blank'}
@@ -1773,7 +1782,6 @@ export default function AssistantFeed() {
           placeholder="Say something…"
           uploaderId={me || undefined}
         />
-        <Avatar id={me} name="You" url={avatars.me} size={30} />
       </div>
       )}
       <div ref={feedEndRef} aria-hidden="true" />

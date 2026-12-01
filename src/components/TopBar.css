@@ -261,8 +261,9 @@
    the bottom of the beige top… and a little drop shadow so it makes it a lot
    more visually clear that you're scrolling up"). A hairline plus a soft
    shadow that falls only downward. */
-.top-bar {
-  border-bottom: 1px solid var(--bone-edge);
+.top-bar { border-bottom: 1px solid transparent; transition: border-color 160ms ease, box-shadow 160ms ease; }
+.top-bar.is-scrolled {
+  border-bottom-color: var(--bone-edge);
   box-shadow: 0 6px 12px -8px rgb(18 24 28 / 0.22);
 }
 @media (min-resolution: 2dppx) { .top-bar { border-bottom-width: 0.5px; } }

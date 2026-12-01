@@ -211,10 +211,22 @@ export default function TopBar({
   // moves up instead of leaving that space empty.
   // Every top bar is one height now (founder 2026-12-01: "the top bar should
   // always have the same length") — an entity's page freezes ITS photo here.
+  // The edge appears only once something has slid under it (founder
+  // 2026-12-01: "if the person hasn't yet scrolled up, it doesn't show").
+  // ⚠ The app's scroller is #root, not window.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const root = document.getElementById('root');
+    const read = () => setScrolled(((root?.scrollTop ?? 0) || window.scrollY) > 2);
+    read();
+    root?.addEventListener('scroll', read, { passive: true });
+    window.addEventListener('scroll', read, { passive: true });
+    return () => { root?.removeEventListener('scroll', read); window.removeEventListener('scroll', read); };
+  }, [pathname]);
   const compact = section?.prefix === '/profile' || (!!ident && !user);
 
   return (
-    <header className={'top-bar' + (compact ? ' top-bar--compact' : '')}>
+    <header className={'top-bar' + (compact ? ' top-bar--compact' : '') + (scrolled ? ' is-scrolled' : '')}>
       <div className="top-bar__left">
         {/* No badge on the hamburger (founder 2026-09-13: notifications live
             in the BELL alone on mobile; the desktop left nav carries its own).
