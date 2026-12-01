@@ -659,17 +659,11 @@ export function allTimeZones(): string[] {
  *  into the provider's setup moment: a bell (which rides push) pointing at
  *  Calendar settings. The human ask travels separately, as a prefilled DM the
  *  booker sends in their own words — the platform has no voice in chat. */
-export async function nudgeAvailability(provider: string, sessionTitle: string): Promise<void> {
-  const { error } = await supabase.rpc('notify', {
-    p_recipient: provider,
-    p_section: 'calendar',
-    p_space: null,
-    p_type: 'booking_nudge',
-    p_title: 'Someone wants to book time with you',
-    p_body: `They tried to book “${sessionTitle}”, but you haven’t set up your availability hours yet. Set them in Calendar settings and they can pick a time.`,
-    p_link: '/calendar/settings',
-    p_actor: (await supabase.auth.getUser()).data.user?.id ?? null,
-  });
+export async function nudgeAvailability(typeId: string): Promise<void> {
+  // send_booking_nudge decides the recipient, the words and the actor from the
+  // booking type itself — the client never writes a bell directly (notify() is
+  // closed to clients: it would let anyone bell anyone with anything).
+  const { error } = await supabase.rpc('send_booking_nudge', { p_type: typeId });
   if (error) throw error;
 }
 

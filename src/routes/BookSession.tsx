@@ -313,7 +313,7 @@ export default function BookSession(props: {
             onClick={async () => {
               setBusy(true); setError('');
               try {
-                await nudgeAvailability(t.provider_id, t.title);
+                await nudgeAvailability(t.id);
                 const chatId = await ensureDirectChat(t.provider_id);
                 const ask = `I was trying to book “${t.title}” with you, but your availability isn’t set up yet — if you add your hours in Calendar settings, I can pick a time.`;
                 navigate(`/chat/${chatId}?draft=${encodeURIComponent(ask)}`);
