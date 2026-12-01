@@ -1231,7 +1231,6 @@ export default function SpaceProfile({ spaceId, forcePublic }: { spaceId?: strin
       hideAreas={hasEvents ? ['events'] : []}
       feedDoor={{ here: ctx.showing, onClick: ctx.open }}
       navSlot={ctx.navSlot}
-      signals={ctx.guest ? undefined : actionRow}
       // Honest escape (founder 2026-08-17): a homepage with something on it,
       // or — for a steward — the builder; a visitor to a bare page gets
       // ScopeEmpty's own door to Lichen's feed instead of an empty room.
@@ -1458,6 +1457,12 @@ export default function SpaceProfile({ spaceId, forcePublic }: { spaceId?: strin
         // Member ✓ / My-celium ✓ / Recommended ✓ are Lichen relationships,
         // not website furniture — Public View is what the open web sees, so
         // they step out of it (founder 2026-08-11).
+        // HOW YOU'RE CONNECTED rides right under the name and kind, small
+        // and centred (founder 2026-12-01, drawing an arrow from the circles
+        // up beside the name: "put the trust, etc. icons below the profile
+        // picture… a little smaller so they look visually different").
+        belowIdentity={actionRow && !tab && !previewing && !forcePublic
+          ? <div className="sprof__signals-hero">{actionRow}</div> : undefined}
         beforeContent={me ? (
           <>
             {/* Join / my-celium / trust ride ABOVE the page, not below every
@@ -1473,12 +1478,9 @@ export default function SpaceProfile({ spaceId, forcePublic }: { spaceId?: strin
                     cover and above the presence line — riding the end of the
                     icon row they scrolled off the right edge (founder
                     2026-11-16). Desktop keeps them in the row. */}
-                {actionRow ? (
-                  <div className="sprof__connectline">
-                    {presenceLine ?? <span />}
-                    <div className="sprof__signals-top">{actionRow}</div>
-                  </div>
-                ) : presenceLine}
+                {/* The signals moved up under the name (founder 2026-12-01,
+                    belowIdentity); presence stands alone, centred, with air. */}
+                {presenceLine && <div className="sprof__presence-solo">{presenceLine}</div>}
                 {/* A PERSONAL question — your own email/phone — so it never
                     asks while you wear a space's hat (founder 2026-11-08,
                     acting as Countryman: "in lichen view it has an admin

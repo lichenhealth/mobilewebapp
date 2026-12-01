@@ -484,3 +484,9 @@
   .sprof__connectline .sprof__presence { text-align: center; }
 }
 @media (max-width: 1023px) { .cfeed__signals { display: none; } }
+
+/* Signals under the name, presence centred below (founder 2026-12-01). */
+.sprof__signals-hero { display: flex; justify-content: center; margin-top: var(--s-3); }
+.sprof__signals-hero .mprof__actions--signals { margin: 0; justify-content: center; }
+.sprof__presence-solo { margin: var(--s-4) 0 var(--s-3); }
+.sprof__presence-solo .sprof__presence { margin-top: 0; text-align: center; }
