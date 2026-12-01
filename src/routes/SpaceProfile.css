@@ -468,7 +468,19 @@
 .sprof__room-add .input { flex: 1 1 220px; min-width: 0; }
 
 /* Signals under the cover on phones; at the row's end on desktop (founder 2026-11-16). */
-.sprof__signals-top { display: flex; justify-content: center; margin-top: var(--s-3); }
-.sprof__signals-top .mprof__actions--signals { margin: 0; flex-wrap: wrap; justify-content: center; }
-@media (min-width: 1024px) { .sprof__signals-top { display: none; } }
+.sprof__signals-top { display: flex; justify-content: flex-end; }
+.sprof__signals-top .mprof__actions--signals { margin: 0; flex-wrap: nowrap; justify-content: flex-end; }
+/* Phones: presence on the left, the connection circles on the right — ONE
+   line (founder 2026-12-01). Desktop keeps the circles in the icon row. */
+.sprof__connectline {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+.sprof__connectline .sprof__presence { margin-top: 0; text-align: left; min-width: 0; }
+.sprof__connectline .sprof__presence-line { text-align: left; }
+@media (min-width: 1024px) {
+  .sprof__connectline .sprof__signals-top { display: none; }
+  .sprof__connectline { justify-content: center; }
+  .sprof__connectline .sprof__presence { text-align: center; }
+}
 @media (max-width: 1023px) { .cfeed__signals { display: none; } }

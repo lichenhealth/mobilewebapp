@@ -371,11 +371,11 @@ export default function MemberProfile({ memberId, forcePublic }: { memberId?: st
               the separate signal buttons wrapped and read as mess). Trust is
               person-to-person: a being carries the public recommend only. */}
           <ConnectMenu items={[
-            { key: 'web', label: 'In my My-celium', icon: 'user-multiple', on: inWeb, onToggle: toggleWeb,
+            { key: 'web', label: 'Add to My-celium', onLabel: 'In your My-celium', icon: 'web', on: inWeb, onToggle: toggleWeb,
               note: 'Their doings flow into your feed. No trust implied.' },
-            ...(isBeing ? [] : [{ key: 'trust', label: 'Trust', onLabel: 'Trusted', icon: 'shield-user' as const, on: trusted, onToggle: toggleTrust,
+            ...(isBeing ? [] : [{ key: 'trust', label: 'Trust', onLabel: 'You trust them', icon: 'shield-user' as const, on: trusted, onToggle: toggleTrust,
               note: 'A private vouch — never counted, seen only through your own web.' }]),
-            { key: 'rec', label: 'Recommend', onLabel: 'Recommended', icon: 'thumbs-up', on: myRecs.has('profile:' + id),
+            { key: 'rec', label: 'Recommend', onLabel: 'You recommend them', icon: 'thumbs-up', on: myRecs.has('profile:' + id),
               onToggle: () => {
                 const on = !myRecs.has('profile:' + id);
                 setMyRecs((st) => { const n = new Set(st); if (on) n.add('profile:' + id); else n.delete('profile:' + id); return n; });

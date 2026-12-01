@@ -1087,17 +1087,17 @@ export default function SpaceProfile({ spaceId, forcePublic }: { spaceId?: strin
     <div className="mprof__actions mprof__actions--signals">
       <ConnectMenu items={[
         ...(myRequest !== 'invited' ? [{
-          key: 'member', label: 'Member', onLabel: isMember ? 'Member' : 'Requested', icon: 'check' as const,
+          key: 'member', label: 'Ask to join', onLabel: isMember ? (myRole === 'super_admin' ? 'Member — you run it' : 'Member · tap to leave') : 'Requested · tap to cancel', icon: 'member-heart' as const,
           on: memOn, onToggle: onMembershipTap, disabled: memBusy || myRole === 'super_admin',
           note: isMember
             ? (myRole === 'super_admin' ? 'You run this space.' : 'Untick to leave.')
             : myRequest === 'requested' ? 'Waiting for an admin — untick to cancel.' : 'Tick to ask the admins to let you in.',
         }] : []),
-        { key: 'web', label: 'In my My-celium', icon: 'user-multiple', on: inWeb, onToggle: toggleWeb,
+        { key: 'web', label: 'Add to My-celium', onLabel: 'In your My-celium', icon: 'web', on: inWeb, onToggle: toggleWeb,
           note: 'Its doings flow into your feed. No trust implied.' },
-        { key: 'trust', label: 'Trust', onLabel: 'Trusted', icon: 'shield-user', on: trusted, onToggle: toggleTrust,
+        { key: 'trust', label: 'Trust', onLabel: 'You trust them', icon: 'shield-user', on: trusted, onToggle: toggleTrust,
           note: 'A private vouch — never counted, seen only through your own web.' },
-        { key: 'rec', label: 'Recommend', onLabel: 'Recommended', icon: 'thumbs-up', on: recommended, onToggle: toggleRecommend,
+        { key: 'rec', label: 'Recommend', onLabel: 'You recommend them', icon: 'thumbs-up', on: recommended, onToggle: toggleRecommend,
           note: 'People who trust you will see it.' },
       ]} />
     </div>
@@ -1473,8 +1473,12 @@ export default function SpaceProfile({ spaceId, forcePublic }: { spaceId?: strin
                     cover and above the presence line — riding the end of the
                     icon row they scrolled off the right edge (founder
                     2026-11-16). Desktop keeps them in the row. */}
-                {actionRow && <div className="sprof__signals-top">{actionRow}</div>}
-                {presenceLine}
+                {actionRow ? (
+                  <div className="sprof__connectline">
+                    {presenceLine ?? <span />}
+                    <div className="sprof__signals-top">{actionRow}</div>
+                  </div>
+                ) : presenceLine}
                 {/* A PERSONAL question — your own email/phone — so it never
                     asks while you wear a space's hat (founder 2026-11-08,
                     acting as Countryman: "in lichen view it has an admin
