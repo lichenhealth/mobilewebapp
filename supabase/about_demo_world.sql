@@ -220,7 +220,30 @@ begin
   on conflict do nothing;
 end $seed$;
 
+
+-- ── LATER ADDITIONS (applied live 2026-12-01, recorded here) ───────────────
+-- The table's journey (founder 2026-12-01): Marco's table is beetle-kill pine,
+-- offered for local organic food; Hank Doyle is the weekend trucker.
+update public.posts set title = 'Beetle-kill pine dining table',
+  body = 'Seats six. Built from beetle-kill pine that came out of the Station 12 fire-mitigation cut — the blue streaks are the beetles'' signature. Looking to trade for local organic food.',
+  details = details - 'giftTo' || '{"mode":"trade","modes":["trade"],"tradeTags":["local organic food"],"fulfillment":"delivery","condition":"New"}'::jsonb
+  where id = 'de400005-0000-4000-a000-000000000001';
+update public.profiles set headline = 'Trucker · weekend deliveries' where id = 'de400001-0000-4000-a000-000000000013';
+-- Marco's Marketplace brain conversation (the /about table phone) lives in
+-- assistant_feed_posts, convo de400006-0000-4000-a000-000000000005, thread 'market'.
+-- The Grange potluck is a real event (the "Community" project-page screen):
+insert into public.events (id, creator_id, owner_space_id, title, description, location, start_date, end_date, all_day, start_min, end_min, timezone)
+values ('de400007-0000-4000-a000-000000000001', 'de400001-0000-4000-a000-000000000005', 'de400002-0000-4000-a000-000000000001',
+  'Potluck & seed swap', 'Bring a dish and any seeds you saved this fall. The kids'' table is back by popular demand.',
+  'Pine Valley Grange hall, Pine, Colorado', '2026-12-03', '2026-12-03', false, 1020, 1170, 'America/Denver')
+on conflict (id) do nothing;
+update public.posts set linked_event_id = 'de400007-0000-4000-a000-000000000001', service_areas = '{events}', content_type = 'actionable'
+  where id = 'de400005-0000-4000-a000-000000000003';
+-- Screens are retaken from all of this with scripts/screens/recapture.cjs.
+
 -- ── WIPE (run to remove the whole demo world) ──────────────────────────────
+-- delete from public.assistant_feed_posts where convo_id::text like 'de400006%';
+-- delete from public.events where id::text like 'de400007%';
 -- delete from public.posts where id::text like 'de400005%';
 -- delete from public.spaces where id::text like 'de400002%';
 -- delete from auth.users where id::text like 'de400001%';
