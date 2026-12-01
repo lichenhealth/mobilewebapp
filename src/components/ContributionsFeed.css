@@ -12,7 +12,7 @@
 .cfeed__areas::-webkit-scrollbar { display: none; }
 .cfeed__area {
   display: flex; flex-direction: column; align-items: center; gap: 4px;
-  background: none; border: 0; cursor: pointer; flex-shrink: 0; min-width: 48px;
+  background: none; border: 0; cursor: pointer; flex-shrink: 0; min-width: 46px;
 }
 .cfeed__area-circle {
   width: 34px; height: 34px; border-radius: var(--r-full);
