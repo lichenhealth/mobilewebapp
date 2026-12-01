@@ -254,7 +254,7 @@ export default function EventPage(props: { postId?: string } = {}) {
   if (!post) return <div className="evp"><p className="evp__muted">This event isn't available.</p></div>;
 
   const hostName = post.author_space?.name || post.author?.full_name || 'A member';
-  const linkTier: 'anyone' | 'invited' | 'members' | 'circles' = calEvent?.link_access
+  const linkTier: 'anyone' | 'invited' | 'invited_only' | 'members' | 'circles' = calEvent?.link_access
     ?? (post.visibility === 'public' ? 'anyone' : post.visibility === 'lichen' ? 'members' : 'invited');
   const friendlyPath = post.slug ? postOpenPath(post) : '';
   const friendlyUrl = friendlyPath && !friendlyPath.startsWith('/events/' + post.id) ? `https://lichen.health${friendlyPath}` : '';

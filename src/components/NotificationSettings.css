@@ -1,0 +1,36 @@
+/* Per-kind notification switches (Profile → Notifications, 2026-12-01).
+   One row per kind: the words take the width, three 34px switches hug the
+   right. Selected = light peach, the platform rule. */
+.nset { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--bone-edge); }
+.nset__head { margin-bottom: var(--s-3); }
+.nset__cols,
+.nset__row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 44px); align-items: center; column-gap: 2px; }
+.nset__cols { padding: var(--s-1) 0; }
+.nset__colname { font-size: var(--t-2xs); font-weight: 600; color: var(--ink-muted); text-align: center; letter-spacing: 0.02em; }
+.nset__grp { margin-top: var(--s-3); }
+.nset__grpname { font-size: var(--t-2xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); margin: 0 0 var(--s-1); }
+.nset__row { padding: var(--s-2) 0; border-bottom: 1px solid var(--bone-edge-soft); }
+.nset__what { display: flex; flex-direction: column; min-width: 0; padding-right: var(--s-2); }
+.nset__label { font-size: var(--t-sm); color: var(--ink); line-height: var(--lh-snug); text-wrap: pretty; }
+.nset__hint { font-size: var(--t-2xs); color: var(--ink-faint); line-height: var(--lh-snug); text-wrap: pretty; }
+.nset__sw {
+  justify-self: center;
+  width: 34px; height: 34px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--bone-edge);
+  background: var(--bone-warm);
+  color: var(--peach-deep);
+  font-size: var(--t-sm); font-weight: 700; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
+}
+.nset__sw.is-on { background: var(--peach-tint); border-color: var(--peach); }
+.nset__sw:disabled { opacity: 0.6; }
+.nset__sw:focus-visible { outline: 2px solid var(--peach); outline-offset: 2px; }
+.nset__msg { font-size: var(--t-xs); color: var(--ink-soft); margin-top: var(--s-3); }
+.nset__reset {
+  margin-top: var(--s-4);
+  background: none; border: none; padding: 0;
+  font-size: var(--t-xs); color: var(--peach-deep);
+  text-decoration: underline; text-decoration-color: var(--peach); text-underline-offset: 3px;
+}

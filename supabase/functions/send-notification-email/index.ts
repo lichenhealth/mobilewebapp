@@ -1,8 +1,9 @@
 // Supabase Edge Function: send-notification-email
 //
 // Invoked by a Database Webhook on INSERT into public.notifications. For each new
-// notification, if the recipient opted into email (profiles.notification_pref = 'both'),
-// it sends a copy via Resend. In-app notifications are unaffected — this is only
+// notification, if the recipient's Email switch is on for that KIND of
+// notification (per-kind settings, 2026-12-01 — notification_prefs, defaulting to
+// profiles.notification_pref = 'both'), it sends a copy via Resend. In-app notifications are unaffected — this is only
 // the optional email channel.
 //
 // verify_jwt is OFF (config.toml) so the webhook can reach it; instead it checks a
@@ -37,6 +38,8 @@ interface NotificationRecord {
   title: string;
   body: string | null;
   link: string | null;
+  /** Stamped by notifications_apply_prefs (per-kind settings, 2026-12-01). */
+  deliver_email?: boolean | null;
 }
 
 Deno.serve(async (req) => {
@@ -57,15 +60,30 @@ Deno.serve(async (req) => {
 
   const n = payload.record;
 
-  // Look up the recipient's email + preference with the service role (bypasses the
-  // email column lock). Skip silently if they haven't opted in.
+  // PER-KIND SETTINGS (founder 2026-12-01): the Email switch for this kind of
+  // notification. The row carries its stamped answer (notifications_apply_prefs);
+  // without it, ask the same resolver the database uses.
+  let wantsEmail = n.deliver_email;
+  if (typeof wantsEmail !== 'boolean') {
+    const cr = await fetch(`${SUPABASE_URL}/rest/v1/rpc/notification_channels`, {
+      method: 'POST',
+      headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_recipient: n.recipient_id, p_type: n.type }),
+    }).catch(() => null);
+    const rows = cr ? await cr.json().catch(() => []) : [];
+    wantsEmail = Array.isArray(rows) && rows[0] ? rows[0].email === true : false;
+  }
+  if (!wantsEmail) return json({ ok: true, skipped: 'email-off-for-this-kind' });
+
+  // Look up the recipient's email with the service role (bypasses the email
+  // column lock).
   const profRes = await fetch(
-    `${SUPABASE_URL}/rest/v1/profiles?id=eq.${n.recipient_id}&select=email,notification_pref`,
+    `${SUPABASE_URL}/rest/v1/profiles?id=eq.${n.recipient_id}&select=email`,
     { headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` } },
   );
   const profs = await profRes.json().catch(() => []);
   const prof = Array.isArray(profs) ? profs[0] : null;
-  if (!prof?.email || prof.notification_pref !== 'both') return json({ ok: true, skipped: 'opted-out' });
+  if (!prof?.email) return json({ ok: true, skipped: 'no-email' });
 
   // The link names WHO it was for (founder 2026-11-15: a booking email opened in a
   // browser signed into an old test account landed on that account's onboarding).
@@ -76,7 +94,7 @@ Deno.serve(async (req) => {
   const line = `${n.title}${n.body ? ` ${n.body}` : ''}`;
   const subject = `Lichen · ${n.title}`;
   const text = `${line}\n\nOpen Lichen:\n${url}\n\n— Lichen\n\n` +
-    `You're getting this because email notifications are on. Turn them off in your Lichen profile.`;
+    `You're getting this because email is on for this kind of notification. Change it in Profile → Notifications: ${APP_URL}/profile#notifications`;
   const html = `<!doctype html><html><body style="margin:0;background:#f3efe9;font-family:Archivo,Helvetica,Arial,sans-serif;color:#2b2b28">
   <div style="max-width:520px;margin:0 auto;padding:32px 24px">
     <p style="font-size:22px;font-weight:600;margin:0 0 16px">Lichen</p>
@@ -84,7 +102,7 @@ Deno.serve(async (req) => {
     <p style="margin:0 0 28px">
       <a href="${url}" style="display:inline-block;background:#e8956b;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:600">Open Lichen</a>
     </p>
-    <p style="font-size:13px;color:#8a857c;line-height:1.5;margin:0">You're getting this because email notifications are on. You can turn them off in your Lichen profile.</p>
+    <p style="font-size:13px;color:#8a857c;line-height:1.5;margin:0">You're getting this because email is on for this kind of notification. <a href="${APP_URL}/profile#notifications" style="color:#8a857c">Change it in Profile → Notifications</a>.</p>
   </div></body></html>`;
 
   const res = await fetch('https://api.resend.com/emails', {

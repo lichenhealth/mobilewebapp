@@ -5,7 +5,7 @@ import { useActing } from '../acting/ActingProvider';
 import type { Scope } from '../lib/sections';
 import {
   NotificationRow, loadNotifications, markNotificationRead, markScopeReadRemote, rowsForScope,
-  isDeskRow,
+  isDeskRow, showsInBell,
 } from '../lib/notificationsApi';
 import { syncAppBadge } from '../lib/appBadge';
 
@@ -57,6 +57,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         (payload) => {
           if (payload.eventType === 'INSERT') {
             const row = payload.new as NotificationRow;
+            if (!showsInBell(row)) return;   // "In app" is off for this kind
             setRows((cur) => (cur.some((r) => r.id === row.id) ? cur : [row, ...cur]));
           } else if (payload.eventType === 'UPDATE') {
             const row = payload.new as NotificationRow;

@@ -13,7 +13,14 @@ export interface NotificationRow {
   actor_id: string | null;
   read_at: string | null;
   created_at: string;
+  /** False when the member turned "In app" off for this kind (per-kind
+   *  settings, 2026-12-01): the row exists so email/phone can ride its insert,
+   *  but it never shows in the bell. Absent on rows from before the column. */
+  in_app?: boolean;
 }
+
+/** Does this row belong in the bell? (In-app switch for its kind.) */
+export const showsInBell = (r: Pick<NotificationRow, 'in_app'>) => r.in_app !== false;
 
 /** Space-stewarding chatter (someone knocking, sharing, proposing). These stay
  *  OUT of the main bell — they live on the space's Manage page instead
@@ -27,15 +34,18 @@ export const isDeskRow = (r: NotificationRow) => ADMIN_DESK_TYPES.has(r.type);
 export const NOTIFICATION_COLS =
   'id, recipient_id, section, space_id, type, title, body, link, actor_id, read_at, created_at';
 
-/** Recent notifications for a member (read + unread; the panel styles unread). */
+/** Recent notifications for a member (read + unread; the panel styles unread).
+ *  Rows whose kind has "In app" off are dropped here — selected with `*` and
+ *  filtered client-side so the bell keeps working on either side of the
+ *  migration that added `in_app`. */
 export async function loadNotifications(me: string): Promise<NotificationRow[]> {
   const { data } = await supabase
     .from('notifications')
-    .select(NOTIFICATION_COLS)
+    .select('*')
     .eq('recipient_id', me)
     .order('created_at', { ascending: false })
     .limit(200);
-  return (data as NotificationRow[] | null) ?? [];
+  return ((data as NotificationRow[] | null) ?? []).filter(showsInBell);
 }
 
 export async function markNotificationRead(id: string): Promise<void> {

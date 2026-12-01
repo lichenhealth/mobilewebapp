@@ -15,12 +15,13 @@ import {
  *  link_access + /e/<link> — so the rules are one set: request_event_spot /
  *  join_event_by_link / _event_link_tier decide who gets in. Host-only. */
 
-export type LinkTier = 'anyone' | 'invited' | 'members' | 'circles';
+export type LinkTier = 'anyone' | 'invited' | 'invited_only' | 'members' | 'circles';
 export const LINK_TIERS: [LinkTier, string, string][] = [
   ['anyone', 'Anyone with the link can join', 'whoever opens it is in — on Lichen or off'],
   ['members', 'Anyone on Lichen with the link can join', 'members come straight in; people off Lichen are asked to sign in'],
   ['circles', 'Anyone with the link who’s in a circle you pick can join', 'only members of the communities or groups you tick below'],
   ['invited', 'Anyone with the link can ask to join', 'people you invited land on their own invitation; everyone else asks and you approve'],
+  ['invited_only', 'Only people I invited', 'your invitees are recognized; everyone else is told it isn’t for them — no asking to join'],
 ];
 
 /** ONE panel for every event's link (founder 2026-11-13: "merge the two for

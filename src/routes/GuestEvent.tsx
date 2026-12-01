@@ -94,7 +94,8 @@ export default function GuestEvent() {
   }, [token]);
 
   async function askToCome() {
-    if (busy || !oName.trim() || !oContact.trim()) return;
+    const strict = open?.link_tier === 'invited_only';
+    if (busy || (!strict && !oName.trim()) || !oContact.trim()) return;
     const c = classifyCareContact(oContact);
     if (c.kind !== 'email' && c.kind !== 'phone') {
       setOMsg('That doesn’t read as an email or a phone number.'); return;
@@ -103,6 +104,12 @@ export default function GuestEvent() {
     try {
       const res = await requestEventSpot(token, oName.trim(),
         c.kind === 'email' ? { email: c.email } : { phone: c.sms });
+      // "Only people I invited": no invitation under that contact → the
+      // plain answer, nothing sent to the host.
+      if (res.not_invited || !res.token) {
+        setOMsg(`We couldn’t find an invitation for that ${c.kind === 'email' ? 'email' : 'number'} — this event is only for the people ${open?.host_name ?? 'the host'} invited.`);
+        return;
+      }
       // Their own token answers from here — recognized invitees land on
       // their standing invitation, new asks on the waiting state.
       navigate(`/e/${res.token}`, { replace: false });
@@ -298,10 +305,38 @@ export default function GuestEvent() {
           straight to their own invitation. */}
       {!info && open && (
         <div className="gev__section" id="gev-act">
-          <p className="gev__label">Want to come?</p>
+          <p className="gev__label">{open.link_tier === 'invited_only' ? 'Invitation only' : 'Want to come?'}</p>
           {/* WHO THE LINK LETS IN (2026-11-09): a members/circles link asks you to
               sign in and come as yourself; anyone/invited links keep the ask. */}
-          {(open.link_tier === 'members' || open.link_tier === 'circles') ? (
+          {open.link_tier === 'invited_only' ? (
+            /* "ONLY PEOPLE I INVITED" (founder 2026-12-01): invitees are
+               recognized; everyone else is told plainly it isn't for them —
+               no ask, no request, nothing reaches the host. */
+            user && open.viewer_invited ? (<>
+              <p className="gev__muted">You’re on <span className="nobr">{open.host_name}</span>’s guest list.</p>
+              <button className="btn btn-primary gev__btn" disabled={busy} onClick={async () => {
+                setBusy(true); setOMsg('');
+                try { const pid = await joinEventByLink(token); navigate(pid ? `/events/${pid}` : `/calendar?d=${ev.start_date}`); }
+                catch (e) { setOMsg((e as Error).message || 'That didn’t work.'); setBusy(false); }
+              }}>{busy ? 'One moment…' : 'Open my invitation'}</button>
+            </>) : (<>
+              <p className="gev__muted">
+                This event is just for the people <span className="nobr">{open.host_name}</span> invited.{' '}
+                {user
+                  ? 'You’re not on the guest list for this one. Invited under a different email or phone? Enter it below.'
+                  : 'If you were invited, enter the email or phone number your invitation went to.'}
+              </p>
+              <div className="gev__ask">
+                <input className="gev__ask-input" placeholder="Your email or phone"
+                  autoCapitalize="none" autoCorrect="off" spellCheck={false}
+                  value={oContact} onChange={(e) => setOContact(e.target.value)} />
+                <button className="btn gev__btn gev__ask-send" onClick={() => void askToCome()}
+                  disabled={busy || !oContact.trim()}>
+                  {busy ? 'Looking…' : 'Find my invitation'}
+                </button>
+              </div>
+            </>)
+          ) : (open.link_tier === 'members' || open.link_tier === 'circles') ? (
             user ? (<>
               <p className="gev__muted">{open.link_tier === 'circles'
                 ? `This link is for members of ${open.host_name}’s chosen circles.`
@@ -332,8 +367,8 @@ export default function GuestEvent() {
               {busy ? 'Sending…' : 'Ask to come'}
             </button>
           </div>
-          {oMsg && <p className="gev__muted">{oMsg}</p>}
           </>)}
+          {oMsg && <p className="gev__muted">{oMsg}</p>}
         </div>
       )}
 

@@ -39,7 +39,7 @@ export interface EventRow {
   /** The event's own cap over calendar sharing: null = follow it. */
   share_level?: 'busy' | 'hidden' | null;
   /** The shareable link's own permission (null = follow the event's visibility). */
-  link_access?: 'anyone' | 'invited' | 'members' | 'circles' | null;
+  link_access?: 'anyone' | 'invited' | 'invited_only' | 'members' | 'circles' | null;
   link_space_ids?: string[] | null;
   /** TIME POLL (2026-11-09): 'open' while guests vote; the row holds the
    *  provisional (first) option until it's decided. */
@@ -691,7 +691,7 @@ export async function carryDraftZoom(draftId: string, eventId: string): Promise<
 }
 
 /** Who the event's shareable link lets in (host/co-host only). */
-export async function setEventLinkAccess(eventId: string, access: 'anyone' | 'invited' | 'members' | 'circles', spaces?: string[]): Promise<void> {
+export async function setEventLinkAccess(eventId: string, access: 'anyone' | 'invited' | 'invited_only' | 'members' | 'circles', spaces?: string[]): Promise<void> {
   const { error } = await supabase.rpc('set_event_link_access', { p_event: eventId, p_access: access, p_spaces: access === 'circles' ? spaces ?? [] : null });
   if (error) throw error;
 }

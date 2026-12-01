@@ -28,6 +28,7 @@ import MoneyInDoors from '../components/MoneyInDoors';
 import { uploadAvatar } from '../lib/avatarApi';
 import CategoryPicker, { type Category } from '../components/CategoryPicker';
 import { currentPushState, enablePush, disablePush, type PushState } from '../lib/webPush';
+import NotificationSettings from '../components/NotificationSettings';
 import './Profile.css';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { type ContactInfo, type ContactSuggestion } from '../components/ContactFields';
@@ -1395,7 +1396,7 @@ export default function Profile() {
       </CollapsibleSection>
 
       <CollapsibleSection id="notifications" title="Notifications" open={openSections.has('notifications')} onToggle={() => toggleSection('notifications')}>
-        <p className="prof__care-lead">How would you like to get notified?</p>
+        <p className="prof__care-lead">Overall, how would you like to get notified?</p>
         <div className="prof__notif-opts">
           {([
             ['off', "Don't Notify Me"],
@@ -1437,6 +1438,8 @@ export default function Profile() {
           </div>
           {pushMsg && <p className="prof__push-msg">{pushMsg}</p>}
         </div>
+
+        {user && <NotificationSettings me={user.id} refreshKey={notifPref} phoneOn={pushState === 'on'} />}
       </CollapsibleSection>
 
       <CollapsibleSection id="offer" title="Goods &amp; services you offer" open={openSections.has('offer')} onToggle={() => toggleSection('offer')}>
