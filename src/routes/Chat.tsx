@@ -15,7 +15,7 @@ import './Chat.css';
 import { searchMessages, type MessageHit } from '../lib/chatApi';
 import AssistantDoor from '../components/AssistantDoor';
 import ChatConversation from '../components/ChatConversation';
-import { mailEnabled, listMailAccounts, loadInbox, senderName as mailSender, rowSender, type ThreadSummary } from '../lib/mailApi';
+import { mailEnabled, listMailAccounts, loadInbox, senderName as mailSender, rowSender, type ThreadSummary, type MailAccount } from '../lib/mailApi';
 import '../components/IconRow.css';
 
 export default function Chat() {
@@ -163,6 +163,11 @@ export default function Chat() {
   // Mail rides along for members who've connected inboxes (Lichen Mail — a
   // personal test today). Read live from Google; Lichen stores no content.
   const [mailRows, setMailRows] = useState<ThreadSummary[]>([]);
+  // WHICH INBOXES (founder 2026-12-01: "we have lost the filter showing all of
+  // the different inboxes that are coming into this inbox… We need those").
+  // Mail's own All-inboxes + per-address row, here too; empty = all.
+  const [mailAccts, setMailAccts] = useState<MailAccount[]>([]);
+  const [acctSel, setAcctSel] = useState<string[]>([]);
   const [mailState, setMailState] = useState<'off' | 'none' | 'ok' | 'err' | 'loading'>('loading');
   useEffect(() => {
     if (!me || !actingReady || asSpace) { setMailState('off'); return; }
@@ -170,6 +175,7 @@ export default function Chat() {
     void (async () => {
       if (!(await mailEnabled(me))) { if (live) setMailState('off'); return; }
       const accts = await listMailAccounts();
+      if (live) setMailAccts(accts);
       if (!accts.length) { if (live) setMailState('none'); return; }
       try {
         const r = await loadInbox([], '');
@@ -221,13 +227,14 @@ export default function Chat() {
     if (shows('mail') && tabOk) {
       const q = query.trim().toLowerCase();
       for (const m of mailRows) {
+        if (acctSel.length && !acctSel.includes(m.account_id)) continue;
         if (q && !(`${m.from} ${m.subject} ${m.snippet}`.toLowerCase().includes(q))) continue;
         out.push({ key: 'm:' + m.account_id + ':' + m.thread_id, t: m.date ? new Date(m.date).toISOString() : '', mail: m });
       }
     }
     return out.sort((a, b) => (b.t > a.t ? 1 : b.t < a.t ? -1 : 0));
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hits, mailRows, chan, tab, scopedTabs, query, me]);
+  }, [hits, mailRows, chan, tab, scopedTabs, query, me, acctSel]);
 
   // THE PANE IS NEVER EMPTY ON DESKTOP (founder 2026-11-14: "auto select the
   // top convo and show it on the right, so there's always content in the
@@ -316,6 +323,24 @@ export default function Chat() {
       </div>
       {scopedTabs.length > 0 && (
         <div className="chat__tabs"><FilterRow options={scopedTabs} value={scopedTabs.includes(tab) ? tab : 'All'} onChange={setTab} /></div>
+      )}
+      {shows('mail') && mailAccts.length > 1 && (
+        <div className="chat__accts" role="group" aria-label="Which inboxes">
+          <button type="button" className={'chat__acct' + (acctSel.length === 0 ? ' is-on' : '')} aria-pressed={acctSel.length === 0}
+            onClick={() => setAcctSel([])}>All inboxes</button>
+          {mailAccts.map((a) => {
+            const on = acctSel.includes(a.id);
+            return (
+              <button type="button" key={a.id} className={'chat__acct' + (on ? ' is-on' : '')} aria-pressed={on} title={a.email}
+                onClick={() => setAcctSel((cur) => {
+                  const next = on ? cur.filter((x) => x !== a.id) : [...cur, a.id];
+                  return next.length === mailAccts.length ? [] : next;
+                })}>
+                {a.email.length > 26 ? a.email.split('@')[0] + '@…' : a.email}
+              </button>
+            );
+          })}
+        </div>
       )}
 
       {searchOpen && (
