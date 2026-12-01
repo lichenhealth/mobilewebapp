@@ -1,3 +1,4 @@
+import { domainsForHandle } from '../lib/customDomain';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
@@ -329,44 +330,17 @@ export default function MemberProfile({ memberId, forcePublic }: { memberId?: st
           <Icon name="location" size={13} /> Tended within {member.jurisdiction}
         </p>
       )}
-      {bookables.length > 0 && (
-        <div className="mprof__book">
-          {/* One row per session NAME (founder 2026-11-01, Calendly's shape):
-              several lengths of the same session read as one door — the slot
-              picker's length switcher offers the rest. */}
-          {groupTypesByTitle(bookables).map((g) => {
-            const bt = g.variants[0];
-            const samePrice = g.variants.every((v) => (v.price ?? '') === (bt.price ?? ''));
-            return (
-              <button className="mprof__book-row" key={g.key} onClick={() => navigate(`/book/${bt.id}`)}>
-                <span className="mprof__book-body">
-                  <span className="mprof__book-title">{g.title}</span>
-                  <span className="mprof__book-sub">
-                    {g.variants.length === 1
-                      ? `${bt.duration_min} min${bt.price ? ` · ${bt.price}` : ''}`
-                      : `${g.variants.map((v) => v.duration_min).join(' or ')} min — your choice${samePrice && bt.price ? ` · ${bt.price}` : ''}`}
-                    {bt.location ? ` · ${bt.location}` : ''}
-                  </span>
-                </span>
-                <Icon name="chevron-right" size={14} />
-              </button>
-            );
-          })}
-        </div>
-      )}
-      {me && !isSelf && (
-        <div className="mprof__actions">
-          {isBeing ? (
-            steward && (
-              <button className="btn btn-primary mprof__btn" onClick={() => navigate(steward.to)}>
-                <Icon name="message" size={14} /> Reach {steward.name.split(' ')[0]}
-              </button>
-            )
-          ) : (
-            <button className="btn btn-primary mprof__btn" onClick={message} disabled={busy}>
-              <Icon name="message" size={14} /> {busy ? 'Opening…' : 'Message'}
-            </button>
-          )}
+    </>
+  );
+
+  /* A member page wears the space page's shape (founder 2026-12-01, Rick's
+     demo page: "his Lichen profile needs to look like Lichen profiles… the
+     trust, etc. stuff is still wrong"): the relationship circles sit centred
+     under the name, and Message + Book ride the icon row as doors — the
+     session card wedged between cover and tools is retired. */
+  const signalsBar = me && !isSelf && !previewing && !embedded ? (
+    <div className="mprof__signals-hero">
+      <div className="mprof__actions mprof__actions--signals">
           {/* HOW YOU'RE CONNECTED — one pill + a checklist (founder 2026-12-01:
               the separate signal buttons wrapped and read as mess). Trust is
               person-to-person: a being carries the public recommend only. */}
@@ -394,10 +368,13 @@ export default function MemberProfile({ memberId, forcePublic }: { memberId?: st
               person-to-person.
             </p>
           )}
-        </div>
-      )}
-    </>
-  );
+      </div>
+    </div>
+  ) : null;
+  // The Book door: one session opens its slots, several open the menu.
+  const bookGroups = groupTypesByTitle(bookables);
+  const bookDoor = bookGroups.length === 0 ? null
+    : bookGroups.length === 1 || !pub?.handle ? `/book/${bookGroups[0].variants[0].id}` : `/book/${pub.handle}`;
 
   // Render-function form (founder 2026-08-11): the Feed door rides the icon
   // row itself — lit when the feed is the active tab — and the row stays up
@@ -415,6 +392,15 @@ export default function MemberProfile({ memberId, forcePublic }: { memberId?: st
         { icon: 'search' as const, label: 'Search', onClick: () => navigate(`/search?member=${member.id}`) },
         ...(isSelf
           ? [{ icon: 'plus' as const, label: 'Add', onClick: () => navigate('/compose') }]
+          : []),
+        ...(!isSelf && me && !isBeing
+          ? [{ icon: 'message' as const, label: busy ? 'Opening…' : 'Message', onClick: () => { if (!busy) void message(); } }]
+          : []),
+        ...(!isSelf && isBeing && steward
+          ? [{ icon: 'message' as const, label: `Reach ${steward.name.split(' ')[0]}`, onClick: () => navigate(steward.to) }]
+          : []),
+        ...(!isSelf && bookDoor
+          ? [{ icon: 'calendar' as const, label: 'Book', onClick: () => navigate(bookDoor) }]
           : []),
       ]}
       // Your own page keeps the profile thread; someone ELSE's page briefs
@@ -476,7 +462,7 @@ export default function MemberProfile({ memberId, forcePublic }: { memberId?: st
       <PublicPage
         id={id}
         name={name}
-        siteAddress={pub?.on && pub.handle ? `lichen.health/${pub.handle}` : null}
+        siteAddress={pub?.on && pub.handle ? (domainsForHandle(pub.handle)[0] ?? `lichen.health/${pub.handle}`) : null}
         kindLabel={member.headline ?? undefined}
         pronouns={member.pronouns}
         avatarUrl={member.avatar_url}
@@ -534,7 +520,7 @@ export default function MemberProfile({ memberId, forcePublic }: { memberId?: st
            src/lib/siteView.ts). */
         signedIn={!!me && !previewing && !embedded}
         feed={memberFeed}
-        belowIdentity={viewToggleBar ?? undefined}
+        belowIdentity={viewToggleBar ?? signalsBar ?? undefined}
         siteMasthead
         beforeContent={me ? <>{!isSelf && <ClinicalHomeLine profileId={member.id} name={name} />}{identityExtras}</> : undefined}
       />
@@ -581,14 +567,15 @@ export default function MemberProfile({ memberId, forcePublic }: { memberId?: st
             Lichen-consistent. */}
         {me && pub?.on && pub.handle && (
           <p className="mprof__site">
-            <a className="mprof__site-link" href={`https://lichen.health/${pub.handle}`}
+            <a className="mprof__site-link" href={domainsForHandle(pub.handle)[0] ? `https://${domainsForHandle(pub.handle)[0]}` : `https://lichen.health/${pub.handle}?preview=1`}
               target="_blank" rel="noopener">
-              lichen.health/{pub.handle} ↗
+              {domainsForHandle(pub.handle)[0] ?? `lichen.health/${pub.handle}`} ↗
             </a>
           </p>
         )}
       </div>
       {me && !isSelf && <ClinicalHomeLine profileId={member.id} name={name} />}
+      {signalsBar}
       {identityExtras}
       {memberFeed({ showing: true, open: () => {}, guest: !me })}
     </div>

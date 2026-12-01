@@ -1257,7 +1257,11 @@ export default function PublicPage(props: PublicPageProps) {
               Guests are already ON the site; the builder edits it. */}
           {props.signedIn && !ed && props.siteAddress && (
             <p className="ppage__site">
-              <a className="ppage__site-link" href={`https://${props.siteAddress}`}
+              {/* A lichen.health address opened by a signed-in member renders
+                  THIS in-app view — a loop (founder 2026-12-01: "the link here
+                  would run to my public website"). Force the website rendering;
+                  a custom domain is already the website. */}
+              <a className="ppage__site-link" href={`https://${props.siteAddress}${props.siteAddress.startsWith('lichen.health/') ? '?preview=1' : ''}`}
                 target="_blank" rel="noopener">
                 {props.siteAddress} ↗
               </a>

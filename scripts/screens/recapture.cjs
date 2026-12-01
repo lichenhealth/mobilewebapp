@@ -44,7 +44,8 @@ const JOBS = [
   { name: 'about-brain-care', as: T, path: '/assistant/feed?thread=concierge&convo=de400006-0000-4000-a000-000000000002' },
   { name: 'about-station12', as: T, path: '/assistant/feed?thread=calendar&convo=de400006-0000-4000-a000-000000000003' },
   { name: 'about-ruby', as: 'ruby.about@demo.lichen.health', path: '/assistant/feed?thread=general&convo=de400006-0000-4000-a000-000000000004', firstEntry: 150 },
-  { name: 'about-oak-table', as: 'marco.about@demo.lichen.health', path: '/assistant/feed?thread=market&convo=de400006-0000-4000-a000-000000000005', firstEntry: 172 },
+  // The artisan's OWN assistant (founder 2026-12-01): open with the conversation's title row under the top bar.
+  { name: 'about-table-brain', as: 'marco.about@demo.lichen.health', path: '/assistant/feed?thread=market&convo=de400006-0000-4000-a000-000000000005', firstEntry: 172, anchor: '.afeed__convohead' },
   { name: 'community-grange', kind: 'site', as: T, path: '/spaces/' + S(1) },
   { name: 'platform-home', kind: 'site', as: T, path: '/home' },
   { name: 'community-event', kind: 'site', as: T, path: '/events/de400005-0000-4000-a000-000000000003' },
@@ -104,7 +105,7 @@ async function shoot(browser, job) {
     await page.waitForTimeout(2500);
   }
   if (job.dropRows) await page.evaluate(({ sel, text }) => { document.querySelectorAll(sel).forEach((e) => { if (e.textContent.includes(text)) e.remove(); }); }, job.dropRows);
-  if (job.firstEntry) await page.evaluate((off) => { const el = document.querySelector('.afeed__entry'); const r = document.getElementById('root'); if (el && r) r.scrollTop += el.getBoundingClientRect().top - off; }, job.firstEntry);
+  if (job.firstEntry) await page.evaluate(([off, sel]) => { const el = document.querySelector(sel); const r = document.getElementById('root'); if (el && r) r.scrollTop += el.getBoundingClientRect().top - off; }, [job.firstEntry, job.anchor || '.afeed__entry']);
   if (job.scrollTo) await page.evaluate(({ sel, src, offset }) => { const re = new RegExp(src, 'i'); const h = [...document.querySelectorAll(sel)].find((e) => re.test(e.textContent)); const r = document.getElementById('root'); if (h && r) r.scrollTo(0, h.getBoundingClientRect().top + r.scrollTop - offset); }, { sel: job.scrollTo.sel, src: job.scrollTo.text.source, offset: job.scrollTo.offset });
   await page.waitForTimeout(900);
   const raw = path.join(TMP, job.name + '.png');
