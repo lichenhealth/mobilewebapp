@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { Icon } from './Icon';
 import { supabase } from '../lib/supabase';
 import { resolveIdentityScope } from '../lib/identityScope';
@@ -22,7 +22,6 @@ export default function ScopeBack({ sectionLabel }: {
   sectionLabel?: string;
 }) {
   const [params, setParams] = useSearchParams();
-  const navigate = useNavigate();
   const spaceId = params.get('space');
   const memberId = params.get('member');
   // An IDENTITY scope (founder 2026-08-21) gets TWO chips: back to the
@@ -47,36 +46,29 @@ export default function ScopeBack({ sectionLabel }: {
     return () => { live = false; };
   }, [spaceId, memberId, identityId]);
 
-  if (!spaceId && !memberId && !identityId) return null;
-  if (identityId) {
-    return (
-      <span className="scope-back-row">
-        <button className="scope-back" onClick={() => navigate(`/identities/${identityId}`)}>
-          <Icon name="arrow-left" size={13} />
-          Back to {name ?? 'the identity'}
-        </button>
-        <button
-          className="scope-back scope-back--clear"
-          title={`Stop filtering by ${name ?? 'this identity'}`}
-          onClick={() => {
-            const next = new URLSearchParams(params);
-            next.delete('identity');
-            setParams(next, { replace: true });
-          }}
-        >
-          <Icon name="close" size={11} />
-          Clear filter — all {sectionLabel ?? 'of this section'}
-        </button>
-      </span>
-    );
-  }
+  // ONE BACK, THE TOPBAR'S (founder 2026-12-01, circling a scoped
+  // Marketplace wearing "← Back to Pine Valley Grange" AND "← Pine Valley
+  // Grange" under the TopBar's own ←: "the back arrow is going to take you
+  // back to where you just came from. So we don't need any of those
+  // bubbles"). Entity scopes draw nothing now — the TopBar's history-back
+  // returns you to the page you came from. An identity scope keeps ONLY its
+  // clear-filter chip: that is a different act (stay here, drop the filter),
+  // not a way back.
+  if (!identityId) return null;
   return (
-    <button
-      className="scope-back"
-      onClick={() => navigate(spaceId ? `/spaces/${spaceId}` : `/members/${memberId}`)}
-    >
-      <Icon name="arrow-left" size={13} />
-      Back to {name ?? 'their page'}
-    </button>
+    <span className="scope-back-row">
+      <button
+        className="scope-back scope-back--clear"
+        title={`Stop filtering by ${name ?? 'this identity'}`}
+        onClick={() => {
+          const next = new URLSearchParams(params);
+          next.delete('identity');
+          setParams(next, { replace: true });
+        }}
+      >
+        <Icon name="close" size={11} />
+        Clear filter — all {sectionLabel ?? 'of this section'}
+      </button>
+    </span>
   );
 }

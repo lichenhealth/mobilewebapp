@@ -366,11 +366,6 @@ export default function Marketplace() {
     <div className="mkt">
       <ScopeBack sectionLabel="Marketplace" />
       <header className="mkt__head">
-        {(member || space) && (
-          <button className="cmp__back mkt__memberback" onClick={() => navigate(member ? `/members/${member}` : `/spaces/${space}`)}>
-            <Icon name="arrow-left" size={14} /> {scopeName || 'Back'}
-          </button>
-        )}
         {/* No glyph: the top bar already wears the store mark. */}
         <p className="mkt__crumb">
           <span>Marketplace</span>

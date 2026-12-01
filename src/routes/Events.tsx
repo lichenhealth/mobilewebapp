@@ -256,11 +256,6 @@ export default function Events() {
           entity, "{Name}'s Events" (or "Events for Veterans"). */}
       {scoped ? (
         <header className="mkt__head">
-          {(member || space) && (
-            <button className="cmp__back mkt__memberback" onClick={() => navigate(member ? `/members/${member}` : `/spaces/${space}`)}>
-              <Icon name="arrow-left" size={14} /> {scopeName || 'Back'}
-            </button>
-          )}
           <h1 className="mkt__title">
             {identity
               ? <><span className="display-italic">Events</span> for {scopeName || '…'}</>
