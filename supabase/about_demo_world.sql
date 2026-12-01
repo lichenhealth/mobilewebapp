@@ -282,11 +282,64 @@ insert into public.mycelium (truster_id, target_type, target_id, vouched) values
 on conflict do nothing;
 update public.mycelium set vouched=true where truster_id=(select id from auth.users where email = 'galyn+claudetest@lichen.health') and target_type='profile' and target_id='de400001-0000-4000-a000-000000000004';
 
+
+-- New faces (founder 2026-12-01): Kai Nakamura, steward of the Eagle Cohort (a
+-- curanderismo circle, an original codex-style eagle as its photo) — the jars
+-- conversation is his; Elena Garza, Tango's steward, books Rick; Ruby's photo.
+insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new)
+values ('00000000-0000-0000-0000-000000000000', 'de400001-0000-4000-a000-000000000016', 'authenticated', 'authenticated',
+  'kai.about@demo.lichen.health', '', now(), '{"provider":"email","providers":["email"]}', '{"full_name":"Kai Nakamura"}',
+  now() - interval '60 days', now(), '', '', '', '')
+on conflict (id) do nothing;
+update public.profiles set first_name='Kai', last_name='Nakamura', headline='Gardener · Bailey, Colorado', location='Bailey, Colorado',
+  avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/kai.jpg',
+  onboarded=true, findable=false, timezone='America/Denver' where id='de400001-0000-4000-a000-000000000016';
+insert into public.space_members (space_id, profile_id) values ('de400002-0000-4000-a000-000000000001','de400001-0000-4000-a000-000000000016') on conflict do nothing;
+update public.assistant_feed_posts set profile_id='de400001-0000-4000-a000-000000000016' where convo_id='de400006-0000-4000-a000-000000000001';
+update public.assistant_feed_posts set body='Two good things. **Rosa accepted your trade** — her elderberry syrup for two of your garden hours, Thursday afternoon. And a gift on the Grange''s Marketplace matches something you said you were looking for: **a dozen canning jars from Alexis Smith**. Rosa trusts her and June recommends her.
+
+She''ll be at the Grange potluck and seed swap this Thursday. Want me to ask her to bring the jars for you?' where id='d42d1c6c-6225-4463-98fb-2416b7eb85ef';
+update public.assistant_feed_posts set body='Yes, ask her to bring the jars. And see if there''s anything I can do for Alexis in exchange, based on her profile.' where id='a61b7995-0487-49be-ae9b-122c1b6a2465';
+update public.assistant_feed_posts set body='Done — **Alexis confirmed she''ll bring the jars**, and she appreciates your wish to be reciprocal. Nothing on her profile matches what you offer right now, but she''s happy the jars won''t go to waste.' where id='abdd3030-a6cf-42f5-99c2-a1d5f3b2c4e1';
+select profile_id, count(*) from public.assistant_feed_posts where convo_id='de400006-0000-4000-a000-000000000001' group by 1;
+
+insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new)
+values ('00000000-0000-0000-0000-000000000000', 'de400001-0000-4000-a000-000000000017', 'authenticated', 'authenticated',
+  'elena.about@demo.lichen.health', '', now(), '{"provider":"email","providers":["email"]}', '{"full_name":"Elena Garza"}',
+  now() - interval '60 days', now(), '', '', '', '')
+on conflict (id) do nothing;
+update public.profiles set first_name='Elena', last_name='Garza', headline='Tango''s steward · Conifer, Colorado', location='Conifer, Colorado',
+  avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/elena.jpg',
+  onboarded=true, findable=false, timezone='America/Denver' where id='de400001-0000-4000-a000-000000000017';
+insert into public.space_members (space_id, profile_id) values ('de400002-0000-4000-a000-000000000001','de400001-0000-4000-a000-000000000017') on conflict do nothing;
+insert into public.mycelium (truster_id, target_type, target_id, vouched) values ('de400001-0000-4000-a000-000000000017','profile','de400001-0000-4000-a000-000000000004', true) on conflict do nothing;
+update public.profiles set avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/ruby.jpg?v=2' where id='de400001-0000-4000-a000-000000000015';
+select id, avatar_url from public.profiles where id in ('de400001-0000-4000-a000-000000000017','de400001-0000-4000-a000-000000000015');
+
+insert into public.spaces (id, name, kind, created_by, avatar_url, findable, public_page, description)
+values ('de400002-0000-4000-a000-000000000006', 'Curanderismo Cohort 1', 'group', 'de400001-0000-4000-a000-000000000016',
+  'https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/cohort.jpg', false, false,
+  'A year of curanderismo, weekend by weekend. The teachings stay in the room.')
+on conflict (id) do nothing;
+update public.profiles set headline='Curandero · cohort leader' where id='de400001-0000-4000-a000-000000000016';
+update public.assistant_feed_posts set body='You were looking for **a dozen canning jars** for activating medicines. **Alexis Smith** — Rosa trusts her and June recommends her — will be at the natural healing conference you''re facilitating next week. Would you like me to ask her to bring the jars to the conference for you?' where id='d42d1c6c-6225-4463-98fb-2416b7eb85ef';
+update public.assistant_feed_posts set body='Yes, ask her to bring the jars. And see if there''s anything I can do for her in exchange.' where id='a61b7995-0487-49be-ae9b-122c1b6a2465';
+update public.assistant_feed_posts set body='Done — **Alexis confirmed she''ll bring the jars**. She appreciates your wish to be reciprocal, but nothing on her profile matches what you offer right now. She''s happy the jars aren''t going to waste.' where id='abdd3030-a6cf-42f5-99c2-a1d5f3b2c4e1';
+select profile_id, role from public.space_members where space_id='de400002-0000-4000-a000-000000000006';
+
+update public.spaces set avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/eagle-cohort.jpg' where id='de400002-0000-4000-a000-000000000006';
+update public.assistant_convo_names set title='Local artisanship' where convo_id='de400006-0000-4000-a000-000000000005';
+select title from public.assistant_convo_names where convo_id='de400006-0000-4000-a000-000000000005';
+
+update public.spaces set name = 'Eagle Cohort' where id = 'de400002-0000-4000-a000-000000000006';
 -- Screens are retaken from all of this with scripts/screens/recapture.cjs.
 
 -- ── WIPE (run to remove the whole demo world) ──────────────────────────────
 -- delete from public.assistant_feed_posts where convo_id::text like 'de400006%';
 -- delete from public.events where id::text like 'de400007%';
+-- (spaces de400002…006 and members de400001…016/017 are covered by the lines below)
 -- delete from public.posts where id::text like 'de400005%';
 -- delete from public.spaces where id::text like 'de400002%';
 -- delete from auth.users where id::text like 'de400001%';
