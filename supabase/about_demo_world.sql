@@ -334,6 +334,40 @@ update public.assistant_convo_names set title='Local artisanship' where convo_id
 select title from public.assistant_convo_names where convo_id='de400006-0000-4000-a000-000000000005';
 
 update public.spaces set name = 'Eagle Cohort' where id = 'de400002-0000-4000-a000-000000000006';
+-- Tango (a chestnut mare, stewarded by Elena) and Jed Fry (barn manager on her care team).
+insert into public.profiles (id, full_name, kind, aspect, onboarded, findable, steward_profile_id, headline, avatar_url, timezone)
+values ('de400001-0000-4000-a000-000000000018', 'Tango', 'animal', 'individual', true, false,
+  'de400001-0000-4000-a000-000000000017', 'Chestnut mare · Conifer, Colorado',
+  'https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/tango.jpg', 'America/Denver')
+on conflict (id) do update set avatar_url = excluded.avatar_url, headline = excluded.headline;
+insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new)
+values ('00000000-0000-0000-0000-000000000000', 'de400001-0000-4000-a000-000000000019', 'authenticated', 'authenticated',
+  'jed.about@demo.lichen.health', '', now(), '{"provider":"email","providers":["email"]}', '{"full_name":"Jed Fry"}',
+  now() - interval '60 days', now(), '', '', '', '')
+on conflict (id) do nothing;
+update public.profiles set first_name='Jed', last_name='Fry', headline='Barn manager · Conifer, Colorado', location='Conifer, Colorado',
+  avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/jed.jpg',
+  onboarded=true, findable=false, timezone='America/Denver' where id='de400001-0000-4000-a000-000000000019';
+insert into public.care_team_members (patient_id, caregiver_id, status, initiated_by) values
+ ('de400001-0000-4000-a000-000000000018','de400001-0000-4000-a000-000000000019','pending','de400001-0000-4000-a000-000000000017'),
+ ('de400001-0000-4000-a000-000000000018','de400001-0000-4000-a000-000000000017','pending','de400001-0000-4000-a000-000000000017')
+on conflict do nothing;
+update public.care_team_members set status='active' where patient_id='de400001-0000-4000-a000-000000000018';
+select json_agg(json_build_object('chat',c.id,'members',(select json_agg(profile_id) from chat_members m where m.chat_id=c.id))) from chats c where c.patient_id='de400001-0000-4000-a000-000000000018';
+
+insert into public.chat_messages (chat_id, sender_id, body, via_brain, created_at) values
+ ((select id from public.chats where patient_id='de400001-0000-4000-a000-000000000018'),'de400001-0000-4000-a000-000000000019',
+  'Tango''s been short-strided on her left hind since Saturday''s trail ride. She needs a healing session with Rick Smith: lichen.health/rick-smith', false, now() - interval '50 minutes'),
+ ((select id from public.chats where patient_id='de400001-0000-4000-a000-000000000018'),'de400001-0000-4000-a000-000000000018',
+  'Tango has 587 Current-cy, more than enough for Rick''s Equine Energy Healing session (90 Current-cy for an hour). Want me to book him for this week?', true, now() - interval '48 minutes');
+insert into public.ledger_entries (from_type, from_id, to_type, to_id, amount, context, memo)
+values (null, null, 'profile', 'de400001-0000-4000-a000-000000000018', 587, 'grant', 'Demo: gifts to Tango for the horse sessions she gives');
+select count(*) from chat_messages where chat_id=(select id from public.chats where patient_id='de400001-0000-4000-a000-000000000018');
+
+update public.assistant_feed_posts set body='Yes, ask her to bring the jars. And see if there''s anything we can do for her in exchange.' where id='a61b7995-0487-49be-ae9b-122c1b6a2465';
+select body from assistant_feed_posts where id='a61b7995-0487-49be-ae9b-122c1b6a2465';
+
 -- Screens are retaken from all of this with scripts/screens/recapture.cjs.
 
 -- ── WIPE (run to remove the whole demo world) ──────────────────────────────
@@ -342,5 +376,9 @@ update public.spaces set name = 'Eagle Cohort' where id = 'de400002-0000-4000-a0
 -- (spaces de400002…006 and members de400001…016/017 are covered by the lines below)
 -- delete from public.posts where id::text like 'de400005%';
 -- delete from public.spaces where id::text like 'de400002%';
+-- delete from public.ledger_entries where to_id='de400001-0000-4000-a000-000000000018';
+-- delete from public.chats where patient_id='de400001-0000-4000-a000-000000000018';
+-- delete from public.care_team_members where patient_id='de400001-0000-4000-a000-000000000018';
+-- delete from public.profiles where id='de400001-0000-4000-a000-000000000018';
 -- delete from auth.users where id::text like 'de400001%';
 -- (storage: avatars/seed-about/* — remove through the Storage API)

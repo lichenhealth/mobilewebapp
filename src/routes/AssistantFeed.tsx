@@ -135,6 +135,7 @@ export default function AssistantFeed() {
   // personal — a being's page is its steward's work, and build threads are
   // space-shaped server-side.
   const { actor, ready: actingReady, setActor } = useActing();
+  const hatSpace = actingReady && actor.type === 'space' ? (actor as { id: string; name: string; avatarUrl?: string | null }) : null;
   useEffect(() => {
     if (!actingReady) return;
     if (thread === 'profile' && actor.type === 'space') {
@@ -1428,6 +1429,11 @@ export default function AssistantFeed() {
                     ? { id: p.profile_id as string, name: peer.name, url: peer.url }
                     : { id: me, name: 'You', url: avatars.me }}
                 />
+              ) : p.author !== 'claude' && hatSpace ? (
+                /* Wearing a group's hat, you speak FOR it (founder 2026-12-01:
+                   the Eagle Cohort's steward asking for jars "on the cohort's
+                   behalf" — the eagle answers, not his face). */
+                <Avatar id={hatSpace.id} name={hatSpace.name} url={hatSpace.avatarUrl ?? undefined} size={30} />
               ) : (
                 <Avatar
                   id={p.author === 'claude' ? CLAUDE_PROFILE_ID : me}

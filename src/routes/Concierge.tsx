@@ -39,6 +39,7 @@ const KOC_BAND_END = 22;    // up to 10pm
 const KOC_HOUR_H = 44;      // px per hour in the week columns
 import { useAuth } from '../auth/AuthProvider';
 import { useActing } from '../acting/ActingProvider';
+import { useTopIdentityFor } from '../lib/topIdentity';
 import { careConsent } from '../lib/assistantConsentApi';
 import './Concierge.css';
 
@@ -1095,6 +1096,12 @@ export default function Concierge() {
   const [careChatId, setCareChatId] = useState<string | null>(null);
   const [careReady, setCareReady] = useState(false);
   const [clientName, setClientName] = useState<string | null>(null);
+  const [clientAvatar, setClientAvatar] = useState<string | null>(null);
+  // A client's board is THEIR space (founder 2026-12-01, Tango's Concierge):
+  // the top circle wears the client's face with the Concierge heart.
+  useTopIdentityFor(isClientView && subjectId && clientName
+    ? { id: subjectId, name: clientName, avatarUrl: clientAvatar, kind: 'person', badge: 'concierge' }
+    : null);
   const [clientAuthorized, setClientAuthorized] = useState(true); // am I a caregiver of this patient?
   const careAnchor = useRef<HTMLDivElement>(null);
   const [careTop, setCareTop] = useState(0);
@@ -1262,12 +1269,13 @@ export default function Concierge() {
         // Confirm I actually care for this patient, and grab their name for the header.
         const linkRes = await supabase
           .from('care_team_members')
-          .select('patient:profiles!care_team_members_patient_id_fkey(full_name)')
+          .select('patient:profiles!care_team_members_patient_id_fkey(full_name, avatar_url)')
           .eq('caregiver_id', me).eq('patient_id', subjectId).eq('status', 'active')
           .maybeSingle();
-        const link = linkRes.data as { patient: { full_name: string | null } | null } | null;
+        const link = linkRes.data as { patient: { full_name: string | null; avatar_url: string | null } | null } | null;
         authorized = !!link;
         name = link?.patient?.full_name ?? 'Client';
+        if (active) setClientAvatar(link?.patient?.avatar_url ?? null);
         // Their consent, told to you (founder 2026-08-17): if the client has
         // switched AI off at the Concierge level, their caregiver must know —
         // an assistant assumed to be reading a chart it can't is the failure.

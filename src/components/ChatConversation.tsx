@@ -12,6 +12,7 @@ import {
 } from '../lib/chatApi';
 import { EmojiPicker } from './EmojiPicker';
 import { renderBold } from '../lib/inlineBold';
+import { linkify, hrefFor } from '../lib/linkify';
 import { loadPost, loadSpaceNames } from '../lib/postsApi';
 import type { FeedPost } from '../lib/postsApi';
 import Avatar from './Avatar';
@@ -1052,7 +1053,7 @@ function MessageRun({
                     ))}
                   </div>
                 )}
-                {m.body && <p className="bubble__text">{run.senderId === CLAUDE_PROFILE_ID ? renderBold(m.body) : m.body}</p>}
+                {m.body && <p className="bubble__text">{run.senderId === CLAUDE_PROFILE_ID ? renderBold(m.body) : linkedText(m.body, navigate)}</p>}
                 {i === run.messages.length - 1 && (
                   <span className="bubble__time">
                     {formatTime(m.created_at)}
@@ -1460,4 +1461,21 @@ function ChatInputBar({
       </div>
     </div>
   );
+}
+
+
+/** A message's words with its links live (founder 2026-12-01: a care-team
+ *  note naming Rick's page should open it). A Lichen address — lichen.health/…
+ *  — opens in the app; anything else opens in a new tab. */
+const LICHEN_LINK = /^(?:https?:\/\/)?(?:www\.)?lichen\.health(\/[^\s]*)?$/i;
+function linkedText(body: string, navigate: (to: string) => void) {
+  const segs = linkify(body.replace(/(^|\s)(lichen\.health\/[^\s]+)/gi, '$1https://$2'));
+  return segs.map((sg, i) => {
+    if (!('url' in sg)) return <span key={i}>{sg.text}</span>;
+    const shown = sg.url.replace(/^https:\/\/(?=lichen\.health)/i, '');
+    const inApp = LICHEN_LINK.exec(sg.url);
+    return inApp
+      ? <a key={i} className="link-cue" href={inApp[1] || '/'} onClick={(e) => { e.preventDefault(); e.stopPropagation(); navigate(inApp[1] || '/'); }}>{shown}</a>
+      : <a key={i} className="link-cue" href={hrefFor(sg.url)} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>{shown}</a>;
+  });
 }

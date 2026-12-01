@@ -42,7 +42,7 @@ const JOBS = [
   { name: 'about-rosa', as: T, path: '/members/' + M(1) },
   // Tango's steward Elena books Rick (founder 2026-12-01: a Mexican-American woman whose
   // curly hair matches the forehead-to-Tango photo beside the phone).
-  { name: 'about-rick', as: 'elena.about@demo.lichen.health', path: '/members/' + M(4) },
+  { name: 'about-rick', as: 'elena.about@demo.lichen.health', path: '/concierge/client/de400001-0000-4000-a000-000000000018/chat' },
   { name: 'about-stillwater', as: T, path: '/spaces/' + S(3), scrollTo: { text: /Bookable/i, sel: '.prof__h2', offset: 330 } },
   { name: 'about-countryman', as: null, path: '/countrymanstables' },
   // Kai Nakamura, steward of the Eagle Cohort (curanderismo), wearing its hat (founder 2026-12-01):
