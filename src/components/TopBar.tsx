@@ -134,6 +134,14 @@ export default function TopBar({
   const { actor, setActor, options, beings, self, ready: actingReady } = useActing();
   const { user, reconnecting } = useAuth();
   const selfId = user?.id ?? 'me';
+  const [isMinor, setIsMinor] = useState(false);
+  useEffect(() => {
+    if (!user) { setIsMinor(false); return; }
+    let live = true;
+    void supabase.from('guardians').select('minor_id').eq('minor_id', user.id).limit(1)
+      .then(({ data }) => { if (live) setIsMinor(!!data && data.length > 0); });
+    return () => { live = false; };
+  }, [user]);
   const PERSONAL = ['/concierge', '/chat', '/mail', '/calendar', '/drive', '/contacts', '/saved', '/currentcy'];
   const actorSpace = actor.type !== 'self' ? (actor as { id: string; name: string; avatarUrl?: string | null }) : null;
   const whose: { kind: 'person' | 'lichen' | 'web'; id: string; name: string; url: string | null } =
@@ -354,6 +362,14 @@ export default function TopBar({
             <Avatar id={actor.id} name={actor.name} url={actor.avatarUrl} size={36} />
           ) : (
             <Avatar id={selfId} name={self.name} url={self.avatarUrl} size={36} />
+          )}
+          {/* A YOUNG PERSON'S ACCOUNT says so (founder 2026-12-01: "some form of
+              indication that it's a minor account") — a small held-by-a-
+              guardian badge on their own chip. */}
+          {isMinor && actor.type === 'self' && (
+            <span className="top-bar__minor" title="A young person's account — a guardian holds it" aria-label="A young person's account, held by a guardian">
+              <Icon name="member-heart" size={11} />
+            </span>
           )}
         </button>
         {switchOpen && (

@@ -493,3 +493,12 @@
 
 /* A space page wears the full top bar now (its photo rides it) — no pull-up. */
 .prof.is-space { margin-top: 0; }
+
+/* Joining is an ask in words beside the signals; leaving is a quiet door at
+   the foot of the Members tab (2026-12-01). */
+.sprof__joinask { flex-basis: 100%; margin-top: var(--s-2); align-self: center; justify-self: center;
+  padding: 6px 14px; border-radius: var(--r-full); border: 1px solid var(--peach); background: var(--bone-warm);
+  color: var(--peach-deep); font-size: 13px; cursor: pointer; }
+.mprof__actions--signals:has(.sprof__joinask) { flex-wrap: wrap; justify-content: center; }
+.sprof__leave { display: block; margin: var(--s-5) auto 0; background: none; border: 0; color: var(--ink-faint); font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.sprof__leave:hover { color: var(--red-deep, #A9563C); }

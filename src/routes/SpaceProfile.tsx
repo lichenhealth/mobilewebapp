@@ -1086,13 +1086,6 @@ export default function SpaceProfile({ spaceId, forcePublic }: { spaceId?: strin
   const actionRow = me && !backstage && (
     <div className="mprof__actions mprof__actions--signals">
       <ConnectMenu items={[
-        ...(myRequest !== 'invited' ? [{
-          key: 'member', label: 'Ask to join', onLabel: isMember ? (myRole === 'super_admin' ? 'Member — you run it' : 'Member · tap to leave') : 'Requested · tap to cancel', icon: 'member-heart' as const,
-          on: memOn, onToggle: onMembershipTap, disabled: memBusy || myRole === 'super_admin',
-          note: isMember
-            ? (myRole === 'super_admin' ? 'You run this space.' : 'Untick to leave.')
-            : myRequest === 'requested' ? 'Waiting for an admin — untick to cancel.' : 'Tick to ask the admins to let you in.',
-        }] : []),
         { key: 'web', label: 'Add to My-celium', onLabel: 'In your My-celium', icon: 'web', on: inWeb, onToggle: toggleWeb,
           note: 'Its doings flow into your feed. No trust implied.' },
         { key: 'trust', label: 'Trust', onLabel: 'You trust them', icon: 'shield-user', on: trusted, onToggle: toggleTrust,
@@ -1100,6 +1093,16 @@ export default function SpaceProfile({ spaceId, forcePublic }: { spaceId?: strin
         { key: 'rec', label: 'Recommend', onLabel: 'You recommend them', icon: 'thumbs-up', on: recommended, onToggle: toggleRecommend,
           note: 'People who trust you will see it.' },
       ]} />
+      {/* MEMBERSHIP IS NOT A SIGNAL (founder 2026-12-01: "remove the
+          individual… all that we want to do is show whether Pine Valley
+          Grange is our mycelium, whether it's trusted or whether it's
+          recommended"). Joining stays an ask, in words, for those outside;
+          leaving lives at the foot of the Members tab. */}
+      {!isMember && myRequest !== 'invited' && (
+        <button type="button" className="sprof__joinask" onClick={onMembershipTap} disabled={memBusy}>
+          {myRequest === 'requested' ? 'Requested · Cancel' : 'Ask to join'}
+        </button>
+      )}
     </div>
   );
   const plusMenu = plusOpen && !backstage && (
@@ -3168,6 +3171,11 @@ export default function SpaceProfile({ spaceId, forcePublic }: { spaceId?: strin
         {isMember && space && (
           <SpaceContactsPanel me={me} spaceId={space.id} spaceName={space.name}
             steward={myRole === 'admin' || myRole === 'super_admin'} />
+        )}
+        {isMember && myRole !== 'super_admin' && !backstage && space && (
+          <button type="button" className="sprof__leave" onClick={onMembershipTap} disabled={memBusy}>
+            Leave {space.name}
+          </button>
         )}
       </MembersShell>
       )}

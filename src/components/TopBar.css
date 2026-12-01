@@ -284,3 +284,11 @@
 }
 .top-bar__section-badge svg { width: 15px; height: 15px; }
 .top-bar__section-mark .top-bar__section-badge svg * { stroke-width: 1.3px; }
+
+/* The young-person badge on a minor's own chip (2026-12-01). */
+.top-bar__acting { position: relative; overflow: visible; }
+.top-bar__minor {
+  position: absolute; right: -5px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--peach-tint); border: 1px solid var(--peach); color: var(--peach-deep);
+  display: inline-flex; align-items: center; justify-content: center;
+}
