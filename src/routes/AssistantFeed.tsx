@@ -1760,13 +1760,21 @@ export default function AssistantFeed() {
           composer is already mounted. The list carries no composer — a new
           exchange starts through its own ⊕ door, email's way. */}
       {!listMode && !(personal && loading) && (
-      <AssistantComposer
-        key={params.get('ask') ?? 'blank'}
-        onSend={send}
-        initialText={params.get('ask') ?? undefined}
-        placeholder="Say something…"
-        uploaderId={me || undefined}
-      />
+      /* THE BOX IS AS WIDE AS THE BUBBLES (founder 2026-12-01: "have all the
+         bubbles you can speak into or type into be as wide as the conversation
+         bubbles… have your profile picture to the right"). It steps in by
+         Claude's photo column on the left and wears YOUR photo on the right,
+         exactly where your sent words will sit. */
+      <div className="afeed__composerow">
+        <AssistantComposer
+          key={params.get('ask') ?? 'blank'}
+          onSend={send}
+          initialText={params.get('ask') ?? undefined}
+          placeholder="Say something…"
+          uploaderId={me || undefined}
+        />
+        <Avatar id={me} name="You" url={avatars.me} size={30} />
+      </div>
       )}
       <div ref={feedEndRef} aria-hidden="true" />
     </div>

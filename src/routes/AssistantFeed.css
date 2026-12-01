@@ -68,7 +68,11 @@
 .afeed__entry:not(.afeed__entry--claude) .afeed__entry-body { flex: 0 1 auto; }
 .afeed__entry:not(.afeed__entry--claude) .afeed__entry-meta { justify-content: flex-end; }
 .afeed__entry:not(.afeed__entry--claude) .afeed__entry-text {
-  background: var(--peach-tint);
+  /* YOUR words are WHITE, everyone else's light peach (founder 2026-12-01:
+     "other people's conversations be in the light peach and the person
+     speaking be in white, so that it's consistent with… a compose bubble"). */
+  background: #fff;
+  border: 1px solid var(--bone-edge);
   border-radius: 14px 4px 14px 14px;
   padding: 8px 12px;
 }
@@ -79,7 +83,8 @@
 .afeed__entry.afeed__entry--peer { align-self: flex-start; flex-direction: row; }
 .afeed__entry.afeed__entry--peer .afeed__entry-meta { justify-content: flex-start; }
 .afeed__entry.afeed__entry--peer .afeed__entry-text {
-  background: var(--bone-deep);
+  background: var(--peach-tint);
+  border-color: #F0CFA8;
   border-radius: 4px 14px 14px 14px;
 }
 .afeed__entry.afeed__entry--peer .afeed__entry-shots { justify-content: flex-start; }
@@ -105,8 +110,8 @@
    the same tail-less corner. The member's peach bubble above is unchanged —
    it already matched .bubble--me. */
 .afeed__entry--claude .afeed__entry-text {
-  background: var(--bone-warm);
-  border: 1px solid var(--bone-edge);
+  background: var(--peach-tint);
+  border: 1px solid #F0CFA8;
   border-radius: 16px;
   border-bottom-left-radius: 6px;
   padding: 8px 12px;
@@ -612,3 +617,9 @@
   font-size: 12.5px; line-height: 1.45; color: var(--ink-muted); white-space: pre-wrap;
 }
 .afeed__briefquote-h { display: block; font-size: 11px; color: var(--peach-deep); margin-bottom: 2px; }
+
+/* The composer row lines up with the bubbles: Claude's photo column (30px +
+   the entry gap) on the left, your photo on the right (2026-12-01). */
+.afeed__composerow { display: flex; align-items: flex-end; gap: var(--s-3); padding-left: calc(30px + var(--s-3)); margin-top: var(--s-4); }
+.afeed__composerow > .assist-composer { flex: 1; min-width: 0; margin-top: 0; background: #fff; }
+.afeed__composerow > .avatar, .afeed__composerow > .avatar-wrap { flex-shrink: 0; margin-bottom: 4px; }

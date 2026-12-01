@@ -314,8 +314,10 @@
 
 .bubble {
   position: relative;
-  background: var(--bone-warm);
-  border: 1px solid var(--bone-edge);
+  /* Others' words light peach, yours white like the box you type in
+     (founder 2026-12-01). */
+  background: var(--peach-tint);
+  border: 1px solid #F0CFA8;
   border-radius: 16px;
   padding: 8px 12px 6px;
   font-size: 13px;
@@ -329,8 +331,8 @@
   border-bottom-left-radius: 6px;
 }
 .bubble--me {
-  background: var(--peach-tint);
-  border-color: #F0CFA8;
+  background: #fff;
+  border-color: var(--bone-edge);
   border-bottom-left-radius: 16px;
   border-bottom-right-radius: 6px;
 }
@@ -387,7 +389,7 @@
   border-radius: 4px;
   margin-bottom: 6px;
 }
-.bubble--me .bubble__reply { background: rgb(255 255 255 / 0.5); }
+.bubble--me .bubble__reply { background: var(--bone); }
 
 .bubble__reply-author {
   font-size: 10px;
