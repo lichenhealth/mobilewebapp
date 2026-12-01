@@ -984,5 +984,14 @@
  },
  "remindersApi:unshareTask": {
   "tool": "change_task unshare"
+ },
+ "notificationPrefsApi:setNotificationChannel": {
+  "tool": "notification_settings (action=set)"
+ },
+ "notificationPrefsApi:resetNotificationSettings": {
+  "tool": "notification_settings (action=reset)"
+ },
+ "notificationPrefsApi:loadNotificationSettings": {
+  "exempt": "read-only RPC"
  }
 }

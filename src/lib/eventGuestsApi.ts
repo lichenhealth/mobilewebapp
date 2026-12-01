@@ -49,8 +49,11 @@ export async function loadGuestEvent(token: string): Promise<GuestEventInfo | nu
 /** The same event shape, minus the guest fields, by the event's own
  *  shareable LINK token. */
 export type OpenEventInfo = Omit<GuestEventInfo, 'guest_name' | 'guest_status' | 'guest_plus_ones' | 'guest_meal' | 'guest_answers'> & {
-  /** Who this link lets in: anyone · invited (others ask) · members (sign in). */
-  link_tier?: 'anyone' | 'invited' | 'members' | 'circles';
+  /** Who this link lets in: anyone · invited (others ask) · invited_only
+   *  (only the invite list; no asking) · members (sign in) · circles. */
+  link_tier?: 'anyone' | 'invited' | 'invited_only' | 'members' | 'circles';
+  /** Signed in and on this event's invite list (or a host). */
+  viewer_invited?: boolean;
 };
 
 /** A signed-in member comes as themselves through a members/anyone link. */
@@ -73,13 +76,13 @@ export async function loadOpenEvent(linkToken: string): Promise<OpenEventInfo | 
  *  unknown person becomes a 'requested' row the host approves. */
 export async function requestEventSpot(
   linkToken: string, name: string, contact: { email?: string; phone?: string },
-): Promise<{ on_list: boolean; token: string }> {
+): Promise<{ on_list: boolean; token?: string; not_invited?: boolean }> {
   const { data, error } = await supabase.rpc('request_event_spot', {
     p_link: linkToken, p_name: name,
     p_email: contact.email ?? null, p_phone: contact.phone ?? null,
   });
   if (error) throw error;
-  return data as { on_list: boolean; token: string };
+  return data as { on_list: boolean; token?: string; not_invited?: boolean };
 }
 
 /** Host-side: mint (or rotate — the kill switch for a leaked link) the

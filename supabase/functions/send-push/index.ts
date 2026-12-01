@@ -42,6 +42,8 @@ interface NotificationRecord {
   title: string;
   body: string | null;
   link: string | null;
+  /** Stamped by notifications_apply_prefs (per-kind settings, 2026-12-01). */
+  deliver_push?: boolean | null;
 }
 interface Subscription { endpoint: string; p256dh: string; auth: string }
 
@@ -60,6 +62,23 @@ Deno.serve(async (req) => {
   try { payload = await req.json(); } catch { return json({ error: 'Invalid body' }, 400); }
   if (payload.type !== 'INSERT' || !payload.record) return json({ ok: true, skipped: 'not-an-insert' });
   const n = payload.record;
+
+  // PER-KIND SETTINGS (founder 2026-12-01): the Phone switch for this kind of
+  // notification. The row carries its stamped answer; a caller that didn't pass
+  // it gets the same resolver the database uses.
+  let wantsPush = n.deliver_push;
+  if (typeof wantsPush !== 'boolean') {
+    try {
+      const cr = await fetch(`${SUPABASE_URL}/rest/v1/rpc/notification_channels`, {
+        method: 'POST',
+        headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_recipient: n.recipient_id, p_type: n.type }),
+      });
+      const rows = await cr.json().catch(() => []);
+      wantsPush = Array.isArray(rows) && rows[0] ? rows[0].push !== false : true;
+    } catch { wantsPush = true; }
+  }
+  if (!wantsPush) return json({ ok: true, skipped: 'phone-off-for-this-kind' });
 
   // Read the recipient's subscribed devices with the service role.
   const subRes = await fetch(

@@ -150,19 +150,38 @@ export const LIFE_TOOLS = [
     },
   },
   {
+    // PER-KIND NOTIFICATION SETTINGS (founder 2026-12-01: "so I can say things
+    // like 'turn off email notifications for calendar invite acceptances'").
+    // Writes the SAME notification_prefs rows Profile → Notifications reads.
+    name: 'notification_settings',
+    description: 'Read or change WHERE each kind of notification reaches them: in app (the bell), email, and phone (lock-screen push). action=read lists every kind with its current switches. action=set flips the named channel(s) for the named kind(s) — kinds are these keys: messages (direct messages & conversations) · event_invites (event & calendar invitations, co-host) · event_rsvps (RSVPs to THEIR events — people accepting, declining or saying maybe to their invitations, i.e. "calendar invite acceptances") · event_requests (people asking to come to their events) · event_updates (host messages, time polls) · event_reminders · reminders (their own & shared reminders) · bookings · resource_bookings (bookable areas & things) · shared (tasks/plans/docs/posts shared with them) · doc_comments · trades (marketplace trades & orders) · currentcy (Current-cy received) · budget (budget pacing) · giving (gifts & needs) · brain (Brain watches, errands, wish-list hits) · space_invites · space_updates (membership updates) · steward_desk (join requests for spaces they steward) · lichen_invites (their Lichen invitations, contacts joining) · connections · care (care team) · membership (membership & renewals) · suggestions (category/identity/lineage/library suggestions) · other — or "all". Only change the channels they named; leave the rest. action=reset puts every kind back to following their overall choice. overall = off | in_app | both sets the overall default (both = in app + email) — only when they ask about notifications as a whole.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['read', 'set', 'reset'] },
+        kinds: { type: 'array', items: { type: 'string' }, description: 'Kind keys from the list, or ["all"]' },
+        in_app: { type: 'boolean' },
+        email: { type: 'boolean' },
+        phone: { type: 'boolean' },
+        overall: { type: 'string', enum: ['off', 'in_app', 'both'] },
+      },
+      required: ['action'],
+    },
+  },
+  {
     name: 'set_candle',
     description: 'Light or snuff their presence candle (whether they show as present to their network). lit=true lights it for `hours` (default 4); lit=false snuffs it.',
     input_schema: { type: 'object', properties: { lit: { type: 'boolean' }, hours: { type: 'number' } }, required: ['lit'] },
   },
   {
     name: 'my_event',
-    description: 'Look up one of their events — one they host, co-host, or are invited to/attending — and get what they need to act: when (with time zone), where, the event\'s OWN Zoom join link (only to hosts and invitees), the friendly event address, whether a shareable link exists and who it lets in, and (hosts only) the guest list with each person\'s status and whether they opened their invitation. Leave event_title empty for their soonest upcoming event (today first). Hosts may also act: make_link=true creates the shareable link if it is missing (it is how off-Lichen guests open the friendly address); link_access = anyone | invited | members | circles (with link_circles = the exact names of their own communities/groups) changes who that link lets in — ONLY when they explicitly asked to change who gets in (never widen it on your own; "fix it" means create a missing link, not open it to anyone); zoom_room=true gives the event its own Zoom room when it has none (Lichen\'s Zoom serves only some hosts — a refusal is a capacity limit, say so plainly). Use this whenever they ask for their Zoom link, "the link", how a guest gets in, or who has replied — never send them hunting on the event page.',
+    description: 'Look up one of their events — one they host, co-host, or are invited to/attending — and get what they need to act: when (with time zone), where, the event\'s OWN Zoom join link (only to hosts and invitees), the friendly event address, whether a shareable link exists and who it lets in, and (hosts only) the guest list with each person\'s status and whether they opened their invitation. Leave event_title empty for their soonest upcoming event (today first). Hosts may also act: make_link=true creates the shareable link if it is missing (it is how off-Lichen guests open the friendly address); link_access = anyone | invited (others may ask) | invited_only (ONLY the people they invited — everyone else is told it is not for them, no asking) | members | circles (with link_circles = the exact names of their own communities/groups) changes who that link lets in — ONLY when they explicitly asked to change who gets in (never widen it on your own; "fix it" means create a missing link, not open it to anyone); zoom_room=true gives the event its own Zoom room when it has none (Lichen\'s Zoom serves only some hosts — a refusal is a capacity limit, say so plainly). Use this whenever they ask for their Zoom link, "the link", how a guest gets in, or who has replied — never send them hunting on the event page.',
     input_schema: {
       type: 'object',
       properties: {
         event_title: { type: 'string', description: 'Exact title, or empty for the soonest upcoming event' },
         make_link: { type: 'boolean' },
-        link_access: { type: 'string', enum: ['anyone', 'invited', 'members', 'circles'] },
+        link_access: { type: 'string', enum: ['anyone', 'invited', 'invited_only', 'members', 'circles'] },
         link_circles: { type: 'array', items: { type: 'string' }, description: 'With link_access=circles: the exact names of communities/groups they belong to' },
         zoom_room: { type: 'boolean' },
       },
@@ -368,7 +387,7 @@ export const LIFE_TOOLS = [
 
 export const LIFE_TOOL_SECTION: Record<string, string> = {
   my_lists: 'calendar', change_task: 'calendar', budget_line: 'currentcy', subscriptions: 'currentcy', coupons: 'currentcy',
-  drive_folder: 'saved', drive_doc: 'saved', contacts: 'saved', save_or_hide_post: 'saved', rsvp: 'events', set_candle: 'home', my_event: 'events', add_calendar_event: 'calendar', delete_calendar_event: 'calendar', my_calendar_drafts: 'calendar', my_imported_calendar: 'calendar', invite_to_event: 'calendar', draft_message: 'chat', share_calendar: 'calendar', calendars_shared_with_me: 'calendar', remove_duplicate_messages: 'chat', set_clinical_home: 'profile', drive_time: 'maps', set_care_funding: 'concierge', revenue_streams: 'concierge',
+  drive_folder: 'saved', drive_doc: 'saved', contacts: 'saved', save_or_hide_post: 'saved', rsvp: 'events', set_candle: 'home', notification_settings: 'profile', my_event: 'events', add_calendar_event: 'calendar', delete_calendar_event: 'calendar', my_calendar_drafts: 'calendar', my_imported_calendar: 'calendar', invite_to_event: 'calendar', draft_message: 'chat', share_calendar: 'calendar', calendars_shared_with_me: 'calendar', remove_duplicate_messages: 'chat', set_clinical_home: 'profile', drive_time: 'maps', set_care_funding: 'concierge', revenue_streams: 'concierge',
 };
 
 const enc = encodeURIComponent;
@@ -957,6 +976,71 @@ export async function runLifeTool(
     return { ok: true, change: `RSVP'd ${input.status === 'maybe' ? 'maybe' : status} to "${ev.title}" (${ev.start_date})` };
   }
 
+  if (name === 'notification_settings') {
+    const arr = <T,>(x: unknown) => (Array.isArray(x) ? x : []) as T[];
+    type Row = { kind: string; grp: string; label: string; in_app: boolean; email: boolean; push: boolean };
+    const readAll = async (): Promise<Row[]> => {
+      const r = await sb('rpc/notification_settings_for', { method: 'POST', body: JSON.stringify({ p_profile: me }) });
+      const rows = await r.json().catch(() => []);
+      return Array.isArray(rows) ? rows as Row[] : [];
+    };
+    const onOff = (b: boolean) => (b ? 'on' : 'off');
+    const describe = (rows: Row[]) => rows.map((x) => `${x.label} [${x.kind}]: in app ${onOff(x.in_app)}, email ${onOff(x.email)}, phone ${onOff(x.push)}`);
+    const action = String(input.action ?? 'read');
+    const changes: string[] = [];
+
+    if (input.overall && ['off', 'in_app', 'both'].includes(String(input.overall))) {
+      const r = await sb(`profiles?id=eq.${me}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ notification_pref: input.overall }) });
+      if (!r.ok) return { ok: false, error: 'The overall setting would not save.' };
+      changes.push(`overall setting is now ${({ off: "don't notify", in_app: 'in app', both: 'in app + email' } as Record<string, string>)[String(input.overall)]}`);
+    }
+
+    if (action === 'reset') {
+      const r = await sb(`notification_prefs?profile_id=eq.${me}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+      if (!r.ok) return { ok: false, error: 'The reset would not save.' };
+      changes.push('every kind follows their overall choice again');
+    }
+
+    if (action === 'set') {
+      const all = await readAll();
+      if (!all.length) return { ok: false, error: 'Notification settings are not available yet.' };
+      const asked = (Array.isArray(input.kinds) ? input.kinds : []).map((k) => String(k).trim().toLowerCase()).filter(Boolean);
+      const chans: [string, boolean][] = [];
+      if (typeof input.in_app === 'boolean') chans.push(['in_app', input.in_app]);
+      if (typeof input.email === 'boolean') chans.push(['email', input.email]);
+      if (typeof input.phone === 'boolean') chans.push(['push', input.phone]);
+      if (!asked.length || !chans.length) return { ok: false, error: 'Name the kind(s) and which channel to turn on or off (in_app, email, phone).' };
+      const picked = asked.includes('all') ? all : all.filter((x) => asked.includes(x.kind) || asked.includes(x.label.toLowerCase()));
+      const unknown = asked.filter((a) => a !== 'all' && !all.some((x) => x.kind === a || x.label.toLowerCase() === a));
+      if (unknown.length) return { ok: false, error: `Unknown kind(s): ${unknown.join(', ')}. The kinds are: ${all.map((x) => x.kind).join(', ')}.` };
+      const existing = arr<{ kind: string; in_app: boolean | null; email: boolean | null; push: boolean | null }>(
+        await (await sb(`notification_prefs?profile_id=eq.${me}&select=kind,in_app,email,push`)).json());
+      const have = new Map(existing.map((r) => [r.kind, r]));
+      const rows = picked.map((x) => {
+        const row: Record<string, unknown> = {
+          profile_id: me, kind: x.kind,
+          in_app: have.get(x.kind)?.in_app ?? null, email: have.get(x.kind)?.email ?? null, push: have.get(x.kind)?.push ?? null,
+          updated_at: new Date().toISOString(),
+        };
+        for (const [c, v] of chans) row[c] = v;
+        return row;
+      });
+      const r = await sb('notification_prefs?on_conflict=profile_id,kind', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(rows) });
+      if (!r.ok) return { ok: false, error: `The change would not save: ${(await r.text()).slice(0, 120)}` };
+      const words = chans.map(([c, v]) => `${c === 'push' ? 'phone' : c === 'in_app' ? 'in app' : 'email'} ${onOff(v)}`).join(', ');
+      changes.push(`${words} for ${asked.includes('all') ? 'every kind of notification' : picked.map((x) => x.label).join('; ')}`);
+    }
+
+    const now = await readAll();
+    return {
+      ok: true,
+      ...(changes.length ? { change: changes.join('; ') } : {}),
+      settings: describe(now),
+      where_to_see: 'Profile → Notifications (/profile#notifications)',
+      note: 'Phone alerts only reach devices where they turned on "On this device" in Profile → Notifications.',
+    };
+  }
+
   if (name === 'set_candle') {
     const lit = !!input.lit;
     const hours = Math.min(24, Math.max(0.5, Number(input.hours ?? 4)));
@@ -1339,7 +1423,7 @@ export async function runLifeTool(
     } else if (!isHost && (input.make_link || input.link_access || input.zoom_room)) {
       return { ok: false, error: 'Only the event\'s hosts can make or change its shareable link.' };
     }
-    if (isHost && input.link_access && ['anyone', 'invited', 'members'].includes(String(input.link_access))) {
+    if (isHost && input.link_access && ['anyone', 'invited', 'invited_only', 'members'].includes(String(input.link_access))) {
       const r = await sb(`events?id=eq.${ev.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ link_access: input.link_access, link_space_ids: [] }) });
       if (r.ok) { ev.link_access = String(input.link_access); changes.push(`set the link to let in: ${input.link_access}`); }
     } else if (isHost && input.link_access === 'circles') {
@@ -1390,6 +1474,7 @@ export async function runLifeTool(
     const accessWords: Record<string, string> = {
       anyone: 'anyone with the link opens it straight away',
       invited: 'people on the invite list type the email or phone they were invited with and land on their own invitation; anyone else asks the host',
+      invited_only: 'ONLY the people they invited — invitees are recognized (signed in, or by the email/phone their invitation went to); everyone else is told the event isn\'t for them, with no way to ask',
       members: 'Lichen members come in by signing in; people off Lichen are asked to sign in',
       circles: 'members of the chosen groups come in; everyone else is turned away',
     };
