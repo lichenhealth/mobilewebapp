@@ -10,8 +10,9 @@
 // Every job is READ-ONLY: it opens a page and photographs it, nothing is
 // clicked that writes. Accounts:
 //   T      galyn+claudetest@lichen.health — the standing test account
-//   FOUNDER galyn@lichen.health — her own WOW board ONLY, scores only, with her
-//          permission (2026-12-01). Never her care team, entries, or anything else.
+//   FOUNDER galyn@lichen.health — her own WOW board (scores only), and the Station 12
+//          example conversation in her calendar brain, with her permission (2026-12-01).
+//          Never her care team, entries, or anything else.
 //   demo   the private /about demo world (supabase/about_demo_world.sql)
 //   guest  signed out
 // After a run: LOOK at every image before committing (a harness glitch looks
@@ -42,7 +43,9 @@ const JOBS = [
   { name: 'about-countryman', as: null, path: '/countrymanstables' },
   { name: 'about-brain', as: T, path: '/assistant/feed?thread=general&convo=de400006-0000-4000-a000-000000000001' },
   { name: 'about-brain-care', as: T, path: '/assistant/feed?thread=concierge&convo=de400006-0000-4000-a000-000000000002' },
-  { name: 'about-station12', as: T, path: '/assistant/feed?thread=calendar&convo=de400006-0000-4000-a000-000000000003' },
+  // The founder IS the therapist organizing the retreat (2026-12-01): her account, a conversation
+  // in her calendar brain titled "Station 12 retreat (website example)".
+  { name: 'about-station12', as: 'galyn@lichen.health', path: '/assistant/feed?thread=calendar&convo=de400006-0000-4000-a000-000000000006' },
   { name: 'about-ruby', as: 'ruby.about@demo.lichen.health', path: '/assistant/feed?thread=general&convo=de400006-0000-4000-a000-000000000004', firstEntry: 150 },
   // The artisan's OWN assistant (founder 2026-12-01): open with the conversation's title row under the top bar.
   { name: 'about-table-brain', as: 'marco.about@demo.lichen.health', path: '/assistant/feed?thread=market&convo=de400006-0000-4000-a000-000000000005', firstEntry: 172, anchor: '.afeed__convohead' },

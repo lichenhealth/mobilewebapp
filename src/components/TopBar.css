@@ -256,3 +256,13 @@
 @media (max-width: 1023px) {
   .top-bar__logo { margin-top: 60px; }
 }
+
+/* The edge you scroll under (founder 2026-12-01: "a very thin gray line at
+   the bottom of the beige top… and a little drop shadow so it makes it a lot
+   more visually clear that you're scrolling up"). A hairline plus a soft
+   shadow that falls only downward. */
+.top-bar {
+  border-bottom: 1px solid var(--bone-edge);
+  box-shadow: 0 6px 12px -8px rgb(18 24 28 / 0.22);
+}
+@media (min-resolution: 2dppx) { .top-bar { border-bottom-width: 0.5px; } }
