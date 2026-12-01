@@ -204,7 +204,7 @@ export default function SpaceProfile({ spaceId, forcePublic }: { spaceId?: strin
   // Curated-section shares awaiting stewards (courses/library)
   const [shares, setShares] = useState<SectionShareRow[]>([]);
   const [sharePosts, setSharePosts] = useState<FeedPost[]>([]);
-  // Bookable Items & Spaces: the space's bookable resources + the steward
+  // Bookable areas & things: the space's bookable resources + the steward
   // queue. Distinct from Goods (marketplace items that change hands) and
   // from Places (a venue's category) — these are LENT and come back.
   const [resources, setResources] = useState<ResourceRow[]>([]);
@@ -1268,15 +1268,17 @@ export default function SpaceProfile({ spaceId, forcePublic }: { spaceId?: strin
   );
   const roomsSection = !backstage && resources.length > 0 && (
     <section className="prof__section">
-      <h2 className="prof__h2">Bookable Items &amp; Spaces</h2>
+      <h2 className="prof__h2">Bookable areas &amp; things</h2>
       <div className="sprof__members">
         {resources.map((r) => (
           <div className="sprof__resource" key={r.id}>
             <div className="sprof__grouprow">
               <span className="sprof__res-main">
                 <Icon name={r.kind === 'room' ? 'location' : 'store'} size={16} />
-                <span className="sprof__res-name">{r.name}</span>
-                {r.description && <span className="sprof__res-desc">{r.description}</span>}
+                <span className="sprof__res-words">
+                  <span className="sprof__res-name">{r.name}</span>
+                  {r.description && <span className="sprof__res-desc">{r.description}</span>}
+                </span>
               </span>
               {r.bookable && me && (
                 <button className="btn sprof__invite-btn" onClick={() => void openBooking(r)}>

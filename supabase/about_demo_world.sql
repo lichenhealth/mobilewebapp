@@ -1,0 +1,227 @@
+-- ABOUT-PAGE DEMO WORLD (2026-12-01, founder: update the /about mockups from the
+-- live platform, "pull stock images for profile pics so things feel more real").
+--
+-- A small, PRIVATE cast the /about screenshots are taken from: members and
+-- spaces that are NOT findable (they never show in anyone's Directory or
+-- search), posts addressed only to their own spaces (never the open river).
+-- The only real member inside it is the standing test account (Claude Test),
+-- seated so the harness can photograph it as a member would see it.
+-- Faces: Unsplash stock photos (free to use under the Unsplash license),
+-- stored in avatars/seed-about/.
+--
+-- Every id starts de4000… — the wipe block at the bottom removes all of it.
+
+do $seed$
+declare
+  b text := 'https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/';
+  test uuid := '73df6242-372b-4cf2-b9d5-3c70ebf4876b';
+  r record;
+begin
+  -- ── 1. Members ─────────────────────────────────────────────────────────
+  for r in select * from (values
+    ('de400001-0000-4000-a000-000000000001'::uuid, 'rosa',  'Rosa',  'Vega',     'Herbalist · Bailey, Colorado',            'Bailey, Colorado',  'I keep a tincture shelf for the valley and teach herb walks from spring to first frost. Ask me about elderberry, nettle and the plants growing outside your door.', 'rosa'),
+    ('de400001-0000-4000-a000-000000000002', 'marco', 'Marco', 'Ruiz',     'Woodworker · Pine, Colorado',             'Pine, Colorado',    'Furniture from fallen and reclaimed timber.', 'marco-ruiz'),
+    ('de400001-0000-4000-a000-000000000003', 'maria', 'Maria', 'Alvarez',  'Teacher · Bailey, Colorado',              'Bailey, Colorado',  null, null),
+    ('de400001-0000-4000-a000-000000000004', 'rick',  'Rick',  'Smith',    'Equine energy healer · Conifer, Colorado','Conifer, Colorado', 'Thirty years with horses. Energy work for horses and their people, at the barn or on your land.', 'rick-smith'),
+    ('de400001-0000-4000-a000-000000000005', 'june',  'June',  'Park',     'Farmer · River & Root Farm',              'Bailey, Colorado',  null, null),
+    ('de400001-0000-4000-a000-000000000006', 'sam',   'Sam',   'Okafor',   'Carpenter · trail crew lead',             'Pine, Colorado',    null, null),
+    ('de400001-0000-4000-a000-000000000007', 'dan',   'Dan',   'Reyes',    'Captain · Station 12',                    'Conifer, Colorado', null, null),
+    ('de400001-0000-4000-a000-000000000008', 'eli',   'Eli',   'Brooks',   'Firefighter · Station 12',                'Conifer, Colorado', null, null),
+    ('de400001-0000-4000-a000-000000000009', 'theo',  'Theo',  'Marsh',    'Paramedic · Station 12',                  'Conifer, Colorado', null, null),
+    ('de400001-0000-4000-a000-000000000010', 'nora',  'Nora',  'Quinn',    'Firefighter · Station 12',                'Evergreen, Colorado', null, null),
+    ('de400001-0000-4000-a000-000000000011', 'bea',   'Bea',   'Holloway', 'Land steward · Stillwater Sanctuary',     'Bailey, Colorado',  null, null),
+    ('de400001-0000-4000-a000-000000000012', 'paloma','Paloma','Cruz',     'Steward · Huachuma Foundation',           'Santa Fe, New Mexico', null, null),
+    ('de400001-0000-4000-a000-000000000013', 'hank',  'Hank',  'Doyle',    'Retired forester',                        'Pine, Colorado',    null, null),
+    ('de400001-0000-4000-a000-000000000014', 'ivy',   'Ivy',   'Chen',     'Firefighter · Station 12',                'Conifer, Colorado', null, null)
+  ) as t(id, slug, first, last, headline, loc, bio, handle)
+  loop
+    insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+      raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+      confirmation_token, recovery_token, email_change, email_change_token_new)
+    values ('00000000-0000-0000-0000-000000000000', r.id, 'authenticated', 'authenticated',
+      r.slug || '.about@demo.lichen.health', '', now(),
+      '{"provider":"email","providers":["email"]}', jsonb_build_object('full_name', r.first || ' ' || r.last),
+      now() - interval '60 days', now(), '', '', '', '')
+    on conflict (id) do nothing;
+    update public.profiles set first_name = r.first, last_name = r.last, headline = r.headline,
+      location = r.loc, bio = r.bio, handle = r.handle, avatar_url = b || r.slug || '.jpg',
+      onboarded = true, findable = false, timezone = 'America/Denver'
+    where id = r.id;
+  end loop;
+
+  -- ── 2. Spaces (creator becomes super admin by trigger) ───────────────
+  insert into public.spaces (id, name, kind, description, created_by, location, avatar_url, findable, public_page) values
+    ('de400002-0000-4000-a000-000000000001', 'Pine Valley Grange', 'community',
+     'Potlucks, seed swaps and a shared tool library — neighbors in the Platte River valley since 1911.',
+     'de400001-0000-4000-a000-000000000005', 'Bailey, Colorado', b || 'p-veg.jpg', false, false),
+    ('de400002-0000-4000-a000-000000000003', 'Stillwater Sanctuary', 'place',
+     'Forty-two acres of meadow and pine, held in the Lichen Land Trust for retreats, gatherings and quiet.',
+     'de400001-0000-4000-a000-000000000011', 'Bailey, Colorado', b || 'p-field.jpg', false, false),
+    ('de400002-0000-4000-a000-000000000004', 'Huachuma Foundation', 'community',
+     'Honoring the medicine of huachuma — teaching, planting and returning value to the lands and lineages it comes from.',
+     'de400001-0000-4000-a000-000000000012', 'Santa Fe, New Mexico', b || 'p-forest.jpg', false, false),
+    ('de400002-0000-4000-a000-000000000005', 'Station 12', 'organization',
+     'Conifer''s volunteer fire station — two engines, one ladder, medics around the clock.',
+     'de400001-0000-4000-a000-000000000007', 'Conifer, Colorado', null, false, false)
+  on conflict (id) do nothing;
+
+  -- members (the creator is already super_admin)
+  insert into public.space_members (space_id, profile_id, role)
+  select s, p::uuid, coalesce(role, 'member')::space_member_role from (values
+    ('de400002-0000-4000-a000-000000000001'::uuid, 'de400001-0000-4000-a000-000000000006', 'admin'),
+    ('de400002-0000-4000-a000-000000000001', 'de400001-0000-4000-a000-000000000001', null),
+    ('de400002-0000-4000-a000-000000000001', 'de400001-0000-4000-a000-000000000002', null),
+    ('de400002-0000-4000-a000-000000000001', 'de400001-0000-4000-a000-000000000003', null),
+    ('de400002-0000-4000-a000-000000000001', 'de400001-0000-4000-a000-000000000004', null),
+    ('de400002-0000-4000-a000-000000000001', 'de400001-0000-4000-a000-000000000013', null),
+    ('de400002-0000-4000-a000-000000000001', test::text, null),
+    ('de400002-0000-4000-a000-000000000003', 'de400001-0000-4000-a000-000000000001', null),
+    ('de400002-0000-4000-a000-000000000003', test::text, null),
+    ('de400002-0000-4000-a000-000000000004', 'de400001-0000-4000-a000-000000000001', null),
+    ('de400002-0000-4000-a000-000000000004', test::text, null),
+    ('de400002-0000-4000-a000-000000000005', 'de400001-0000-4000-a000-000000000008', null),
+    ('de400002-0000-4000-a000-000000000005', 'de400001-0000-4000-a000-000000000009', null),
+    ('de400002-0000-4000-a000-000000000005', 'de400001-0000-4000-a000-000000000010', null),
+    ('de400002-0000-4000-a000-000000000005', 'de400001-0000-4000-a000-000000000014', null),
+    ('de400002-0000-4000-a000-000000000005', test::text, null)
+  ) as t(s, p, role)
+  on conflict do nothing;
+
+  -- The Trail Crew nests in the Grange (Sam admins both).
+  insert into public.spaces (id, name, kind, description, created_by, parent_space_id, avatar_url, findable, public_page)
+  values ('de400002-0000-4000-a000-000000000002', 'The Trail Crew', 'group',
+    'Hands that keep the valley''s paths clear — work parties most Saturdays.',
+    'de400001-0000-4000-a000-000000000006', 'de400002-0000-4000-a000-000000000001', b || 'p-trail.jpg', false, false)
+  on conflict (id) do nothing;
+  insert into public.space_members (space_id, profile_id, role) values
+    ('de400002-0000-4000-a000-000000000002', 'de400001-0000-4000-a000-000000000013', 'member'),
+    ('de400002-0000-4000-a000-000000000002', 'de400001-0000-4000-a000-000000000001', 'member'),
+    ('de400002-0000-4000-a000-000000000002', test, 'member')
+  on conflict do nothing;
+
+  -- ── 3. What they offer ───────────────────────────────────────────────
+  insert into public.profile_categories (profile_id, category_id) values
+    ('de400001-0000-4000-a000-000000000001', 's_herbalism'),
+    ('de400001-0000-4000-a000-000000000001', 'g_herbal_remedies'),
+    ('de400001-0000-4000-a000-000000000004', 's_reiki_energy_healing'),
+    ('de400001-0000-4000-a000-000000000004', 's_equine_assisted_therapy')
+  on conflict do nothing;
+  insert into public.profile_capabilities (profile_id, capability) values
+    ('de400001-0000-4000-a000-000000000001', 'service_provider'),
+    ('de400001-0000-4000-a000-000000000001', 'goods_provider'),
+    ('de400001-0000-4000-a000-000000000004', 'service_provider')
+  on conflict do nothing;
+  update public.profiles set page = jsonb_build_object('offerings', jsonb_build_array(
+      'Elderberry syrup · sliding scale', 'Herbal consults · 45 min', 'Garden hours · trade'))
+   where id = 'de400001-0000-4000-a000-000000000001';
+
+  -- ── 4. Hours + session types (real booking pages) ─────────────────────
+  insert into public.availability_windows (profile_id, weekday, start_min, end_min, kind)
+  select p, d, s, e, 'available' from (values
+    ('de400001-0000-4000-a000-000000000004'::uuid, 1, 540, 960), ('de400001-0000-4000-a000-000000000004', 2, 540, 960),
+    ('de400001-0000-4000-a000-000000000004', 3, 540, 960), ('de400001-0000-4000-a000-000000000004', 4, 540, 960),
+    ('de400001-0000-4000-a000-000000000004', 5, 540, 780),
+    ('de400001-0000-4000-a000-000000000001', 1, 600, 900), ('de400001-0000-4000-a000-000000000001', 3, 600, 900),
+    ('de400001-0000-4000-a000-000000000001', 5, 600, 900),
+    -- Station 12 shift work hours (find a time reads these)
+    ('de400001-0000-4000-a000-000000000007', 0, 420, 1140), ('de400001-0000-4000-a000-000000000007', 2, 420, 1140), ('de400001-0000-4000-a000-000000000007', 4, 420, 1140),
+    ('de400001-0000-4000-a000-000000000008', 0, 420, 1140), ('de400001-0000-4000-a000-000000000008', 2, 420, 1140), ('de400001-0000-4000-a000-000000000008', 4, 420, 1140),
+    ('de400001-0000-4000-a000-000000000009', 1, 420, 1140), ('de400001-0000-4000-a000-000000000009', 3, 420, 1140), ('de400001-0000-4000-a000-000000000009', 5, 420, 1140),
+    ('de400001-0000-4000-a000-000000000010', 1, 420, 1140), ('de400001-0000-4000-a000-000000000010', 3, 420, 1140), ('de400001-0000-4000-a000-000000000010', 5, 420, 1140),
+    ('de400001-0000-4000-a000-000000000014', 0, 420, 1140), ('de400001-0000-4000-a000-000000000014', 3, 420, 1140), ('de400001-0000-4000-a000-000000000014', 6, 420, 1140)
+  ) as t(p, d, s, e)
+  where not exists (select 1 from public.availability_windows w where w.profile_id = t.p and w.weekday = t.d);
+
+  insert into public.booking_types (id, profile_id, title, description, duration_min, price, location, approval, audience, active, slug, min_notice_min)
+  values
+    ('de400003-0000-4000-a000-000000000001', 'de400001-0000-4000-a000-000000000004', 'Equine Energy Healing',
+     'An hour with your horse and me — grounding, energy work and what your horse is trying to tell you.',
+     60, '$90', 'At the barn, Conifer', 'instant', 'public', true, 'equine-energy-healing', 60),
+    ('de400003-0000-4000-a000-000000000002', 'de400001-0000-4000-a000-000000000001', 'Herbal consult',
+     'We look at what you''re carrying and what grows near you, and you leave with a plan and a jar.',
+     45, '$60', 'Bailey, or on Zoom', 'instant', 'public', true, 'herbal-consult', 60)
+  on conflict (id) do nothing;
+
+  -- ── 5. Bookable areas & things at Stillwater ─────────────────────────
+  insert into public.resources (id, space_id, name, kind, description, bookable, approval) values
+    ('de400004-0000-4000-a000-000000000001', 'de400002-0000-4000-a000-000000000003', 'The Pavilion', 'room', 'Open-sided timber hall, seats 60.', true, 'request'),
+    ('de400004-0000-4000-a000-000000000002', 'de400002-0000-4000-a000-000000000003', 'Journey Room', 'room', 'A quiet room with mats and a woodstove.', true, 'instant'),
+    ('de400004-0000-4000-a000-000000000003', 'de400002-0000-4000-a000-000000000003', 'Dinner service for 40', 'thing', 'The sanctuary kitchen cooks for your gathering.', true, 'instant'),
+    ('de400004-0000-4000-a000-000000000004', 'de400002-0000-4000-a000-000000000003', 'Farm truck', 'thing', 'Flatbed for hauling — bring it back full of fuel.', true, 'request')
+  on conflict (id) do nothing;
+
+  -- ── 6. Posts (each addressed only to its own space) ──────────────────
+  insert into public.posts (id, author_id, author_space_id, space_id, title, body, content_type, is_public, to_mycelium,
+     audience_space_ids, visibility, service_areas, service_area, details, created_at) values
+  ('de400005-0000-4000-a000-000000000001', 'de400001-0000-4000-a000-000000000002', null, 'de400002-0000-4000-a000-000000000001',
+   'Hand-built white oak table',
+   'Seats six. Built from an oak that came down in the spring storm. Ours outgrew our kitchen — I''d love it to go to a family who will fill it.',
+   'actionable', false, false, '{de400002-0000-4000-a000-000000000001}', 'space', '{marketplace}', 'marketplace',
+   jsonb_build_object('mode', 'free', 'modes', jsonb_build_array('free'), 'condition', 'Like new', 'fulfillment', 'pickup',
+     'giftTo', 'a family who needs a table', 'location', 'Pine, Colorado',
+     'media', jsonb_build_array(jsonb_build_object('type', 'photo', 'url', b || 'p-table.jpg'))), now() - interval '3 hours'),
+  ('de400005-0000-4000-a000-000000000002', 'de400001-0000-4000-a000-000000000001', null, 'de400002-0000-4000-a000-000000000001',
+   'Elderberry syrup, quart jars',
+   'This year''s batch, slow-simmered with local honey. Sliding scale so it reaches every shelf that needs it.',
+   'actionable', false, false, '{de400002-0000-4000-a000-000000000001}', 'space', '{marketplace}', 'marketplace',
+   jsonb_build_object('mode', 'sliding', 'modes', jsonb_build_array('sliding'), 'price', '$10–$25', 'fulfillment', 'pickup',
+     'media', jsonb_build_array(jsonb_build_object('type', 'photo', 'url', b || 'p-syrup.jpg'))), now() - interval '1 day'),
+  ('de400005-0000-4000-a000-000000000003', 'de400001-0000-4000-a000-000000000005', 'de400002-0000-4000-a000-000000000001', 'de400002-0000-4000-a000-000000000001',
+   'Potluck & seed swap — Thursday, 5pm at the hall',
+   'Bring a dish and any seeds you saved this fall. The kids'' table is back by popular demand.',
+   'social', false, false, '{de400002-0000-4000-a000-000000000001}', 'space', '{}', null,
+   jsonb_build_object('media', jsonb_build_array(jsonb_build_object('type', 'photo', 'url', b || 'p-veg.jpg'))), now() - interval '5 hours'),
+  ('de400005-0000-4000-a000-000000000004', 'de400001-0000-4000-a000-000000000006', 'de400002-0000-4000-a000-000000000001', 'de400002-0000-4000-a000-000000000001',
+   'The tool library is open Saturdays',
+   'Drills, ladders, canning rigs — check them out Saturday mornings and bring them back sharp.',
+   'actionable', false, false, '{de400002-0000-4000-a000-000000000001}', 'space', '{marketplace}', 'marketplace',
+   jsonb_build_object('mode', 'lend', 'modes', jsonb_build_array('lend')), now() - interval '2 days'),
+  ('de400005-0000-4000-a000-000000000005', 'de400001-0000-4000-a000-000000000006', null, 'de400002-0000-4000-a000-000000000002',
+   'Work party at the north gate',
+   'Saturday, 9am to noon. Bring loppers and gloves — six of us so far, two maybe. Coffee at the kiosk after.',
+   'social', false, false, '{de400002-0000-4000-a000-000000000002}', 'space', '{}', null,
+   jsonb_build_object('media', jsonb_build_array(jsonb_build_object('type', 'photo', 'url', b || 'p-trail.jpg'))), now() - interval '4 hours'),
+  ('de400005-0000-4000-a000-000000000006', 'de400001-0000-4000-a000-000000000013', null, 'de400002-0000-4000-a000-000000000002',
+   null, 'Borrowed the Grange''s chipper for the weekend — it''ll be back Sunday, gassed up.',
+   'social', false, false, '{de400002-0000-4000-a000-000000000002}', 'space', '{}', null, '{}'::jsonb, now() - interval '1 day'),
+  ('de400005-0000-4000-a000-000000000007', 'de400001-0000-4000-a000-000000000012', 'de400002-0000-4000-a000-000000000004', 'de400002-0000-4000-a000-000000000004',
+   'Huachuma Wisdom — a six-month journey',
+   'An immersive exploration of huachuma: its history, the science, the spiritual practice and how to be in right relationship with it. Guided by elders from the lineage.',
+   'social', false, false, '{de400002-0000-4000-a000-000000000004}', 'space', '{}', null,
+   jsonb_build_object('media', jsonb_build_array(jsonb_build_object('type', 'photo', 'url', b || 'p-forest.jpg'))), now() - interval '6 hours'),
+  ('de400005-0000-4000-a000-000000000008', 'de400001-0000-4000-a000-000000000012', 'de400002-0000-4000-a000-000000000004', 'de400002-0000-4000-a000-000000000004',
+   'Planting party (in Peru!)',
+   'Dates are set for our annual planting. The plant''s own Current-cy covers scholarship spots for anyone who can''t afford the airfare.',
+   'social', false, false, '{de400002-0000-4000-a000-000000000004}', 'space', '{}', null, '{}'::jsonb, now() - interval '2 days'),
+  ('de400005-0000-4000-a000-000000000009', 'de400001-0000-4000-a000-000000000011', 'de400002-0000-4000-a000-000000000003', 'de400002-0000-4000-a000-000000000003',
+   'This weekend: a men''s grief retreat in the Pavilion',
+   'Two beds are still open in the bunkhouse. Reach out if someone you know needs it.',
+   'social', false, false, '{de400002-0000-4000-a000-000000000003}', 'space', '{}', null,
+   jsonb_build_object('media', jsonb_build_array(jsonb_build_object('type', 'photo', 'url', b || 'p-field.jpg'))), now() - interval '7 hours'),
+  ('de400005-0000-4000-a000-000000000010', 'de400001-0000-4000-a000-000000000011', 'de400002-0000-4000-a000-000000000003', 'de400002-0000-4000-a000-000000000003',
+   'Volunteer day, Saturday the 12th',
+   'Creek restoration with the water stewards. Lunch from the garden.',
+   'social', false, false, '{de400002-0000-4000-a000-000000000003}', 'space', '{}', null, '{}'::jsonb, now() - interval '3 days')
+  on conflict (id) do nothing;
+
+  -- ── 7. The test account's web (so trust & recommend light up) ─────────
+  insert into public.mycelium (truster_id, target_type, target_id, vouched) values
+    (test, 'profile', 'de400001-0000-4000-a000-000000000001', true),
+    (test, 'profile', 'de400001-0000-4000-a000-000000000005', true),
+    (test, 'profile', 'de400001-0000-4000-a000-000000000002', false),
+    ('de400001-0000-4000-a000-000000000001', 'profile', 'de400001-0000-4000-a000-000000000002', true),
+    ('de400001-0000-4000-a000-000000000005', 'profile', 'de400001-0000-4000-a000-000000000002', true)
+  on conflict do nothing;
+  insert into public.recommendations (recommender_id, target_type, target_id) values
+    ('de400001-0000-4000-a000-000000000001', 'post', 'de400005-0000-4000-a000-000000000001'),
+    ('de400001-0000-4000-a000-000000000005', 'post', 'de400005-0000-4000-a000-000000000001'),
+    ('de400001-0000-4000-a000-000000000005', 'profile', 'de400001-0000-4000-a000-000000000001'),
+    ('de400001-0000-4000-a000-000000000003', 'profile', 'de400001-0000-4000-a000-000000000004')
+  on conflict do nothing;
+end $seed$;
+
+-- ── WIPE (run to remove the whole demo world) ──────────────────────────────
+-- delete from public.posts where id::text like 'de400005%';
+-- delete from public.spaces where id::text like 'de400002%';
+-- delete from auth.users where id::text like 'de400001%';
+-- (storage: avatars/seed-about/* — remove through the Storage API)
