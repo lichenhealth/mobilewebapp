@@ -284,7 +284,7 @@ update public.mycelium set vouched=true where truster_id=(select id from auth.us
 
 
 -- New faces (founder 2026-12-01): Kai Nakamura, steward of the Eagle Cohort (a
--- curanderismo circle, an original codex-style eagle as its photo) — the jars
+-- curanderismo circle, a simple line-drawn eagle as its photo) — the jars
 -- conversation is his; Elena Garza, Tango's steward, books Rick; Ruby's photo.
 insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new)
@@ -329,7 +329,7 @@ update public.assistant_feed_posts set body='Yes, ask her to bring the jars. And
 update public.assistant_feed_posts set body='Done — **Alexis confirmed she''ll bring the jars**. She appreciates your wish to be reciprocal, but nothing on her profile matches what you offer right now. She''s happy the jars aren''t going to waste.' where id='abdd3030-a6cf-42f5-99c2-a1d5f3b2c4e1';
 select profile_id, role from public.space_members where space_id='de400002-0000-4000-a000-000000000006';
 
-update public.spaces set avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/eagle-cohort.jpg' where id='de400002-0000-4000-a000-000000000006';
+update public.spaces set avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/eagle-cohort-line.jpg' where id='de400002-0000-4000-a000-000000000006';
 update public.assistant_convo_names set title='Local artisanship' where convo_id='de400006-0000-4000-a000-000000000005';
 select title from public.assistant_convo_names where convo_id='de400006-0000-4000-a000-000000000005';
 
