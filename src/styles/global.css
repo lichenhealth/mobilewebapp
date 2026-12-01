@@ -493,3 +493,13 @@ body.is-website::before { content: none; }   /* the paper grain is Lichen's, not
 .acctmis__x { background: none; border: 0; color: var(--peach-deep); font: inherit; cursor: pointer; padding: 6px 4px; }
 .onb__who { font-size: var(--t-xs, 12px); color: var(--ink-muted); margin-top: var(--s-3); }
 .onb__who button { background: none; border: 0; padding: 0; color: var(--peach-deep); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ONE TITLE VOICE (founder 2026-12-01: "the same beautiful cursive for
+   Concierge that we do for Pine Valley Grange… use that across the platform").
+   Every page title wears Lichen's display serif — the face a space's name
+   wears — instead of the thin sans some section heads carried. */
+h1.myc__title, h1.mkt__title, h1.conc__title, h1.mycdir__title, h1.evp__title, h1.bkg__title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
