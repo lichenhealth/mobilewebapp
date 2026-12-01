@@ -239,6 +239,33 @@ values ('de400007-0000-4000-a000-000000000001', 'de400001-0000-4000-a000-0000000
 on conflict (id) do nothing;
 update public.posts set linked_event_id = 'de400007-0000-4000-a000-000000000001', service_areas = '{events}', content_type = 'actionable'
   where id = 'de400005-0000-4000-a000-000000000003';
+-- Rick reads as a real provider (founder 2026-12-01): a Marketplace listing,
+-- a feed post, recommendations, and Crystal (the test account) trusts him.
+insert into public.posts (id, author_id, author_space_id, space_id, title, body, content_type, is_public, to_mycelium,
+  audience_space_ids, visibility, service_areas, service_area, details, created_at) values
+('de400005-0000-4000-a000-000000000011', 'de400001-0000-4000-a000-000000000004', null, 'de400002-0000-4000-a000-000000000001',
+ 'Equine energy healing — at your barn',
+ 'An hour of hands-on energy work for your horse, and for you if you''d like. I come to you anywhere from Conifer to Bailey. Sliding scale for rescues and therapy herds.',
+ 'actionable', false, false, '{de400002-0000-4000-a000-000000000001}', 'space', '{marketplace}', 'marketplace',
+ '{"mode":"paid","modes":["paid","trade"],"price":"$90 per session","priceUnit":"session","fulfillment":"delivery","categories":["s_equine_assisted_therapy"],"location":"Conifer, Colorado","media":[{"type":"photo","url":"https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/p-horse.jpg"}]}'::jsonb,
+ now() - interval '2 days'),
+('de400005-0000-4000-a000-000000000012', 'de400001-0000-4000-a000-000000000004', null, 'de400002-0000-4000-a000-000000000001',
+ 'Two new horses joined the therapy herd',
+ 'Juniper and Bo came up from a rescue in Pueblo this week. They''re settling in slowly — by spring they''ll be ready to work with kids from the Grange''s grief circle.',
+ 'social', false, false, '{de400002-0000-4000-a000-000000000001}', 'space', '{}', null,
+ '{"media":[{"type":"photo","url":"https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/p-field.jpg"}]}'::jsonb,
+ now() - interval '6 hours')
+on conflict (id) do nothing;
+insert into public.recommendations (recommender_id, target_type, target_id) values
+ ('de400001-0000-4000-a000-000000000001','profile','de400001-0000-4000-a000-000000000004'),
+ ('de400001-0000-4000-a000-000000000005','profile','de400001-0000-4000-a000-000000000004'),
+ ('de400001-0000-4000-a000-000000000001','post','de400005-0000-4000-a000-000000000011')
+on conflict do nothing;
+insert into public.mycelium (truster_id, target_type, target_id, vouched) values
+ ((select id from auth.users where email = 'galyn+claudetest@lichen.health'),'profile','de400001-0000-4000-a000-000000000004', true)
+on conflict do nothing;
+update public.mycelium set vouched=true where truster_id=(select id from auth.users where email = 'galyn+claudetest@lichen.health') and target_type='profile' and target_id='de400001-0000-4000-a000-000000000004';
+
 -- Screens are retaken from all of this with scripts/screens/recapture.cjs.
 
 -- ── WIPE (run to remove the whole demo world) ──────────────────────────────
