@@ -266,3 +266,20 @@
   box-shadow: 0 6px 12px -8px rgb(18 24 28 / 0.22);
 }
 @media (min-resolution: 2dppx) { .top-bar { border-bottom-width: 0.5px; } }
+
+/* WHOSE SPACE + THE SECTION BADGE (founder 2026-12-01). The ring holds whose
+   space it is; the section's glyph rides a small disc on its lower right —
+   the steward-face / scope-badge grammar the platform already speaks. */
+.top-bar__whose { position: relative; overflow: visible; }
+.top-bar__whose > .avatar, .top-bar__whose > img { border-radius: var(--r-full); }
+.top-bar__whose--lichen { background: var(--bone-warm); }
+.top-bar__whose--web { border: 0; }
+.top-bar__section-badge {
+  position: absolute; right: -4px; bottom: -4px;
+  width: 28px; height: 28px; border-radius: var(--r-full);
+  background: var(--bone-warm); border: 1px solid var(--ink); color: var(--ink);
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 1px 3px rgba(18, 24, 28, 0.14);
+}
+.top-bar__section-badge svg { width: 15px; height: 15px; }
+.top-bar__section-mark .top-bar__section-badge svg * { stroke-width: 1.3px; }

@@ -460,6 +460,7 @@ export default function MemberProfile({ memberId, forcePublic }: { memberId?: st
         <GrabPen thread="profile" uploaderId={me!} />
       )}
       <PublicPage
+        avatarInBar
         id={id}
         name={name}
         siteAddress={pub?.on && pub.handle ? (domainsForHandle(pub.handle)[0] ?? `lichen.health/${pub.handle}`) : null}

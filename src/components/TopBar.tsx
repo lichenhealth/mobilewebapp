@@ -134,6 +134,16 @@ export default function TopBar({
   const { actor, setActor, options, beings, self, ready: actingReady } = useActing();
   const { user, reconnecting } = useAuth();
   const selfId = user?.id ?? 'me';
+  const PERSONAL = ['/concierge', '/chat', '/mail', '/calendar', '/drive', '/contacts', '/saved', '/currentcy'];
+  const actorSpace = actor.type !== 'self' ? (actor as { id: string; name: string; avatarUrl?: string | null }) : null;
+  const whose: { kind: 'person' | 'lichen' | 'web'; id: string; name: string; url: string | null } =
+    scopeMark ? { kind: 'person', id: scopeMark.id, name: scopeMark.name, url: scopeMark.url }
+    : scopeWeb ? { kind: 'web', id: 'web', name: 'Your My-celium', url: null }
+    : section && PERSONAL.includes(section.prefix)
+      ? (actorSpace
+        ? { kind: 'person', id: actorSpace.id, name: actorSpace.name, url: actorSpace.avatarUrl ?? null }
+        : { kind: 'person', id: selfId, name: self.name || 'You', url: self.avatarUrl })
+    : { kind: 'lichen', id: 'lichen', name: 'Lichen', url: null };
   const scope = scopeForPath(pathname);
   const notificationCount = unreadForScope(scope);
 
@@ -199,7 +209,9 @@ export default function TopBar({
   // 2026-08-03, extending the earlier /profile-only rule to every profile
   // kind). The bar itself shrinks to match, so the page content actually
   // moves up instead of leaving that space empty.
-  const compact = !!ident || section?.prefix === '/profile';
+  // Every top bar is one height now (founder 2026-12-01: "the top bar should
+  // always have the same length") — an entity's page freezes ITS photo here.
+  const compact = section?.prefix === '/profile' || (!!ident && !user);
 
   return (
     <header className={'top-bar' + (compact ? ' top-bar--compact' : '')}>
@@ -251,7 +263,11 @@ export default function TopBar({
 
       <div className="top-bar__logo">
         {ident ? (
-          null
+          user ? (
+            <div className="top-bar__section-mark top-bar__whose" role="img" aria-label={ident.name} title={ident.name}>
+              <Avatar id={ident.id} name={ident.name} url={ident.avatarUrl ?? undefined} size={66} />
+            </div>
+          ) : null
         ) : section ? (
           section.prefix === '/profile' ? (
             /* No section mark on Profile — the page's own photo IS the identity;
@@ -265,21 +281,29 @@ export default function TopBar({
               title={section.label}
             >
               <MyceliumMark size={68} />
-              {scopeBadge}
             </div>
           ) : (
+            /* WHOSE SPACE, THEN WHICH SECTION (founder 2026-12-01, circling
+               Concierge's heart: "the profile picture of the individual with
+               the little concierge icon on top of it… the Lichen logo for all
+               of Lichen, or the Mycelium logo for all of Mycelium. And then the
+               marketplace icon on the lower right"). The big circle is whose
+               space you're in — your face (or the hat you wear) in a personal
+               section, a scope's owner when filtered, My-celium for ?web=1,
+               Lichen for the shared sections — and the section rides as the
+               small badge. The page's big title still names the section. */
             <div
-              className="top-bar__section-mark"
+              className={'top-bar__section-mark top-bar__whose' + (whose.kind === 'lichen' ? ' top-bar__whose--lichen' : whose.kind === 'web' ? ' top-bar__whose--web' : '')}
               role="img"
-              aria-label={scopeMark ? `${scopeMark.name} — ${section.label}` : section.label}
-              title={scopeMark ? `${scopeMark.name} — ${section.label}` : section.label}
+              aria-label={`${whose.name} — ${section.label}`}
+              title={`${whose.name} — ${section.label}`}
             >
-              {/* The glyph FILLS its ring like a profile photo fills its
-                  circle (founder 2026-08-21: "we don't need a circle inside
-                  the circle") — non-scaling-stroke keeps the hairline at
-                  1.2px no matter the scale. */}
-              <Icon name={section.icon!} size={50} />
-              {scopeBadge}
+              {whose.kind === 'lichen' ? <LichenMark size={46} />
+                : whose.kind === 'web' ? <MyceliumMark size={66} label="" />
+                : <Avatar id={whose.id} name={whose.name} url={whose.url ?? undefined} size={66} />}
+              <span className="top-bar__section-badge" aria-hidden>
+                <Icon name={section.icon!} size={15} />
+              </span>
             </div>
           )
         ) : (

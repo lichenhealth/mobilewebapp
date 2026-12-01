@@ -185,6 +185,9 @@ export interface PublicPageProps {
    *  change the picture from any view, no walk to the settings page). The
    *  CALLER gates — only an admin/the member themselves ever passes one. */
   avatarEdit?: React.ReactNode;
+  /** The photo rides the TOP BAR as the frozen header (founder 2026-12-01) —
+   *  the hero skips its own copy so it never shows twice. */
+  avatarInBar?: boolean;
   description?: string | null; // the Lichen bio/description, used when story is empty
   location?: string | null;
   offerings?: string[];        // category names
@@ -1219,11 +1222,15 @@ export default function PublicPage(props: PublicPageProps) {
           </>
         )}
         {!siteHead && <div className="ppage__hero-body ppage__hero-body--top" data-edit-region="identity">
-          <span className="ava-edit-wrap">
-            <Avatar id={props.id} name={name} url={avatarUrl ?? undefined}
-              size={props.signedIn ? 96 : 128} />
-            {props.avatarEdit}
-          </span>
+          {props.avatarInBar && props.signedIn ? (
+            props.avatarEdit ? <span className="ava-edit-wrap ppage__ava-solo">{props.avatarEdit}</span> : null
+          ) : (
+            <span className="ava-edit-wrap">
+              <Avatar id={props.id} name={name} url={avatarUrl ?? undefined}
+                size={props.signedIn ? 96 : 128} />
+              {props.avatarEdit}
+            </span>
+          )}
           <h1 className="ppage__name">{name}</h1>
           {props.pronouns && <p className="ppage__pronouns">{props.pronouns}</p>}
           {/* A space always names its kind — "Organization ·globe·" — the way

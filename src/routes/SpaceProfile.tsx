@@ -1416,6 +1416,7 @@ export default function SpaceProfile({ spaceId, forcePublic }: { spaceId?: strin
         <GrabPen thread={`space:${space.id}`} uploaderId={me} />
       )}
       <PublicPage
+        avatarInBar
         id={space.id}
         name={space.name}
         firstPerson

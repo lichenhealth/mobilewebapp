@@ -6,6 +6,8 @@ import CategoryPicker, { type Category } from '../components/CategoryPicker';
 import { LichenMark } from '../components/LichenMark';
 import { approveCare } from '../lib/careTeamApi';
 import { startGuide } from '../lib/guide';
+import { uploadAvatar } from '../lib/avatarApi';
+import Avatar from '../components/Avatar';
 import './Onboarding.css';
 
 /** A care-team invitation waiting on this brand-new member — the PROVIDER
@@ -32,6 +34,19 @@ export default function Onboarding() {
   const navigate = useNavigate();
   const { user, loading, markOnboarded } = useAuth();
   const [firstName, setFirstName] = useState('');
+  // A face from day one (founder 2026-12-01: "really encourage in the flow a
+  // profile picture, because it just makes the platform so much richer and
+  // more organic looking"). Saved the moment it's picked; never required.
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const photoInput = useRef<HTMLInputElement>(null);
+  async function onPhoto(file: File) {
+    if (!user) return;
+    setPhotoBusy(true);
+    try { setPhotoUrl(await uploadAvatar(user.id, file)); }
+    catch (e) { alert((e as { message?: string } | null)?.message || 'Could not upload that photo.'); }
+    setPhotoBusy(false);
+  }
   const [lastName, setLastName] = useState('');
   const [phone, setPhone] = useState('');
   // Ask for whichever contact the SIGNUP didn't give us (founder 2026-08-21):
@@ -442,6 +457,22 @@ export default function Onboarding() {
 
         <section className="onb__section">
           <h2 className="onb__h2">First, the basics</h2>
+          <div className="onb__photo">
+            <button type="button" className={'onb__photo-btn' + (photoUrl ? ' has-photo' : '')}
+              onClick={() => photoInput.current?.click()} disabled={photoBusy}
+              aria-label={photoUrl ? 'Change your photo' : 'Add your photo'}>
+              {photoUrl
+                ? <Avatar id={user?.id ?? 'me'} name={`${firstName} ${lastName}`.trim() || 'You'} url={photoUrl} size={96} />
+                : <span className="onb__photo-empty">{photoBusy ? 'Saving…' : '+ Add your photo'}</span>}
+            </button>
+            <input ref={photoInput} type="file" accept="image/*,.heic,.heif" hidden
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) void onPhoto(f); e.target.value = ''; }} />
+            <p className="onb__photo-why">
+              {photoUrl
+                ? 'There you are. Tap it to change it.'
+                : 'A real photo of you makes Lichen feel like a village — people recognize, trust and find each other by face.'}
+            </p>
+          </div>
           <div className="onb__basics">
             <input
               className="onb__input"

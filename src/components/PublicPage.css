@@ -37,7 +37,9 @@
    padding-top isn't zeroed here the way it is for guests, so pull up by the
    same amount .prof does to sit directly under the compact bar (founder
    2026-08-03). */
-.ppage--in-app { margin-top: calc(var(--top-h-compact) - var(--top-h)); }
+/* No pull-up since 2026-12-01: an entity page wears the FULL top bar, its
+   photo frozen there (founder: "the top bar should always have the same length"). */
+.ppage--in-app { margin-top: 0; }
 /* In-app the hero is a profile header, not a landing page — the website-scale
    air above the avatar reads as a bug on a phone (founder 2026-08-05). */
 /* The hero reserves 104px for the floating Request-an-invitation / Sign-in
@@ -743,3 +745,6 @@
 /* A tab with no photo (Contact): the title leads straight into its content
    instead of floating over a wide gap ("so it doesn't look so weird"). */
 .ppage__siteband:not(.has-cover):not(.is-home) .ppage__sitehero { padding-bottom: 0; }
+
+/* The owner's change-photo badge when the photo itself rides the top bar. */
+.ppage__ava-solo { width: 34px; height: 34px; }

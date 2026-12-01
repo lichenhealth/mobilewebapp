@@ -135,3 +135,12 @@
 /* The folded optional sections' door (intent-shaped arrivals, founder
    2026-10-13) — the dashed add-row shape, allowed to wrap its longer words. */
 .onb__more { line-height: 1.45; text-align: center; white-space: normal; }
+
+/* The photo leads the basics (founder 2026-12-01) — a big, friendly door. */
+.onb__photo { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); margin: var(--s-2) 0 var(--s-4); }
+.onb__photo-btn { width: 96px; height: 96px; border-radius: var(--r-full); padding: 0; cursor: pointer;
+  border: 1.5px dashed var(--peach); background: var(--peach-tint); color: var(--peach-deep);
+  display: inline-flex; align-items: center; justify-content: center; overflow: hidden; }
+.onb__photo-btn.has-photo { border: 1px solid var(--bone-edge); background: none; }
+.onb__photo-empty { font-size: 13px; font-weight: 500; line-height: 1.25; padding: 0 10px; text-align: center; }
+.onb__photo-why { font-size: 13px; color: var(--ink-muted); text-align: center; max-width: 30em; text-wrap: pretty; margin: 0; }
