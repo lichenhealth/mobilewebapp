@@ -334,7 +334,7 @@ export default function Events() {
                   aria-pressed={on}
                   aria-label={m.label} data-tip={m.label}
                 >
-                  <span className="evt__action-circle"><Icon name={m.icon} size={16} /></span>
+                  <span className="evt__action-circle"><Icon name={m.icon} size={13} /></span>
                 </button>
               );
             })}

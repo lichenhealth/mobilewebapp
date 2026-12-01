@@ -436,7 +436,7 @@ export default function Marketplace() {
               <span className="mkt__action-circle">
                 {m.letters
                   ? <span className="mkt__action-letters">{m.letters}</span>
-                  : <Icon name={m.icon} size={m.iconSize ?? 16} />}
+                  : <Icon name={m.icon} size={Math.round((m.iconSize ?? 16) * 13 / 16)} />}
               </span>
             </button>
           );

@@ -134,3 +134,13 @@
 .evt__draft-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .evt__draft-title { font-size: 14px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .evt__draft-meta { font-size: 12px; color: var(--ink-muted); }
+
+/* FILTERS READ DIFFERENT FROM DESTINATIONS (founder 2026-12-01: "move the
+   ISO, lend, buy, etc. to the right, because I think those are filters… make
+   them a little smaller than the bubbles that are for like Marketplace or
+   events… what the mycelium, recommend, trust things do"): the filter row
+   hugs the RIGHT edge and its circles are 28px with 13px glyphs — the
+   relationship-circle size — while tool/door circles stay 34px. */
+.evt__lensrow { justify-content: flex-end; gap: 8px 6px; }
+.evt__lensrow .evt__action-circle { width: 28px; height: 28px; }
+.evt__lensrow .evt__action:last-child::after { left: auto; right: 0; transform: none; }

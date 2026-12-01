@@ -582,3 +582,13 @@
   letter-spacing: 0.04em;
   line-height: 1;
 }
+
+/* FILTERS READ DIFFERENT FROM DESTINATIONS (founder 2026-12-01: "move the
+   ISO, lend, buy, etc. to the right, because I think those are filters… make
+   them a little smaller than the bubbles that are for like Marketplace or
+   events… what the mycelium, recommend, trust things do"): the filter row
+   hugs the RIGHT edge and its circles are 28px with 13px glyphs — the
+   relationship-circle size — while tool/door circles stay 34px. */
+.mkt__lensrow { justify-content: flex-end; gap: 8px 6px; }
+.mkt__lensrow .mkt__action-circle { width: 28px; height: 28px; }
+.mkt__lensrow .mkt__action-letters { font-size: 8.5px; }
