@@ -229,8 +229,24 @@ update public.posts set title = 'Beetle-kill pine dining table',
   details = details - 'giftTo' || '{"mode":"trade","modes":["trade"],"tradeTags":["local organic food"],"fulfillment":"delivery","condition":"New"}'::jsonb
   where id = 'de400005-0000-4000-a000-000000000001';
 update public.profiles set headline = 'Trucker · weekend deliveries' where id = 'de400001-0000-4000-a000-000000000013';
--- Marco's Marketplace brain conversation (the /about table phone) lives in
--- assistant_feed_posts, convo de400006-0000-4000-a000-000000000005, thread 'market'.
+-- Marco's Marketplace brain conversation — the /about table phone
+-- (about-table-brain), matching the caption: the farm commissions a table in
+-- its own dimensions, the wood rides with the volunteer trucker in three days,
+-- "table to farm", produce and honey in trade (founder 2026-12-01).
+delete from public.assistant_feed_posts where convo_id = 'de400006-0000-4000-a000-000000000005';
+insert into public.assistant_feed_posts (profile_id, author, body, thread, convo_id, sections, attachments, created_at) values
+('de400001-0000-4000-a000-000000000002', 'claude',
+ '**River & Root Farm** is asking for a built-to-order dining table in their own dimensions — 8 feet by 40 inches, to seat their harvest crew. They''re offering a season of organic produce and local honey in trade.',
+ 'market', 'de400006-0000-4000-a000-000000000005', '{market}', null, now() - interval '40 minutes'),
+('de400001-0000-4000-a000-000000000002', 'member',
+ 'Yes! But I''m out of wood.',
+ 'market', 'de400006-0000-4000-a000-000000000005', null, null, now() - interval '35 minutes'),
+('de400001-0000-4000-a000-000000000002', 'claude',
+ 'Station 12''s fire-mitigation crew has beetle-kill pine to spare, and **Hank Doyle** is already volunteering his time on that route — it can reach your shop in three days. Table to farm this time, instead of farm to table. Want me to tell the farm yes?',
+ 'market', 'de400006-0000-4000-a000-000000000005', '{market}', null, now() - interval '34 minutes');
+insert into public.assistant_convo_names (profile_id, convo_id, title) values
+ ('de400001-0000-4000-a000-000000000002', 'de400006-0000-4000-a000-000000000005', 'Table to farm')
+ on conflict (profile_id, convo_id) do update set title = excluded.title;
 -- The Grange potluck is a real event (the "Community" project-page screen):
 insert into public.events (id, creator_id, owner_space_id, title, description, location, start_date, end_date, all_day, start_min, end_min, timezone)
 values ('de400007-0000-4000-a000-000000000001', 'de400001-0000-4000-a000-000000000005', 'de400002-0000-4000-a000-000000000001',
