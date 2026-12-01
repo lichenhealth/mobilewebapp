@@ -368,6 +368,28 @@ select count(*) from chat_messages where chat_id=(select id from public.chats wh
 update public.assistant_feed_posts set body='Yes, ask her to bring the jars. And see if there''s anything we can do for her in exchange.' where id='a61b7995-0487-49be-ae9b-122c1b6a2465';
 select body from assistant_feed_posts where id='a61b7995-0487-49be-ae9b-122c1b6a2465';
 
+update public.profiles set avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/jed.jpg?v=2', headline='Equine bodyworker · Conifer, Colorado' where id='de400001-0000-4000-a000-000000000019';
+-- Crystal's concierge conversation (founder 2026-12-01): her care team AND
+-- two founders she can build with, in one exchange. The test account's own.
+delete from public.assistant_feed_posts where convo_id = 'de400006-0000-4000-a000-000000000002';
+insert into public.assistant_feed_posts (profile_id, author, body, thread, convo_id, sections, attachments, created_at) values
+((select id from auth.users where email = 'galyn+claudetest@lichen.health'), 'member',
+ 'I''m wearing down. Everything at the company still runs through me.',
+ 'concierge', 'de400006-0000-4000-a000-000000000002', null, null, now() - interval '9 hours'),
+((select id from auth.users where email = 'galyn+claudetest@lichen.health'), 'claude',
+ 'Thank you for saying it. Your care team is meeting with you together Thursday. And two founders here could share the load: **Maya** needs the field-sales help you''re hiring for, and **Dev**''s clinic pilot could run your tool. Introduce you?',
+ 'concierge', 'de400006-0000-4000-a000-000000000002', '{concierge}', null, now() - interval '9 hours' + interval '1 minute'),
+((select id from auth.users where email = 'galyn+claudetest@lichen.health'), 'member',
+ 'Yes, please.',
+ 'concierge', 'de400006-0000-4000-a000-000000000002', null, null, now() - interval '9 hours' + interval '3 minutes'),
+((select id from auth.users where email = 'galyn+claudetest@lichen.health'), 'claude',
+ 'Done. **Maya and Dev both said yes**, and you''re meeting Friday. You don''t have to build this alone.',
+ 'concierge', 'de400006-0000-4000-a000-000000000002', '{concierge}', null, now() - interval '8 hours');
+insert into public.assistant_convo_names (profile_id, convo_id, title)
+values ((select id from auth.users where email = 'galyn+claudetest@lichen.health'), 'de400006-0000-4000-a000-000000000002', 'Wearing down')
+on conflict (profile_id, convo_id) do update set title = excluded.title;
+select count(*) from public.assistant_feed_posts where convo_id = 'de400006-0000-4000-a000-000000000002';
+
 -- Screens are retaken from all of this with scripts/screens/recapture.cjs.
 
 -- ── WIPE (run to remove the whole demo world) ──────────────────────────────
