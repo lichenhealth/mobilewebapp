@@ -1,18 +1,21 @@
 /* Profile contributions feed — content-type tabs + conditional area toggles */
 .cfeed { display: flex; flex-direction: column; }
 
+/* HOME'S STACKED GRAMMAR (founder 2026-12-01): tools on their own line over
+   a hairline seam, section circles below — 34px circles, WRAPPING, never a
+   sideways scroll. */
+.cfeed__rows { display: flex; flex-direction: column; padding: var(--s-3) var(--s-5) var(--s-2); }
 .cfeed__areas {
-  display: flex; align-items: flex-start; gap: var(--s-3);
-  padding: var(--s-3) var(--s-5) var(--s-2);
-  overflow-x: auto;
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 4px;
 }
+.cfeed__areas--tools + .cfeed__areas--lenses { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--bone-edge); }
 .cfeed__areas::-webkit-scrollbar { display: none; }
 .cfeed__area {
   display: flex; flex-direction: column; align-items: center; gap: 4px;
-  background: none; border: 0; cursor: pointer; flex-shrink: 0;
+  background: none; border: 0; cursor: pointer; flex-shrink: 0; min-width: 54px;
 }
 .cfeed__area-circle {
-  width: 36px; height: 36px; border-radius: var(--r-full);
+  width: 34px; height: 34px; border-radius: var(--r-full);
   background: var(--bone-warm); border: 1px solid var(--bone-edge);
   color: var(--ink-soft);
   display: inline-flex; align-items: center; justify-content: center;
@@ -68,7 +71,7 @@
 }
 
 /* Your relationship with this entity, at the end of its icon row */
-.cfeed__signals { display: inline-flex; align-items: center; margin-left: var(--s-3); }
+.cfeed__signals { display: inline-flex; align-items: center; margin-left: auto; align-self: center; }
 .cfeed__signals .mprof__actions--signals { margin: 0; flex-wrap: nowrap; }
 
 /* The circle rule's tab, hugging the AI circle's right edge (2026-11-14). */

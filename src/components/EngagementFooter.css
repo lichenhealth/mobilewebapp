@@ -160,6 +160,15 @@
 /* Only a genuinely tight EMBED (narrow columns inside frames) still gives
    way to icons — a floor, not the phone default. */
 .engage { container-type: inline-size; }
+/* WORDS UNDER THEIR ICONS ON A NARROW CARD (founder 2026-12-01, the oak
+   table's footer reading "Trus Recommen…Share"): six labeled actions side
+   by side are wider than a phone card, and shrinking buttons let the words
+   run into each other. Stacked, each action is only as wide as its word —
+   the row fits, and nothing overlaps or shrinks. */
+@container (max-width: 470px) {
+  .engage__action { flex: 0 0 auto; flex-direction: column; gap: 2px; padding: 8px 2px; font-size: 9px; }
+  .engage__actions { gap: 0; padding-right: 8px; }
+}
 @container (max-width: 299px) {
   .engage__action span { display: none; }
   .engage__action { gap: 0; padding: 10px 4px; }

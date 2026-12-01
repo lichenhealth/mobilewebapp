@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon, type IconName } from './Icon';
 import './ConnectMenu.css';
 
@@ -33,6 +33,18 @@ export default function ConnectMenu({ items }: { items: ConnectItem[] }) {
     return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', esc); };
   }, [open]);
 
+  // Keep the checklist on screen: centred under the pill unless that would
+  // run off either edge (a pill near the right of a row did, on phones).
+  const popRef = useRef<HTMLDivElement>(null);
+  const [shift, setShift] = useState(0);
+  useLayoutEffect(() => {
+    if (!open) { setShift(0); return; }
+    const el = popRef.current; if (!el) return;
+    const r = el.getBoundingClientRect(); const W = document.documentElement.clientWidth;
+    const right = r.right - shift, left = r.left - shift;
+    setShift(right > W - 12 ? (W - 12) - right : left < 12 ? 12 - left : 0);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const lit = items.filter((i) => i.on);
   const summary = lit.map((i) => i.onLabel ?? i.label).join(', ');
   return (
@@ -58,7 +70,8 @@ export default function ConnectMenu({ items }: { items: ConnectItem[] }) {
         </span>
       </button>
       {open && (
-        <div className="cmenu__pop" role="menu">
+        <div className="cmenu__pop" role="menu" ref={popRef}
+          style={shift ? { transform: `translateX(calc(-50% + ${shift}px))` } : undefined}>
           {items.map((i) => (
             <button
               key={i.key}

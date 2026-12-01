@@ -243,10 +243,16 @@ export default function ContributionsFeed({ profileId, spaceId, handle, me, lead
   return (
     <div className="cfeed">
       {(leading.length > 0 || trailing.length > 0 || areasPresent.length > 0 || !!feedDoor) && (
-        <div className="cfeed__areas h-scroll">
+        <div className="cfeed__rows">
+        {/* HOME'S STACKED GRAMMAR (founder 2026-12-01: "smaller icons and
+            having 2 lines for all of them, versus a messy scroll"): the tools
+            ride their own line over a hairline seam, the section circles wrap
+            below — never a sideways scroll. */}
+        {(leading.length > 0 || assistantSection || signals) && (
+        <div className="cfeed__areas cfeed__areas--tools">
           {leading.map((l) => (
             <button key={l.label} className="cfeed__area" onClick={l.onClick}>
-              <span className="cfeed__area-circle"><Icon name={l.icon} size={14} /></span>
+              <span className="cfeed__area-circle"><Icon name={l.icon} size={16} /></span>
               <span className="cfeed__area-label">{l.label}</span>
             </button>
           ))}
@@ -263,7 +269,7 @@ export default function ContributionsFeed({ profileId, spaceId, handle, me, lead
                   : 'AI off — tap to turn on'}
             >
               <span className="cfeed__area-circle">
-                <Icon name="brain" size={14} />
+                <Icon name="brain" size={16} />
                 {!aiOn && <span className="cfeed__area-slash" aria-hidden />}
               </span>
               <span className="cfeed__area-label">AI</span>
@@ -276,22 +282,24 @@ export default function ContributionsFeed({ profileId, spaceId, handle, me, lead
             )}
             </span>
           )}
-          {(leading.length > 0 || assistantSection)
-            && (!!feedDoor || afterGap.length > 0 || areasPresent.length > 0 || trailing.length > 0)
-            && <span className="cfeed__area-gap" />}
+          {signals && <span className="cfeed__signals">{signals}</span>}
+        </div>
+        )}
+        {(!!feedDoor || afterGap.length > 0 || areasPresent.length > 0 || trailing.length > 0) && (
+        <div className="cfeed__areas cfeed__areas--lenses">
           {feedDoor && (
             <button
               className={'cfeed__area cfeed__area--feed' + (feedDoor.here ? ' is-here' : '')}
               onClick={feedDoor.onClick}
               title={feedDoor.here ? 'You’re on the feed' : 'Back to the feed'}
             >
-              <span className="cfeed__area-circle"><Icon name="newsfeed" size={14} /></span>
+              <span className="cfeed__area-circle"><Icon name="newsfeed" size={16} /></span>
               <span className="cfeed__area-label">Feed</span>
             </button>
           )}
           {afterGap.map((l) => (
             <button key={l.label} className="cfeed__area" onClick={l.onClick}>
-              <span className="cfeed__area-circle"><Icon name={l.icon} size={14} /></span>
+              <span className="cfeed__area-circle"><Icon name={l.icon} size={16} /></span>
               <span className="cfeed__area-label">{l.label}</span>
             </button>
           ))}
@@ -301,18 +309,19 @@ export default function ContributionsFeed({ profileId, spaceId, handle, me, lead
               className={'cfeed__area' + (!profileId && areas.includes(a.value) ? ' is-active' : '')}
               onClick={() => onArea(a.value)}
             >
-              <span className="cfeed__area-circle"><Icon name={a.icon} size={14} /></span>
+              <span className="cfeed__area-circle"><Icon name={a.icon} size={16} /></span>
               <span className="cfeed__area-label">{a.label}</span>
             </button>
           ))}
           {trailing.map((l) => (
             <button key={l.label} className={'cfeed__area' + (l.on ? ' is-here' : '')} onClick={l.onClick}
               aria-pressed={l.on === undefined ? undefined : l.on}>
-              <span className="cfeed__area-circle"><Icon name={l.icon} size={14} /></span>
+              <span className="cfeed__area-circle"><Icon name={l.icon} size={16} /></span>
               <span className="cfeed__area-label">{l.label}</span>
             </button>
           ))}
-          {signals && <span className="cfeed__signals">{signals}</span>}
+        </div>
+        )}
         </div>
       )}
       {navSlot}
