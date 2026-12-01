@@ -96,7 +96,8 @@ export type IconName =
   | 'thumbs-up'
   | 'trade'
   | 'user-multiple'
-  | 'video';
+  | 'video'
+  | 'web';
 
 interface IconEntry {
   viewBox: string;
@@ -568,6 +569,14 @@ const ICONS: Record<IconName, IconEntry> = {
   // circle, the exact thing the 2026-08-21 mark rule retired. Just the two
   // people now; the ring around them is whatever surface they sit on.
   // strokeWidth retuned to keep the same apparent weight in the tighter box.
+  // HOW YOU'RE CONNECTED (founder 2026-12-01): three joined nodes — the
+  // connection menu's mark on member and space pages. Neutral on purpose:
+  // the shield means trust alone, user-multiple is My-celium itself.
+  'web': {
+    viewBox: '0 0 24 24',
+    strokeWidth: 1.5,
+    content: <><circle cx="6" cy="7" r="2.6" stroke="currentColor"/><circle cx="18" cy="7" r="2.6" stroke="currentColor"/><circle cx="12" cy="18" r="2.6" stroke="currentColor"/><path d="M8.6 7h6.8M7.3 9.3l3.4 6.4M16.7 9.3l-3.4 6.4" stroke="currentColor" strokeLinecap="round"/></>,
+  },
   'user-multiple': {
     // Measured with getBBox (the check:icons discipline): artwork bounds
     // 186.28,526.49 → 7.71×6.92, squared and centred with 0.15 padding.

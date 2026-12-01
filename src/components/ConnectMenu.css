@@ -1,0 +1,40 @@
+/* HOW YOU'RE CONNECTED — one pill + a checklist (founder 2026-12-01). */
+.cmenu { position: relative; display: inline-flex; }
+.cmenu__pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 12px; border-radius: 999px;
+  background: var(--bone-warm); border: 1px solid var(--bone-edge);
+  color: var(--ink); font: inherit; font-size: 12px; cursor: pointer;
+}
+.cmenu__pill:hover { border-color: var(--peach); }
+.cmenu__pill.is-on { background: var(--peach-tint); border-color: var(--peach); color: var(--peach-deep); }
+.cmenu__lit { display: inline-flex; align-items: center; gap: 6px; padding-left: 7px; border-left: 1px solid currentColor; }
+.cmenu__lit svg { opacity: 0.9; }
+.cmenu__caret { display: inline-flex; transform: rotate(90deg); transition: transform 0.15s ease; opacity: 0.7; }
+.cmenu__caret.is-open { transform: rotate(-90deg); }
+
+.cmenu__pop {
+  position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  z-index: 40; width: min(300px, calc(100vw - 32px));
+  background: var(--bone); border: 1px solid var(--bone-edge); border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(18, 24, 28, 0.16);
+  padding: 6px; display: flex; flex-direction: column;
+}
+.cmenu__row {
+  display: grid; grid-template-columns: 20px 18px 1fr; align-items: start; gap: 10px;
+  padding: 10px 10px; border: 0; background: none; border-radius: 10px;
+  text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+}
+.cmenu__row:hover:not(:disabled) { background: var(--bone-warm); }
+.cmenu__row:disabled { opacity: 0.55; cursor: default; }
+.cmenu__row > svg { margin-top: 2px; color: var(--ink-muted); }
+.cmenu__row.is-on > svg { color: var(--peach-deep); }
+.cmenu__box {
+  width: 18px; height: 18px; margin-top: 1px; border-radius: 5px;
+  border: 1.5px solid var(--bone-edge); background: #fff;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--peach-deep);
+}
+.cmenu__row.is-on .cmenu__box { border-color: var(--peach); background: var(--peach-tint); }
+.cmenu__words { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cmenu__label { font-size: 13.5px; font-weight: 500; }
+.cmenu__note { font-size: 11.5px; color: var(--ink-muted); line-height: 1.35; text-wrap: pretty; }

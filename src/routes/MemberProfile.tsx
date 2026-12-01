@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
+import ConnectMenu from '../components/ConnectMenu';
 import { useTopIdentityFor } from '../lib/topIdentity';
 import Avatar from '../components/Avatar';
 import { useAuth } from '../auth/AuthProvider';
@@ -366,34 +367,22 @@ export default function MemberProfile({ memberId, forcePublic }: { memberId?: st
               <Icon name="message" size={14} /> {busy ? 'Opening…' : 'Message'}
             </button>
           )}
-          <button
-            className={'btn mprof__btn mprof__btn--trust' + (inWeb ? ' is-on' : '')}
-            onClick={toggleWeb}
-          >
-            <Icon name="user-multiple" size={14} /> {inWeb ? 'In your My-celium ✓' : 'Add to My-celium'}
-          </button>
-          {/* Trust is person-to-person (founder doctrine; re-affirmed
-              2026-08-14 for stewarded members): a being wears the public
-              recommend thumb, never the shield. */}
-          {isBeing ? (
-            <button
-              className={'btn mprof__btn mprof__btn--trust' + (myRecs.has('profile:' + id) ? ' is-on' : '')}
-              onClick={() => {
+          {/* HOW YOU'RE CONNECTED — one pill + a checklist (founder 2026-12-01:
+              the separate signal buttons wrapped and read as mess). Trust is
+              person-to-person: a being carries the public recommend only. */}
+          <ConnectMenu items={[
+            { key: 'web', label: 'In my My-celium', icon: 'user-multiple', on: inWeb, onToggle: toggleWeb,
+              note: 'Their doings flow into your feed. No trust implied.' },
+            ...(isBeing ? [] : [{ key: 'trust', label: 'Trust', onLabel: 'Trusted', icon: 'shield-user' as const, on: trusted, onToggle: toggleTrust,
+              note: 'A private vouch — never counted, seen only through your own web.' }]),
+            { key: 'rec', label: 'Recommend', onLabel: 'Recommended', icon: 'thumbs-up', on: myRecs.has('profile:' + id),
+              onToggle: () => {
                 const on = !myRecs.has('profile:' + id);
-                setMyRecs((s) => { const n = new Set(s); if (on) n.add('profile:' + id); else n.delete('profile:' + id); return n; });
+                setMyRecs((st) => { const n = new Set(st); if (on) n.add('profile:' + id); else n.delete('profile:' + id); return n; });
                 void setRecommend('profile', id, on).catch(console.error);
-              }}
-            >
-              <Icon name="thumbs-up" size={14} /> {myRecs.has('profile:' + id) ? 'Recommended ✓' : 'Recommend'}
-            </button>
-          ) : (
-            <button
-              className={'btn mprof__btn mprof__btn--trust' + (trusted ? ' is-on' : '')}
-              onClick={toggleTrust}
-            >
-              <Icon name="shield-user" size={14} /> {trusted ? 'Trusted ✓' : 'Trust'}
-            </button>
-          )}
+              },
+              note: 'For all they offer — people who trust you will see it.' },
+          ]} />
           {/* Trust and my-celium are PERSONAL edges — mycelium.truster_id and
               recommendations.recommender_id both reference a profile, so a
               space cannot hold them. While you're acting as one, these still

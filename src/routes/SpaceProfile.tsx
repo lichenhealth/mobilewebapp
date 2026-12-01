@@ -3,6 +3,7 @@ import { ContactShareAsk, SpaceContactsPanel } from '../components/ContactShares
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Icon, type IconName } from '../components/Icon';
+import ConnectMenu from '../components/ConnectMenu';
 import { useTopIdentityFor } from '../lib/topIdentity';
 import { domainsForHandle } from '../lib/customDomain';
 import { SURFACES, resolveSurface, readableAccent, type PageSurface } from '../lib/pageColors';
@@ -1078,50 +1079,27 @@ export default function SpaceProfile({ spaceId, forcePublic }: { spaceId?: strin
       )}
     </>
   );
+  // HOW YOU'RE CONNECTED — one pill + a checklist (founder 2026-12-01: the
+  // four signal buttons wrapped onto two lines and read as mess). Each row
+  // does exactly what its old button did; joining is still an ask.
+  const memOn = isMember || myRequest === 'requested';
   const actionRow = me && !backstage && (
     <div className="mprof__actions mprof__actions--signals">
-      {myRequest !== 'invited' && (
-        <button
-          className={'btn mprof__btn mprof__btn--trust' + (isMember || myRequest === 'requested' ? ' is-on' : '')}
-          onClick={onMembershipTap}
-          disabled={memBusy}
-          title={isMember
-            ? (myRole === 'super_admin' ? 'You run this space' : 'Member — tap to leave')
-            : myRequest === 'requested' ? 'Waiting for an admin — tap to cancel'
-            : 'Ask the admins to let you in'}
-        >
-          <Icon name={isMember ? 'check' : 'plus'} size={14} />{' '}
-          {isMember ? 'Member ✓' : myRequest === 'requested' ? 'Requested ✓' : 'Request to join'}
-        </button>
-      )}
-      <button
-        className={'btn mprof__btn mprof__btn--trust' + (inWeb ? ' is-on' : '')}
-        onClick={toggleWeb}
-        title={inWeb ? 'In your my-celium — its doings flow to you' : 'Weave it into your my-celium (no trust implied)'}
-      >
-        <Icon name="user-multiple" size={14} /> {inWeb ? 'In your My-celium ✓' : 'Add to My-celium'}
-      </button>
-      {/* TRUST AN ORG (founder 2026-10-26: "I like the ability to trust an
-          org. You can take that trust away, too" — superseding her 2026-08-07
-          recommend-only call for spaces): the same private shield a member's
-          page wears, aimed at the space. Recommend stays the public signal
-          beside it. */}
-      <button
-        className={'btn mprof__btn mprof__btn--trust' + (trusted ? ' is-on' : '')}
-        onClick={toggleTrust}
-        title={trusted
-          ? 'You trust this — private, seen only through your own web. Tap to withdraw.'
-          : 'Trust it — a private signal, never counted'}
-      >
-        <Icon name="shield-user" size={14} /> {trusted ? 'Trusted ✓' : 'Trust'}
-      </button>
-      <button
-        className={'btn mprof__btn mprof__btn--trust' + (recommended ? ' is-on' : '')}
-        onClick={toggleRecommend}
-        title={recommended ? 'Recommended to those who trust you' : 'Recommend to those who trust you'}
-      >
-        <Icon name="thumbs-up" size={14} /> {recommended ? 'Recommended ✓' : 'Recommend'}
-      </button>
+      <ConnectMenu items={[
+        ...(myRequest !== 'invited' ? [{
+          key: 'member', label: 'Member', onLabel: isMember ? 'Member' : 'Requested', icon: 'check' as const,
+          on: memOn, onToggle: onMembershipTap, disabled: memBusy || myRole === 'super_admin',
+          note: isMember
+            ? (myRole === 'super_admin' ? 'You run this space.' : 'Untick to leave.')
+            : myRequest === 'requested' ? 'Waiting for an admin — untick to cancel.' : 'Tick to ask the admins to let you in.',
+        }] : []),
+        { key: 'web', label: 'In my My-celium', icon: 'user-multiple', on: inWeb, onToggle: toggleWeb,
+          note: 'Its doings flow into your feed. No trust implied.' },
+        { key: 'trust', label: 'Trust', onLabel: 'Trusted', icon: 'shield-user', on: trusted, onToggle: toggleTrust,
+          note: 'A private vouch — never counted, seen only through your own web.' },
+        { key: 'rec', label: 'Recommend', onLabel: 'Recommended', icon: 'thumbs-up', on: recommended, onToggle: toggleRecommend,
+          note: 'People who trust you will see it.' },
+      ]} />
     </div>
   );
   const plusMenu = plusOpen && !backstage && (
