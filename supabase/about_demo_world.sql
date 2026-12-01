@@ -358,9 +358,9 @@ select json_agg(json_build_object('chat',c.id,'members',(select json_agg(profile
 
 insert into public.chat_messages (chat_id, sender_id, body, via_brain, created_at) values
  ((select id from public.chats where patient_id='de400001-0000-4000-a000-000000000018'),'de400001-0000-4000-a000-000000000019',
-  'Tango''s been short-strided on her left hind since Saturday''s trail ride. She needs a healing session with Rick Smith: lichen.health/rick-smith', false, now() - interval '50 minutes'),
+  'Tango needs a healing session with Rick Smith: lichen.health/rick-smith', false, now() - interval '50 minutes'),
  ((select id from public.chats where patient_id='de400001-0000-4000-a000-000000000018'),'de400001-0000-4000-a000-000000000018',
-  'Tango has 587 Current-cy, more than enough for Rick''s Equine Energy Healing session (90 Current-cy for an hour). Want me to book him for this week?', true, now() - interval '48 minutes');
+  'Tango has 587 Current-cy, more than enough for a session with Rick (90 for an hour). Want me to book it?', true, now() - interval '48 minutes');
 insert into public.ledger_entries (from_type, from_id, to_type, to_id, amount, context, memo)
 values (null, null, 'profile', 'de400001-0000-4000-a000-000000000018', 587, 'grant', 'Demo: gifts to Tango for the horse sessions she gives');
 select count(*) from chat_messages where chat_id=(select id from public.chats where patient_id='de400001-0000-4000-a000-000000000018');

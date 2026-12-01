@@ -284,6 +284,10 @@
   color: var(--bone-warm);
 }
 
+/* The perched brain keeps its own peach glyph — the monogram rule above
+   painted it bone-on-bone, so Tango's Brain wore an empty circle. */
+.msg-run__avatar .avatar__mark--brain { color: var(--peach-deep); }
+
 .msg-run__bubbles {
   display: flex;
   flex-direction: column;
