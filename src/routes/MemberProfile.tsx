@@ -516,7 +516,7 @@ export default function MemberProfile({ memberId, forcePublic }: { memberId?: st
         bizLocations={bizLocs}
         page={draftOverlay?.page ?? pub.page}
         draftBanner={!!draftOverlay}
-        preview={previewing}
+        preview={previewing && !forcePublic && params.get('site') !== '1'}
         /* Preview = the naked site, members too (founder 2026-09-09 —
            src/lib/siteView.ts). */
         signedIn={!!me && !previewing && !embedded}
@@ -568,7 +568,7 @@ export default function MemberProfile({ memberId, forcePublic }: { memberId?: st
             Lichen-consistent. */}
         {me && pub?.on && pub.handle && (
           <p className="mprof__site">
-            <a className="mprof__site-link" href={domainsForHandle(pub.handle)[0] ? `https://${domainsForHandle(pub.handle)[0]}` : `https://lichen.health/${pub.handle}?preview=1`}
+            <a className="mprof__site-link" href={domainsForHandle(pub.handle)[0] ? `https://${domainsForHandle(pub.handle)[0]}` : `https://lichen.health/${pub.handle}?preview=1&site=1`}
               target="_blank" rel="noopener">
               {domainsForHandle(pub.handle)[0] ?? `lichen.health/${pub.handle}`} ↗
             </a>

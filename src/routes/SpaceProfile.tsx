@@ -1440,7 +1440,7 @@ export default function SpaceProfile({ spaceId, forcePublic }: { spaceId?: strin
         contact={draftOverlay?.contact ?? contact}
         page={draftOverlay?.page ?? pageMeta}
         draftBanner={!!draftOverlay}
-        preview={previewing}
+        preview={previewing && searchParams.get('site') !== '1'}
         /* PREVIEW IS THE NAKED SITE (founder 2026-09-09, one shared rule —
            src/lib/siteView.ts): the owner previewing sees exactly what a
            guest sees, which fires is-website and hides member signals. */
