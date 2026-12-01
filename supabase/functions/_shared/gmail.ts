@@ -664,3 +664,34 @@ export async function disconnectMail(profileId: string, accountId: string) {
   if (rt) await fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(rt)}`, { method: 'POST' }).catch(() => null);
   await fetch(`${SUPABASE_URL}/rest/v1/mail_accounts?id=eq.${accountId}&profile_id=eq.${profileId}`, { method: 'DELETE', headers: { ...svc(), Prefer: 'return=minimal' } });
 }
+
+/** Messages (not threads) matching a Gmail search, newest first, with the
+ *  headers a reply-reader needs. Used by calendar-replies. */
+export type MsgMeta = { id: string; thread_id: string; from: string; subject: string; date: string; snippet: string };
+export async function searchMessages(profileId: string, accountId: string, q: string, max = 30): Promise<MsgMeta[]> {
+  const token = await accessTokenFor(profileId, accountId);
+  const list = await gm(token, `messages?maxResults=${max}&q=${encodeURIComponent(q)}`) as { messages?: { id: string }[] };
+  const ms = await Promise.all((list?.messages ?? []).map((m) =>
+    gm(token, `messages/${m.id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`).catch(() => null)));
+  return (ms as (GMsg | null)[]).filter((m): m is GMsg => !!m).map((m) => ({
+    id: m.id, thread_id: m.threadId, from: hdr(m, 'From'), subject: hdr(m, 'Subject'),
+    date: new Date(Number(m.internalDate ?? 0)).toISOString(), snippet: decodeEntities(m.snippet ?? ''),
+  }));
+}
+
+/** One message's words and any calendar part (an iTIP REPLY from Google/
+ *  Apple/Outlook carries PARTSTAT=ACCEPTED etc.). */
+export async function readMessage(profileId: string, accountId: string, messageId: string): Promise<{ body: string; calendar: string | null }> {
+  const token = await accessTokenFor(profileId, accountId);
+  const m = await gm(token, `messages/${encodeURIComponent(messageId)}?format=full`) as GMsg;
+  let calendar = findPart(m.payload, 'text/calendar');
+  if (!calendar) {
+    // Often an attachment (invite.ics) rather than an inline part.
+    const f = filesOf(m.payload).find((x) => x.mime === 'text/calendar' || x.mime === 'application/ics' || /\.ics$/i.test(x.name));
+    if (f) {
+      const a = await attachmentData(profileId, accountId, messageId, f.attachment_id).catch(() => null);
+      if (a?.data) calendar = b64dec(a.data);
+    }
+  }
+  return { body: bodyText(m.payload).slice(0, 8000), calendar };
+}
