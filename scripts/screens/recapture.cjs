@@ -30,7 +30,8 @@ const TMP = fs.mkdtempSync(path.join(require('os').tmpdir(), 'screens-'));
 const T = 'galyn+claudetest@lichen.health';
 const S = (n) => 'de400002-0000-4000-a000-00000000000' + n;
 const M = (n) => 'de400001-0000-4000-a000-0000000000' + String(n).padStart(2, '0');
-const HIDE = '[class*="badge"],.feed-card__demo,.ex-bubble,.install-prompt,.brainc__fab,.guidec,.presence-prompt,.consent-bubble,[class*="cbub"]{display:none!important}';
+// Notification counts stay out of photos — the top bar's SECTION badge is design, keep it.
+const HIDE = '[class*="badge"]:not(.top-bar__section-badge),.feed-card__demo,.ex-bubble,.install-prompt,.brainc__fab,.guidec,.presence-prompt,.consent-bubble,[class*="cbub"]{display:none!important}';
 
 // about = the /about phones: 390×812 @2x, JPEG. site = project pages: 390×844 @2x, PNG.
 const JOBS = [

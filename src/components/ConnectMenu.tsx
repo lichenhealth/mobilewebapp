@@ -1,4 +1,5 @@
 import { Icon, type IconName } from './Icon';
+import { MyceliumMark } from './MyceliumMark';
 import './ConnectMenu.css';
 
 // HOW YOU'RE CONNECTED — ONE CIRCLE PER SIGNAL (founder 2026-12-01, two passes
@@ -31,14 +32,16 @@ export default function ConnectMenu({ items }: { items: ConnectItem[] }) {
           <button
             key={i.key}
             type="button"
-            className={'cmenu__circle tip-right' + (i.on ? ' is-on' : '')}
+            className={'cmenu__circle tip-right' + (i.icon === 'web' ? ' cmenu__circle--mark' : '') + (i.on ? ' is-on' : '')}
             aria-pressed={i.on}
             aria-label={word}
             data-tip={word}
             disabled={i.disabled}
             onClick={i.onToggle}
           >
-            <Icon name={i.icon} size={16} />
+            {/* My-celium wears the platform's own mark, never a stand-in glyph
+                (founder 2026-12-01: "use the actual mycelium icon"). */}
+            {i.icon === 'web' ? <MyceliumMark size={28} label="" /> : <Icon name={i.icon} size={16} />}
           </button>
         );
       })}

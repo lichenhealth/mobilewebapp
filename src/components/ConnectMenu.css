@@ -12,3 +12,12 @@
 .cmenu__circle.is-on { background: var(--peach-tint); border-color: var(--peach); color: var(--peach-deep); }
 .cmenu__circle:disabled { cursor: default; opacity: 0.85; }
 .cmenu__circle svg { width: 13px; height: 13px; }
+
+/* My-celium's own mark IS its circle (it draws its ring) — no second border.
+   Its lines are pinned to the other glyphs' weight at this size. */
+.cmenu__circle.cmenu__circle--mark { border-color: transparent; padding: 0; }
+/* Its own ring speaks the circles' grammar: hairline grey at rest, peach lit. */
+.cmenu__circle--mark svg circle { stroke: var(--bone-edge); }
+.cmenu__circle--mark:hover:not(:disabled) svg circle, .cmenu__circle--mark.is-on svg circle { stroke: var(--peach); }
+.cmenu__circle--mark svg { width: 28px; height: 28px; }
+.cmenu__circle--mark svg * { vector-effect: non-scaling-stroke; stroke-width: 1px; }
