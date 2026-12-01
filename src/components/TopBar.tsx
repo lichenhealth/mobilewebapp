@@ -39,6 +39,9 @@ interface SectionLogo {
 }
 
 const SECTION_LOGOS: SectionLogo[] = [
+  // A brain conversation is Lichen's own (founder 2026-12-01): the ringed
+  // Lichen circle with the brain riding as its section badge.
+  { prefix: '/assistant',   label: 'Brain',       icon: 'brain'         },
   { prefix: '/market',      label: 'Marketplace', icon: 'store'         },
   { prefix: '/mycelium',    label: 'My-celium',   custom: true          },
   { prefix: '/communities', label: 'Communities', icon: 'user-multiple' },
