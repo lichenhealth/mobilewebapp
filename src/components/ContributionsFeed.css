@@ -84,5 +84,9 @@
 
 /* The circle rule's tab, hugging the AI circle's right edge (2026-11-14). */
 .cfeed__aiwrap { position: relative; display: inline-flex; flex-shrink: 0; }
-.cfeed__aiwrap .cfeed__aidoor { position: absolute; top: 7px; left: calc(50% + 14px); margin-left: 0; }
+.cfeed__aiwrap .cfeed__aidoor { position: absolute; top: 2px; left: 50%; margin-left: 0; z-index: 1; }
+/* Centred on the 34px circle, not the circle+label column (founder
+   2026-12-01: "the little click-through arrow is off-center"); it starts
+   under the circle's centre — the knit — and the circle paints on top. */
+.cfeed__aiwrap .cfeed__area-circle { position: relative; z-index: 2; }
 .cfeed__area.is-ai-on .cfeed__area-circle { border-color: var(--peach); background: var(--peach-tint); color: var(--peach-deep); }

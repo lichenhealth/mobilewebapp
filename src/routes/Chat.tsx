@@ -306,7 +306,7 @@ export default function Chat() {
                   {lens}
                   <button className="icon-row__door" onClick={() => navigate(doorTo)}
                     aria-label={m === 'mail' ? 'Open Mail' : 'Open Chat'} data-tip={m === 'mail' ? 'Open Mail' : 'Open Chat'}>
-                    <Icon name="chevron-right" size={11} />
+                    <Icon name="chevron-right" size={14} />
                   </button>
                 </span>
               ) : lens;

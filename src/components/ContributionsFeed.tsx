@@ -277,7 +277,7 @@ export default function ContributionsFeed({ profileId, spaceId, handle, me, lead
             {aiOn && (
               <button className="icon-row__door cfeed__aidoor" onClick={() => navigate(briefPath)}
                 aria-label="Open the briefing" data-tip="Work with AI">
-                <Icon name="chevron-right" size={11} />
+                <Icon name="chevron-right" size={14} />
               </button>
             )}
             </span>
