@@ -240,8 +240,10 @@
 }
 .abrief__sumbtn:hover { border-color: var(--peach); color: var(--peach-deep); }
 .abrief__sumbtn.is-on { background: var(--peach-tint); border-color: var(--peach); color: var(--peach-deep); }
-/* Closed: the arrow points UP; open: DOWN (founder 2026-11-30). */
-.abrief__sumchev { display: inline-flex; transform: rotate(-90deg); transition: transform .15s; }
+/* Closed: the arrow points RIGHT; open: DOWN (founder 2026-12-01, correcting
+   the 11-30 up/down: "a V with the butt of the V to the right, and then it
+   opens with the V down"). */
+.abrief__sumchev { display: inline-flex; transform: rotate(0deg); transition: transform .15s; }
 .abrief__sumbtn.is-on .abrief__sumchev { transform: rotate(90deg); }
 .abrief__sumrow .abrief__panemeta { margin-left: 0; }
 .abrief__sumcard { margin-top: 10px; }
