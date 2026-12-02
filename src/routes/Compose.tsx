@@ -1,3 +1,4 @@
+import { fetchFocus, type Focus } from '../lib/photoFocus';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { ChangeEvent, PointerEvent as ReactPointerEvent } from 'react';
@@ -49,7 +50,7 @@ import { listLineages, nominateLineage, readRootedIn, type Lineage, type RootedI
 
 
 type MediaType = 'photo' | 'video' | 'audio';
-type Attached = { type: MediaType; url: string; jobId?: string };
+type Attached = { type: MediaType; url: string; jobId?: string; focus?: Focus };
 
 // EVENT INVITEES picked in the composer (founder 2026-11-04: "You should be
 // able to add people by email, phone or on the platform, it should smart
@@ -1262,6 +1263,14 @@ export default function Compose() {
       } else {
         const url = await uploadMedia(file, ext);
         setMedia((m) => [...m, { type, url }]);
+        // Every post photo is LOOKED AT once (founder 2026-12-02): the box
+        // around its subject rides with it, so every card and tile crops
+        // to the subject — or shows it whole — in its own frame.
+        if (type === 'photo') {
+          void fetchFocus(url).then((focus) => {
+            if (focus) setMedia((m) => m.map((x) => (x.url === url ? { ...x, focus } : x)));
+          });
+        }
       }
     } catch (e) {
       setError((e as Error)?.message || 'Upload failed — please try again.');

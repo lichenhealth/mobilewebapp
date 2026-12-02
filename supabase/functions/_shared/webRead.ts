@@ -135,6 +135,7 @@ export async function rehostWebImage(
 export const PLACE_SECTIONS = ['about', 'services', 'goods', 'contact', 'facilities', 'home_cover', 'profile_photo'];
 
 import { readPageState, writePageDraft } from './pageDraft.ts';
+import { pagePlacement } from './imageFocus.ts';
 
 type SbFn = (path: string, init?: RequestInit) => Promise<Response>;
 
@@ -158,11 +159,16 @@ export async function placeImage(
   // is identity, not part of the page draft's scope.
   const subject = table === 'spaces' ? 'space' as const : 'profile' as const;
   const { page } = await readPageState(sb, subject, id);
+  // LOOK AT IT BEFORE FRAMING IT (founder 2026-12-02): an assistant-placed
+  // photo gets the same reading as a hand-uploaded one — subject kept whole,
+  // or the whole photo shown when no crop can keep it.
+  const pl = await pagePlacement(url);
+  const pct = pl?.imagePos ? Number(/([\d.]+)%\s*$/.exec(pl.imagePos)?.[1] ?? 50) : 50;
   if (section === 'home_cover') {
-    page.cover = url; page.coverStyle = 'photo'; page.coverPos = 50;
+    page.cover = url; page.coverStyle = 'photo'; page.coverPos = pct;
   } else {
     const sections = (page.sections ?? {}) as Record<string, { lead?: string; image?: string; imagePos?: string; imageSize?: string } | undefined>;
-    sections[section] = { ...sections[section], image: url, imagePos: undefined, imageSize: undefined };
+    sections[section] = { ...sections[section], image: url, imagePos: pl?.imagePos, imageSize: pl?.imageSize };
     page.sections = sections;
   }
   await writePageDraft(sb, subject, id, { page });

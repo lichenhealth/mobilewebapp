@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
 import type { GeoPoint } from './geoApi';
 import { downscaleImage } from './avatarApi';
+import { squareOnSubject } from './photoFocus';
 
 // ─── Spaces on the map (Maps v1.1) ────────────────────────────────────────────
 // Any space an admin gives a picked-suggestion address gets coordinates;
@@ -247,7 +248,8 @@ export async function updateSpaceProfile(id: string, patch: {
 /** Space avatar: uploaded into the ADMIN'S OWN avatars folder (the bucket's
  *  insert policy is per-user); the space row just points at the public URL. */
 export async function uploadSpaceAvatar(uid: string, spaceId: string, file: File): Promise<string> {
-  const blob = await downscaleImage(file);
+  // A group photo is cropped to its people; a logo comes back untouched (photoFocus).
+  const blob = await squareOnSubject(await downscaleImage(file, 1200));
   const path = `${uid}/space-${spaceId}-${Date.now()}.jpg`;
   const { error } = await supabase.storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg' });
   if (error) throw error;

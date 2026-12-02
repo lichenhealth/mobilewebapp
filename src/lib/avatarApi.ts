@@ -1,4 +1,5 @@
 import { webSafeImage } from './heic';
+import { squareOnSubject, pagePlacement } from './photoFocus';
 import { supabase } from './supabase';
 
 /** Downscale an image file to a square-ish JPEG capped at `max` px (avatars
@@ -26,7 +27,9 @@ export async function downscaleImage(raw: File | Blob, max = 512): Promise<Blob>
 /** Upload a new profile picture and record its public URL. Timestamped
  *  filename → browser caches can never show a stale avatar. */
 export async function uploadAvatar(uid: string, file: File): Promise<string> {
-  const blob = await downscaleImage(file);
+  // Cropped to the face BEFORE upload (founder 2026-12-02): a circle never
+  // cuts a head, and a logo/document comes back untouched.
+  const blob = await squareOnSubject(await downscaleImage(file, 1200));
   const path = `${uid}/avatar-${Date.now()}.jpg`;
   const { error: upErr } = await supabase.storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg' });
   if (upErr) throw upErr;
@@ -59,14 +62,8 @@ export async function uploadPageImage(uid: string, file: File): Promise<string> 
  *  never await this before showing the photo, and never let it throw into an
  *  upload. The owner's drag overwrites whatever it returns. */
 export async function imageFocusPct(url: string): Promise<number | null> {
-  try {
-    const { data, error } = await supabase.functions.invoke('image-focus', { body: { image: url } });
-    if (error) return null;
-    const pct = (data as { pct?: unknown } | null)?.pct;
-    return typeof pct === 'number' && pct >= 0 && pct <= 100 ? Math.round(pct) : null;
-  } catch {
-    return null;
-  }
+  const p = await pagePlacement(url);
+  return p?.pct ?? null;
 }
 
 /** The colour scheme a business's logo implies — its colour, and which of

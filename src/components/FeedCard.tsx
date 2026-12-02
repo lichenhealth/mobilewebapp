@@ -1,3 +1,4 @@
+import { FocusImg } from '../lib/photoFocus';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { KeyboardEvent, MouseEvent } from 'react';
@@ -76,7 +77,7 @@ export interface FeedCardProps {
    *  who posted it. Silent when acting-as-the-space you posted to. */
   route?: { to: string; names: string[] };
   // Inline media (photos / videos / audio uploaded with a post)
-  media?: { type: 'photo' | 'video' | 'audio'; url: string; jobId?: string }[];
+  media?: { type: 'photo' | 'video' | 'audio'; url: string; jobId?: string; focus?: unknown }[];
   /** details.noDownload — the author switched saving off for this post's
    *  media (universal default is downloadable; founder 2026-08-05). */
   noDownload?: boolean;
@@ -546,7 +547,7 @@ export default function FeedCard({
               {visualMedia.map((m, i) => (
                 <div key={i} className="feed-card__medframe">
                   {m.type === 'photo' ? (
-                    <img src={m.url} alt=""
+                    <FocusImg src={m.url} alt="" focus={m.focus}
                       onContextMenu={noDownload ? (e) => e.preventDefault() : undefined} />
                   ) : (
                     <VideoPlayer url={m.url} jobId={m.jobId} noDownload={noDownload} />
@@ -579,7 +580,7 @@ export default function FeedCard({
                 <button key={i} type="button" className="feed-card__medcell"
                   aria-label={`Photo ${i + 1} of ${visualMedia.length} — view full size`}
                   onClick={() => setLightbox(m.url)}>
-                  <img src={m.url} alt=""
+                  <FocusImg src={m.url} alt="" focus={m.focus} allowContain={false}
                     onContextMenu={noDownload ? (e) => e.preventDefault() : undefined} />
                 </button>
               ) : (
@@ -595,7 +596,7 @@ export default function FeedCard({
         <div className="feed-card__media">
           {media.map((m, i) =>
             m.type === 'photo' ? (
-              <img key={i} src={m.url} alt=""
+              <FocusImg key={i} src={m.url} alt="" focus={m.focus}
                 onContextMenu={noDownload ? (e) => e.preventDefault() : undefined} />
             ) : m.type === 'video' ? (
               // Lichen-hosted: adaptive HLS once the worker transcodes it

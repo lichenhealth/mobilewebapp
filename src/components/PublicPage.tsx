@@ -1,3 +1,4 @@
+import { pagePlacement } from '../lib/photoFocus';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { appUrl } from '../lib/customDomain';
@@ -395,10 +396,18 @@ function EPhoto(props: {
         e.target.value = '';
         if (!f) return;
         setBusy(true);
+        let url: string | null = null;
         try {
-          const url = await props.upload(f);
+          url = await props.upload(f);
           if (url) props.onImage(url);
         } finally { setBusy(false); }
+        // LOOK AT IT, THEN FRAME IT (founder 2026-12-02): keep the subject
+        // whole — and where no crop can, show the whole photo instead.
+        if (url) {
+          const pl = await pagePlacement(url);
+          if (pl?.imageSize && props.canFull && props.onFull) props.onFull(true);
+          else if (pl?.pct !== undefined) props.onPct(pl.pct);
+        }
       }}
     />
   );

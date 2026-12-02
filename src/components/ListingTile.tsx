@@ -1,3 +1,4 @@
+import { FocusImg } from '../lib/photoFocus';
 import { Icon, IconName } from './Icon';
 import type { FeedPost } from '../lib/postsApi';
 import './ListingTile.css';
@@ -26,13 +27,14 @@ export default function ListingTile({ post, offer, endorsed, trustLine, modeIcon
   onHide?: () => void;
 }) {
   const media = Array.isArray(post.details?.media)
-    ? (post.details.media as { type: string; url: string }[]) : [];
+    ? (post.details.media as { type: string; url: string; focus?: unknown }[]) : [];
   const previews = Array.isArray(post.details?.previews)
     ? (post.details.previews as { image?: string }[]) : [];
   // External resources (details.isResource) carry no uploaded media — fall
   // back to the resolved link preview's image so the tile isn't a bare
   // typographic cover (founder 2026-08-10).
-  const photo = media.find((m) => m.type === 'photo')?.url ?? previews.find((p) => p.image)?.image;
+  const photoMedia = media.find((m) => m.type === 'photo');
+  const photo = photoMedia?.url ?? previews.find((p) => p.image)?.image;
   let title = post.title || (post.body.length > 64 ? post.body.slice(0, 61) + '…' : post.body);
   // The offer line already says "In search of" — don't say it twice.
   if (offer?.toLowerCase().includes('in search of')) {
@@ -70,7 +72,7 @@ export default function ListingTile({ post, offer, endorsed, trustLine, modeIcon
           </span>
         )}
         {photo
-          ? <img src={photo} alt="" loading="lazy" />
+          ? <FocusImg src={photo} alt="" loading="lazy" focus={photoMedia?.focus} allowContain={false} />
           : <span className="ltile__cover-title">{title}</span>}
         {(endorsed || trustLine) && (
           <span className="ltile__shield" title={trustLine ?? 'Endorsed by someone you trust'}>

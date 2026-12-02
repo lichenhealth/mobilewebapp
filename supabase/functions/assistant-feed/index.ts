@@ -26,6 +26,7 @@
 // from 20 the day the founder burned through 20 real build exchanges,
 // 2026-11-02; a cost guardrail, not a scarcity feature).
 
+import { pagePlacement } from '../_shared/imageFocus.ts';
 import { LICHEN_DOCTRINE } from '../_shared/doctrine.ts';
 import { assistantConsentOff } from '../_shared/consent.ts';
 import { findMember } from '../_shared/findMember.ts';
@@ -1964,11 +1965,14 @@ Deno.serve(async (req) => {
         return { ok: false, error: 'section must be about, services, goods, contact, facilities, or home_cover.' };
       }
       const { page } = target === 'space' ? await readSpacePage() : await readPage();
+      // Looked at before framing (founder 2026-12-02) — subject kept whole.
+      const pl = await pagePlacement(url);
       if (sectionId === 'home_cover') {
-        page.cover = url; page.coverStyle = 'photo'; page.coverPos = 50;
+        page.cover = url; page.coverStyle = 'photo';
+        page.coverPos = pl?.imagePos ? Number(/([\d.]+)%\s*$/.exec(pl.imagePos)?.[1] ?? 50) : 50;
       } else {
         const sections = (page.sections ?? {}) as Record<string, { lead?: string; image?: string; imagePos?: string; imageSize?: string } | undefined>;
-        sections[sectionId] = { ...sections[sectionId], image: url };
+        sections[sectionId] = { ...sections[sectionId], image: url, imagePos: pl?.imagePos, imageSize: pl?.imageSize };
         page.sections = sections;
       }
       await (target === 'space' ? patchSpace({ page }) : patchMe({ page }));

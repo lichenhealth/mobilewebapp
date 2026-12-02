@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
 import CoverPicker from './CoverPicker';
 import ContactFields, { type ContactInfo } from './ContactFields';
-import { uploadPageImage, imageFocusPct } from '../lib/avatarApi';
+import { uploadPageImage } from '../lib/avatarApi';
+import { pagePlacement } from '../lib/photoFocus';
 import {
   TAB_TEMPLATES, availableTemplates, tabById, SECTION_IDS, type PageTab,
 } from '../lib/pageTabs';
@@ -122,8 +123,12 @@ function SectionPhoto({ sec, patch, uploaderId, upBusy, setUpBusy }: {
                       // photo is on screen and after the busy flag clears: a
                       // slow or failed model call must never hold up an upload,
                       // and a centred photo is the honest fallback.
-                      const pct = await imageFocusPct(url);
-                      if (pct !== null) patch({ image: url, imagePos: `50% ${pct}%` });
+                      // Expands to full size when no crop could keep the
+                      // subject (founder 2026-12-02: "expand a photo if that's
+                      // the best thing").
+                      const pl = await pagePlacement(url);
+                      if (pl?.imageSize) patch({ image: url, imagePos: undefined, imageSize: 'full' });
+                      else if (pl?.imagePos) patch({ image: url, imagePos: pl.imagePos });
                       return;
                     }
                     catch (err) { console.error(err); }
