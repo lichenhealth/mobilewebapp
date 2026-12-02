@@ -323,4 +323,5 @@
   }
   :root:has(.top-bar--titled) { --top-h: 214px; }
   :root:has(.top-bar--titled) .conc__head { display: none; }
+  :root:has(.top-bar--titled) h1.is-topbar-dup { display: none; }
 }

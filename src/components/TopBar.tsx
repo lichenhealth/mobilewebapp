@@ -235,7 +235,31 @@ export default function TopBar({
   }, [pathname]);
   const compact = section?.prefix === '/profile' || (!!ident && !user);
 
-  const titled = !!user && section?.prefix === '/concierge';
+  // THE SECTION NAMES ITSELF UNDER THE MARK (founder 2026-12-02, after the
+  // Concierge trial: "push live everywhere that the section of the platform
+  // you're on is below the profile picture and it stays there"). Phones only
+  // (TopBar.css). A page heading that merely repeats the section's name
+  // ("Your Drive", "Inbox") steps aside so the title never shows twice; a
+  // more specific heading ("My Events", "Book time with Galyn") stays.
+  const titled = !!user && !!section && section.prefix !== '/profile';
+  const titleText = section?.prefix === '/assistant' ? 'Your Brain' : section?.label ?? '';
+  useEffect(() => {
+    if (!titled) return;
+    const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9-]+/g, ' ').trim()
+      .replace(/^(your|lichen|the)\s+/, '');
+    const want = new Set([norm(titleText), norm(section!.label)]);
+    const mark = () => {
+      document.querySelectorAll<HTMLElement>('.scroll-view h1').forEach((h) => {
+        if (h.closest('.top-bar')) return;
+        h.classList.toggle('is-topbar-dup', want.has(norm(h.textContent || '')));
+      });
+    };
+    mark();
+    const main = document.querySelector('.scroll-view');
+    const mo = main ? new MutationObserver(mark) : null;
+    if (main && mo) mo.observe(main, { childList: true, subtree: true, characterData: true });
+    return () => { mo?.disconnect(); document.querySelectorAll('.is-topbar-dup').forEach((h) => h.classList.remove('is-topbar-dup')); };
+  }, [titled, titleText, pathname, section]);
   return (
     <header className={'top-bar' + (compact ? ' top-bar--compact' : '') + (scrolled ? ' is-scrolled' : '') + (titled ? ' top-bar--titled' : '')}>
       <div className="top-bar__left">
@@ -352,7 +376,7 @@ export default function TopBar({
             (founder 2026-12-02: "as you're scrolling, it says concierge below…
             let me see how I feel about it"). Phones only; the page's own
             heading steps aside while it's here (TopBar.css). */}
-        {titled && <span className="top-bar__title">{section!.label}</span>}
+        {titled && <span className="top-bar__title">{titleText}</span>}
       </div>
 
       <div className="top-bar__right">
