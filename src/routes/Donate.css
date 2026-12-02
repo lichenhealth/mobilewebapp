@@ -359,3 +359,6 @@
   font-size: 13px; letter-spacing: 0.04em; color: var(--peach-deep, var(--peach));
   font-weight: 500; margin-top: -6px;
 }
+
+/* Founders Circle invitation after a gift (founder 2026-12-02). */
+.donate__fc { margin: 10px 0 0; font-size: 14px; line-height: 1.5; }

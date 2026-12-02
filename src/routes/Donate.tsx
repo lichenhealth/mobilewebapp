@@ -297,6 +297,14 @@ export default function Donate() {
         <div className="donate__banner donate__banner--ok">
           Thank you — your donation went through. You're helping bring holistic,
           community-based care to those who need it most.
+          <p className="donate__fc">
+            Every donor is invited into the <strong>Founders Circle</strong>, our donor
+            community. There's no obligation, just a chance to connect with others who
+            want to put their resources toward a healthier future.{' '}
+            <a className="link-cue" href="https://lichen.health/founders-circle">
+              Learn about the Founders Circle ›
+            </a>
+          </p>
         </div>
       )}
       {status === 'cancelled' && (
