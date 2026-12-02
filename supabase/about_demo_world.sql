@@ -401,6 +401,8 @@ select kind from public.spaces where id='de400002-0000-4000-a000-000000000004';
 update public.profiles set first_name='Jenny', last_name='Fry', avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/jenny.jpg' where id='de400001-0000-4000-a000-000000000019';
 update auth.users set raw_user_meta_data='{"full_name":"Jenny Fry"}' where id='de400001-0000-4000-a000-000000000019';
 update public.profiles set avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/tango.jpg?v=3' where id='de400001-0000-4000-a000-000000000018';
+-- Tango: a red chestnut, small star, dark nose (Unsplash, Marco Grosso), founder 2026-12-02
+update public.profiles set avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/tango.jpg?v=4' where id='de400001-0000-4000-a000-000000000018';
 select full_name from public.profiles where id='de400001-0000-4000-a000-000000000019';
 
 -- Screens are retaken from all of this with scripts/screens/recapture.cjs.
