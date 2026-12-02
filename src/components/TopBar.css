@@ -324,4 +324,8 @@
   :root:has(.top-bar--titled) { --top-h: 214px; }
   :root:has(.top-bar--titled) .conc__head { display: none; }
   :root:has(.top-bar--titled) h1.is-topbar-dup { display: none; }
+  /* The name under the mark says where you are — the little section/kind
+     badge on the circle retires (founder 2026-12-02: "You don't need that
+     anymore because the title below it is explaining where you are"). */
+  .top-bar--titled .top-bar__section-badge { display: none; }
 }

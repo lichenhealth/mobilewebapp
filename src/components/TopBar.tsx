@@ -241,13 +241,17 @@ export default function TopBar({
   // (TopBar.css). A page heading that merely repeats the section's name
   // ("Your Drive", "Inbox") steps aside so the title never shows twice; a
   // more specific heading ("My Events", "Book time with Galyn") stays.
-  const titled = !!user && !!section && section.prefix !== '/profile';
-  const titleText = section?.prefix === '/assistant' ? 'Your Brain' : section?.label ?? '';
+  // An ENTITY's page (a space, a person — ident set) names that entity under
+  // its frozen photo the same way (founder 2026-12-02: "Pine Valley Grange …
+  // is farther below it than Concierge is below my profile. So move it up").
+  const titled = !!user && (!!ident || (!!section && section.prefix !== '/profile'));
+  const titleText = ident ? ident.name
+    : section?.prefix === '/assistant' ? 'Your Brain' : section?.label ?? '';
   useEffect(() => {
     if (!titled) return;
     const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9-]+/g, ' ').trim()
       .replace(/^(your|lichen|the)\s+/, '');
-    const want = new Set([norm(titleText), norm(section!.label)]);
+    const want = new Set([norm(titleText), norm(section?.label ?? titleText)]);
     const mark = () => {
       document.querySelectorAll<HTMLElement>('.scroll-view h1').forEach((h) => {
         if (h.closest('.top-bar')) return;
@@ -259,7 +263,7 @@ export default function TopBar({
     const mo = main ? new MutationObserver(mark) : null;
     if (main && mo) mo.observe(main, { childList: true, subtree: true, characterData: true });
     return () => { mo?.disconnect(); document.querySelectorAll('.is-topbar-dup').forEach((h) => h.classList.remove('is-topbar-dup')); };
-  }, [titled, titleText, pathname, section]);
+  }, [titled, titleText, pathname, section?.label]);
   return (
     <header className={'top-bar' + (compact ? ' top-bar--compact' : '') + (scrolled ? ' is-scrolled' : '') + (titled ? ' top-bar--titled' : '')}>
       <div className="top-bar__left">
