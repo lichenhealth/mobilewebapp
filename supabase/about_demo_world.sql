@@ -518,6 +518,17 @@ select birth_date, avatar_url from public.profiles where id='de400001-0000-4000-
 -- Ruby wears a portrait looking at the camera (Unsplash photo-1672382001721), founder 2026-12-02.
 update public.profiles set avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/ruby-bob.jpg?v=1' where id='de400001-0000-4000-a000-000000000015';
 
+-- Ruby's family is Chinese: her mom is Jia Chen, Ruby is Ruby Chen (founder 2026-12-02).
+update public.profiles set first_name='Jia', last_name='Chen', handle='jia-chen',
+  avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/jia.jpg?v=1'
+  where id='de400001-0000-4000-a000-000000000003';
+update public.profiles set last_name='Chen', handle=case when handle like 'ruby%' then 'ruby-chen' else handle end,
+  avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/ruby-bob.jpg?v=1'
+  where id='de400001-0000-4000-a000-000000000015';
+update public.assistant_feed_posts set body=replace(body,'your mom, Maria**','your mom, Jia**') where id='9364292f-2b9f-4b9a-807b-39ba80a7aa82';
+select id, full_name, handle from public.profiles where id in ('de400001-0000-4000-a000-000000000003','de400001-0000-4000-a000-000000000015');
+select count(*) from public.posts where body ilike '%alvarez%' or title ilike '%alvarez%' or body ilike '%maria%';
+
 -- Screens are retaken from all of this with scripts/screens/recapture.cjs.
 
 -- ── WIPE (run to remove the whole demo world) ──────────────────────────────
