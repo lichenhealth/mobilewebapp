@@ -414,6 +414,20 @@ update public.spaces set avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/st
 -- Tango's Brain wears the bolt on amounts (founder 2026-12-02)
 update public.chat_messages set body='Tango has ⚡587 Current-cy, more than enough for a session with Rick (⚡90 for an hour). Want me to book it?' where body like 'Tango has 587 Current-cy%';
 
+-- Galyn is Tango's steward (founder 2026-12-02): the Concierge screen is seen by her.
+update public.profiles set steward_profile_id = (select id from auth.users where email='galyn@lichen.health')
+  where id='de400001-0000-4000-a000-000000000018';
+insert into public.care_team_members (patient_id, caregiver_id, status, initiated_by)
+values ('de400001-0000-4000-a000-000000000018', (select id from auth.users where email='galyn@lichen.health'), 'pending',
+        (select id from auth.users where email='galyn@lichen.health'))
+on conflict do nothing;
+update public.care_team_members set status='active' where patient_id='de400001-0000-4000-a000-000000000018'
+  and caregiver_id=(select id from auth.users where email='galyn@lichen.health');
+delete from public.care_team_members where patient_id='de400001-0000-4000-a000-000000000018'
+  and caregiver_id='de400001-0000-4000-a000-000000000017';
+select (select json_agg(caregiver_id) from care_team_members where patient_id='de400001-0000-4000-a000-000000000018') cg,
+  (select json_agg(profile_id) from chat_members where chat_id=(select id from chats where patient_id='de400001-0000-4000-a000-000000000018')) cm;
+
 -- Screens are retaken from all of this with scripts/screens/recapture.cjs.
 
 -- ── WIPE (run to remove the whole demo world) ──────────────────────────────

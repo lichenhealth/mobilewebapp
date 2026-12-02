@@ -9,7 +9,7 @@ import { useAuth } from '../auth/AuthProvider';
 import ClinicalHomeLine from '../components/ClinicalHomeLine';
 import { useActing, useSelfLinkHat } from '../acting/ActingProvider';
 import { getIdentityTags } from '../lib/meansApi';
-import { loadSteward } from '../lib/stewardshipApi';
+import { loadSteward, loadStewardOf, type StewardFace } from '../lib/stewardshipApi';
 import { CLAUDE_PROFILE_ID, ensureDirectChat } from '../lib/chatApi';
 import {
   loadMyWeb, setInWeb, setVouch, setRecommend, loadMyRecommendations, recommendKey,
@@ -197,7 +197,15 @@ export default function MemberProfile({ memberId, forcePublic }: { memberId?: st
   }, [id]);
 
   // De-branding (founder 2026-07-30): this member's face takes the top bar.
-  useTopIdentityFor(member ? { id: member.id, name: member.full_name || 'A Lichen member', avatarUrl: member.avatar_url, kind: 'person', badge: 'member-heart' } : null);
+  const [stewardFace, setStewardFace] = useState<StewardFace | null>(null);
+  useEffect(() => {
+    setStewardFace(null);
+    if (!member?.id || member.kind === 'lineage') return;
+    let live = true;
+    void loadStewardOf(member.id).then((s) => { if (live) setStewardFace(s); }).catch(() => {});
+    return () => { live = false; };
+  }, [member?.id, member?.kind]);
+  useTopIdentityFor(member ? { id: member.id, name: member.full_name || 'A Lichen member', avatarUrl: member.avatar_url, kind: 'person', badge: 'member-heart', steward: stewardFace } : null);
 
   useEffect(() => {
     if (!me) return;

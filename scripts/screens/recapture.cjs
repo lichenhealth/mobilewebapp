@@ -41,9 +41,9 @@ const JOBS = [
   // Founder 2026-12-01: the steward's hat stays (top-right), but the admin toggle and the change-photo button aren't part of the story.
   { name: 'about-huachuma', as: 'paloma.about@demo.lichen.health', actAs: S(4), path: '/spaces/' + S(4), hide: '.view-toggle-row,.ppage__ava-solo,.ava-edit' },
   { name: 'about-rosa', as: T, path: '/members/' + M(1) },
-  // Tango's steward Elena books Rick (founder 2026-12-01: a Mexican-American woman whose
-  // curly hair matches the forehead-to-Tango photo beside the phone).
-  { name: 'about-rick', as: 'elena.about@demo.lichen.health', path: '/concierge/client/de400001-0000-4000-a000-000000000018/chat' },
+  // Tango's Concierge, seen by her steward — the founder herself (2026-12-02: "maybe I
+  // should be Tango's steward as Galyn"), so "Steward: Galyn Burke" rides under Tango.
+  { name: 'about-rick', as: 'galyn@lichen.health', path: '/concierge/client/de400001-0000-4000-a000-000000000018/chat' },
   { name: 'about-stillwater', as: T, path: '/spaces/' + S(3), scrollTo: { text: /Bookable/i, sel: '.prof__h2', offset: 330 } },
   // Founder 2026-12-01: Countryman as a member sees it inside Lichen, not its public website.
   { name: 'about-countryman', as: T, path: '/countrymanstables' },

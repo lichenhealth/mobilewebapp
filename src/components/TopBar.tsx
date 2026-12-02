@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon, IconName } from './Icon';
 import { askGuestGate } from './GuestGate';
 import { LichenMark } from './LichenMark';
@@ -268,7 +268,7 @@ export default function TopBar({
     return () => { mo?.disconnect(); document.querySelectorAll('.is-topbar-dup').forEach((h) => h.classList.remove('is-topbar-dup')); };
   }, [titled, titleText, pathname, section?.label]);
   return (
-    <header className={'top-bar' + (compact ? ' top-bar--compact' : '') + (scrolled ? ' is-scrolled' : '') + (titled ? ' top-bar--titled' : '')}>
+    <header className={'top-bar' + (compact ? ' top-bar--compact' : '') + (scrolled ? ' is-scrolled' : '') + (titled ? ' top-bar--titled' : '') + (titled && ident?.steward ? ' top-bar--steward' : '')}>
       <div className="top-bar__left">
         {/* No badge on the hamburger (founder 2026-09-13: notifications live
             in the BELL alone on mobile; the desktop left nav carries its own).
@@ -384,6 +384,13 @@ export default function TopBar({
             let me see how I feel about it"). Phones only; the page's own
             heading steps aside while it's here (TopBar.css). */}
         {titled && <span className="top-bar__title">{titleText}</span>}
+        {titled && ident?.steward && (
+          <Link className="top-bar__steward" to={ident.steward.to}>
+            <span className="top-bar__steward-k">Steward:</span>
+            <Avatar id={ident.steward.id} name={ident.steward.name} url={ident.steward.avatarUrl ?? undefined} size={22} />
+            <span className="top-bar__steward-n">{ident.steward.name}</span>
+          </Link>
+        )}
       </div>
 
       <div className="top-bar__right">

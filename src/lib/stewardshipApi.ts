@@ -101,3 +101,34 @@ export async function loadSteward(
   }
   return null;
 }
+
+// WHO ANSWERS FOR THEM (founder 2026-12-02, Tango's Concierge: "this is true
+// for all stewards, so adults stewarding kids and people stewarding places and
+// plants and animals. Steward: Galyn Burke, and then have me be the profile
+// picture"). One reader for every stewarded member: a being's steward (a
+// person or a space), else a young person's guardian. ⚠ guardians rows are
+// readable only by the two parties (RLS), so a minor's guardian shows to the
+// minor and the guardian alone — never to the wider network.
+export type StewardFace = { id: string; name: string; avatarUrl: string | null; to: string };
+export async function loadStewardOf(profileId: string): Promise<StewardFace | null> {
+  const { data: p } = await supabase.from('profiles')
+    .select('steward_profile_id, steward_space_id').eq('id', profileId).maybeSingle();
+  const row = p as { steward_profile_id: string | null; steward_space_id: string | null } | null;
+  let personId = row?.steward_profile_id ?? null;
+  if (row?.steward_space_id) {
+    const { data } = await supabase.from('spaces')
+      .select('id, name, avatar_url').eq('id', row.steward_space_id).maybeSingle();
+    const s = data as { id: string; name: string; avatar_url: string | null } | null;
+    return s ? { id: s.id, name: s.name, avatarUrl: s.avatar_url, to: `/spaces/${s.id}` } : null;
+  }
+  if (!personId) {
+    const { data } = await supabase.from('guardians')
+      .select('guardian_id').eq('minor_id', profileId).limit(1).maybeSingle();
+    personId = (data as { guardian_id: string } | null)?.guardian_id ?? null;
+  }
+  if (!personId) return null;
+  const { data } = await supabase.from('profiles')
+    .select('id, full_name, avatar_url').eq('id', personId).maybeSingle();
+  const g = data as { id: string; full_name: string | null; avatar_url: string | null } | null;
+  return g?.full_name ? { id: g.id, name: g.full_name, avatarUrl: g.avatar_url, to: `/members/${g.id}` } : null;
+}

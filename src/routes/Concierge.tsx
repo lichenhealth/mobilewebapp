@@ -40,6 +40,7 @@ const KOC_HOUR_H = 44;      // px per hour in the week columns
 import { useAuth } from '../auth/AuthProvider';
 import { useActing } from '../acting/ActingProvider';
 import { useTopIdentityFor } from '../lib/topIdentity';
+import { loadStewardOf, type StewardFace } from '../lib/stewardshipApi';
 import { careConsent } from '../lib/assistantConsentApi';
 import './Concierge.css';
 
@@ -1099,8 +1100,16 @@ export default function Concierge() {
   const [clientAvatar, setClientAvatar] = useState<string | null>(null);
   // A client's board is THEIR space (founder 2026-12-01, Tango's Concierge):
   // the top circle wears the client's face with the Concierge heart.
+  const [clientSteward, setClientSteward] = useState<StewardFace | null>(null);
+  useEffect(() => {
+    setClientSteward(null);
+    if (!isClientView || !subjectId) return;
+    let live = true;
+    void loadStewardOf(subjectId).then((s) => { if (live) setClientSteward(s); }).catch(() => {});
+    return () => { live = false; };
+  }, [isClientView, subjectId]);
   useTopIdentityFor(isClientView && subjectId && clientName
-    ? { id: subjectId, name: clientName, avatarUrl: clientAvatar, kind: 'person', badge: 'concierge' }
+    ? { id: subjectId, name: clientName, avatarUrl: clientAvatar, kind: 'person', badge: 'concierge', steward: clientSteward }
     : null);
   const [clientAuthorized, setClientAuthorized] = useState(true); // am I a caregiver of this patient?
   const careAnchor = useRef<HTMLDivElement>(null);
@@ -2237,6 +2246,7 @@ export default function Concierge() {
           {careReady && careAllowed && careChatId && (isClientView || careOpen) && (
             <div className="conc__care" style={{ top: careTop }}>
               <ChatConversation chatId={isClientView ? careChatId : careOpen!} me={me} showIntro={false}
+                hideHeader={isClientView || careVMs.length === 0}
                 onInfo={() => handleTabClick('team')}
                 onBack={isClientView || careVMs.length === 0 ? undefined : () => setCareOpen(null)}
                 onRead={(id) => setCareUnread((m) => { const n = new Map(m); n.set(id, 0); return n; })}

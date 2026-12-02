@@ -42,7 +42,7 @@ interface Pending { type: MediaType; path: string; localUrl: string; }
  *  attachments / reactions / replies. Fills its parent (give the parent a bounded
  *  height). Used by the full-screen thread route and the Concierge care tab. */
 export default function ChatConversation({
-  chatId, me, onBack, onMenu, showIntro = true, onInfo, onRead, careAsk, onCareAskDone,
+  chatId, me, onBack, onMenu, showIntro = true, hideHeader = false, onInfo, onRead, careAsk, onCareAskDone,
 }: {
   chatId: string;
   me: string;
@@ -51,6 +51,9 @@ export default function ChatConversation({
    *  the fixed thread screen hid the TopBar and with it the menu). */
   onMenu?: () => void;
   showIntro?: boolean;
+  /** Concierge's own board (founder 2026-12-02): the room IS the care team,
+   *  so its name/members/settings header is redundant there. */
+  hideHeader?: boolean;
   /** Gives the header's info circle a job (e.g. Concierge → Care Team tab). Hidden when absent. */
   onInfo?: () => void;
   /** Fired every time this pane marks the chat read — the split-view inbox
@@ -518,11 +521,11 @@ export default function ChatConversation({
 
   return (
     <div className="conv">
-      <ChatHeader
+      {!hideHeader && <ChatHeader
         chat={chat} title={title} members={memberList} me={me} onBack={onBack} onMenu={onMenu} onInfo={onInfo}
         onDrive={docable ? () => navigate(`/chat/${chat.id}/drive`) : undefined}
         onFilter={() => { setFilterOpen((o) => { if (o) { setFilter('all'); setHideAi(false); } return !o; }); }} filterOn={filterOpen || filter !== 'all' || hideAi}
-      />
+      />}
       {filterOpen && (
         <div className="thread__filters" role="group" aria-label="Show">
           {threadFilterOptions(chat.kind === 'direct', hasBrain, memberList.find((x) => x.profile_id !== me)?.name ?? '').map(([k, label]) => (
@@ -1441,7 +1444,7 @@ function ChatInputBar({
         <textarea
           ref={inputRef}
           className="thread__input-text"
-          placeholder={placeholder ?? 'Write something kind'}
+          placeholder={placeholder ?? 'Message'}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onPaste={(e) => {

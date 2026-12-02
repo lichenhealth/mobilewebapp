@@ -13,6 +13,9 @@ export type TopIdentity = {
   /** The glyph worn as the badge on the frozen photo — a space's kind mark,
    *  the member mark for a person (founder 2026-12-01). */
   badge?: string;
+  /** Who answers for them — a being's steward, a young person's guardian
+   *  (founder 2026-12-02). Rides under the name as "Steward: «face» «name»". */
+  steward?: { id: string; name: string; avatarUrl: string | null; to: string } | null;
 } | null;
 
 let current: TopIdentity = null;
@@ -55,9 +58,12 @@ export function useTopIdentityFor(subject: TopIdentity) {
   const avatarUrl = subject?.avatarUrl ?? null;
   const kind = subject?.kind ?? null;
   const badge = subject?.badge ?? undefined;
+  const st = subject?.steward ?? null;
+  const stKey = st ? `${st.id}|${st.name}|${st.avatarUrl ?? ''}|${st.to}` : '';
   useEffect(() => {
     if (!id || !name || !kind) return;
-    setTopIdentity({ id, name, avatarUrl, kind, badge });
+    setTopIdentity({ id, name, avatarUrl, kind, badge, steward: st });
     return () => setTopIdentity(null);
-  }, [id, name, avatarUrl, kind, badge]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, name, avatarUrl, kind, badge, stKey]);
 }
