@@ -45,7 +45,7 @@ export default function ChatDraftCard({ profileId, name, body }: { profileId: st
         <span className="kreply__spacer" />
         <button type="button" className="kreply__notnow" onClick={() => setState('dismissed')}>Not now</button>
         <button type="button" className="btn btn-primary" disabled={state === 'sending' || !text.trim()} onClick={() => void send()}>
-          {state === 'sending' ? 'Sending…' : name.trim().split(/\s+/).length > 2 ? 'Send' : `Send to ${first}`}
+          {state === 'sending' ? 'Sending…' : 'Send'}
         </button>
       </div>
     </div>

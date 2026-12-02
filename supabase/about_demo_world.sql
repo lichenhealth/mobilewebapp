@@ -454,6 +454,15 @@ values ('de400002-0000-4000-a000-000000000005', (select id from auth.users where
 on conflict (space_id, profile_id) do update set role='admin';
 select role from public.space_members where space_id='de400002-0000-4000-a000-000000000005' and profile_id=(select id from auth.users where email='galyn@lichen.health');
 
+-- Station 12's venue is Pine Hollow, donating its unbooked space; the reply packs value, not AI-speak (founder 2026-12-02).
+update public.assistant_feed_posts set body='Hold Jan 14–17 and draft it. Pine Hollow if they have room.'
+  where id='131bfd1a-9c76-4e8a-96f9-a2fae11735f0';
+update public.assistant_feed_posts set
+  body = 'Pine Hollow is willing to donate its unbooked space, and it''s open the same nights your department is — that puts the retreat within budget. I''ve drafted a message to reserve **Jan 14–17** below. Say the word and I''ll send it, or send it yourself.',
+  attachments = '[{"type":"chat_draft","profile_id":"de400001-0000-4000-a000-0000000000e1","name":"Pine Hollow","body":"Thank you for offering your space! Could we reserve the Pavilion and bunkhouse for Station 12, Jan 14–17? 34 people, three nights."}]'::jsonb
+where id = '3100986b-f3b4-4181-9dec-5c962a5565d0';
+select count(*) from public.assistant_feed_posts where convo_id='de400006-0000-4000-a000-000000000006' and body like '%Pine Hollow%';
+
 -- Screens are retaken from all of this with scripts/screens/recapture.cjs.
 
 -- ── WIPE (run to remove the whole demo world) ──────────────────────────────
