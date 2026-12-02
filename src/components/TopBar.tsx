@@ -6,6 +6,7 @@ import { LichenMark } from './LichenMark';
 import { MyceliumMark } from './MyceliumMark';
 import { useNotifications } from '../notifications/NotificationsProvider';
 import { useActing } from '../acting/ActingProvider';
+import { possessive } from '../lib/names';
 import { useAuth } from '../auth/AuthProvider';
 import { supabase } from '../lib/supabase';
 import { colorFor, monogramFor } from '../lib/chatApi';
@@ -248,13 +249,21 @@ export default function TopBar({
   // under it like any section (founder 2026-12-02).
   const homeTitled = !!user && !ident && !section;
   const titled = homeTitled || (!!user && (!!ident || (!!section && section.prefix !== '/profile')));
+  // A BRAIN UNDER A HAT IS THAT ENTITY'S BRAIN (founder 2026-12-02: "Station
+  // 12's brain, just like we have Tango's brain… the fire hat logo be the logo
+  // as well"): acting as a space or being, the brain screen wears its picture
+  // and reads «Name»'s Brain; as yourself it stays the brain alone, Your Brain.
+  const hatBrain = section?.prefix === '/assistant' && actingReady && actor.type !== 'self'
+    ? (actor as { id: string; name: string; avatarUrl?: string | null }) : null;
   const titleText = homeTitled ? 'Lichen' : ident ? ident.name
+    : hatBrain ? `${possessive(hatBrain.name)} Brain`
     : section?.prefix === '/assistant' ? 'Your Brain' : section?.label ?? '';
   useEffect(() => {
     if (!titled) return;
     const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9-]+/g, ' ').trim()
       .replace(/^(your|lichen|the)\s+/, '');
     const want = new Set([norm(titleText), norm(section?.label ?? titleText)]);
+      if (section?.prefix === '/assistant') want.add('brain');
     const mark = () => {
       document.querySelectorAll<HTMLElement>('.scroll-view h1').forEach((h) => {
         if (h.closest('.top-bar')) return;
@@ -335,6 +344,10 @@ export default function TopBar({
             /* No section mark on Profile — the page's own photo IS the identity;
                a duplicate circle above it just pushed content down. */
             null
+          ) : hatBrain ? (
+            <div className="top-bar__section-mark top-bar__whose" role="img" aria-label={titleText} title={titleText}>
+              <Avatar id={hatBrain.id} name={hatBrain.name} url={hatBrain.avatarUrl ?? undefined} size={66} />
+            </div>
           ) : section.prefix === '/assistant' ? (
             /* A BRAIN CONVERSATION WEARS THE BRAIN ALONE (founder 2026-12-02:
                "it should just be your brain as one large logo piece") — the
