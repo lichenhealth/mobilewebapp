@@ -105,7 +105,7 @@ export default function DocVoice({ doc, html, body, onClose }: {
             (pl) => { const r = pl.new as { author: string; body: string }; if (r.author === 'claude') finish(r.body); })
           .subscribe();
         const poll = window.setInterval(() => void check(), 2500);
-        const giveUp = window.setTimeout(() => { if (!done) { done = true; cleanup(); reject(new Error('The answer is taking a while — it will be in your brain’s conversation.')); } }, 90000);
+        const giveUp = window.setTimeout(() => { if (!done) { done = true; cleanup(); reject(new Error('The answer is taking a while — it will be in your AI Partner’s conversation.')); } }, 90000);
         function cleanup() { window.clearInterval(poll); window.clearTimeout(giveUp); void supabase.removeChannel(ch); }
       });
       setAnswer({ q: text, a: reply });
@@ -186,15 +186,15 @@ export default function DocVoice({ doc, html, body, onClose }: {
           {err && <p className="dvoice__note">{err}</p>}
           {iosCantListen() && (
             <OpenInBrowser to={`/docs/${doc.id}?claude=1&hands=1`} flags={{ voice: "1" }}
-              lead="For hands-free (“Hey Brain, next”), open this doc in Safari — signed in, panel open, already listening with Apple’s fast speech recognition." />
+              lead="For hands-free (“Hey Partner, next”), open this doc in Safari — signed in, panel open, already listening with Apple’s fast speech recognition." />
           )}
           {canListen() ? (
             <label className="dvoice__hands">
               <input type="checkbox" checked={handsFree} onChange={(e) => { const v = e.target.checked; if (!v) { setHandsFree(false); return; } void ensureLocalSpeech('talk').then((ok) => { if (ok) setHandsFree(true); }); }} />
-              <span><strong>Hands-free</strong> — say “Hey Brain” (or “Hey Claude”), then a question, or “next”, “back”, “repeat”. Listens only while this panel is open and your screen is on; {usesLocalSpeech() ? 'this device turns what you say into words itself — the audio never leaves it.' : 'your browser’s speech service turns what you say into words.'}</span>
+              <span><strong>Hands-free</strong> — say “Hey Partner” (or “Hey Claude”), then a question, or “next”, “back”, “repeat”. Listens only while this panel is open and your screen is on; {usesLocalSpeech() ? 'this device turns what you say into words itself — the audio never leaves it.' : 'your browser’s speech service turns what you say into words.'}</span>
             </label>
           ) : iosCantListen() ? null : (
-            <p className="dvoice__fine">To talk instead of type here, use your keyboard’s mic — or open Lichen in Safari or Chrome for hands-free “Hey Brain”.</p>
+            <p className="dvoice__fine">To talk instead of type here, use your keyboard’s mic — or open Lichen in Safari or Chrome for hands-free “Hey Partner”.</p>
           )}
           {convo && <button className="dvoice__open" onClick={() => navigate(`/assistant/feed?thread=general&convo=${convo}&sec=saved`)}>Open this conversation with Claude ›</button>}
         </>

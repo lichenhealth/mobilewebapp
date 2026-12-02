@@ -38,7 +38,7 @@ export function shareMessage(ownerFirst: string, detail: string, url: string): s
  *  edit it away); the BODY is the editable part. Short on purpose: the Brain
  *  walks them through anything more when they reply. */
 export function brainShareIntro(themFirst: string, ownerFirst: string): string {
-  return `Hi ${themFirst} — this is ${ownerFirst}'s Brain (the AI assistant ${ownerFirst} uses on Lichen).`;
+  return `Hi ${themFirst} — this is ${ownerFirst}'s AI Partner (the AI ${ownerFirst} works with on Lichen).`;
 }
 export function brainShareBody(ownerFirst: string, detail: string, _url: string): string {
   // ONE TAP, NOT A TUTORIAL (founder 2026-11-17: "can't we just have his

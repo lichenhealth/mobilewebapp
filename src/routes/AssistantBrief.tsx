@@ -1273,7 +1273,7 @@ export default function AssistantBrief() {
       {clean ? (
         <header className="afeed__head afeed__head--brain">
           <div className="afeed__head-text">
-            <h1 className="myc__title">Your Brain</h1>
+            <h1 className="myc__title">Your AI Partner</h1>
             <p className="afeed__sub">
               {section === 'home'
                 ? 'Everything you’ve shared and asked — the whole weave, drawing on every thread.'

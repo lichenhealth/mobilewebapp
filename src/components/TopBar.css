@@ -313,7 +313,7 @@
 /* THE TITLE IN THE FROZEN HEADER — a trial on Concierge (founder 2026-12-02).
    Phones only: the word sits under the photo and stays as you scroll; the bar
    grows to hold it, and the page's own heading steps aside. */
-.top-bar__title, .top-bar__steward { display: none; }
+.top-bar__title, .top-bar__steward, .top-bar__kind-titled { display: none; }
 @media (max-width: 1023px) {
   .top-bar--titled .top-bar__title {
     display: block; position: absolute; left: 50%; top: calc(100% + 4px);
@@ -338,6 +338,7 @@
      badge on the circle retires (founder 2026-12-02: "You don't need that
      anymore because the title below it is explaining where you are"). */
   .top-bar--titled .top-bar__section-badge:not(.top-bar__section-badge--kind) { display: none; }
+  .top-bar--titled .top-bar__kind-titled { display: grid; }
   /* Home: the petals alone, bigger, and "Lichen" in the title serif below —
      the same anatomy as Concierge or Marketplace (founder 2026-12-02). */
   .top-bar--titled .top-bar__wordmark { display: none; }

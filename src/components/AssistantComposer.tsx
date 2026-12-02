@@ -556,8 +556,8 @@ export default function AssistantComposer({
               <button type="button" className={'assist-composer__vpill-wake' + (wakeMode ? ' is-on' : '')}
                 onClick={() => { if (!wakeMode) { unlockSpeech(); setHandsFree(true); } }}
                 aria-pressed={wakeMode}
-                aria-label="Hands-free — answer only after “Hey Brain”">
-                {wakeMode ? 'Say “Hey Brain…”' : 'Hey Brain'}
+                aria-label="Hands-free — answer only after “Hey Partner”">
+                {wakeMode ? 'Say “Hey Partner…”' : 'Hey Partner'}
               </button>
             )}
             <button type="button" className="assist-composer__vpill-x"

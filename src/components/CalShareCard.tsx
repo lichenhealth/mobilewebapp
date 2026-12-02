@@ -137,7 +137,7 @@ export default function CalShareCard({ shareId }: { shareId: string }) {
       : when.toLocaleDateString([], { month: 'short', day: 'numeric' }))
     : '';
   const sentTitle = !sent ? '' : {
-    brain: `Your Brain messaged ${whoFirst}`,
+    brain: `Your AI Partner messaged ${whoFirst}`,
     chat: `Sent to ${whoFirst} in Lichen chat`,
     text: `Opened your Messages to text ${whoFirst}`,
     email: `Emailed ${share.recipient_email ?? whoFirst}`,
@@ -173,7 +173,7 @@ export default function CalShareCard({ shareId }: { shareId: string }) {
         <>
           {member && (
             <div className="cshare__seg cshare__seg--by" role="group" aria-label="Who sends it">
-              <button type="button" className={by === 'brain' ? 'is-on' : ''} onClick={() => switchBy('brain')}>Your Brain sends it</button>
+              <button type="button" className={by === 'brain' ? 'is-on' : ''} onClick={() => switchBy('brain')}>Your AI Partner sends it</button>
               <button type="button" className={by === 'me' ? 'is-on' : ''} onClick={() => switchBy('me')}>You send it</button>
             </div>
           )}
@@ -196,7 +196,7 @@ export default function CalShareCard({ shareId }: { shareId: string }) {
           <div className="cshare__acts">
             {brainOn && (
               <button type="button" className="afeed__pubbtn" disabled={busy || !text.trim()} onClick={() => void sendBrain()}>
-                {busy ? 'Sending…' : 'Let my Brain send it'}
+                {busy ? 'Sending…' : 'Let my AI Partner send it'}
               </button>
             )}
             {!brainOn && member && (

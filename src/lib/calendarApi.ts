@@ -806,7 +806,7 @@ export async function sendFeedShareByBrain(shareId: string, text?: string): Prom
   if (error) {
     const ctx = (error as { context?: Response }).context;
     const msg = ctx ? ((await ctx.json().catch(() => null)) as { error?: string } | null)?.error : null;
-    throw new Error(msg || 'Your Brain couldn\'t send it — try again.');
+    throw new Error(msg || 'Your AI Partner couldn\'t send it — try again.');
   }
   const d = data as { error?: string; chat_id?: string; custom?: boolean; already?: boolean } | null;
   if (d?.error) throw new Error(d.error);

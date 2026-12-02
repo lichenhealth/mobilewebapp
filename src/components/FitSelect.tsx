@@ -29,7 +29,7 @@ export default function FitSelect(
   // effect so the first paint already has the right width (no flicker).
   useLayoutEffect(() => {
     const l = selRef.current?.selectedOptions[0]?.label ?? '';
-    if (l !== '✨ Ask the brain…') setLabel(l);
+    if (l !== '✨ Ask your AI Partner…') setLabel(l);
   });
   return (
     <span className="fitsel">
@@ -45,7 +45,7 @@ export default function FitSelect(
         }}
       >
         {children}
-        {onBrain && <option value="__brain">✨ Ask the brain…</option>}
+        {onBrain && <option value="__brain">✨ Ask your AI Partner…</option>}
       </select>
     </span>
   );

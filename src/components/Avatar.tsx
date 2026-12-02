@@ -78,7 +78,7 @@ export default function Avatar({
         <span
           className={`avatar__mark avatar__mark--${mark}`}
           style={{ width: badge, height: badge }}
-          title={markTitle ?? (mark === 'chip' ? 'An assistant — silicon' : mark === 'brain' ? `${name}'s Brain — AI on ${name}'s behalf` : 'A steward — carbon')}
+          title={markTitle ?? (mark === 'chip' ? 'An assistant — silicon' : mark === 'brain' ? `${name}'s AI Partner — AI on ${name}'s behalf` : 'A steward — carbon')}
         >
           <Icon name={mark} size={Math.max(8, Math.round(size * (mark === 'brain' ? 0.34 : 0.26)))} />
         </span>

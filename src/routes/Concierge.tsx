@@ -1709,7 +1709,7 @@ export default function Concierge() {
             className="conc__bsearch-brain"
             onClick={() => navigate(`/assistant/feed?thread=concierge&ask=${encodeURIComponent(query.trim())}`)}
           >
-            ✨ A question? Ask the brain: “{query.trim()}”
+            ✨ A question? Ask your AI Partner: “{query.trim()}”
           </button>
         </div>
       )}

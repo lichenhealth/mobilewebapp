@@ -89,7 +89,7 @@ export default function SubscriptionsCard() {
       <p className="subs__lead">
         What auto-renews, when, and where to cancel. A bell rings three days before each renewal.
       </p>
-      <button className="subs__ask" onClick={ask}>✨ Ask your Brain to find them in your email receipts ›</button>
+      <button className="subs__ask" onClick={ask}>✨ Ask your AI Partner to find them in your email receipts ›</button>
       {subs.length === 0 && !draft && <p className="subs__empty">Nothing here yet.</p>}
       <ul className="subs__list">
         {subs.map((s) => {

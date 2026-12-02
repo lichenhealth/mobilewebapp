@@ -78,29 +78,29 @@ export default function BrainCompanion() {
     <>
       {!open && (
         <button type="button" className={'brainc__fab' + (chatThread ? ' brainc__fab--high' : '')}
-          onClick={openPanel} aria-label="Talk with your brain" title="Your brain — ask or do anything, from here">
+          onClick={openPanel} aria-label="Talk with your AI Partner" title="Your AI Partner — ask or do anything, from here">
           <Icon name="brain" size={22} />
         </button>
       )}
       {src && (
-        <aside className={'brainc' + (open ? ' is-open' : '')} aria-label="Your brain" aria-hidden={!open}>
+        <aside className={'brainc' + (open ? ' is-open' : '')} aria-label="Your AI Partner" aria-hidden={!open}>
           <div className="brainc__head">
             <img className="brainc__face" src="/claude-avatar.svg" alt="" />
             <div className="brainc__who">
-              <strong>Your Brain</strong>
+              <strong>Your AI Partner</strong>
               <span>Here with you on every page</span>
             </div>
             <button type="button" className="brainc__btn" onClick={fresh} title="New conversation" aria-label="New conversation">
               <Icon name="plus" size={16} />
             </button>
-            <button type="button" className="brainc__btn" onClick={expand} title="Open your full brain" aria-label="Open your full brain">
+            <button type="button" className="brainc__btn" onClick={expand} title="Open your AI Partner full screen" aria-label="Open your AI Partner full screen">
               <Icon name="arrow-up" size={16} />
             </button>
             <button type="button" className="brainc__btn" onClick={() => setOpen(false)} title="Close — it stays here" aria-label="Close">
               <Icon name="close" size={16} />
             </button>
           </div>
-          <iframe key={frameKey} className="brainc__frame" name={COMPANION_NAME} title="Your brain"
+          <iframe key={frameKey} className="brainc__frame" name={COMPANION_NAME} title="Your AI Partner"
             src={src} allow="microphone; autoplay; clipboard-write" />
         </aside>
       )}

@@ -69,7 +69,7 @@ Deno.serve(async (req) => {
     const share = (await rows<{ token: string; detail: string; recipient_profile_id: string | null; recipient_name: string }>(
       await svc(`calendar_feed_shares?id=eq.${id}&owner_id=eq.${user.id}&revoked_at=is.null&select=token,detail,recipient_profile_id,recipient_name`)))[0];
     if (!share) return json({ error: 'That share isn\'t yours, or it was stopped.' }, 404);
-    if (!share.recipient_profile_id) return json({ error: 'Your Brain can only message someone on Lichen — use text or email for this one.' }, 400);
+    if (!share.recipient_profile_id) return json({ error: 'Your AI Partner can only message someone on Lichen — use text or email for this one.' }, 400);
 
     // The DM, opened through the member's OWN session (ensure_direct_chat
     // reads auth.uid(), so it can only ever be their conversation).
@@ -143,19 +143,19 @@ Deno.serve(async (req) => {
     // tell them a reply is waiting.
     if (await assistantConsentOff(errand.owner_id, [{ type: 'section', id: 'calendar' }])) {
       await patch({ status: 'closed', last_note: 'Calendar AI is off' });
-      await notify(errand.owner_id, `${themFirst} replied about your calendar`, 'Your Brain stood down because calendar AI is off — the reply is waiting for you.', link, errand.recipient_id);
+      await notify(errand.owner_id, `${themFirst} replied about your calendar`, 'Your AI Partner stood down because calendar AI is off — the reply is waiting for you.', link, errand.recipient_id);
       return json({ ok: true, skipped: 'consent-off' });
     }
     // The recipient doesn't let assistants read their words — don't.
     if (!fromOwner && them?.assistant_readable === false) {
       await patch({ status: 'flagged', last_note: `${themFirst} keeps assistants out of their messages` });
-      await notify(errand.owner_id, `${themFirst} replied about your calendar`, `${themFirst} keeps assistants out of their messages, so your Brain didn't read it — it's waiting for you.`, link, errand.recipient_id);
+      await notify(errand.owner_id, `${themFirst} replied about your calendar`, `${themFirst} keeps assistants out of their messages, so your AI Partner didn't read it — it's waiting for you.`, link, errand.recipient_id);
       return json({ ok: true, skipped: 'not-readable' });
     }
     if (errand.replies >= MAX_REPLIES) {
       await patch({ status: 'flagged', last_note: 'Long conversation — handed back to you' });
       await postAsBrain(errand.chat_id, errand.owner_id, `I've passed this to ${ownerFirst} so they can pick it up with you directly.`);
-      await notify(errand.owner_id, `Your Brain handed ${themFirst} back to you`, 'The calendar setup conversation ran long — take it from here.', link, errand.recipient_id);
+      await notify(errand.owner_id, `Your AI Partner handed ${themFirst} back to you`, 'The calendar setup conversation ran long — take it from here.', link, errand.recipient_id);
       return json({ ok: true, handed: true });
     }
 
@@ -171,11 +171,11 @@ Deno.serve(async (req) => {
     const history = await rows<{ sender_id: string; body: string | null; via_brain: boolean; created_at: string }>(
       await svc(`chat_messages?chat_id=eq.${errand.chat_id}&created_at=gte.${encodeURIComponent(new Date(Date.now() - 8 * 86400_000).toISOString())}&select=sender_id,body,via_brain,created_at&order=created_at.desc&limit=24`));
     const convo = history.reverse().filter((m) => m.body?.trim()).map((m) => {
-      const who = m.via_brain ? `${ownerFirst}'s Brain (you)` : m.sender_id === errand.owner_id ? (fromOwner && m.body === trig.body ? `${ownerFirst} (in person, to you)` : `${ownerFirst} (in person)`) : themFirst;
+      const who = m.via_brain ? `${ownerFirst}'s AI Partner (you)` : m.sender_id === errand.owner_id ? (fromOwner && m.body === trig.body ? `${ownerFirst} (in person, to you)` : `${ownerFirst} (in person)`) : themFirst;
       return `${who}: ${m.body!.trim().slice(0, 1500)}`;
     }).join('\n\n');
 
-    const system = `You are ${ownerFirst}'s Brain — the AI assistant ${ownerFirst} uses on Lichen — writing in ${ownerFirst}'s direct chat with ${themFirst}, ON ${ownerFirst.toUpperCase()}'S BEHALF. ${themFirst} knows they are talking with an AI; never pretend to be ${ownerFirst}.
+    const system = `You are ${ownerFirst}'s AI Partner — the AI assistant ${ownerFirst} uses on Lichen — writing in ${ownerFirst}'s direct chat with ${themFirst}, ON ${ownerFirst.toUpperCase()}'S BEHALF. ${themFirst} knows they are talking with an AI; never pretend to be ${ownerFirst}.
 YOUR ONE JOB: help ${themFirst} subscribe to ${ownerFirst}'s shared Lichen calendar feed. Facts you may use:
 - Under your first message is a calendar card with ONE-TAP buttons: "Add to Google Calendar" (opens Google's own "Add calendar?" screen — one more tap there), "Add to Apple Calendar" (opens the iPhone/Mac subscribe sheet), and "Add to my Lichen calendar" (adds it inside Lichen right away). Point to those first; the manual steps below are the fallback.
 - The link (only ever repeat this exact one): ${FEED_BASE + share.token}
@@ -197,7 +197,7 @@ WHEN ${ownerFirst.toUpperCase()} SPEAKS TO YOU in the chat (marked "(in person, 
       method: 'POST',
       headers: { 'x-api-key': ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
       body: JSON.stringify({ model: MODEL, max_tokens: 1200, system, tools,
-        messages: [{ role: 'user', content: `The conversation so far:\n\n${convo}\n\n${fromOwner ? `${ownerFirst} just asked you (their Brain) something in this chat. Do it, writing to ${themFirst}.` : `${themFirst} just wrote the last message.`} Reply as ${ownerFirst}'s Brain.` }] }),
+        messages: [{ role: 'user', content: `The conversation so far:\n\n${convo}\n\n${fromOwner ? `${ownerFirst} just asked you (their AI Partner) something in this chat. Do it, writing to ${themFirst}.` : `${themFirst} just wrote the last message.`} Reply as ${ownerFirst}'s AI Partner.` }] }),
     });
     const out = res.ok ? await res.json().catch(() => null) : null;
     const blocks = (out?.content ?? []) as { type: string; text?: string; name?: string; input?: Record<string, string> }[];
@@ -205,8 +205,8 @@ WHEN ${ownerFirst.toUpperCase()} SPEAKS TO YOU in the chat (marked "(in person, 
     const flag = blocks.find((b) => b.type === 'tool_use' && b.name === 'flag_owner');
     const done = blocks.find((b) => b.type === 'tool_use' && b.name === 'mark_done');
     if (!reply && !out) {
-      await patch({ status: 'flagged', last_note: 'Your Brain couldn\'t answer' });
-      await notify(errand.owner_id, `${themFirst} replied about your calendar`, 'Your Brain couldn\'t answer just now — the reply is waiting for you.', link, errand.recipient_id);
+      await patch({ status: 'flagged', last_note: 'Your AI Partner couldn\'t answer' });
+      await notify(errand.owner_id, `${themFirst} replied about your calendar`, 'Your AI Partner couldn\'t answer just now — the reply is waiting for you.', link, errand.recipient_id);
       return json({ ok: false, error: 'model' }, 502);
     }
     if (!reply) reply = done ? `Wonderful — you're all set. I'll let ${ownerFirst} know.` : `I've let ${ownerFirst} know — they'll pick this up with you.`;
@@ -214,11 +214,11 @@ WHEN ${ownerFirst.toUpperCase()} SPEAKS TO YOU in the chat (marked "(in person, 
       fromOwner ? [{ type: 'calfeed', url: FEED_BASE + share.token, name: ownerFirst }] : undefined);
     if (done) {
       await patch({ status: 'done', replies: errand.replies + 1, last_note: String(done.input?.summary ?? 'All set').slice(0, 300) });
-      await notify(errand.owner_id, `${themFirst} has your calendar ✓`, `Your Brain helped ${themFirst} set it up. ${String(done.input?.summary ?? '').slice(0, 200)}`.trim(), link, errand.recipient_id);
+      await notify(errand.owner_id, `${themFirst} has your calendar ✓`, `Your AI Partner helped ${themFirst} set it up. ${String(done.input?.summary ?? '').slice(0, 200)}`.trim(), link, errand.recipient_id);
     } else if (flag) {
       const reason = String(flag.input?.reason ?? 'They need you').slice(0, 300);
       await patch({ status: 'flagged', replies: errand.replies + 1, last_note: reason });
-      await notify(errand.owner_id, `Your Brain needs you with ${themFirst}`, reason, link, errand.recipient_id);
+      await notify(errand.owner_id, `Your AI Partner needs you with ${themFirst}`, reason, link, errand.recipient_id);
     } else {
       await patch({ replies: errand.replies + 1 });
     }

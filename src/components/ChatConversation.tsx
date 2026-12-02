@@ -931,9 +931,9 @@ function threadFilterOptions(direct: boolean, hasBrain: boolean, otherName: stri
   if (direct) {
     const them = (otherName || 'Them').split(' ')[0];
     o.push(['me', 'You']);
-    if (hasBrain) o.push(['mybrain', 'Your Brain']);
+    if (hasBrain) o.push(['mybrain', 'Your AI Partner']);
     o.push(['them', them]);
-    if (hasBrain) o.push(['theirbrain', `${them}'s Brain`]);
+    if (hasBrain) o.push(['theirbrain', `${them}'s AI Partner`]);
   }
   return o;
 }
@@ -993,7 +993,7 @@ function MessageRun({
   // talks to me… it's just the big brain"), a name that says so, a dashed bubble.
   const brain = run.brain;
   const senderFirst = (sender?.name ?? 'Member').split(' ')[0];
-  const brainName = isMe ? 'Your Brain' : `${senderFirst}'s Brain`;
+  const brainName = isMe ? 'Your AI Partner' : `${senderFirst}'s AI Partner`;
   const showSender = !isMe || brain;
   const openSender = () => navigate(`/members/${run.senderId}`);
   // THE HUMAN BEHIND THE ORANGE ICON (founder 2026-08-18): in a help room,

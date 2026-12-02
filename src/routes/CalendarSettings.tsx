@@ -1277,7 +1277,7 @@ export default function CalendarSettings() {
               )}
               {bt.slug && !myHandle && (
                 <span className="cset__bkrow-vanity cset__bkrow-vanity--muted">
-                  Its direct link needs an address first — set yours in Profile → Public page, or just ask the brain here to set your handle.
+                  Its direct link needs an address first — set yours in Profile → Public page, or just ask your AI Partner here to set your handle.
                 </span>
               )}
               {/* Edit expands THIS bubble down — the form lives in the card. */}

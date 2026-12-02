@@ -126,7 +126,7 @@ export default function Connections() {
     <div className="conn">
       <div className="conn__top">
         <p className="prof__care-lead">
-          Services your Brain can work with for you. Connect one here once, then just ask in any conversation.
+          Services your AI Partner can work with for you. Connect one here once, then just ask in any conversation.
         </p>
         <button className={'conn__plus' + (adding ? ' is-on' : '')} data-tip="Connect a service" aria-label="Connect a service"
           aria-pressed={adding} onClick={() => { setAdding((v) => !v); setSugSent(''); }}>
@@ -159,7 +159,7 @@ export default function Connections() {
                 <label className="conn__label">Which service?
                   <input className="conn__input" value={sugName} onChange={(e) => setSugName(e.target.value)} placeholder="e.g. QuickBooks, Square, Zoom" maxLength={80} />
                 </label>
-                <label className="conn__label">What would you want your Brain to do with it? (optional)
+                <label className="conn__label">What would you want your AI Partner to do with it? (optional)
                   <textarea className="conn__input" rows={2} value={sugWhy} onChange={(e) => setSugWhy(e.target.value)} maxLength={1000} />
                 </label>
                 <div className="conn__acts">
@@ -217,8 +217,8 @@ export default function Connections() {
             {numbers && numbers.length > 0 && (
               <p className="conn__fine">
                 {numbers.some((n) => !n.wired)
-                  ? 'Your Twilio account is connected, so your Brain can see your numbers. One more step for each number: tap Answer calls & texts here, and its calls ring your own cell (the phone on your Lichen profile) for 20 seconds, then go to voicemail. Your Brain reads texts and voicemails, and a bell rings for each new one.'
-                  : 'Calls to your number ring your own cell (the phone on your Lichen profile) for 20 seconds, then go to voicemail. Your Brain reads texts and voicemails, and a bell rings for each new one.'}
+                  ? 'Your Twilio account is connected, so your AI Partner can see your numbers. One more step for each number: tap Answer calls & texts here, and its calls ring your own cell (the phone on your Lichen profile) for 20 seconds, then go to voicemail. Your AI Partner reads texts and voicemails, and a bell rings for each new one.'
+                  : 'Calls to your number ring your own cell (the phone on your Lichen profile) for 20 seconds, then go to voicemail. Your AI Partner reads texts and voicemails, and a bell rings for each new one.'}
               </p>
             )}
             <div className="conn__acts">
@@ -230,7 +230,7 @@ export default function Connections() {
           </>
         ) : !open ? (
           <>
-            <p className="conn__fine">Phone numbers and texting. Your Brain can check your numbers and tell you the moment a transferred number arrives.</p>
+            <p className="conn__fine">Phone numbers and texting. Your AI Partner can check your numbers and tell you the moment a transferred number arrives.</p>
             <button className="conn__btn" onClick={() => setOpen(true)}>Connect Twilio</button>
           </>
         ) : (
@@ -260,15 +260,15 @@ export default function Connections() {
 
       <BrowserExtension />
 
-      <h3 className="conn__h">What your Brain is watching for</h3>
+      <h3 className="conn__h">What your AI Partner is watching for</h3>
       {canMail && inboxes.length > 0 && (() => {
         const imp = watches.find((w) => w.kind === 'important' && w.status === 'active');
         return (
           <div className="conn__imp">
             <div className="conn__watch-main">
-              <strong>Let your Brain take a chance {imp ? '· on' : ''}</strong>
+              <strong>Let your AI Partner take a chance {imp ? '· on' : ''}</strong>
               <span className="conn__fine">
-                Your Brain tells you about what you asked it to watch for. With this on, it may also take a chance on new mail it knows matters to you from your notebook below (a reply you’ve been waiting on, good news) — at most a few times a day, and each ping asks whether it was right.
+                Your AI Partner tells you about what you asked it to watch for. With this on, it may also take a chance on new mail it knows matters to you from your notebook below (a reply you’ve been waiting on, good news) — at most a few times a day, and each ping asks whether it was right.
                 {imp?.query && imp.query !== 'anything important' && <> Listening especially for: {imp.query}.</>}
               </span>
             </div>
@@ -279,7 +279,7 @@ export default function Connections() {
         );
       })()}
       {watches.filter((w) => w.kind !== 'important').length === 0 ? (
-        <p className="conn__fine">Nothing yet. Tell your Brain something like “let me know when Twilio confirms my number transfer” and it will keep watch, checking every 10 minutes.</p>
+        <p className="conn__fine">Nothing yet. Tell your AI Partner something like “let me know when Twilio confirms my number transfer” and it will keep watch, checking every 10 minutes.</p>
       ) : (
         <ul className="conn__watches">
           {watches.filter((w) => w.kind !== 'important').map((w) => (
@@ -301,8 +301,8 @@ export default function Connections() {
         </ul>
       )}
 
-      <h3 className="conn__h">What your Brain has learned about you</h3>
-      <p className="conn__fine">Your Brain keeps this notebook as it gets to know you — from what you tell it, and from your answers when it takes a chance. Only you and your Brain read it. Add to it, or forget anything.</p>
+      <h3 className="conn__h">What your AI Partner has learned about you</h3>
+      <p className="conn__fine">Your AI Partner keeps this notebook as it gets to know you — from what you tell it, and from your answers when it takes a chance. Only you and your AI Partner read it. Add to it, or forget anything.</p>
       {notes.length > 0 && (
         <ul className="conn__watches">
           {notes.map((n) => (

@@ -621,10 +621,13 @@ const ICONS: Record<IconName, IconEntry> = {
     strokeWidth: 1.4,
     content: <><path d="M8.5 5.5h9a3 3 0 013 3v4a3 3 0 01-3 3h-1.2l-2.8 3v-3H8.5a3 3 0 01-3-3v-4a3 3 0 013-3z" stroke="currentColor" strokeLinejoin="round"/><path d="M5.5 9.5H4a2.5 2.5 0 00-2.5 2.5v3A2.5 2.5 0 004 17.5h.8v2.6l2.4-2.6h3.3" stroke="currentColor" strokeLinejoin="round"/><circle cx="10.5" cy="10.5" r="1" fill="currentColor"/><circle cx="13.5" cy="10.5" r="1" fill="currentColor"/><circle cx="16.5" cy="10.5" r="1" fill="currentColor"/></>,
   },
+  // THE AI PARTNER (founder 2026-12-02: "your AI partner… a partnership icon,
+  // which is going to be adorable"): a person and a spark sharing a heart.
+  // The key stays 'brain' so every AI door changes with this one drawing.
   'brain': {
-    viewBox: '3.1 2.6 17.8 16.85',
-    strokeWidth: 1.1,
-    content: <><path d="M9.5 3.5a3 3 0 00-3 3v.6a3 3 0 00-2.5 2.95V12a3 3 0 002.5 2.95v.6a3 3 0 003 3h2.5V3.5H9.5z" stroke="currentColor" strokeLinejoin="round"/><path d="M14.5 3.5a3 3 0 013 3v.6a3 3 0 012.5 2.95V12a3 3 0 01-2.5 2.95v.6a3 3 0 01-3 3H12V3.5h2.5z" stroke="currentColor" strokeLinejoin="round"/><path d="M9.5 8h-1M9.5 11.5h-1M14.5 8h1M14.5 11.5h1" stroke="currentColor" strokeLinecap="round"/></>,
+    viewBox: '0 0 24 24',
+    strokeWidth: 1.4,
+    content: <><circle cx="7.5" cy="7.4" r="2.6" /><path d="M16.5 4.1c.4 2.2 1.1 2.9 3.3 3.3-2.2.4-2.9 1.1-3.3 3.3-.4-2.2-1.1-2.9-3.3-3.3 2.2-.4 2.9-1.1 3.3-3.3Z" /><path d="M2.8 19.6v-1.1c0-2.8 2.1-5 4.7-5 1.3 0 2.4.5 3.3 1.3" /><path d="M21.2 19.6v-1.1c0-2.8-2.1-5-4.7-5-1.3 0-2.4.5-3.3 1.3" /><path d="M12 19c-1.6-1.2-2.5-2-2.5-3 0-.7.5-1.2 1.2-1.2.6 0 1 .3 1.3.8.3-.5.7-.8 1.3-.8.7 0 1.2.5 1.2 1.2 0 1-.9 1.8-2.5 3Z" /></>,
   },
   'settings': {
     viewBox: '0 0 24 24',

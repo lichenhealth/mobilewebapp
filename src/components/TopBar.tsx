@@ -42,7 +42,7 @@ interface SectionLogo {
 
 const SECTION_LOGOS: SectionLogo[] = [
   // A brain conversation wears the brain alone, big (founder 2026-12-02).
-  { prefix: '/assistant',   label: 'Brain',       icon: 'brain'         },
+  { prefix: '/assistant',   label: 'AI Partner',      icon: 'brain'         },
   { prefix: '/market',      label: 'Marketplace', icon: 'store'         },
   { prefix: '/mycelium',    label: 'My-celium',   custom: true          },
   { prefix: '/communities', label: 'Communities', icon: 'user-multiple' },
@@ -146,8 +146,14 @@ export default function TopBar({
       .then(({ data }) => { if (live) setIsMinor(!!data && data.length > 0); });
     return () => { live = false; };
   }, [user]);
-  const PERSONAL = ['/concierge', '/chat', '/mail', '/calendar', '/drive', '/contacts', '/saved', '/currentcy'];
+  const PERSONAL = ['/assistant', '/concierge', '/chat', '/mail', '/calendar', '/drive', '/contacts', '/saved', '/currentcy'];
   const actorSpace = actor.type !== 'self' ? (actor as { id: string; name: string; avatarUrl?: string | null }) : null;
+  // WHAT KIND THE FACE IS (founder 2026-12-02: "Crystal's profile… needs to
+  // show individual in the lower right… the Huachuma Foundation needs
+  // organization… Eagle Cohort needs group"): in a personal section the circle
+  // is whoever you are, and under the titled header it wears that kind.
+  const whoseKind: IconName | null = actor.type === 'space' ? SPACE_KIND_ICON[(actor as { kind: SpaceKind }).kind]
+    : actor.type === 'being' ? 'steward' : 'member-heart';
   const whose: { kind: 'person' | 'lichen' | 'web'; id: string; name: string; url: string | null } =
     scopeMark ? { kind: 'person', id: scopeMark.id, name: scopeMark.name, url: scopeMark.url }
     : scopeWeb ? { kind: 'web', id: 'web', name: 'Your My-celium', url: null }
@@ -250,22 +256,14 @@ export default function TopBar({
   // under it like any section (founder 2026-12-02).
   const homeTitled = !!user && !ident && !section;
   const titled = homeTitled || (!!user && (!!ident || (!!section && section.prefix !== '/profile')));
-  // A BRAIN UNDER A HAT IS THAT ENTITY'S BRAIN (founder 2026-12-02: "Station
-  // 12's brain, just like we have Tango's brain… the fire hat logo be the logo
-  // as well"): acting as a space or being, the brain screen wears its picture
-  // (+ a space's kind badge); the words stay "Your Brain" for everyone (same
-  // day: the picture says whose, and "The Heroes Journey Foundation's Brain"
-  // would never fit) — as yourself the circle is the brain alone.
-  const hatBrain = section?.prefix === '/assistant' && actingReady && actor.type !== 'self'
-    ? (actor as { id: string; name: string; avatarUrl?: string | null }) : null;
   const titleText = homeTitled ? 'Lichen' : ident ? ident.name
-    : section?.prefix === '/assistant' ? 'Your Brain' : section?.label ?? '';
+    : section?.prefix === '/assistant' ? 'Your AI Partner' : section?.label ?? '';
   useEffect(() => {
     if (!titled) return;
     const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9-]+/g, ' ').trim()
       .replace(/^(your|lichen|the)\s+/, '');
     const want = new Set([norm(titleText), norm(section?.label ?? titleText)]);
-      if (section?.prefix === '/assistant') want.add('brain');
+      if (section?.prefix === '/assistant') { want.add('brain'); want.add('ai partner'); }
     const mark = () => {
       document.querySelectorAll<HTMLElement>('.scroll-view h1').forEach((h) => {
         if (h.closest('.top-bar')) return;
@@ -346,23 +344,6 @@ export default function TopBar({
             /* No section mark on Profile — the page's own photo IS the identity;
                a duplicate circle above it just pushed content down. */
             null
-          ) : hatBrain ? (
-            <div className="top-bar__section-mark top-bar__whose" role="img" aria-label={`${hatBrain.name} — Your Brain`} title={`${hatBrain.name} — Your Brain`}>
-              <Avatar id={hatBrain.id} name={hatBrain.name} url={hatBrain.avatarUrl ?? undefined} size={66} />
-              {actor.type === 'space' && (
-                <span className="top-bar__section-badge top-bar__section-badge--kind" aria-hidden>
-                  <Icon name={SPACE_KIND_ICON[(actor as { kind: SpaceKind }).kind]} size={15} />
-                </span>
-              )}
-            </div>
-          ) : section.prefix === '/assistant' ? (
-            /* A BRAIN CONVERSATION WEARS THE BRAIN ALONE (founder 2026-12-02:
-               "it should just be your brain as one large logo piece") — the
-               brain is the subject here, not a badge on Lichen's circle. */
-            <div className="top-bar__section-mark top-bar__whose top-bar__whose--brain"
-              role="img" aria-label="Your brain" title="Your brain">
-              <img src="/claude-avatar.svg" alt="" width={68} height={68} />
-            </div>
           ) : section.custom && section.prefix === '/mycelium' ? (
             <div
               className="top-bar__section-mark top-bar__section-mark--custom"
@@ -394,6 +375,11 @@ export default function TopBar({
               <span className={'top-bar__section-badge' + (section.icon === 'brain' ? ' top-bar__section-badge--brain' : '')} aria-hidden>
                 <Icon name={section.icon!} size={15} />
               </span>
+              {whose.kind === 'person' && !scopeMark && whoseKind && (
+                <span className="top-bar__section-badge top-bar__section-badge--kind top-bar__kind-titled" aria-hidden>
+                  <Icon name={whoseKind} size={15} />
+                </span>
+              )}
             </div>
           )
         ) : (

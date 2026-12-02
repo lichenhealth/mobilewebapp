@@ -1041,12 +1041,12 @@ export default function AssistantFeed() {
 
       {/* YOUR BRAIN, under its mark (founder 2026-12-02: "it says below each of
           the other screens, Concierge, Events… it should say below the brain,
-          your brain, in the same beautiful cursive"): the top bar's brain IS
+          your AI Partner, in the same beautiful cursive"): the top bar's brain IS
           the picture, so the head is the centred title, no second face. */}
       <header className={'afeed__head' + (builderMode ? '' : ' afeed__head--brain')}>
         {builderMode && <Avatar id={CLAUDE_PROFILE_ID} name="Claude" url={avatars.claude} size={44} />}
         <div className="afeed__head-text">
-          <h1 className={builderMode ? 'afeed__title' : 'myc__title'}>{builderMode ? 'Public Profile Builder' : 'Your Brain'}</h1>
+          <h1 className={builderMode ? 'afeed__title' : 'myc__title'}>{builderMode ? 'Public Profile Builder' : 'Your AI Partner'}</h1>
           {/* The assistant's PROFILE, same grammar as the brief screen
               (founder 2026-09-13: every assistant surface wears the identity
               + the gray blurb — "the profile and chat blurb"). */}

@@ -1391,7 +1391,7 @@ export default function Profile() {
         </CollapsibleSection>
       )}
 
-      <CollapsibleSection id="connections" title="Connections" meta="services your Brain can work with" open={openSections.has('connections')} onToggle={() => toggleSection('connections')}>
+      <CollapsibleSection id="connections" title="Connections" meta="services your AI Partner can work with" open={openSections.has('connections')} onToggle={() => toggleSection('connections')}>
         <Connections />
       </CollapsibleSection>
 

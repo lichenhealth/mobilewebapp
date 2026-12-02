@@ -192,7 +192,7 @@ export default function Mail() {
       if (r.status === 'unsubscribed') setMsg(`Unsubscribed from ${who} ✓ — it can take a few days for their mail to stop.`);
       else if (r.status === 'emailed') setMsg(`Unsubscribe request emailed to ${who} ✓ (${r.how?.replace(/^sent /, '')}) — it can take a few days.`);
       else if (r.status === 'needs_you') { setMsg(`${who} only unsubscribes on their own page — open it and confirm there:`); setUnsubUrl(r.url ?? null); }
-      else if (r.status === 'no_option') setMsg(`${who} doesn’t offer an unsubscribe option. Ask the brain to filter their mail straight to Trash instead.`);
+      else if (r.status === 'no_option') setMsg(`${who} doesn’t offer an unsubscribe option. Ask your AI Partner to filter their mail straight to Trash instead.`);
       else setMsg(r.error ? `That didn’t go through: ${r.error}` : 'That didn’t go through.');
     } catch (e) { setMsg(e instanceof Error ? e.message : 'That didn’t go through.'); }
     finally { setBusy(null); }

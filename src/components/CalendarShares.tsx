@@ -46,7 +46,7 @@ export default function CalendarShares() {
         Each person gets their own link to see your Lichen calendar in Google, Apple or Outlook — you choose
         whether they see everything or only when you're busy, and you can stop any one of them alone.
         Events you marked "Nothing" never show; to-dos and your care plan never ride along. You can also just
-        ask the brain: "share my calendar with Gabe."
+        ask your AI Partner: "share my calendar with Gabe."
       </p>
       {rows.map((r) => (
         <div key={r.id} className="cset__bkcard" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>

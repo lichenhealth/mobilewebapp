@@ -398,7 +398,7 @@ export async function voiceReply(text: string) {
  *  floor, never sent. "Hey Claude, how much butter?" asks at once; a bare
  *  "Hey Claude" answers "Yes?" and listens for the question. Paused while
  *  the brain is speaking, so it never hears itself. */
-const WAKE = /\b(?:hey|hi|ok|okay)[,.!\s]+(?:claude|cloud|clawed|clod|claud|brain|brane)\b[,.!?\s]*/i;
+const WAKE = /\b(?:hey|hi|ok|okay)[,.!\s]+(?:claude|cloud|clawed|clod|claud|brain|brane|partner|pardner)\b[,.!?\s]*/i;
 export function startWakeWord(onAsk: (said: string) => void): { stop: () => void } {
   let active = true;
   let cur: { stop: () => void } | null = null;
@@ -455,7 +455,7 @@ export function setHandsFree(v: boolean) {
  *  ABOUT hands-free in a longer message never flips anything. "Turn on/off
  *  Hey Brain" means the same as hands-free on/off. */
 export type HandsFreeCommand = 'on' | 'off';
-const HF = '(?:hands?[\\s-]?free|hey[\\s,]+(?:brain|claude))';
+const HF = '(?:hands?[\\s-]?free|hey[\\s,]+(?:brain|claude|partner))';
 export function handsFreeCommand(text: string): HandsFreeCommand | null {
   const t = text.toLowerCase().replace(/[.!?,]+$/g, '').trim();
   if (!t || t.split(/\s+/).length > 8) return null;

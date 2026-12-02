@@ -2516,7 +2516,7 @@ export default function Compose() {
                           .catch(() => window.prompt('Copy this link', u));
                       }}>{linkCopied ? 'Copied ✓' : 'Copy'}</button>
                       {isEvent && !evAnyone && <><br />Off Lichen, it opens once you make the event’s shareable link — then anyone you send it to can ask to come.</>}</>
-                  : <>Needs an address first — set your handle in Profile → Public page (or just ask the brain).</>)
+                  : <>Needs an address first — set your handle in Profile → Public page (or just ask your AI Partner).</>)
                 : <>A sendable address — lichen.health/{word}/«your-handle»/«link-name».</>}
             </p>
           </>

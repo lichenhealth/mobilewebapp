@@ -43,7 +43,7 @@ export default function AllowRepliesCard({ draft }: { draft?: HeldDraft }) {
     return (
       <p className="mdraft__done">
         {state === 'sent' ? <>Sent from {draft?.account} ✓ </> : null}
-        Your Brain can answer replies for you now — only on threads you’re already in, and it tells you after.
+        Your AI Partner can answer replies for you now — only on threads you’re already in, and it tells you after.
         <br /><span className="mdraft__hint">Take it back any time in Profile → Privacy.</span>
         {err && <><br /><span className="mdraft__err">{err}</span></>}
       </p>
@@ -52,7 +52,7 @@ export default function AllowRepliesCard({ draft }: { draft?: HeldDraft }) {
   const busy = state === 'busy';
   return (
     <div className="mdraft">
-      <p className="mdraft__hint"><strong>Let your Brain send email replies for you?</strong></p>
+      <p className="mdraft__hint"><strong>Let your AI Partner send email replies for you?</strong></p>
       <p className="mdraft__hint">It will answer on threads you’re already in when it knows what you want, then tell you what it sent. It never sends a password, PIN or code, never agrees to pay or cancel, and asks you whenever it isn’t sure.</p>
       {err && <p className="mdraft__err">{err}</p>}
       <div className="mdraft__acts">

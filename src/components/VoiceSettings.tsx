@@ -43,7 +43,7 @@ export default function VoiceSettings({ compact = false }: { compact?: boolean }
       {!compact && (
         <label className="vset__row">
           <input type="checkbox" checked={voice} onChange={(e) => setVoiceOn(e.target.checked)} />
-          <span><strong>Voice mode</strong> — tap to talk, then say “send” or tap the arrow; the brain reads its replies aloud.</span>
+          <span><strong>Voice mode</strong> — tap to talk, then say “send” or tap the arrow; your AI Partner reads its replies aloud.</span>
         </label>
       )}
       {voices.length > 1 && (
@@ -76,7 +76,7 @@ export default function VoiceSettings({ compact = false }: { compact?: boolean }
         <input type="checkbox" checked={hands && listen} disabled={!listen}
           onChange={(e) => { const v = e.target.checked; if (!v) { setHandsFree(false); return; } void ensureLocalSpeech('talk').then((ok) => { if (ok) setHandsFree(true); }); }} />
         <span>
-          <strong>Hands-free</strong> — no taps: start with “Hey Brain” (or “Hey Claude”), then say what you need, and the brain answers aloud. Voices that don’t start with it are ignored. Say “hands-free off” to stop.
+          <strong>Hands-free</strong> — no taps: start with “Hey Partner” (or “Hey Claude”), then say what you need, and the brain answers aloud. Voices that don’t start with it are ignored. Say “hands-free off” to stop.
           {listen && !iosApp
             ? ' Listens only while Lichen is open on your screen.'
             : iosApp
