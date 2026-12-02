@@ -405,6 +405,13 @@ update public.profiles set avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/
 update public.profiles set avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/tango.jpg?v=4' where id='de400001-0000-4000-a000-000000000018';
 select full_name from public.profiles where id='de400001-0000-4000-a000-000000000019';
 
+-- Tango: red chestnut with a stripe like the photo with Jenny (Unsplash, Fausto Marqués); the eagle on the platform's beige — founder 2026-12-02
+update public.profiles set avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/tango.jpg?v=5' where id='de400001-0000-4000-a000-000000000018';
+update public.spaces set avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/eagle-cohort-line.jpg?v=2' where id='de400002-0000-4000-a000-000000000006';
+
+-- Tango's Brain wears the bolt on amounts (founder 2026-12-02)
+update public.chat_messages set body='Tango has ⚡587 Current-cy, more than enough for a session with Rick (⚡90 for an hour). Want me to book it?' where body like 'Tango has 587 Current-cy%';
+
 -- Screens are retaken from all of this with scripts/screens/recapture.cjs.
 
 -- ── WIPE (run to remove the whole demo world) ──────────────────────────────

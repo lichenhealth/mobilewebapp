@@ -1,6 +1,7 @@
 import { isHeic } from '../lib/heic';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, RefObject, ChangeEvent } from 'react';
 import { Icon } from './Icon';
+import { Bolt } from './CurrentcyCard';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import {
@@ -985,7 +986,8 @@ function MessageRun({
   const isMe = run.senderId === me;
   const sender = members[run.senderId];
   // «FIRST»'S BRAIN (founder 2026-11-15): AI writing on the sender's behalf —
-  // their face with the brain over it, a name that says so, a dashed bubble.
+  // the BRAIN ALONE as its face (founder 2026-12-02: "just like when my brain
+  // talks to me… it's just the big brain"), a name that says so, a dashed bubble.
   const brain = run.brain;
   const senderFirst = (sender?.name ?? 'Member').split(' ')[0];
   const brainName = isMe ? 'Your Brain' : `${senderFirst}'s Brain`;
@@ -1003,7 +1005,9 @@ function MessageRun({
       {!isMe && (
         <button className={'msg-run__avatar msg-run__avatar--link' + (steward ? ' msg-run__avatar--steward' : '')} onClick={openSender}
           aria-label={`${sender?.name ?? 'Member'}'s profile`} title={steward ? `${sender?.name ?? 'A steward'} — answering for Lichen Health` : undefined}>
-          <Avatar id={run.senderId} name={brain ? senderFirst : (sender?.name ?? '?')} url={sender?.avatarUrl} size={28} mark={brain ? 'brain' : undefined} />
+          {brain
+            ? <Avatar id={CLAUDE_PROFILE_ID} name={brainName} url="/claude-avatar.svg" size={28} />
+            : <Avatar id={run.senderId} name={sender?.name ?? '?'} url={sender?.avatarUrl} size={28} />}
           {steward && <span className="msg-run__steward-mark" aria-hidden><Icon name="heart-line" size={9} /></span>}
         </button>
       )}
@@ -1166,7 +1170,9 @@ function MessageRun({
           directions; mirrors the mockups' Maya-avatar-on-the-right). */}
       {isMe && (
         <span className="msg-run__avatar msg-run__avatar--mine" aria-hidden>
-          <Avatar id={run.senderId} name={brain ? senderFirst : (sender?.name ?? 'You')} url={sender?.avatarUrl} size={28} mark={brain ? 'brain' : undefined} />
+          {brain
+            ? <Avatar id={CLAUDE_PROFILE_ID} name={brainName} url="/claude-avatar.svg" size={28} />
+            : <Avatar id={run.senderId} name={sender?.name ?? 'You'} url={sender?.avatarUrl} size={28} />}
         </span>
       )}
     </div>
@@ -1471,7 +1477,9 @@ const LICHEN_LINK = /^(?:https?:\/\/)?(?:www\.)?lichen\.health(\/[^\s]*)?$/i;
 function linkedText(body: string, navigate: (to: string) => void) {
   const segs = linkify(body.replace(/(^|\s)(lichen\.health\/[^\s]+)/gi, '$1https://$2'));
   return segs.map((sg, i) => {
-    if (!('url' in sg)) return <span key={i}>{sg.text}</span>;
+    // ⚡ is Current-cy's $ sign — drawn as the real Bolt, never the emoji
+    // (founder 2026-12-02: "put a $ sign or the lightning bolt" on amounts).
+    if (!('url' in sg)) return <span key={i}>{sg.text.split('⚡').map((t, j) => j === 0 ? t : <span key={j}><span className="bubble__bolt"><Bolt /></span>{t}</span>)}</span>;
     const shown = sg.url.replace(/^https:\/\/(?=lichen\.health)/i, '');
     const inApp = LICHEN_LINK.exec(sg.url);
     return inApp

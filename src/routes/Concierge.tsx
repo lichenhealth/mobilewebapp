@@ -1492,7 +1492,11 @@ export default function Concierge() {
           reading Provider View (founder 2026-09-27: "let's not have it
           switch to 'client view' but just stay as provider view, as we know
           we're just toggled in to a specific client"). Two options, always. */}
-      {(isClientView || isProvider) && (
+      {/* NOT on a client's board any more (founder 2026-12-02: "Is there a
+          way… we don't even have to toggle between the two here on the
+          profile?"): the TopBar wears the client's face and its ← returns to
+          the client list, so the board needs no switch. */}
+      {isProvider && !isClientView && (
         <div className="conc__dashdrop">
           <select className="conc__dash-select" value={isClientView ? 'provider' : 'me'}
             aria-label="Dashboard"
@@ -1561,12 +1565,15 @@ export default function Concierge() {
         >
           <Icon name="search" size={16} />
         </button>
-        {canAuthor && (activeTab === 'wow' || activeTab === 'koc') && (
+        {/* The + stands on EVERY board tab (founder 2026-12-02: "shouldn't
+            there be a plus as well as a search and brain"): WOW → a WOW
+            entry; KOC, Chat and Urgent → the care plan composer. */}
+        {canAuthor && (
           <button
             className="conc__tool-circle"
             onClick={() => navigate(activeTab === 'wow'
               ? `${basePath}/wow/edit`
-              : `${basePath}/koc/edit${scope === 'Day' ? `?date=${anchor}` : ''}`)}
+              : `${basePath}/koc/edit${activeTab === 'koc' && scope === 'Day' ? `?date=${anchor}` : ''}`)}
             aria-label={activeTab === 'wow' ? 'Add a WOW entry' : 'Add to the care plan'}
             data-tip={activeTab === 'wow' ? 'Add a WOW entry' : 'Add to the care plan'}
           >

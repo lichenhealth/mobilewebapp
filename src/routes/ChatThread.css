@@ -1009,3 +1009,7 @@
 .bubble-wrap.is-target .bubble { animation: thread-target 2.4s ease-out 1; }
 @keyframes thread-target { 0%, 35% { box-shadow: 0 0 0 2px var(--peach); } 100% { box-shadow: 0 0 0 2px transparent; } }
 @media (prefers-reduced-motion: reduce) { .bubble-wrap.is-target .bubble { animation: none; box-shadow: 0 0 0 2px var(--peach); } }
+
+/* Current-cy's $ sign inside a message (founder 2026-12-02). */
+.bubble__bolt { display: inline-flex; vertical-align: -0.08em; margin-right: 1px; }
+.bubble__bolt .curc__bolt { width: 0.85em; height: 0.85em; }

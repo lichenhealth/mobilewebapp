@@ -152,7 +152,7 @@
 .top-bar__badge--desk { background: var(--peach); color: #fff; }
 
 /* "Acting as" chip: visible whenever you're not yourself, so you never post
-   as the org by accident. Peach ring = switched identity. */
+   as the org by accident — the entity's own face says who you are. */
 .top-bar__acting {
   /* Same footprint as the bell: 38px circle, photo fills it edge to edge. */
   width: 38px; height: 38px; border-radius: var(--r-full); flex-shrink: 0;
@@ -161,7 +161,9 @@
   display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
 }
 .top-bar__acting .avatar { width: 100% !important; height: 100% !important; }
-.top-bar__acting.is-entity { border: 2px solid var(--peach); }
+/* A hat's chip wears a thin gray line, not the old peach ring (founder
+   2026-12-02: "There should be a tiny gray outline around it"). */
+.top-bar__acting.is-entity { border: 1px solid var(--ink-faint); }
 /* Signed out the chip holds the Sign-in PILL, not a face — the fixed 38px
    circle (2026-10-12) clipped its lettering ("Sign i…", founder 2026-10-29:
    "the sign in error seems to be back"). Let the pill keep its own width. */
