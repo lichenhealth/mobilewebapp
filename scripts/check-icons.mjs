@@ -28,7 +28,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const DELIBERATE = new Set([]);
+// 'user-multiple' (community) is one person drawn and rotated four times about
+// the centre — symmetric by construction; this measurement can't read rotated
+// groups (2026-12-02).
+const DELIBERATE = new Set(['user-multiple']);
 const THRESHOLD = 0.03;
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

@@ -201,15 +201,12 @@ const ICONS: Record<IconName, IconEntry> = {
     content: <><path d="m3 12 4 4 7-7M11 16l3 3 8-12" /></>,
   },
   // Founder's Groups mark (Figma icon set: user-multiple-group)
+  // A GROUP (founder 2026-12-02): three people together — a smaller circle,
+  // often nested inside a community or organization.
   'groups': {
-    viewBox: '-1 -1 18 16.85',
-    strokeWidth: 1.1,
-    content: <>
-      <path d="M5.69231 6.26923C7.28543 6.26923 8.57692 4.97774 8.57692 3.38462C8.57692 1.79149 7.28543 0.5 5.69231 0.5C4.09918 0.5 2.80769 1.79149 2.80769 3.38462C2.80769 4.97774 4.09918 6.26923 5.69231 6.26923Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M0.5 14.3462H5.69231H10.8846V13.7207C10.8754 12.8412 10.6435 11.9783 10.2105 11.2129C9.77742 10.4473 9.15742 9.80404 8.40838 9.34309C7.65933 8.88213 6.80567 8.61855 5.92714 8.57696C5.84882 8.57325 5.77052 8.57132 5.69231 8.57115C5.6141 8.57132 5.5358 8.57325 5.45748 8.57696C4.57895 8.61855 3.72529 8.88213 2.97623 9.34309C2.22719 9.80404 1.6072 10.4473 1.17416 11.2129C0.741127 11.9783 0.509186 12.8412 0.5 13.7207V14.3462Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M10.3077 6.26923C11.9008 6.26923 13.1923 4.97774 13.1923 3.38462C13.1923 1.79149 11.9008 0.5 10.3077 0.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M13.1923 14.3463H15.5V13.7207C15.4908 12.8412 15.2588 11.9783 14.8258 11.2129C14.3928 10.4473 13.7728 9.80406 13.0237 9.34311C12.5396 9.04513 12.0116 8.82964 11.4615 8.70327" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
-    </>,
+    viewBox: '0 0 24 24',
+    strokeWidth: 1.5,
+    content: <><circle cx="12" cy="7" r="2.8" /><path d="M6.6 19.5v-.8c0-3 2.4-5.4 5.4-5.4s5.4 2.4 5.4 5.4v.8" /><circle cx="5.2" cy="8.6" r="2.1" /><path d="M1.5 18.2v-.5c0-2.3 1.6-4.2 3.8-4.3" /><circle cx="18.8" cy="8.6" r="2.1" /><path d="M22.5 18.2v-.5c0-2.3-1.6-4.2-3.8-4.3" /></>,
   },
   // Founder's Members mark: a person whose body is a heart
   // A STEWARD (founder 2026-12-02): an open hand holding a sprout — worn on a
@@ -592,12 +589,13 @@ const ICONS: Record<IconName, IconEntry> = {
     strokeWidth: 1.5,
     content: <><circle cx="6" cy="7" r="2.6" stroke="currentColor"/><circle cx="18" cy="7" r="2.6" stroke="currentColor"/><circle cx="12" cy="18" r="2.6" stroke="currentColor"/><path d="M8.6 7h6.8M7.3 9.3l3.4 6.4M16.7 9.3l-3.4 6.4" stroke="currentColor" strokeLinecap="round"/></>,
   },
+  // A COMMUNITY (founder 2026-12-02: "people holding hands in a circle…
+  // thinner", from her reference): four people seen from above around a
+  // circle, arms reaching to each other — a circle you tend.
   'user-multiple': {
-    // Measured with getBBox (the check:icons discipline): artwork bounds
-    // 186.28,526.49 → 7.71×6.92, squared and centred with 0.15 padding.
-    viewBox: '186.133 525.949 8.012 8.012',
-    strokeWidth: 0.5,
-    content: <><path d="M192.456 529.714C191.821 529.714 191.306 529.199 191.306 528.564C191.306 527.929 191.821 527.414 192.456 527.414C193.091 527.414 193.606 527.929 193.606 528.564C193.606 529.199 193.091 529.714 192.456 529.714Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/><path d="M190.785 531.489C190.943 531.322 191.127 531.179 191.329 531.065C191.673 530.872 192.061 530.77 192.456 530.77C192.85 530.77 193.238 530.872 193.582 531.065C193.731 531.148 193.869 531.248 193.995 531.361" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/><path d="M188.735 529.345C187.948 529.345 187.31 528.707 187.31 527.92C187.31 527.133 187.948 526.495 188.735 526.495C189.522 526.495 190.16 527.133 190.16 527.92C190.16 528.707 189.522 529.345 188.735 529.345Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/><path d="M191.405 533.415C191.334 532.564 191.121 532.004 191.005 531.807C190.758 531.386 190.41 531.038 189.995 530.797C189.58 530.556 189.112 530.429 188.636 530.429C188.16 530.429 187.692 530.556 187.277 530.797C186.946 530.99 186.657 531.25 186.429 531.562L186.283 531.779" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/></>,
+    viewBox: '0 0 24 24',
+    strokeWidth: 1.2,
+    content: <><g transform="rotate(0 12 12)"><circle cx="12" cy="2.7" r="1.7" /><path d="M9.6 7.4V6.1c0-.6.5-1.1 1.1-1.1h2.6c.6 0 1.1.5 1.1 1.1v1.3c0 .4-.3.7-.7.7h-3.4c-.4 0-.7-.3-.7-.7Z" /><path d="M9.6 5.9c-.9.1-1.8.5-2.5 1M14.4 5.9c.9.1 1.8.5 2.5 1" /></g><g transform="rotate(90 12 12)"><circle cx="12" cy="2.7" r="1.7" /><path d="M9.6 7.4V6.1c0-.6.5-1.1 1.1-1.1h2.6c.6 0 1.1.5 1.1 1.1v1.3c0 .4-.3.7-.7.7h-3.4c-.4 0-.7-.3-.7-.7Z" /><path d="M9.6 5.9c-.9.1-1.8.5-2.5 1M14.4 5.9c.9.1 1.8.5 2.5 1" /></g><g transform="rotate(180 12 12)"><circle cx="12" cy="2.7" r="1.7" /><path d="M9.6 7.4V6.1c0-.6.5-1.1 1.1-1.1h2.6c.6 0 1.1.5 1.1 1.1v1.3c0 .4-.3.7-.7.7h-3.4c-.4 0-.7-.3-.7-.7Z" /><path d="M9.6 5.9c-.9.1-1.8.5-2.5 1M14.4 5.9c.9.1 1.8.5 2.5 1" /></g><g transform="rotate(270 12 12)"><circle cx="12" cy="2.7" r="1.7" /><path d="M9.6 7.4V6.1c0-.6.5-1.1 1.1-1.1h2.6c.6 0 1.1.5 1.1 1.1v1.3c0 .4-.3.7-.7.7h-3.4c-.4 0-.7-.3-.7-.7Z" /><path d="M9.6 5.9c-.9.1-1.8.5-2.5 1M14.4 5.9c.9.1 1.8.5 2.5 1" /></g></>,
   },
   // Two bubbles — a conversation ABOUT something (founder 2026-07-28):
   // distinct from 'message', which opens the entity's own chat.
@@ -621,13 +619,14 @@ const ICONS: Record<IconName, IconEntry> = {
     strokeWidth: 1.4,
     content: <><path d="M8.5 5.5h9a3 3 0 013 3v4a3 3 0 01-3 3h-1.2l-2.8 3v-3H8.5a3 3 0 01-3-3v-4a3 3 0 013-3z" stroke="currentColor" strokeLinejoin="round"/><path d="M5.5 9.5H4a2.5 2.5 0 00-2.5 2.5v3A2.5 2.5 0 004 17.5h.8v2.6l2.4-2.6h3.3" stroke="currentColor" strokeLinejoin="round"/><circle cx="10.5" cy="10.5" r="1" fill="currentColor"/><circle cx="13.5" cy="10.5" r="1" fill="currentColor"/><circle cx="16.5" cy="10.5" r="1" fill="currentColor"/></>,
   },
-  // THE AI PARTNER (founder 2026-12-02: "your AI partner… a partnership icon,
-  // which is going to be adorable"): a person and a spark sharing a heart.
+  // THE AI PARTNER (founder 2026-12-02, sending a human hand shaking a circuit
+  // hand): a handshake, one hand carrying circuit traces. Base: Lucide's
+  // handshake (ISC licence, lucide.dev); the traces are ours.
   // The key stays 'brain' so every AI door changes with this one drawing.
   'brain': {
     viewBox: '0 0 24 24',
-    strokeWidth: 1.4,
-    content: <><circle cx="7.5" cy="7.4" r="2.6" /><path d="M16.5 4.1c.4 2.2 1.1 2.9 3.3 3.3-2.2.4-2.9 1.1-3.3 3.3-.4-2.2-1.1-2.9-3.3-3.3 2.2-.4 2.9-1.1 3.3-3.3Z" /><path d="M2.8 19.6v-1.1c0-2.8 2.1-5 4.7-5 1.3 0 2.4.5 3.3 1.3" /><path d="M21.2 19.6v-1.1c0-2.8-2.1-5-4.7-5-1.3 0-2.4.5-3.3 1.3" /><path d="M12 19c-1.6-1.2-2.5-2-2.5-3 0-.7.5-1.2 1.2-1.2.6 0 1 .3 1.3.8.3-.5.7-.8 1.3-.8.7 0 1.2.5 1.2 1.2 0 1-.9 1.8-2.5 3Z" /></>,
+    strokeWidth: 1.5,
+    content: <><path d="m11 17 2 2a1 1 0 1 0 3-3" /><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" /><path d="m21 3 1 11h-2" /><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" /><path d="M3 4h8" /><path d="M3.6 7.6h2.2" /><circle cx="6.8" cy="7.6" r=".9" /><path d="M3.3 11h1.6l1.3 1.3" /><circle cx="6.9" cy="13" r=".9" /></>,
   },
   'settings': {
     viewBox: '0 0 24 24',

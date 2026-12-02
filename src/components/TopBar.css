@@ -274,6 +274,11 @@
    space it is; the section's glyph rides a small disc on its lower right —
    the steward-face / scope-badge grammar the platform already speaks. */
 .top-bar__whose { position: relative; overflow: visible; }
+/* ONE GRAY FOR THE RING AND ITS BADGE (founder 2026-12-02: "the gray around
+   the profile picture and the gray around the icon for group or person should
+   be the same… the profile picture a little lighter, the little icons a little
+   darker"). */
+.top-bar__whose, .top-bar__whose--lichen, .top-bar__section-badge { border-color: var(--ring-gray, #858D91) !important; }
 .top-bar__whose > .avatar, .top-bar__whose > img { border-radius: var(--r-full); }
 /* Lichen's own circle is as quiet as it gets (founder 2026-12-01): the
    platform's beige inside, one thin gray line around it. */
