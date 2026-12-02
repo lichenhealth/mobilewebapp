@@ -315,7 +315,9 @@ update public.profiles set first_name='Elena', last_name='Garza', headline='Tang
   onboarded=true, findable=false, timezone='America/Denver' where id='de400001-0000-4000-a000-000000000017';
 insert into public.space_members (space_id, profile_id) values ('de400002-0000-4000-a000-000000000001','de400001-0000-4000-a000-000000000017') on conflict do nothing;
 insert into public.mycelium (truster_id, target_type, target_id, vouched) values ('de400001-0000-4000-a000-000000000017','profile','de400001-0000-4000-a000-000000000004', true) on conflict do nothing;
-update public.profiles set avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/ruby.jpg?v=2' where id='de400001-0000-4000-a000-000000000015';
+-- Ruby: the same girl as /about's drawing photo (Unsplash, Tim Mossholder, same shoot), founder 2026-12-02.
+-- Source file: supabase/seed-about/ruby.jpg — upload it to avatars/seed-about/ruby.jpg (upsert), then run this line.
+update public.profiles set avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/ruby.jpg?v=3' where id='de400001-0000-4000-a000-000000000015';
 select id, avatar_url from public.profiles where id in ('de400001-0000-4000-a000-000000000017','de400001-0000-4000-a000-000000000015');
 
 insert into public.spaces (id, name, kind, created_by, avatar_url, findable, public_page, description)
