@@ -99,6 +99,10 @@
 .ppage__hero-body--top { padding-bottom: var(--s-3); }
 /* Signed in, the name lives in the frozen top bar: the details beneath it sit close (founder 2026-12-02). */
 .ppage--in-app .ppage__hero-body--top { padding-bottom: 4px; }
+/* …and with nothing to say (no location, tagline or site line), the block
+   steps aside entirely so the relationship circles tuck right under the name
+   (founder 2026-12-02: The Trail Crew sat lower than Pine Valley Grange). */
+.ppage--in-app .ppage__hero-body--top:not(:has(.ppage__where, .ppage__site, .ppage__tagline, .ppage__pronouns, .ppage__ava-solo, .ppage__cta)) { display: none; }
 .ppage__hero .ppage__cover { margin-top: var(--s-4); margin-bottom: var(--s-5); }
 /* No wash behind the identity — just the profile picture (founder
    2026-08-05). 'tint' survives as a stored value on older pages; it simply
