@@ -28,7 +28,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// 'user-multiple' (community) is one person drawn and rotated four times about
+// 'user-multiple' (community) is one hand drawn and rotated four times about
 // the centre — symmetric by construction; this measurement can't read rotated
 // groups (2026-12-02).
 const DELIBERATE = new Set(['user-multiple']);
