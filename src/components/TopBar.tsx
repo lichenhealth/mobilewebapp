@@ -405,8 +405,7 @@ export default function TopBar({
             heading steps aside while it's here (TopBar.css). */}
         {titled && <span className="top-bar__title">{titleText}</span>}
         {titled && ident?.steward && (
-          <Link className="top-bar__steward" to={ident.steward.to}>
-            <span className="top-bar__steward-k">Steward:</span>
+          <Link className="top-bar__steward" to={ident.steward.to} aria-label={`Stewarded by ${ident.steward.name}`}>
             <Avatar id={ident.steward.id} name={ident.steward.name} url={ident.steward.avatarUrl ?? undefined} size={22} />
             <span className="top-bar__steward-n">{ident.steward.name}</span>
           </Link>

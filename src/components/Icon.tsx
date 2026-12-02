@@ -211,6 +211,20 @@ const ICONS: Record<IconName, IconEntry> = {
     </>,
   },
   // Founder's Members mark: a person whose body is a heart
+  // A STEWARD (founder 2026-12-02): an open hand holding a sprout — worn on a
+  // stewarded member's picture (a horse, a plant, a place, a young person).
+  'steward': {
+    viewBox: '0 0 24 24',
+    strokeWidth: 1.6,
+    content: <>
+      <path d="M2.5 13.6h3v7.1h-3z" />
+      <path d="M5.5 14.6 8 13.5c.9-.4 1.9-.5 2.8-.2l3.4 1.1a1.4 1.4 0 0 1-.8 2.7l-2.6-.6" />
+      <path d="m5.5 20.1 2.3-1.1 5.5 1c.9.2 1.8 0 2.6-.5l4.6-3.1a1.4 1.4 0 0 0-1.7-2.2l-3.4 2.2" />
+      <path d="M14 11.3V6.6" />
+      <path d="M14 8.4c0-2-1.6-3.5-3.7-3.5 0 2 1.6 3.5 3.7 3.5Z" />
+      <path d="M14 7c0-2 1.6-3.5 3.7-3.5 0 2-1.6 3.5-3.7 3.5Z" />
+    </>,
+  },
   'member-heart': {
     viewBox: '0 0 24 24',
     strokeWidth: 1.6,

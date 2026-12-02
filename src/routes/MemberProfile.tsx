@@ -205,7 +205,7 @@ export default function MemberProfile({ memberId, forcePublic }: { memberId?: st
     void loadStewardOf(member.id).then((s) => { if (live) setStewardFace(s); }).catch(() => {});
     return () => { live = false; };
   }, [member?.id, member?.kind]);
-  useTopIdentityFor(member ? { id: member.id, name: member.full_name || 'A Lichen member', avatarUrl: member.avatar_url, kind: 'person', badge: 'member-heart', steward: stewardFace } : null);
+  useTopIdentityFor(member ? { id: member.id, name: member.full_name || 'A Lichen member', avatarUrl: member.avatar_url, kind: 'person', badge: stewardFace ? 'steward' : 'member-heart', steward: stewardFace } : null);
 
   useEffect(() => {
     if (!me) return;

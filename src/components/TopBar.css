@@ -326,7 +326,7 @@
      carries its steward beneath — "Steward: «face» «name»". */
   .top-bar--steward .top-bar__steward {
     display: inline-flex; align-items: center; gap: 6px;
-    position: absolute; left: 50%; top: calc(100% + 40px); transform: translateX(-50%);
+    position: absolute; left: 50%; top: calc(100% + 38px); transform: translateX(-50%);
     white-space: nowrap; font-size: var(--t-sm); color: var(--ink-soft); text-decoration: none;
   }
   .top-bar__steward-k { color: var(--ink-muted); }
