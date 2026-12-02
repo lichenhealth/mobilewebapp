@@ -280,12 +280,16 @@
 .top-bar__section-badge {
   position: absolute; right: -4px; bottom: -4px;
   width: 28px; height: 28px; border-radius: var(--r-full);
-  background: var(--bone-warm); border: 1px solid var(--ink); color: var(--ink);
+  background: var(--bone-warm); border: 1px solid var(--ink-faint); color: var(--ink-muted);
   display: inline-flex; align-items: center; justify-content: center;
   box-shadow: 0 1px 3px rgba(18, 24, 28, 0.14);
 }
 .top-bar__section-badge svg { width: 15px; height: 15px; }
-.top-bar__section-mark .top-bar__section-badge svg * { stroke-width: 1.3px; }
+/* Gray ring + gray glyph, a hair thinner than the old black (founder
+   2026-12-02: "a gray outline, just like the profile picture… gray inside the
+   icon… a little bit thinner"). */
+.top-bar__section-mark .top-bar__section-badge svg { color: var(--ink-muted); }
+.top-bar__section-mark .top-bar__section-badge svg * { stroke-width: 1px; }
 /* The brain badge is the SAME perched brain chat wears on a Brain's photo:
    white disc, peach ring, peach-deep glyph. */
 .top-bar__section-badge--brain {
