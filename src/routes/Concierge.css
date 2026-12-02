@@ -60,9 +60,9 @@
 /* ─── Tabs (WOW / KOC / Chat / Urgent Care) ─────────────────────────── */
 .conc__tabs {
   display: flex;
-  flex-wrap: wrap; /* six tabs for providers — wrap whole words, never clip */
+  /* six tabs for providers — one line, a touch smaller on phones */
   justify-content: space-between;
-  gap: 2px var(--s-2);
+  gap: 4px;
   padding: var(--s-3) var(--s-3);
   border-bottom: 1px solid var(--bone-edge-soft);
 }
@@ -1729,3 +1729,5 @@
 
 /* Clinical home under a caregiver's row (founder 2026-11-12) */
 .conc__team-clin { margin: -2px 0 8px 46px; font-size: 13px; color: var(--ink-muted); }
+
+@media (max-width: 1023px) { .conc__tab { font-size: 14px; } }
