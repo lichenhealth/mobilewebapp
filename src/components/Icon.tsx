@@ -209,18 +209,17 @@ const ICONS: Record<IconName, IconEntry> = {
     content: <><circle cx="12" cy="7" r="2.8" /><path d="M6.6 19.5v-.8c0-3 2.4-5.4 5.4-5.4s5.4 2.4 5.4 5.4v.8" /><circle cx="5.2" cy="8.6" r="2.1" /><path d="M1.5 18.2v-.5c0-2.3 1.6-4.2 3.8-4.3" /><circle cx="18.8" cy="8.6" r="2.1" /><path d="M22.5 18.2v-.5c0-2.3-1.6-4.2-3.8-4.3" /></>,
   },
   // Founder's Members mark: a person whose body is a heart
-  // A STEWARD (founder 2026-12-02): an open hand holding a sprout — worn on a
+  // A STEWARD (founder 2026-12-02, revised the same day to stay neutral across
+  // plants, animals and places): an open hand with a heart above it — worn on a
   // stewarded member's picture (a horse, a plant, a place, a young person).
   'steward': {
-    viewBox: '0 0 24 24',
+    viewBox: '-0.29 1.05 24 24',
     strokeWidth: 1.6,
     content: <>
       <path d="M2.5 13.6h3v7.1h-3z" />
       <path d="M5.5 14.6 8 13.5c.9-.4 1.9-.5 2.8-.2l3.4 1.1a1.4 1.4 0 0 1-.8 2.7l-2.6-.6" />
       <path d="m5.5 20.1 2.3-1.1 5.5 1c.9.2 1.8 0 2.6-.5l4.6-3.1a1.4 1.4 0 0 0-1.7-2.2l-3.4 2.2" />
-      <path d="M14 11.3V6.6" />
-      <path d="M14 8.4c0-2-1.6-3.5-3.7-3.5 0 2 1.6 3.5 3.7 3.5Z" />
-      <path d="M14 7c0-2 1.6-3.5 3.7-3.5 0 2-1.6 3.5-3.7 3.5Z" />
+      <path d="M14.2 11c-2-1.5-3.2-2.6-3.2-3.9 0-1 .8-1.7 1.7-1.7.6 0 1.2.3 1.5.9.3-.6.9-.9 1.5-.9.9 0 1.7.7 1.7 1.7 0 1.3-1.2 2.4-3.2 3.9Z" />
     </>,
   },
   'member-heart': {
