@@ -234,6 +234,18 @@ export default function TopBar({
   const ident = useTopIdentity();
   const shownSteward: StewardFace | null = ident ? (ident.steward ?? null)
     : (whose.kind === 'person' && !scopeMark && actor.type === 'self' ? myGuardian : null);
+  // THE KIND LINE (founder 2026-12-02, retiring the tiny kind badge on the
+  // picture: "the Station 12 logo. And below it directly, it would say
+  // community in all caps with the logo without a background. And then below
+  // it… your AI partner"). Picture → KIND (glyph + small caps) → title.
+  const KIND_WORD: Record<string, string> = {
+    'user-multiple': 'Community', groups: 'Group', building: 'Organization', location: 'Place',
+    'member-heart': 'Member', steward: 'Stewarded member', guardian: 'Member', concierge: 'Member',
+  };
+  const kindIcon: IconName | null = ident
+    ? (ident.badge ? (ident.badge === 'concierge' ? 'member-heart' : ident.badge as IconName) : null)
+    : (section && whose.kind === 'person' && !scopeMark ? whoseKind : null);
+  const kindTag = kindIcon && KIND_WORD[kindIcon] ? { icon: kindIcon, word: KIND_WORD[kindIcon] } : null;
   // Identity pages (own/member/space profile) skip the logo slot entirely —
   // the page's own big avatar IS the identity, so a small duplicate circle
   // up here only wasted a gap between it and the real content (founder
@@ -290,7 +302,7 @@ export default function TopBar({
     return () => { mo?.disconnect(); document.querySelectorAll('.is-topbar-dup').forEach((h) => h.classList.remove('is-topbar-dup')); };
   }, [titled, titleText, pathname, section?.label]);
   return (
-    <header className={'top-bar' + (compact ? ' top-bar--compact' : '') + (scrolled ? ' is-scrolled' : '') + (titled ? ' top-bar--titled' : '') + (titled && shownSteward ? ' top-bar--steward' : '')}>
+    <header className={'top-bar' + (compact ? ' top-bar--compact' : '') + (scrolled ? ' is-scrolled' : '') + (titled ? ' top-bar--titled' : '') + (titled && shownSteward ? ' top-bar--steward' : '') + (titled && kindTag ? ' top-bar--kinded' : '')}>
       <div className="top-bar__left">
         {/* No badge on the hamburger (founder 2026-09-13: notifications live
             in the BELL alone on mobile; the desktop left nav carries its own).
@@ -402,6 +414,9 @@ export default function TopBar({
             (founder 2026-12-02: "as you're scrolling, it says concierge below…
             let me see how I feel about it"). Phones only; the page's own
             heading steps aside while it's here (TopBar.css). */}
+        {titled && kindTag && (
+          <span className="top-bar__kindline"><Icon name={kindTag.icon} size={14} />{kindTag.word}</span>
+        )}
         {titled && <span className="top-bar__title">{titleText}</span>}
         {titled && shownSteward && (
           <Link className="top-bar__steward" to={shownSteward.to} aria-label={`${shownSteward.kind === 'guardian' ? 'Guardian' : 'Stewarded by'} ${shownSteward.name}`}>

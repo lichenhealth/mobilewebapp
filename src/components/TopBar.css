@@ -318,7 +318,7 @@
 /* THE TITLE IN THE FROZEN HEADER — a trial on Concierge (founder 2026-12-02).
    Phones only: the word sits under the photo and stays as you scroll; the bar
    grows to hold it, and the page's own heading steps aside. */
-.top-bar__title, .top-bar__steward, .top-bar__kind-titled { display: none; }
+.top-bar__title, .top-bar__steward, .top-bar__kind-titled, .top-bar__kindline { display: none; }
 @media (max-width: 1023px) {
   .top-bar--titled .top-bar__title {
     display: block; position: absolute; left: 50%; top: calc(100% + 4px);
@@ -337,6 +337,22 @@
   .top-bar__steward-k { color: var(--ink-muted); }
   .top-bar__steward-n { text-decoration: underline; text-decoration-color: var(--peach); text-underline-offset: 3px; }
   :root:has(.top-bar--steward) { --top-h: 244px; }
+  /* THE KIND LINE sits between the picture and the title (founder 2026-12-02):
+     glyph + small caps, tan, no disc — it isn't a button. The title and the
+     steward line step down to make room, and the picture loses its badge. */
+  .top-bar--kinded .top-bar__kindline {
+    display: inline-flex; align-items: center; gap: 5px;
+    position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%);
+    white-space: nowrap; font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted);
+  }
+  .top-bar__kindline svg { color: var(--ink-muted); }
+  .top-bar__kindline svg * { stroke-width: 1.2px; }
+  .top-bar--kinded .top-bar__title { top: calc(100% + 26px); }
+  .top-bar--kinded.top-bar--steward .top-bar__steward { top: calc(100% + 60px); }
+  :root:has(.top-bar--kinded) { --top-h: 236px; }
+  :root:has(.top-bar--kinded.top-bar--steward) { --top-h: 266px; }
+  .top-bar--kinded .top-bar__section-badge--kind { display: none !important; }
   :root:has(.top-bar--titled) .conc__head { display: none; }
   :root:has(.top-bar--titled) h1.is-topbar-dup { display: none; }
   /* The name under the mark says where you are — the little section/kind

@@ -500,6 +500,21 @@ on conflict (id) do nothing;
 select count(*) from public.posts where author_space_id='de400002-0000-4000-a000-000000000003';
 update public.spaces set avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/stillwater-logo.png?v=1' where id='de400002-0000-4000-a000-000000000003';
 
+-- Ruby is nine and learning to knit from an elder; the knitting photo is her face (founder 2026-12-02).
+update public.profiles set birth_date = (current_date - interval '9 years 2 months')::date,
+  avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/ruby-knit.jpg?v=1'
+  where id='de400001-0000-4000-a000-000000000015';
+update public.assistant_feed_posts set body='Our scarves are on Art and Marketplace and two people already asked about them!! 🧶' where id='f84d8cc9-ff9e-4dd7-a305-1b197529185e';
+update public.assistant_feed_posts set body='That''s wonderful, Ruby — two buyers already!
+
+Because you''re 9, **your mom, Maria**, looks after your listings, so I''ve passed both questions to her. She''s working out a fair split with **Mei**, who''s teaching you to knit. When a scarf sells, your share arrives as Current-cy **in your own name**.' where id='9364292f-2b9f-4b9a-807b-39ba80a7aa82';
+update public.assistant_feed_posts set body='Can you help me save some of mine?' where id='4a3f21b9-65e0-41ee-9a4e-aba131d64340';
+update public.assistant_feed_posts set body='Yes! When your share lands, we can split it three ways — **some to spend, some to save, and some to give**.
+
+Want me to make you a little budget the day it arrives? Your mom can see it too.' where id='301ebc13-9192-4700-a652-8b55813c13ae';
+update public.assistant_convo_names set title='Our knitted scarves' where convo_id='de400006-0000-4000-a000-000000000004';
+select birth_date, avatar_url from public.profiles where id='de400001-0000-4000-a000-000000000015';
+
 -- Screens are retaken from all of this with scripts/screens/recapture.cjs.
 
 -- ── WIPE (run to remove the whole demo world) ──────────────────────────────
