@@ -7,6 +7,8 @@ import { MyceliumMark } from './MyceliumMark';
 import { useNotifications } from '../notifications/NotificationsProvider';
 import { useActing } from '../acting/ActingProvider';
 import { possessive } from '../lib/names';
+import { SPACE_KIND_ICON } from '../lib/spaceKindIcon';
+import type { SpaceKind } from '../lib/spacesApi';
 import { useAuth } from '../auth/AuthProvider';
 import { supabase } from '../lib/supabase';
 import { colorFor, monogramFor } from '../lib/chatApi';
@@ -333,7 +335,7 @@ export default function TopBar({
                   wears its kind — a community's two people, a member's
                   person-with-heart — the way Concierge wears its heart. */}
               {ident.badge && (
-                <span className="top-bar__section-badge" aria-hidden>
+                <span className="top-bar__section-badge top-bar__section-badge--kind" aria-hidden>
                   <Icon name={ident.badge as IconName} size={15} />
                 </span>
               )}
@@ -347,6 +349,11 @@ export default function TopBar({
           ) : hatBrain ? (
             <div className="top-bar__section-mark top-bar__whose" role="img" aria-label={titleText} title={titleText}>
               <Avatar id={hatBrain.id} name={hatBrain.name} url={hatBrain.avatarUrl ?? undefined} size={66} />
+              {actor.type === 'space' && (
+                <span className="top-bar__section-badge top-bar__section-badge--kind" aria-hidden>
+                  <Icon name={SPACE_KIND_ICON[(actor as { kind: SpaceKind }).kind]} size={15} />
+                </span>
+              )}
             </div>
           ) : section.prefix === '/assistant' ? (
             /* A BRAIN CONVERSATION WEARS THE BRAIN ALONE (founder 2026-12-02:

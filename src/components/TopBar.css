@@ -337,7 +337,7 @@
   /* The name under the mark says where you are — the little section/kind
      badge on the circle retires (founder 2026-12-02: "You don't need that
      anymore because the title below it is explaining where you are"). */
-  .top-bar--titled .top-bar__section-badge { display: none; }
+  .top-bar--titled .top-bar__section-badge:not(.top-bar__section-badge--kind) { display: none; }
   /* Home: the petals alone, bigger, and "Lichen" in the title serif below —
      the same anatomy as Concierge or Marketplace (founder 2026-12-02). */
   .top-bar--titled .top-bar__wordmark { display: none; }

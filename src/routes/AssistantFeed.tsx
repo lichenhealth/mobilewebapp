@@ -14,6 +14,7 @@ import AssistantComposer from '../components/AssistantComposer';
 import { useAuth } from '../auth/AuthProvider';
 import { useActing, type SpaceKind } from '../acting/ActingProvider';
 import { useTopIdentityFor } from '../lib/topIdentity';
+import { SPACE_KIND_ICON } from '../lib/spaceKindIcon';
 import { useTopBackFor } from '../lib/topBack';
 import { supabase } from '../lib/supabase';
 import { CLAUDE_PROFILE_ID } from '../lib/chatApi';
@@ -201,7 +202,7 @@ export default function AssistantFeed() {
   // different question and stays: it says who you are ACTING as, and the
   // honest answer is yourself, stewarding.
   useTopIdentityFor(spaceId && sctx
-    ? { id: spaceId, name: sctx.name, avatarUrl: sctx.avatarUrl, kind: 'space' }
+    ? { id: spaceId, name: sctx.name, avatarUrl: sctx.avatarUrl, kind: 'space', badge: SPACE_KIND_ICON[sctx.kind as SpaceKind] }
     : null);
 
   // "Let me change it directly" flips the hand-that-writes switch IN PLACE
