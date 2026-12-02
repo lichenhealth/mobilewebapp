@@ -515,6 +515,9 @@ Want me to make you a little budget the day it arrives? Your mom can see it too.
 update public.assistant_convo_names set title='Our knitted scarves' where convo_id='de400006-0000-4000-a000-000000000004';
 select birth_date, avatar_url from public.profiles where id='de400001-0000-4000-a000-000000000015';
 
+-- Ruby wears a portrait looking at the camera (Unsplash photo-1672382001721), founder 2026-12-02.
+update public.profiles set avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/ruby-bob.jpg?v=1' where id='de400001-0000-4000-a000-000000000015';
+
 -- Screens are retaken from all of this with scripts/screens/recapture.cjs.
 
 -- ── WIPE (run to remove the whole demo world) ──────────────────────────────
