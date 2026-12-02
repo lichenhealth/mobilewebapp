@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unsubscribe · Lichen</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@300..600&family=Cormorant:wght@400..600&display=swap">
+<style>
+body{margin:0;background:#F4EFE6;color:#1B2226;font:17px/1.55 Archivo,system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+main{max-width:460px;width:100%;background:#fff;border:1px solid #E4DCCD;border-radius:18px;padding:36px 32px;text-align:center;box-shadow:0 8px 30px rgba(27,34,38,.06)}
+img{width:56px;height:auto;margin-bottom:10px}
+h1{font:500 32px/1.2 Cormorant,Georgia,serif;margin:0 0 12px}
+p{margin:0 0 18px;color:#2A3338}
+button{font:500 15px Archivo,sans-serif;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;background:#E98F6B;color:#fff}
+button.ghost{background:none;color:#B5603E;text-decoration:underline;text-underline-offset:3px;padding:6px}
+a{color:#B5603E}
+.small{font-size:14px;color:#5B6468;margin-top:22px}
+</style></head><body><main>
+<img src="/img/2024/10/Lichen_logo_color.svg" alt="Lichen">
+<h1 id="h">One moment…</h1><p id="m"></p><div id="a"></div>
+<p class="small">Lichen · <a href="/">lichen.health</a></p>
+</main>
+<script>
+(function(){
+  var URL='https://mjqnaevertyzgjlpwynr.supabase.co/rest/v1/rpc/stay_in_touch_unsubscribe',
+      KEY='sb_publishable_pw5ENFOu9gJSXmULI3BW1A_hcUs-xO6',
+      t=new URLSearchParams(location.search).get('t')||'',
+      h=document.getElementById('h'),m=document.getElementById('m'),a=document.getElementById('a');
+  function show(head,msg,btn){h.textContent=head;m.textContent=msg;a.innerHTML='';if(btn)a.appendChild(btn)}
+  function call(resub){
+    return fetch(URL,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({p_token:t,p_resubscribe:resub})}).then(function(r){if(!r.ok)throw 0;return r.json()});
+  }
+  function unsub(){
+    call(false).then(function(who){
+      if(!who) return show('That link didn’t match','It may have been copied incompletely. You can reply to the email you received and ask to be taken off, and we will do it by hand.');
+      var b=document.createElement('button');b.className='ghost';b.textContent='Changed your mind? Stay on the list';
+      b.onclick=function(){call(true).then(function(){show('Welcome back','You’re on the list again as '+who+'. Thank you.')}).catch(err)};
+      show('You’re unsubscribed','We won’t email '+who+' about Lichen again. Thank you for the time you spent with us.',b);
+    }).catch(err);
+  }
+  function err(){show('Something went wrong','Please try again in a moment, or reply to the email and we’ll take you off by hand.')}
+  if(!/^[0-9a-f-]{36}$/i.test(t)) return show('This link is missing a piece','Please use the unsubscribe link from your email, or reply to it and we’ll take you off by hand.');
+  unsub();
+})();
+</script></body></html>
