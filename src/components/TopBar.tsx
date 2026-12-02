@@ -244,8 +244,11 @@ export default function TopBar({
   // An ENTITY's page (a space, a person — ident set) names that entity under
   // its frozen photo the same way (founder 2026-12-02: "Pine Valley Grange …
   // is farther below it than Concierge is below my profile. So move it up").
-  const titled = !!user && (!!ident || (!!section && section.prefix !== '/profile'));
-  const titleText = ident ? ident.name
+  // Home names itself the same way: the bigger Lichen mark, "Lichen" written
+  // under it like any section (founder 2026-12-02).
+  const homeTitled = !!user && !ident && !section;
+  const titled = homeTitled || (!!user && (!!ident || (!!section && section.prefix !== '/profile')));
+  const titleText = homeTitled ? 'Lichen' : ident ? ident.name
     : section?.prefix === '/assistant' ? 'Your Brain' : section?.label ?? '';
   useEffect(() => {
     if (!titled) return;
