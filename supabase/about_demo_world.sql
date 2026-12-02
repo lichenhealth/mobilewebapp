@@ -435,6 +435,17 @@ update public.chat_messages set body='Tango has ⚡587 Current-cy, more than eno
   where chat_id=(select id from public.chats where patient_id='de400001-0000-4000-a000-000000000018') and via_brain=true;
 select body from public.chat_messages where chat_id=(select id from public.chats where patient_id='de400001-0000-4000-a000-000000000018') order by created_at;
 
+-- Station 12's retreat venue is a generic name (founder 2026-12-02).
+update public.assistant_feed_posts set body = replace(body, 'Heroes Journey Center', 'Eco Mountain Retreat Center')
+  where convo_id='de400006-0000-4000-a000-000000000006';
+select count(*) from public.assistant_feed_posts where convo_id='de400006-0000-4000-a000-000000000006' and body like '%Eco Mountain%';
+-- Station 12: a shorter reply with the drafts riding beneath it, voice-first (founder 2026-12-02).
+update public.assistant_feed_posts set
+  body = 'Held **Jan 14–17** as a draft. **Eco Mountain Retreat Center** has room those nights. Both drafts are below — nothing goes out until you say the word.',
+  attachments = '[{"type":"chat_draft","profile_id":"de400001-0000-4000-a000-0000000000e1","name":"Eco Mountain Retreat Center","body":"Hi — we''d love to book the Pavilion and bunkhouse for Station 12, Thu Jan 14 – Sun Jan 17: 34 people, three nights. Could you hold those dates while I confirm the crew?"},{"type":"cal_invite","event_id":"de400005-0000-4000-a000-0000000000e1","title":"Station 12 retreat · Jan 14–17","members":[{"id":"de400001-0000-4000-a000-0000000000e2","name":"All 34 of Station 12"}],"emails":[],"calendar":true}]'::jsonb
+where id = '3100986b-f3b4-4181-9dec-5c962a5565d0';
+select left(body,40) from public.assistant_feed_posts where id='3100986b-f3b4-4181-9dec-5c962a5565d0';
+
 -- Screens are retaken from all of this with scripts/screens/recapture.cjs.
 
 -- ── WIPE (run to remove the whole demo world) ──────────────────────────────

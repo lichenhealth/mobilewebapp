@@ -53,7 +53,7 @@ const JOBS = [
   { name: 'about-brain-care', as: T, path: '/assistant/feed?thread=concierge&convo=de400006-0000-4000-a000-000000000002' },
   // The founder IS the therapist organizing the retreat (2026-12-01): her account, a conversation
   // in her calendar brain titled "Station 12 retreat (website example)".
-  { name: 'about-station12', as: 'galyn@lichen.health', path: '/assistant/feed?thread=calendar&convo=de400006-0000-4000-a000-000000000006' },
+  { name: 'about-station12', as: 'galyn@lichen.health', path: '/assistant/feed?thread=calendar&convo=de400006-0000-4000-a000-000000000006', fromEnd: { n: 1, top: 226 } },
   { name: 'about-ruby', as: 'ruby.about@demo.lichen.health', path: '/assistant/feed?thread=general&convo=de400006-0000-4000-a000-000000000004', firstEntry: 150 },
   // The artisan's OWN assistant (founder 2026-12-01): open with the conversation's title row under the top bar.
   { name: 'about-table-brain', as: 'marco.about@demo.lichen.health', path: '/assistant/feed?thread=market&convo=de400006-0000-4000-a000-000000000005' },
@@ -121,6 +121,8 @@ async function shoot(browser, job) {
     await page.waitForTimeout(2500);
   }
   if (job.dropRows) await page.evaluate(({ sel, text }) => { document.querySelectorAll(sel).forEach((e) => { if (e.textContent.includes(text)) e.remove(); }); }, job.dropRows);
+  // Frame the conversation on its Nth-from-last entry, its top just under the header.
+  if (job.fromEnd) await page.evaluate(([n, off]) => { const all = document.querySelectorAll('.afeed__entry'); const el = all[all.length - n]; const r = document.getElementById('root'); if (el && r) r.scrollTop += el.getBoundingClientRect().top - off; }, [job.fromEnd.n, job.fromEnd.top]);
   if (job.firstEntry) await page.evaluate(([off, sel]) => { const el = document.querySelector(sel); const r = document.getElementById('root'); if (el && r) r.scrollTop += el.getBoundingClientRect().top - off; }, [job.firstEntry, job.anchor || '.afeed__entry']);
   if (job.scrollTo) await page.evaluate(({ sel, src, offset }) => { const re = new RegExp(src, 'i'); const h = [...document.querySelectorAll(sel)].find((e) => re.test(e.textContent)); const r = document.getElementById('root'); if (h && r) r.scrollTo(0, h.getBoundingClientRect().top + r.scrollTop - offset); }, { sel: job.scrollTo.sel, src: job.scrollTo.text.source, offset: job.scrollTo.offset });
   await page.waitForTimeout(900);

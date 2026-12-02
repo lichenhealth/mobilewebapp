@@ -37,7 +37,7 @@ export default function ChatDraftCard({ profileId, name, body }: { profileId: st
   );
   return (
     <div className="kreply kreply--open kreply--card">
-      <p className="kreply__hint"><strong>Message to {name}</strong> · in your Lichen chat</p>
+      <p className="kreply__hint"><strong>Message to {name}</strong> · Lichen chat</p>
       <textarea className="kreply__box input" rows={Math.min(8, Math.max(3, text.split('\n').length + 1))}
         value={text} onChange={(e) => setText(e.target.value)} />
       {err && <p className="kreply__err">{err}</p>}
@@ -45,7 +45,7 @@ export default function ChatDraftCard({ profileId, name, body }: { profileId: st
         <span className="kreply__spacer" />
         <button type="button" className="kreply__notnow" onClick={() => setState('dismissed')}>Not now</button>
         <button type="button" className="btn btn-primary" disabled={state === 'sending' || !text.trim()} onClick={() => void send()}>
-          {state === 'sending' ? 'Sending…' : `Send to ${first}`}
+          {state === 'sending' ? 'Sending…' : name.trim().split(/\s+/).length > 2 ? 'Send' : `Send to ${first}`}
         </button>
       </div>
     </div>

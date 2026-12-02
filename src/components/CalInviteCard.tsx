@@ -61,10 +61,10 @@ export default function CalInviteCard({ eventId, title, members, emails, calenda
   const who = [...members.map((m) => `${m.name} (on Lichen)`), ...emails.map((e) => e.email)];
   return (
     <div className="kreply kreply--open kreply--card">
-      <p className="kreply__hint"><strong>Invite to {title}</strong> · {who.join(' · ')}</p>
+      <p className="kreply__hint"><strong>Invite to {title}</strong><br />{who.join(' · ')}</p>
       <label className="kreply__hint">
         <input type="checkbox" checked={cal} disabled={emails.length > 0} onChange={(e) => setCal(e.target.checked)} />
-        {' '}Also send each a calendar invitation by email (Google, Apple, Outlook) — Lichen members’ addresses stay private
+        <span>Also send calendar invitations by email — members’ addresses stay private</span>
       </label>
       {msg && <p className="kreply__err">{msg}</p>}
       <div className="kreply__acts">

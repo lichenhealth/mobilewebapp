@@ -16,3 +16,18 @@
 .kreply__notnow:hover { color: var(--peach-deep); }
 .kreply--card .kreply__acts { justify-content: flex-end; }
 .kreply--card .kreply__spacer { display: none; }
+
+/* A DRAFT CARD UNDER THE BRAIN'S REPLY (founder 2026-12-02: "elegant and
+   pretty… so it shows that the person can indeed review it"): one frame, not
+   a card in a box; the words sit on soft paper and grow with what's written. */
+.afeed__pubrow:has(> .kreply--card) { background: none; border: 0; padding: 0; width: 100%; }
+.kreply--card { box-shadow: 0 1px 2px rgba(0,0,0,0.04); gap: var(--s-3); }
+.kreply--card .kreply__hint strong { color: var(--ink); font-weight: 500; }
+.kreply--card .kreply__box {
+  border: 1px solid var(--bone-edge); border-radius: 10px; background: var(--bone-warm);
+  padding: 10px 12px; font: inherit; font-size: 15px; line-height: 1.45; color: var(--ink);
+  resize: vertical; field-sizing: content; min-height: 4.5em;
+}
+.kreply--card .kreply__box:focus { outline: none; border-color: var(--peach); }
+.kreply--card label.kreply__hint { display: flex; gap: 8px; align-items: flex-start; }
+.kreply--card label.kreply__hint input { margin-top: 3px; accent-color: var(--peach-deep); }
