@@ -12,6 +12,9 @@
   margin: var(--s-4) 0 var(--s-3);
 }
 .afeed__head-text { flex: 1; min-width: 0; }
+.afeed__head--brain { justify-content: center; text-align: center; margin-top: 0; }
+.afeed__head--brain .myc__title { margin: 0; font-size: var(--t-2xl); line-height: 1.1; color: var(--ink); }
+.afeed__head--brain .afeed__sub { margin-top: 6px; }
 .afeed__title {
   font-family: var(--font-display); font-size: var(--t-lg);
   font-weight: 400; color: var(--ink); line-height: 1.2;

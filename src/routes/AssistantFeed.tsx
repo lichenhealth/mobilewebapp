@@ -1038,14 +1038,17 @@ export default function AssistantFeed() {
         </div>
       ) : null}
 
-      <header className="afeed__head">
-        <Avatar id={CLAUDE_PROFILE_ID} name="Claude" url={avatars.claude} size={44} />
+      {/* YOUR BRAIN, under its mark (founder 2026-12-02: "it says below each of
+          the other screens, Concierge, Events… it should say below the brain,
+          your brain, in the same beautiful cursive"): the top bar's brain IS
+          the picture, so the head is the centred title, no second face. */}
+      <header className={'afeed__head' + (builderMode ? '' : ' afeed__head--brain')}>
+        {builderMode && <Avatar id={CLAUDE_PROFILE_ID} name="Claude" url={avatars.claude} size={44} />}
         <div className="afeed__head-text">
-          <h1 className="afeed__title">{builderMode ? 'Public Profile Builder' : 'Claude'}</h1>
+          <h1 className={builderMode ? 'afeed__title' : 'myc__title'}>{builderMode ? 'Public Profile Builder' : 'Your Brain'}</h1>
           {/* The assistant's PROFILE, same grammar as the brief screen
               (founder 2026-09-13: every assistant surface wears the identity
               + the gray blurb — "the profile and chat blurb"). */}
-          {!builderMode && <p className="afeed__eyebrow">Your Lichen Partner</p>}
           <p className="afeed__sub">
             {builderMode
               ? `Build with Claude — ${possessive(sctx?.name ?? 'this space')} website changes beside the conversation.`

@@ -1271,11 +1271,9 @@ export default function AssistantBrief() {
           silicon blue the About page already gives it — the assistant is a
           partner with an identity, not a feature with an icon. */}
       {clean ? (
-        <header className="afeed__head">
-          <Avatar id={CLAUDE_PROFILE_ID} name="Claude" url="/claude-avatar.svg" size={44} />
+        <header className="afeed__head afeed__head--brain">
           <div className="afeed__head-text">
-            <h1 className="afeed__title">Claude</h1>
-            <p className="afeed__eyebrow">Your Lichen Partner</p>
+            <h1 className="myc__title">Your Brain</h1>
             <p className="afeed__sub">
               {section === 'home'
                 ? 'Everything you’ve shared and asked — the whole weave, drawing on every thread.'

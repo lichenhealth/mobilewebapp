@@ -58,10 +58,7 @@ export default function BrainCompanion() {
   // A computer makes room for the side panel instead of covering the page.
   const onBrainScreen = pathname.startsWith('/assistant');
   const showing = open && !onBrainScreen;
-  useEffect(() => {
-    document.body.classList.toggle('has-brain-panel', showing);
-    return () => document.body.classList.remove('has-brain-panel');
-  }, [showing]);
+  void showing; // the bubble floats — the page no longer makes room for it
 
   // The brain's own screens already ARE the brain — no second one on top.
   if (onBrainScreen) return null;
@@ -85,22 +82,18 @@ export default function BrainCompanion() {
           <Icon name="brain" size={22} />
         </button>
       )}
-      {src && open && (
-        // Phones: a tap anywhere above the sheet closes it (the conversation stays).
-        <div className="brainc__veil" onClick={() => setOpen(false)} aria-hidden="true" />
-      )}
       {src && (
         <aside className={'brainc' + (open ? ' is-open' : '')} aria-label="Your brain" aria-hidden={!open}>
           <div className="brainc__head">
             <img className="brainc__face" src="/claude-avatar.svg" alt="" />
             <div className="brainc__who">
-              <strong>Claude</strong>
+              <strong>Your Brain</strong>
               <span>Here with you on every page</span>
             </div>
             <button type="button" className="brainc__btn" onClick={fresh} title="New conversation" aria-label="New conversation">
               <Icon name="plus" size={16} />
             </button>
-            <button type="button" className="brainc__btn" onClick={expand} title="Open full screen" aria-label="Open full screen">
+            <button type="button" className="brainc__btn" onClick={expand} title="Open your full brain" aria-label="Open your full brain">
               <Icon name="arrow-up" size={16} />
             </button>
             <button type="button" className="brainc__btn" onClick={() => setOpen(false)} title="Close — it stays here" aria-label="Close">

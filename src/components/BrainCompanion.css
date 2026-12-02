@@ -19,24 +19,26 @@
 .brainc__fab--high { bottom: calc(var(--nav-h, 90px) + var(--safe-bot, 0px) + 84px); }
 
 .brainc {
+  /* A CHAT BUBBLE, NOT A TAKEOVER (founder 2026-12-02: "like on websites
+     when there's a chat or a help in the lower right, it opens a little
+     bubble but doesn't take over the whole page"). A floating card where
+     the circle sits; the page stays usable around it. */
   position: fixed; z-index: 75;
-  left: 0; right: 0;
-  bottom: calc(var(--nav-h, 90px) + var(--safe-bot, 0px));
-  height: min(64dvh, 620px);
+  right: 14px;
+  bottom: calc(var(--nav-h, 90px) + var(--safe-bot, 0px) + 14px);
+  width: min(380px, calc(100vw - 28px));
+  height: min(560px, calc(100dvh - var(--nav-h, 90px) - var(--safe-bot, 0px) - 120px));
   display: none; flex-direction: column;
   background: var(--bone, #f7f2ea);
-  border-top: 1px solid var(--bone-edge);
-  border-radius: 16px 16px 0 0;
-  box-shadow: 0 -10px 30px rgba(40, 30, 20, 0.18);
+  border: 1px solid var(--bone-edge);
+  border-radius: 18px;
+  box-shadow: 0 14px 40px rgba(40, 30, 20, 0.22);
   overflow: hidden;
+  transform-origin: bottom right;
 }
-.brainc.is-open { display: flex; }
-/* The page above the sheet: tap it to close. Transparent, phones only. */
-.brainc__veil {
-  position: fixed; z-index: 74; inset: 0;
-  bottom: calc(var(--nav-h, 90px) + var(--safe-bot, 0px));
-  background: rgba(30, 24, 18, 0.12);
-}
+.brainc.is-open { display: flex; animation: brainc-pop 0.16s ease-out; }
+@keyframes brainc-pop { from { opacity: 0; transform: scale(0.94) translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .brainc.is-open { animation: none; } }
 
 .brainc__head {
   display: flex; align-items: center; gap: 8px;
@@ -60,16 +62,7 @@
 
 @media (min-width: 1024px) {
   .brainc__fab, .brainc__fab--high { bottom: 24px; right: 24px; }
-  .brainc {
-    left: auto; right: 0; top: var(--top-h, 110px); bottom: 0;
-    width: 420px; height: auto;
-    border-top: 0; border-left: 1px solid var(--bone-edge);
-    border-radius: 0;
-    box-shadow: -10px 0 30px rgba(40, 30, 20, 0.12);
-  }
-  /* The page makes room for the panel instead of hiding under it. */
-  body.has-brain-panel { padding-right: 420px; }
-  .brainc__veil { display: none; }
+  .brainc { right: 24px; bottom: 24px; width: 400px; height: min(620px, calc(100dvh - var(--top-h, 110px) - 48px)); }
 }
 
 /* Inside the panel the conversation drops its own masthead and rails —
