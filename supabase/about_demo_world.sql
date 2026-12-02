@@ -548,6 +548,25 @@ select body from public.assistant_feed_posts where id='9364292f-2b9f-4b9a-807b-3
 update public.chat_messages set body=replace(body,'[healing session](','[Healing Session](')
   where chat_id=(select id from public.chats where patient_id='de400001-0000-4000-a000-000000000018') and body like '%[healing session](%';
 
+-- Ruby is "quite the paid artisan" (founder 2026-12-02: a knitter is an artisan).
+update public.assistant_feed_posts set body=replace(body,'quite the paid artist','quite the paid artisan')
+  where convo_id='de400006-0000-4000-a000-000000000004' and body like '%quite the paid artist%';
+
+-- Mei Wong, the elder who teaches Ruby to knit, has her own Lichen profile so Claude can link her (founder 2026-12-02).
+insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new)
+values ('00000000-0000-0000-0000-000000000000','de400001-0000-4000-a000-000000000020','authenticated','authenticated',
+  'mei.about@demo.lichen.health','',now(),'{"provider":"email","providers":["email"]}','{"full_name":"Mei Wong"}',
+  now() - interval '60 days', now(),'','','','')
+on conflict (id) do nothing;
+update public.profiles set first_name='Mei', last_name='Wong', headline='Knitter · teaches the craft in Bailey, Colorado',
+  location='Bailey, Colorado', handle='mei-wong', onboarded=true, findable=false, timezone='America/Denver'
+  where id='de400001-0000-4000-a000-000000000020';
+update public.assistant_feed_posts set body=$b$That's wonderful, Ruby — you have 2 buyers already! [Jia Chen](/members/de400001-0000-4000-a000-000000000003), looks like Ruby is becoming quite the paid artisan. I've scheduled a time for you to meet with [Mei Wong](/members/de400001-0000-4000-a000-000000000020) to discuss how you'd like to split the revenue from her and Ruby's scarves.
+
+Mei isn't much for technology, so I'm helping Ruby set up their storefront on Marketplace, so you don't have to. It can stay Ruby's storefront until she's 18.$b$
+  where id='9364292f-2b9f-4b9a-807b-39ba80a7aa82';
+
 -- Screens are retaken from all of this with scripts/screens/recapture.cjs.
 
 -- ── WIPE (run to remove the whole demo world) ──────────────────────────────

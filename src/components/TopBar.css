@@ -352,6 +352,12 @@
   .top-bar--kinded.top-bar--steward .top-bar__steward { top: calc(100% + 60px); }
   :root:has(.top-bar--kinded) { --top-h: 236px; }
   :root:has(.top-bar--kinded.top-bar--steward) { --top-h: 266px; }
+  /* An ENTITY's page (a space or person) keeps its details tucked under the
+     name (founder 2026-12-02: location, the relationship circles and the
+     presence line "closer… so more content is above the fold"): the bar
+     sheds the air it keeps under the title on other screens. */
+  :root:has(.top-bar--kinded.top-bar--entity) { --top-h: 218px; }
+  :root:has(.top-bar--kinded.top-bar--entity.top-bar--steward) { --top-h: 250px; }
   .top-bar--kinded .top-bar__section-badge--kind { display: none !important; }
   :root:has(.top-bar--titled) .conc__head { display: none; }
   :root:has(.top-bar--titled) h1.is-topbar-dup { display: none; }

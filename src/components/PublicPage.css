@@ -97,6 +97,8 @@
 /* Masthead order: identity sits above the nav and the cover image.
    Generous air around images — content gets room to breathe (founder). */
 .ppage__hero-body--top { padding-bottom: var(--s-3); }
+/* Signed in, the name lives in the frozen top bar: the details beneath it sit close (founder 2026-12-02). */
+.ppage--in-app .ppage__hero-body--top { padding-bottom: 4px; }
 .ppage__hero .ppage__cover { margin-top: var(--s-4); margin-bottom: var(--s-5); }
 /* No wash behind the identity — just the profile picture (founder
    2026-08-05). 'tint' survives as a stored value on older pages; it simply

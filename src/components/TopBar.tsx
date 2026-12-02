@@ -302,7 +302,7 @@ export default function TopBar({
     return () => { mo?.disconnect(); document.querySelectorAll('.is-topbar-dup').forEach((h) => h.classList.remove('is-topbar-dup')); };
   }, [titled, titleText, pathname, section?.label]);
   return (
-    <header className={'top-bar' + (compact ? ' top-bar--compact' : '') + (scrolled ? ' is-scrolled' : '') + (titled ? ' top-bar--titled' : '') + (titled && shownSteward ? ' top-bar--steward' : '') + (titled && kindTag ? ' top-bar--kinded' : '')}>
+    <header className={'top-bar' + (compact ? ' top-bar--compact' : '') + (scrolled ? ' is-scrolled' : '') + (titled ? ' top-bar--titled' : '') + (titled && shownSteward ? ' top-bar--steward' : '') + (titled && kindTag ? ' top-bar--kinded' : '') + (titled && ident ? ' top-bar--entity' : '')}>
       <div className="top-bar__left">
         {/* No badge on the hamburger (founder 2026-09-13: notifications live
             in the BELL alone on mobile; the desktop left nav carries its own).
