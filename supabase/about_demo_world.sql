@@ -529,6 +529,17 @@ update public.assistant_feed_posts set body=replace(body,'your mom, Maria**','yo
 select id, full_name, handle from public.profiles where id in ('de400001-0000-4000-a000-000000000003','de400001-0000-4000-a000-000000000015');
 select count(*) from public.posts where body ilike '%alvarez%' or title ilike '%alvarez%' or body ilike '%maria%';
 
+-- Ruby's conversation, third pass (founder 2026-12-02): her message leads, Claude tags her mom,
+-- the elder is May Wong, a meeting is scheduled, May's AI Partner builds the storefront.
+update public.assistant_feed_posts set body='We have 2 requests for our scarves on Marketplace!! 🧶' where id='f84d8cc9-ff9e-4dd7-a305-1b197529185e';
+update public.assistant_feed_posts set body='That''s wonderful, Ruby — you have 2 buyers already!
+
+[Jia Chen](/members/de400001-0000-4000-a000-000000000003), looks like Ruby is becoming quite the paid artist. I''ve scheduled a time for you to meet with **May Wong** to discuss how you''d like to split the revenue from her and Ruby''s scarves.
+
+I''m also helping May''s AI Partner set up her online marketplace, which can serve as Ruby''s storefront until she''s 18.' where id='9364292f-2b9f-4b9a-807b-39ba80a7aa82';
+delete from public.assistant_feed_posts where id in ('4a3f21b9-65e0-41ee-9a4e-aba131d64340','301ebc13-9192-4700-a652-8b55813c13ae');
+select count(*) from public.assistant_feed_posts where convo_id='de400006-0000-4000-a000-000000000004';
+
 -- Screens are retaken from all of this with scripts/screens/recapture.cjs.
 
 -- ── WIPE (run to remove the whole demo world) ──────────────────────────────

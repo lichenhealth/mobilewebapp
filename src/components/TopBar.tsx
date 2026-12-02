@@ -240,7 +240,7 @@ export default function TopBar({
   // it… your AI partner"). Picture → KIND (glyph + small caps) → title.
   const KIND_WORD: Record<string, string> = {
     'user-multiple': 'Community', groups: 'Group', building: 'Organization', location: 'Place',
-    'member-heart': 'Member', steward: 'Stewarded member', guardian: 'Member', concierge: 'Member',
+    'member-heart': 'Member', steward: 'Stewarded member', guardian: 'Stewarded member', concierge: 'Member',
   };
   const kindIcon: IconName | null = ident
     ? (ident.badge ? (ident.badge === 'concierge' ? 'member-heart' : ident.badge as IconName) : null)
