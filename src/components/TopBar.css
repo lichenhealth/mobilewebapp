@@ -328,4 +328,8 @@
      badge on the circle retires (founder 2026-12-02: "You don't need that
      anymore because the title below it is explaining where you are"). */
   .top-bar--titled .top-bar__section-badge { display: none; }
+  /* An entity page's name lives in the header now — its hero starts at once,
+     so the page sits as close under its name as Concierge does under hers. */
+  :root:has(.top-bar--titled) .ppage--in-app .ppage__hero { padding-top: 0; }
+  :root:has(.top-bar--titled) .ppage--in-app .ppage__hero-body { gap: 4px; padding-bottom: var(--s-2); }
 }
