@@ -634,13 +634,15 @@ const ICONS: Record<IconName, IconEntry> = {
     content: <><path d="M8.5 5.5h9a3 3 0 013 3v4a3 3 0 01-3 3h-1.2l-2.8 3v-3H8.5a3 3 0 01-3-3v-4a3 3 0 013-3z" stroke="currentColor" strokeLinejoin="round"/><path d="M5.5 9.5H4a2.5 2.5 0 00-2.5 2.5v3A2.5 2.5 0 004 17.5h.8v2.6l2.4-2.6h3.3" stroke="currentColor" strokeLinejoin="round"/><circle cx="10.5" cy="10.5" r="1" fill="currentColor"/><circle cx="13.5" cy="10.5" r="1" fill="currentColor"/><circle cx="16.5" cy="10.5" r="1" fill="currentColor"/></>,
   },
   // THE AI PARTNER (founder 2026-12-02, sending a human hand shaking a circuit
-  // hand): a handshake, one hand carrying circuit traces. Base: Lucide's
+  // hand; redrawn same day so the robot hand reads): the left hand is the
+  // robot — squared fingertips, circuit traces ending in hollow nodes — the
+  // right hand is human — rounded, with a cuff. Base: Lucide's
   // handshake (ISC licence, lucide.dev); the traces are ours.
   // The key stays 'brain' so every AI door changes with this one drawing.
   'brain': {
     viewBox: '0 0 24 24',
     strokeWidth: 1.5,
-    content: <><path d="m11 17 2 2a1 1 0 1 0 3-3" /><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" /><path d="m21 3 1 11h-2" /><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" /><path d="M3 4h8" /><path d="M3.6 7.6h2.2" /><circle cx="6.8" cy="7.6" r=".9" /><path d="M3.3 11h1.6l1.3 1.3" /><circle cx="6.9" cy="13" r=".9" /></>,
+    content: <><path d="M13 19l1 1 3-3-1-1"/><path d="M11 17l2 2"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M19.4 4.3l.8 9.6"/><path d="M3 3 2 14l6.5 6.5 1 1 3-3-1-1"/><path d="M3 4h8"/><path d="M2.8 8.5h1.3"/><circle cx="5.1" cy="8.5" r="1"/><path d="M2.5 12h1.6l1.5 1.5"/><circle cx="6.3" cy="14.2" r="1"/></>,
   },
   'settings': {
     viewBox: '0 0 24 24',
