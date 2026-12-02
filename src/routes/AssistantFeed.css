@@ -626,3 +626,8 @@
 .afeed__composerow { display: flex; margin-top: var(--s-4); }
 .afeed__composerow > .assist-composer { flex: 1; min-width: 0; margin-top: 0; background: #fff; }
 .afeed__composerow > .avatar, .afeed__composerow > .avatar-wrap { flex-shrink: 0; margin-bottom: 4px; }
+
+/* A group's picture speaking in the feed wears a thin ring, so the photo
+   reads as a profile circle like every other face here (founder 2026-12-02,
+   the Eagle Cohort's bubble). */
+.afeed__hatava { box-shadow: 0 0 0 1px var(--ink-faint); }

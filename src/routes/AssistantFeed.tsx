@@ -1436,7 +1436,7 @@ export default function AssistantFeed() {
                 /* Wearing a group's hat, you speak FOR it (founder 2026-12-01:
                    the Eagle Cohort's steward asking for jars "on the cohort's
                    behalf" — the eagle answers, not his face). */
-                <Avatar id={hatSpace.id} name={hatSpace.name} url={hatSpace.avatarUrl ?? undefined} size={30} />
+                <Avatar id={hatSpace.id} name={hatSpace.name} url={hatSpace.avatarUrl ?? undefined} size={30} className="afeed__hatava" />
               ) : (
                 <Avatar
                   id={p.author === 'claude' ? CLAUDE_PROFILE_ID : me}
