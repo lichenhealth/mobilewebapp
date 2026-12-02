@@ -28,12 +28,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// 'user-multiple' (community) is one hand drawn and rotated four times about
-// the centre — symmetric by construction; this measurement can't read rotated
-// groups (2026-12-02).
 // 'guardian' carries the member-heart as a scaled group above the hand, which
 // this measurement misreads; its viewBox is steward's, which was measured.
-const DELIBERATE = new Set(['user-multiple', 'guardian']);
+const DELIBERATE = new Set(['guardian']);
 const THRESHOLD = 0.03;
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

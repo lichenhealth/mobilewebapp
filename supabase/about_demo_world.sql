@@ -544,6 +544,10 @@ select count(*) from public.assistant_feed_posts where convo_id='de400006-0000-4
 update public.assistant_feed_posts set body=replace(replace(body,'May Wong','Mei Wong'),'May''s AI Partner','Mei''s AI Partner') where id='9364292f-2b9f-4b9a-807b-39ba80a7aa82';
 select body from public.assistant_feed_posts where id='9364292f-2b9f-4b9a-807b-39ba80a7aa82';
 
+-- "Healing Session" is the service's name, so it's capitalized (founder 2026-12-02).
+update public.chat_messages set body=replace(body,'[healing session](','[Healing Session](')
+  where chat_id=(select id from public.chats where patient_id='de400001-0000-4000-a000-000000000018') and body like '%[healing session](%';
+
 -- Screens are retaken from all of this with scripts/screens/recapture.cjs.
 
 -- ── WIPE (run to remove the whole demo world) ──────────────────────────────

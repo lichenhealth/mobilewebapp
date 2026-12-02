@@ -207,7 +207,7 @@ const ICONS: Record<IconName, IconEntry> = {
   'groups': {
     viewBox: '0 0 24 24',
     strokeWidth: 1.5,
-    content: <><circle cx="12" cy="7" r="2.8" /><path d="M6.6 19.5v-.8c0-3 2.4-5.4 5.4-5.4s5.4 2.4 5.4 5.4v.8" /><circle cx="5.2" cy="8.6" r="2.1" /><path d="M1.5 18.2v-.5c0-2.3 1.6-4.2 3.8-4.3" /><circle cx="18.8" cy="8.6" r="2.1" /><path d="M22.5 18.2v-.5c0-2.3-1.6-4.2-3.8-4.3" /></>,
+    content: <><circle cx="8.5" cy="7.8" r="2.8" /><path d="M3 19.5v-.8c0-3 2.4-5.4 5.5-5.4s5.5 2.4 5.5 5.4v.8" /><circle cx="16.2" cy="7.8" r="2.6" /><path d="M15.4 13.4c.3 0 .6-.1.8-.1 2.9 0 5.3 2.4 5.3 5.4v.8" /></>,
   },
   // Founder's Members mark: a person whose body is a heart
   // A STEWARD (founder 2026-12-02, revised the same day to stay neutral across
@@ -604,12 +604,12 @@ const ICONS: Record<IconName, IconEntry> = {
     strokeWidth: 1.5,
     content: <><circle cx="6" cy="7" r="2.6" stroke="currentColor"/><circle cx="18" cy="7" r="2.6" stroke="currentColor"/><circle cx="12" cy="18" r="2.6" stroke="currentColor"/><path d="M8.6 7h6.8M7.3 9.3l3.4 6.4M16.7 9.3l-3.4 6.4" stroke="currentColor" strokeLinecap="round"/></>,
   },
-  // A COMMUNITY (founder 2026-12-02, from her reference): four hands reaching
-  // in from the four sides, meeting at the centre — drawn once, turned four times.
+  // A COMMUNITY is THREE PEOPLE, a GROUP is TWO (founder 2026-12-02: the
+  // four hands "looks almost like the New Mexico flag").
   'user-multiple': {
     viewBox: '0 0 24 24',
-    strokeWidth: 1.1,
-    content: <><g transform="rotate(0 12 12)"><path d="M9.6 2.4v3.2" /><path d="M14.8 2.4v2.9l2 2.1a.9.9 0 0 1-1.3 1.3l-.7-.7" /><path d="M9.60 5.6V7.95a0.65 0.65 0 0 0 1.30 0V5.6" /><path d="M10.90 6.3V8.85a0.65 0.65 0 0 0 1.30 0V6.3" /><path d="M12.20 6.3V8.65a0.65 0.65 0 0 0 1.30 0V6.3" /><path d="M13.50 6.1V7.85a0.65 0.65 0 0 0 1.30 0V6.1" /></g><g transform="rotate(90 12 12)"><path d="M9.6 2.4v3.2" /><path d="M14.8 2.4v2.9l2 2.1a.9.9 0 0 1-1.3 1.3l-.7-.7" /><path d="M9.60 5.6V7.95a0.65 0.65 0 0 0 1.30 0V5.6" /><path d="M10.90 6.3V8.85a0.65 0.65 0 0 0 1.30 0V6.3" /><path d="M12.20 6.3V8.65a0.65 0.65 0 0 0 1.30 0V6.3" /><path d="M13.50 6.1V7.85a0.65 0.65 0 0 0 1.30 0V6.1" /></g><g transform="rotate(180 12 12)"><path d="M9.6 2.4v3.2" /><path d="M14.8 2.4v2.9l2 2.1a.9.9 0 0 1-1.3 1.3l-.7-.7" /><path d="M9.60 5.6V7.95a0.65 0.65 0 0 0 1.30 0V5.6" /><path d="M10.90 6.3V8.85a0.65 0.65 0 0 0 1.30 0V6.3" /><path d="M12.20 6.3V8.65a0.65 0.65 0 0 0 1.30 0V6.3" /><path d="M13.50 6.1V7.85a0.65 0.65 0 0 0 1.30 0V6.1" /></g><g transform="rotate(270 12 12)"><path d="M9.6 2.4v3.2" /><path d="M14.8 2.4v2.9l2 2.1a.9.9 0 0 1-1.3 1.3l-.7-.7" /><path d="M9.60 5.6V7.95a0.65 0.65 0 0 0 1.30 0V5.6" /><path d="M10.90 6.3V8.85a0.65 0.65 0 0 0 1.30 0V6.3" /><path d="M12.20 6.3V8.65a0.65 0.65 0 0 0 1.30 0V6.3" /><path d="M13.50 6.1V7.85a0.65 0.65 0 0 0 1.30 0V6.1" /></g></>,
+    strokeWidth: 1.5,
+    content: <><circle cx="12" cy="7" r="2.8" /><path d="M6.6 19.5v-.8c0-3 2.4-5.4 5.4-5.4s5.4 2.4 5.4 5.4v.8" /><circle cx="5.2" cy="8.6" r="2.1" /><path d="M1.5 18.2v-.5c0-2.3 1.6-4.2 3.8-4.3" /><circle cx="18.8" cy="8.6" r="2.1" /><path d="M22.5 18.2v-.5c0-2.3-1.6-4.2-3.8-4.3" /></>,
   },
   // Two bubbles — a conversation ABOUT something (founder 2026-07-28):
   // distinct from 'message', which opens the entity's own chat.
