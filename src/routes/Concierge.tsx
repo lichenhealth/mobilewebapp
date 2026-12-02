@@ -1496,19 +1496,9 @@ export default function Concierge() {
           way… we don't even have to toggle between the two here on the
           profile?"): the TopBar wears the client's face and its ← returns to
           the client list, so the board needs no switch. */}
-      {isProvider && !isClientView && (
-        <div className="conc__dashdrop">
-          <select className="conc__dash-select" value={isClientView ? 'provider' : 'me'}
-            aria-label="Dashboard"
-            onChange={(e) => {
-              if (e.target.value === 'me') navigate('/concierge');
-              if (e.target.value === 'provider') navigate('/caregiver');
-            }}>
-            <option value="me">My Concierge</option>
-            <option value="provider">Provider View</option>
-          </select>
-        </div>
-      )}
+      {/* The My Concierge | Provider View dropdown is RETIRED everywhere
+          (founder 2026-12-02: "I want it off mine too") — providers reach
+          their clients through the Clients tab below. */}
 
       {/* A client's board reads like your own (founder 2026-12-02: "having
           concierge written in the middle right below her name"): centred,
@@ -1674,6 +1664,13 @@ export default function Concierge() {
         >
           Care Team
         </button>
+        {/* A provider's clients sit beside their own care team (founder
+            2026-12-02, replacing the dashboard dropdown). */}
+        {isProvider && !isClientView && (
+          <button className="conc__tab" onClick={() => navigate('/caregiver')}>
+            Clients
+          </button>
+        )}
       </nav>
 
       {/* Active tab content */}

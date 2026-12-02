@@ -246,15 +246,6 @@ export default function Caregiver() {
       {/* The dashboard switch is a DROPDOWN at the upper right (founder
           2026-09-26, third pass — "a drop down to the upper right for My
           Concierge versus Provider View"), mirrored from Concierge. */}
-      {!loading && allowed && (
-        <div className="cg__dashdrop">
-          <select className="cg__dash-select" value="provider" aria-label="Dashboard"
-            onChange={(e) => { if (e.target.value === 'me') navigate('/concierge'); }}>
-            <option value="me">My Concierge</option>
-            <option value="provider">Provider View</option>
-          </select>
-        </div>
-      )}
 
       <header className="cg__head">
         <span className="eyebrow">Caregiver</span>
@@ -266,6 +257,8 @@ export default function Caregiver() {
 
       {!loading && allowed && (
         <nav className="cg__tabs" aria-label="Caregiver views">
+          {/* Your own Concierge is one tab away (founder 2026-12-02, replacing the dropdown). */}
+          <button className="cg__tab" onClick={() => navigate('/concierge')}>My Concierge</button>
           {TABS.map((t) => (
             <button key={t.id} className={'cg__tab' + (tab === t.id ? ' is-active' : '')}
               onClick={() => setTab(t.id)}>{t.label}</button>
