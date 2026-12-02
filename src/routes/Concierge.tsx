@@ -1310,8 +1310,16 @@ export default function Concierge() {
     const measure = () => { const el = careAnchor.current; if (el) setCareTop(el.getBoundingClientRect().top); };
     measure();
     window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [activeTab, showSearch, careReady, careAllowed, careChatId, clientName, careOpen]);
+    // Anything above the anchor can change height after load (the frozen
+    // header grows a steward line, 2026-12-02) — watch it, never sample once.
+    const ro = new ResizeObserver(measure);
+    const parent = careAnchor.current?.parentElement;
+    if (parent) ro.observe(parent);
+    const bar = document.querySelector('.top-bar');
+    if (bar) ro.observe(bar);
+    const t = window.setTimeout(measure, 400);
+    return () => { window.removeEventListener('resize', measure); ro.disconnect(); window.clearTimeout(t); };
+  }, [activeTab, showSearch, careReady, careAllowed, careChatId, clientName, careOpen, clientSteward]);
 
   // Load the subject's WOW posts (unfiltered → feeds the radar) + the KOC
   // posts inside the scoped window (a day, a week, or a whole month).
