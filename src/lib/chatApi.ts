@@ -229,8 +229,10 @@ export function otherMember(members: MemberInfo[], me: string): MemberInfo | und
  *  label when the message is media-only. */
 export function messagePreview(msg: MessageRow): string {
   // A Brain message says it's the Brain in the inbox too (founder 2026-11-15).
-  if (msg.via_brain && msg.body && msg.body.trim()) return '🧠 ' + msg.body;
-  if (msg.body && msg.body.trim()) return msg.body;
+  // Worded links ([healing session](/book/…)) read as their words here.
+  const body = msg.body ? msg.body.replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g, '$1') : msg.body;
+  if (msg.via_brain && body && body.trim()) return '🧠 ' + body;
+  if (body && body.trim()) return body;
   const a = msg.attachments;
   if (a && a.length) {
     const first = a[0];

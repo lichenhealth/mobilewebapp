@@ -1,5 +1,5 @@
 import { isHeic } from '../lib/heic';
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, RefObject, ChangeEvent } from 'react';
+import { Fragment, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState, RefObject, ChangeEvent } from 'react';
 import { Icon } from './Icon';
 import { Bolt } from './CurrentcyCard';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -1477,7 +1477,32 @@ function ChatInputBar({
  *  note naming Rick's page should open it). A Lichen address — lichen.health/…
  *  — opens in the app; anything else opens in a new tab. */
 const LICHEN_LINK = /^(?:https?:\/\/)?(?:www\.)?lichen\.health(\/[^\s]*)?$/i;
+// WORDED LINKS (founder 2026-12-02, Tango's care team: "have a healing
+// session be linked… so you can go directly to the booking, and Rick Smith
+// highlighted because that'll go to his profile instead of just pasting his
+// profile"): [words](url) in a message renders as the words wearing the
+// link-cue; everything else goes through the plain-URL linkifier below.
+const WORDED_LINK = /\[([^\]\n]+)\]\(([^)\s]+)\)/g;
 function linkedText(body: string, navigate: (to: string) => void) {
+  if (!body.includes('](')) return plainLinkedText(body, navigate);
+  const out: ReactNode[] = [];
+  let last = 0; let m: RegExpExecArray | null; let k = 0;
+  WORDED_LINK.lastIndex = 0;
+  while ((m = WORDED_LINK.exec(body))) {
+    if (m.index > last) out.push(<span key={k++}>{plainLinkedText(body.slice(last, m.index), navigate)}</span>);
+    const words = m[1]; const raw = m[2];
+    const url = /^\//.test(raw) ? raw : /^(https?:\/\/|mailto:|tel:)/i.test(raw) ? raw : /^lichen\.health\//i.test(raw) ? 'https://' + raw : null;
+    if (!url) { out.push(<span key={k++}>{m[0]}</span>); last = m.index + m[0].length; continue; }
+    const inApp = url.startsWith('/') ? [url, url] : LICHEN_LINK.exec(url);
+    out.push(inApp
+      ? <a key={k++} className="link-cue" href={inApp[1] || '/'} onClick={(e) => { e.preventDefault(); e.stopPropagation(); navigate(inApp[1] || '/'); }}>{words}</a>
+      : <a key={k++} className="link-cue" href={url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>{words}</a>);
+    last = m.index + m[0].length;
+  }
+  if (last < body.length) out.push(<span key={k++}>{plainLinkedText(body.slice(last), navigate)}</span>);
+  return out;
+}
+function plainLinkedText(body: string, navigate: (to: string) => void) {
   const segs = linkify(body.replace(/(^|\s)(lichen\.health\/[^\s]+)/gi, '$1https://$2'));
   return segs.map((sg, i) => {
     // ⚡ is Current-cy's $ sign — drawn as the real Bolt, never the emoji

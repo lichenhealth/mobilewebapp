@@ -428,6 +428,13 @@ delete from public.care_team_members where patient_id='de400001-0000-4000-a000-0
 select (select json_agg(caregiver_id) from care_team_members where patient_id='de400001-0000-4000-a000-000000000018') cg,
   (select json_agg(profile_id) from chat_members where chat_id=(select id from chats where patient_id='de400001-0000-4000-a000-000000000018')) cm;
 
+-- Tango's care team coordinates (founder 2026-12-02): worded links to the booking and to Rick.
+update public.chat_messages set body='I''d recommend Tango have a [healing session](/book/rick-smith/equine-energy-healing) with [Rick Smith](/rick-smith), ideally within the week.'
+  where chat_id=(select id from public.chats where patient_id='de400001-0000-4000-a000-000000000018') and via_brain=false and body like 'Tango needs a healing session%';
+update public.chat_messages set body='Tango has ⚡587 Current-cy, more than enough for a session with Rick (⚡90 for an hour). Want me to book the soonest available time that works for you, Tango and Rick?'
+  where chat_id=(select id from public.chats where patient_id='de400001-0000-4000-a000-000000000018') and via_brain=true;
+select body from public.chat_messages where chat_id=(select id from public.chats where patient_id='de400001-0000-4000-a000-000000000018') order by created_at;
+
 -- Screens are retaken from all of this with scripts/screens/recapture.cjs.
 
 -- ── WIPE (run to remove the whole demo world) ──────────────────────────────
