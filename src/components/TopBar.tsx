@@ -235,8 +235,9 @@ export default function TopBar({
   }, [pathname]);
   const compact = section?.prefix === '/profile' || (!!ident && !user);
 
+  const titled = !!user && section?.prefix === '/concierge';
   return (
-    <header className={'top-bar' + (compact ? ' top-bar--compact' : '') + (scrolled ? ' is-scrolled' : '')}>
+    <header className={'top-bar' + (compact ? ' top-bar--compact' : '') + (scrolled ? ' is-scrolled' : '') + (titled ? ' top-bar--titled' : '')}>
       <div className="top-bar__left">
         {/* No badge on the hamburger (founder 2026-09-13: notifications live
             in the BELL alone on mobile; the desktop left nav carries its own).
@@ -347,6 +348,11 @@ export default function TopBar({
         ) : (
           <div className="top-bar__home-logo"><LichenMark size={56} /><span className="top-bar__wordmark">Lichen</span></div>
         )}
+        {/* THE TITLE RIDES THE FROZEN HEADER — a TRIAL on Concierge only
+            (founder 2026-12-02: "as you're scrolling, it says concierge below…
+            let me see how I feel about it"). Phones only; the page's own
+            heading steps aside while it's here (TopBar.css). */}
+        {titled && <span className="top-bar__title">{section!.label}</span>}
       </div>
 
       <div className="top-bar__right">

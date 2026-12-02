@@ -309,3 +309,18 @@
   background: var(--peach-tint); border: 1px solid var(--peach); color: var(--peach-deep);
   display: inline-flex; align-items: center; justify-content: center;
 }
+
+/* THE TITLE IN THE FROZEN HEADER — a trial on Concierge (founder 2026-12-02).
+   Phones only: the word sits under the photo and stays as you scroll; the bar
+   grows to hold it, and the page's own heading steps aside. */
+.top-bar__title { display: none; }
+@media (max-width: 1023px) {
+  .top-bar--titled .top-bar__title {
+    display: block; position: absolute; left: 50%; top: calc(100% + 4px);
+    transform: translateX(-50%); white-space: nowrap;
+    font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em;
+    font-size: var(--t-2xl); line-height: 1.1; color: var(--ink);
+  }
+  :root:has(.top-bar--titled) { --top-h: 214px; }
+  :root:has(.top-bar--titled) .conc__head { display: none; }
+}
