@@ -30,6 +30,7 @@ export type IconName =
   | 'check'
   | 'groups'
   | 'member-heart'
+  | 'steward'
   | 'check-double'
   | 'chevron-left'
   | 'chevron-right'

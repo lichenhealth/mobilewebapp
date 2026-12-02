@@ -6,7 +6,6 @@ import { LichenMark } from './LichenMark';
 import { MyceliumMark } from './MyceliumMark';
 import { useNotifications } from '../notifications/NotificationsProvider';
 import { useActing } from '../acting/ActingProvider';
-import { possessive } from '../lib/names';
 import { SPACE_KIND_ICON } from '../lib/spaceKindIcon';
 import type { SpaceKind } from '../lib/spacesApi';
 import { useAuth } from '../auth/AuthProvider';
@@ -254,11 +253,12 @@ export default function TopBar({
   // A BRAIN UNDER A HAT IS THAT ENTITY'S BRAIN (founder 2026-12-02: "Station
   // 12's brain, just like we have Tango's brain… the fire hat logo be the logo
   // as well"): acting as a space or being, the brain screen wears its picture
-  // and reads «Name»'s Brain; as yourself it stays the brain alone, Your Brain.
+  // (+ a space's kind badge); the words stay "Your Brain" for everyone (same
+  // day: the picture says whose, and "The Heroes Journey Foundation's Brain"
+  // would never fit) — as yourself the circle is the brain alone.
   const hatBrain = section?.prefix === '/assistant' && actingReady && actor.type !== 'self'
     ? (actor as { id: string; name: string; avatarUrl?: string | null }) : null;
   const titleText = homeTitled ? 'Lichen' : ident ? ident.name
-    : hatBrain ? `${possessive(hatBrain.name)} Brain`
     : section?.prefix === '/assistant' ? 'Your Brain' : section?.label ?? '';
   useEffect(() => {
     if (!titled) return;
@@ -347,7 +347,7 @@ export default function TopBar({
                a duplicate circle above it just pushed content down. */
             null
           ) : hatBrain ? (
-            <div className="top-bar__section-mark top-bar__whose" role="img" aria-label={titleText} title={titleText}>
+            <div className="top-bar__section-mark top-bar__whose" role="img" aria-label={`${hatBrain.name} — Your Brain`} title={`${hatBrain.name} — Your Brain`}>
               <Avatar id={hatBrain.id} name={hatBrain.name} url={hatBrain.avatarUrl ?? undefined} size={66} />
               {actor.type === 'space' && (
                 <span className="top-bar__section-badge top-bar__section-badge--kind" aria-hidden>
