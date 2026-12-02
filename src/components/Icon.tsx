@@ -31,6 +31,7 @@ export type IconName =
   | 'groups'
   | 'member-heart'
   | 'steward'
+  | 'guardian'
   | 'check-double'
   | 'chevron-left'
   | 'chevron-right'
@@ -220,6 +221,21 @@ const ICONS: Record<IconName, IconEntry> = {
       <path d="M5.5 14.6 8 13.5c.9-.4 1.9-.5 2.8-.2l3.4 1.1a1.4 1.4 0 0 1-.8 2.7l-2.6-.6" />
       <path d="m5.5 20.1 2.3-1.1 5.5 1c.9.2 1.8 0 2.6-.5l4.6-3.1a1.4 1.4 0 0 0-1.7-2.2l-3.4 2.2" />
       <path d="M14.2 11c-2-1.5-3.2-2.6-3.2-3.9 0-1 .8-1.7 1.7-1.7.6 0 1.2.3 1.5.9.3-.6.9-.9 1.5-.9.9 0 1.7.7 1.7 1.7 0 1.3-1.2 2.4-3.2 3.9Z" />
+    </>,
+  },
+  // A GUARDIAN of a young person (founder 2026-12-02): the steward's open
+  // hand with a PERSON-heart above it (beings keep the plain heart).
+  'guardian': {
+    viewBox: '-0.29 1.05 24 24',
+    strokeWidth: 1.6,
+    content: <>
+      <path d="M2.5 13.6h3v7.1h-3z" />
+      <path d="M5.5 14.6 8 13.5c.9-.4 1.9-.5 2.8-.2l3.4 1.1a1.4 1.4 0 0 1-.8 2.7l-2.6-.6" />
+      <path d="m5.5 20.1 2.3-1.1 5.5 1c.9.2 1.8 0 2.6-.5l4.6-3.1a1.4 1.4 0 0 0-1.7-2.2l-3.4 2.2" />
+      <g transform="translate(9.2 0.2) scale(.48)">
+        <path vectorEffect="non-scaling-stroke" d="M12 8.8a2.9 2.9 0 1 0 0-5.8 2.9 2.9 0 0 0 0 5.8Z" />
+        <path vectorEffect="non-scaling-stroke" d="M12 21c-3.9-2.9-6.3-5.2-6.3-7.7 0-1.8 1.4-3.1 3-3.1 1.3 0 2.5.8 3.3 2 .8-1.2 2-2 3.3-2 1.6 0 3 1.3 3 3.1 0 2.5-2.4 4.8-6.3 7.7Z" />
+      </g>
     </>,
   },
   'member-heart': {

@@ -463,6 +463,18 @@ update public.assistant_feed_posts set
 where id = '3100986b-f3b4-4181-9dec-5c962a5565d0';
 select count(*) from public.assistant_feed_posts where convo_id='de400006-0000-4000-a000-000000000006' and body like '%Pine Hollow%';
 
+-- Ruby's conversation (founder 2026-12-02): she posted her painting to Art, someone wants it on Marketplace; her mom manages listings.
+update public.assistant_feed_posts set body='I posted my sunflower painting to Art and someone wants to buy it on Marketplace!! 🌻' where id='f84d8cc9-ff9e-4dd7-a305-1b197529185e';
+update public.assistant_feed_posts set body='That''s wonderful, Ruby — your dream of being a professional artist is coming true!
+
+Because you''re 11, **your mom, Maria**, manages your Marketplace listings. I''ve sent her the offer: **Ada Moreno** would love your sunflower painting for ⚡40. Once your mom says yes, you two can decide how to get it to Ada.' where id='9364292f-2b9f-4b9a-807b-39ba80a7aa82';
+update public.assistant_feed_posts set body='Can I paint more and sell them at the Grange?' where id='4a3f21b9-65e0-41ee-9a4e-aba131d64340';
+update public.assistant_feed_posts set body='Yes! The **Pine Valley Grange holiday market** is Saturday, Dec 13, and there''s a table for young makers. I''ve asked your mom if it can be yours.
+
+Want to practice first? **June''s kids'' painting class** meets at the Grange Tuesdays at 4 — I can ask your mom about that too.' where id='301ebc13-9192-4700-a652-8b55813c13ae';
+select count(*) from public.assistant_feed_posts where convo_id='de400006-0000-4000-a000-000000000004' and body like '%painting%';
+update public.assistant_convo_names set title='My sunflower painting' where convo_id='de400006-0000-4000-a000-000000000004';
+
 -- Screens are retaken from all of this with scripts/screens/recapture.cjs.
 
 -- ── WIPE (run to remove the whole demo world) ──────────────────────────────

@@ -1109,7 +1109,7 @@ export default function Concierge() {
     return () => { live = false; };
   }, [isClientView, subjectId]);
   useTopIdentityFor(isClientView && subjectId && clientName
-    ? { id: subjectId, name: clientName, avatarUrl: clientAvatar, kind: 'person', badge: clientSteward ? 'steward' : 'concierge', steward: clientSteward }
+    ? { id: subjectId, name: clientName, avatarUrl: clientAvatar, kind: 'person', badge: clientSteward ? (clientSteward.kind === 'guardian' ? 'guardian' : 'steward') : 'concierge', steward: clientSteward }
     : null);
   const [clientAuthorized, setClientAuthorized] = useState(true); // am I a caregiver of this patient?
   const careAnchor = useRef<HTMLDivElement>(null);

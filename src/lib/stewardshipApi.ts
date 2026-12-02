@@ -109,7 +109,7 @@ export async function loadSteward(
 // person or a space), else a young person's guardian. ⚠ guardians rows are
 // readable only by the two parties (RLS), so a minor's guardian shows to the
 // minor and the guardian alone — never to the wider network.
-export type StewardFace = { id: string; name: string; avatarUrl: string | null; to: string };
+export type StewardFace = { id: string; name: string; avatarUrl: string | null; to: string; kind?: 'steward' | 'guardian' };
 export async function loadStewardOf(profileId: string): Promise<StewardFace | null> {
   const { data: p } = await supabase.from('profiles')
     .select('steward_profile_id, steward_space_id').eq('id', profileId).maybeSingle();
@@ -121,7 +121,9 @@ export async function loadStewardOf(profileId: string): Promise<StewardFace | nu
     const s = data as { id: string; name: string; avatar_url: string | null } | null;
     return s ? { id: s.id, name: s.name, avatarUrl: s.avatar_url, to: `/spaces/${s.id}` } : null;
   }
+  let guardian = false;
   if (!personId) {
+    guardian = true;
     const { data } = await supabase.from('guardians')
       .select('guardian_id').eq('minor_id', profileId).limit(1).maybeSingle();
     personId = (data as { guardian_id: string } | null)?.guardian_id ?? null;
@@ -130,5 +132,5 @@ export async function loadStewardOf(profileId: string): Promise<StewardFace | nu
   const { data } = await supabase.from('profiles')
     .select('id, full_name, avatar_url').eq('id', personId).maybeSingle();
   const g = data as { id: string; full_name: string | null; avatar_url: string | null } | null;
-  return g?.full_name ? { id: g.id, name: g.full_name, avatarUrl: g.avatar_url, to: `/members/${g.id}` } : null;
+  return g?.full_name ? { id: g.id, name: g.full_name, avatarUrl: g.avatar_url, to: `/members/${g.id}`, kind: guardian ? 'guardian' : 'steward' } : null;
 }

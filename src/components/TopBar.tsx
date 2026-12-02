@@ -7,6 +7,7 @@ import { MyceliumMark } from './MyceliumMark';
 import { useNotifications } from '../notifications/NotificationsProvider';
 import { useActing } from '../acting/ActingProvider';
 import { SPACE_KIND_ICON } from '../lib/spaceKindIcon';
+import { loadStewardOf, type StewardFace } from '../lib/stewardshipApi';
 import type { SpaceKind } from '../lib/spacesApi';
 import { useAuth } from '../auth/AuthProvider';
 import { supabase } from '../lib/supabase';
@@ -146,6 +147,16 @@ export default function TopBar({
       .then(({ data }) => { if (live) setIsMinor(!!data && data.length > 0); });
     return () => { live = false; };
   }, [user]);
+  // A young person's own screens name their guardian under their face
+  // (founder 2026-12-02: "Ruby's screenshot will need Maria… linked below
+  // Ruby's profile picture, just like it's below Tango's").
+  const [myGuardian, setMyGuardian] = useState<StewardFace | null>(null);
+  useEffect(() => {
+    if (!user || !isMinor) { setMyGuardian(null); return; }
+    let live = true;
+    void loadStewardOf(user.id).then((g) => { if (live) setMyGuardian(g); }).catch(() => {});
+    return () => { live = false; };
+  }, [user, isMinor]);
   const PERSONAL = ['/assistant', '/concierge', '/chat', '/mail', '/calendar', '/drive', '/contacts', '/saved', '/currentcy'];
   const actorSpace = actor.type !== 'self' ? (actor as { id: string; name: string; avatarUrl?: string | null }) : null;
   // WHAT KIND THE FACE IS (founder 2026-12-02: "Crystal's profile… needs to
@@ -153,7 +164,7 @@ export default function TopBar({
   // organization… Eagle Cohort needs group"): in a personal section the circle
   // is whoever you are, and under the titled header it wears that kind.
   const whoseKind: IconName | null = actor.type === 'space' ? SPACE_KIND_ICON[(actor as { kind: SpaceKind }).kind]
-    : actor.type === 'being' ? 'steward' : 'member-heart';
+    : actor.type === 'being' ? 'steward' : isMinor ? 'guardian' : 'member-heart';
   const whose: { kind: 'person' | 'lichen' | 'web'; id: string; name: string; url: string | null } =
     scopeMark ? { kind: 'person', id: scopeMark.id, name: scopeMark.name, url: scopeMark.url }
     : scopeWeb ? { kind: 'web', id: 'web', name: 'Your My-celium', url: null }
@@ -221,6 +232,8 @@ export default function TopBar({
   }
 
   const ident = useTopIdentity();
+  const shownSteward: StewardFace | null = ident ? (ident.steward ?? null)
+    : (whose.kind === 'person' && !scopeMark && actor.type === 'self' ? myGuardian : null);
   // Identity pages (own/member/space profile) skip the logo slot entirely —
   // the page's own big avatar IS the identity, so a small duplicate circle
   // up here only wasted a gap between it and the real content (founder
@@ -277,7 +290,7 @@ export default function TopBar({
     return () => { mo?.disconnect(); document.querySelectorAll('.is-topbar-dup').forEach((h) => h.classList.remove('is-topbar-dup')); };
   }, [titled, titleText, pathname, section?.label]);
   return (
-    <header className={'top-bar' + (compact ? ' top-bar--compact' : '') + (scrolled ? ' is-scrolled' : '') + (titled ? ' top-bar--titled' : '') + (titled && ident?.steward ? ' top-bar--steward' : '')}>
+    <header className={'top-bar' + (compact ? ' top-bar--compact' : '') + (scrolled ? ' is-scrolled' : '') + (titled ? ' top-bar--titled' : '') + (titled && shownSteward ? ' top-bar--steward' : '')}>
       <div className="top-bar__left">
         {/* No badge on the hamburger (founder 2026-09-13: notifications live
             in the BELL alone on mobile; the desktop left nav carries its own).
@@ -390,10 +403,10 @@ export default function TopBar({
             let me see how I feel about it"). Phones only; the page's own
             heading steps aside while it's here (TopBar.css). */}
         {titled && <span className="top-bar__title">{titleText}</span>}
-        {titled && ident?.steward && (
-          <Link className="top-bar__steward" to={ident.steward.to} aria-label={`Stewarded by ${ident.steward.name}`}>
-            <Avatar id={ident.steward.id} name={ident.steward.name} url={ident.steward.avatarUrl ?? undefined} size={22} />
-            <span className="top-bar__steward-n">{ident.steward.name}</span>
+        {titled && shownSteward && (
+          <Link className="top-bar__steward" to={shownSteward.to} aria-label={`${shownSteward.kind === 'guardian' ? 'Guardian' : 'Stewarded by'} ${shownSteward.name}`}>
+            <Avatar id={shownSteward.id} name={shownSteward.name} url={shownSteward.avatarUrl ?? undefined} size={22} />
+            <span className="top-bar__steward-n">{shownSteward.name}</span>
           </Link>
         )}
       </div>
