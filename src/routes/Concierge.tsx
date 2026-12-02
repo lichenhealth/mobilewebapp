@@ -1510,10 +1510,12 @@ export default function Concierge() {
         </div>
       )}
 
-      <header className={'conc__head' + (isClientView ? ' conc__head--client' : '')}>
-        <h1 className="conc__title">
-          {isClientView ? (clientName ?? 'Client') : 'Concierge'}
-        </h1>
+      {/* A client's board reads like your own (founder 2026-12-02: "having
+          concierge written in the middle right below her name"): centred,
+          their name as the eyebrow, Concierge as the title. */}
+      <header className="conc__head">
+        {isClientView && <p className="conc__whose">{clientName ?? 'Client'}</p>}
+        <h1 className="conc__title">Concierge</h1>
       </header>
 
       {/* Consent is mutual, and mutually visible (founder 2026-08-17): the
