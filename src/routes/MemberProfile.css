@@ -162,6 +162,6 @@
 .mprof__site-link:hover { text-decoration: underline; }
 
 /* Signals under the name, centred — the space page's grammar (2026-12-01). */
-.mprof__signals-hero { display: flex; flex-direction: column; align-items: center; margin-top: 6px; }
+.mprof__signals-hero { display: flex; flex-direction: column; align-items: center; margin: 6px 0 12px; }
 .mprof__signals-hero .mprof__actions--signals { margin: 0; justify-content: center; }
 .mprof__signals-hero .mprof__whose { text-align: center; }
