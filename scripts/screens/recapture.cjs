@@ -55,7 +55,7 @@ const JOBS = [
   // The founder IS the therapist organizing the retreat (2026-12-01): her account, a conversation
   // in her calendar brain titled "Station 12 retreat (website example)".
   { name: 'about-station12', as: 'galyn@lichen.health', actAs: S(5), path: '/assistant/feed?thread=calendar&convo=de400006-0000-4000-a000-000000000006', fromEnd: { n: 1, top: 226 } },
-  { name: 'about-ruby', as: 'ruby.about@demo.lichen.health', path: '/assistant/feed?thread=general&convo=de400006-0000-4000-a000-000000000004', firstEntry: 150 },
+  { name: 'about-ruby', as: 'ruby.about@demo.lichen.health', path: '/assistant/feed?thread=general&convo=de400006-0000-4000-a000-000000000004', fromEnd: { n: 2, top: 280 } },
   // The artisan's OWN assistant (founder 2026-12-01): open with the conversation's title row under the top bar.
   { name: 'about-table-brain', as: 'marco.about@demo.lichen.health', path: '/assistant/feed?thread=market&convo=de400006-0000-4000-a000-000000000005' },
   { name: 'community-grange', kind: 'site', as: T, path: '/spaces/' + S(1) },

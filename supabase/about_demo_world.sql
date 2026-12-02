@@ -540,6 +540,10 @@ I''m also helping May''s AI Partner set up her online marketplace, which can ser
 delete from public.assistant_feed_posts where id in ('4a3f21b9-65e0-41ee-9a4e-aba131d64340','301ebc13-9192-4700-a652-8b55813c13ae');
 select count(*) from public.assistant_feed_posts where convo_id='de400006-0000-4000-a000-000000000004';
 
+-- The elder is Mei Wong (founder 2026-12-02).
+update public.assistant_feed_posts set body=replace(replace(body,'May Wong','Mei Wong'),'May''s AI Partner','Mei''s AI Partner') where id='9364292f-2b9f-4b9a-807b-39ba80a7aa82';
+select body from public.assistant_feed_posts where id='9364292f-2b9f-4b9a-807b-39ba80a7aa82';
+
 -- Screens are retaken from all of this with scripts/screens/recapture.cjs.
 
 -- ── WIPE (run to remove the whole demo world) ──────────────────────────────
