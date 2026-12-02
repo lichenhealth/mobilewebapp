@@ -228,7 +228,9 @@ export function postToCard(
     sharePath: postOpenPath(p),
     // Personal posts show the author's photo when they have one; space-authored
     // posts keep the monogram until spaces get their own images.
-    avatar: p.author_space ? undefined : (p.author?.avatar_url ?? undefined),
+    // A space's post wears the space's own logo (founder 2026-12-02) — it
+    // rendered a bare letter because the feed never asked for it.
+    avatar: p.author_space ? (p.author_space.avatar_url ?? undefined) : (p.author?.avatar_url ?? undefined),
     avatarMonogram: name.charAt(0).toUpperCase(),
     body: p.body,
     // Example content wears a small badge so nobody mistakes it for the real

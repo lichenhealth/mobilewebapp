@@ -748,3 +748,7 @@
 
 /* The owner's change-photo badge when the photo itself rides the top bar. */
 .ppage__ava-solo { width: 34px; height: 34px; }
+/* The owner's change-photo button never takes a row of its own under the
+   frozen header (founder 2026-12-02: Stillwater's page read "really weird"
+   with an empty band) — it rides the hero's top-right corner. */
+.ppage__hero .ppage__ava-solo { position: absolute; top: var(--s-2); right: var(--s-4); z-index: 2; }

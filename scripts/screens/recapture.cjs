@@ -44,7 +44,8 @@ const JOBS = [
   // Tango's Concierge, seen by her steward — the founder herself (2026-12-02: "maybe I
   // should be Tango's steward as Galyn"), so "Steward: Galyn Burke" rides under Tango.
   { name: 'about-rick', as: 'galyn@lichen.health', path: '/concierge/client/de400001-0000-4000-a000-000000000018/chat' },
-  { name: 'about-stillwater', as: T, path: '/spaces/' + S(3), scrollTo: { text: /Bookable/i, sel: '.prof__h2', offset: 330 } },
+  // Stillwater as its steward Bea, wearing its hat, on its own feed (founder 2026-12-02).
+  { name: 'about-stillwater', as: 'bea.about@demo.lichen.health', actAs: S(3), path: '/spaces/' + S(3), hide: '.view-toggle-row,.ava-edit' },
   // Founder 2026-12-01: Countryman as a member sees it inside Lichen, not its public website.
   { name: 'about-countryman', as: T, path: '/countrymanstables' },
   // Kai Nakamura, steward of the Eagle Cohort (curanderismo), wearing its hat (founder 2026-12-01):

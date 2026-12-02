@@ -475,6 +475,31 @@ Want to practice first? **June''s kids'' painting class** meets at the Grange Tu
 select count(*) from public.assistant_feed_posts where convo_id='de400006-0000-4000-a000-000000000004' and body like '%painting%';
 update public.assistant_convo_names set title='My sunflower painting' where convo_id='de400006-0000-4000-a000-000000000004';
 
+-- The demo foundation becomes San Pedro Alliance (founder 2026-12-02: the real
+-- Huachuma Foundation shouldn't be used); its own drawn logo.
+update public.spaces set name='San Pedro Alliance',
+  avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/san-pedro-alliance.png?v=1',
+  description='Honoring the medicine of San Pedro — teaching, planting and returning value to the lands and lineages it comes from.'
+  where id='de400002-0000-4000-a000-000000000004';
+update public.profiles set headline='Steward · San Pedro Alliance' where id='de400001-0000-4000-a000-000000000012';
+update public.posts set title=replace(title,'Huachuma Foundation','San Pedro Alliance'), body=replace(body,'Huachuma Foundation','San Pedro Alliance')
+  where author_space_id='de400002-0000-4000-a000-000000000004' or body like '%Huachuma Foundation%';
+select name from public.spaces where id='de400002-0000-4000-a000-000000000004';
+
+-- Stillwater Sanctuary's feed, for /about's how-to-get-involved example (founder 2026-12-02).
+insert into public.posts (id, author_id, author_space_id, space_id, title, body, content_type, visibility, is_public, to_mycelium, audience_space_ids, details, created_at) values
+('de400005-0000-4000-a000-000000000021','de400001-0000-4000-a000-000000000011','de400002-0000-4000-a000-000000000003','de400002-0000-4000-a000-000000000003',
+ 'Garden share is open', 'The fall beds came in heavy — squash, greens and the last tomatoes. Take what you need from the stand by the gate; leave what you can.', 'social','space',false,false,'{de400002-0000-4000-a000-000000000003}',
+ '{"media":[{"url":"https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/sw-basket.jpg","type":"photo"}]}', now() - interval '3 hours'),
+('de400005-0000-4000-a000-000000000022','de400001-0000-4000-a000-000000000011','de400002-0000-4000-a000-000000000003','de400002-0000-4000-a000-000000000003',
+ 'Planting day with Walt', 'Walt is putting in the winter garlic Thursday morning. Two more pairs of hands and we''re done by lunch.', 'social','space',false,false,'{de400002-0000-4000-a000-000000000003}',
+ '{"media":[{"url":"https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/sw-garden.jpg","type":"photo"}]}', now() - interval '1 day'),
+('de400005-0000-4000-a000-000000000023','de400001-0000-4000-a000-000000000011','de400002-0000-4000-a000-000000000003','de400002-0000-4000-a000-000000000003',
+ 'The Journey Room is open Tuesdays', 'Quiet sitting, 7–9am, woodstove lit. No sign-up — come as you are.', 'social','space',false,false,'{de400002-0000-4000-a000-000000000003}', '{}', now() - interval '2 days')
+on conflict (id) do nothing;
+select count(*) from public.posts where author_space_id='de400002-0000-4000-a000-000000000003';
+update public.spaces set avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/stillwater-logo.png?v=1' where id='de400002-0000-4000-a000-000000000003';
+
 -- Screens are retaken from all of this with scripts/screens/recapture.cjs.
 
 -- ── WIPE (run to remove the whole demo world) ──────────────────────────────
