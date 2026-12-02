@@ -1239,12 +1239,10 @@ export default function PublicPage(props: PublicPageProps) {
               line entirely (founder 2026-08-22: groups said "Group", orgs
               said nothing). kindIcon is only passed for spaces; a member's
               kindLabel is their headline and keeps riding the tagline slot. */}
-          {props.kindIcon && kindLabel && !asGuest && (
-            <p className="ppage__kind">
-              {kindLabel}
-              <Icon name={props.kindIcon} size={15} />
-            </p>
-          )}
+          {/* The kind WORD retired (founder 2026-12-02: "I just want the little
+              community logo to show up"): the kind rides the badge on the
+              space's photo in the top bar, so the name block stays short. */}
+          
           {ed ? (
             <EText
               className="ppage__tagline" value={page.tagline ?? ''}

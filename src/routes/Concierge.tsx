@@ -1504,7 +1504,6 @@ export default function Concierge() {
           concierge written in the middle right below her name"): centred,
           their name as the eyebrow, Concierge as the title. */}
       <header className="conc__head">
-        {isClientView && <p className="conc__whose">{clientName ?? 'Client'}</p>}
         <h1 className="conc__title">Concierge</h1>
       </header>
 

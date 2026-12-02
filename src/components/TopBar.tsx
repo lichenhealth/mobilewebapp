@@ -39,8 +39,7 @@ interface SectionLogo {
 }
 
 const SECTION_LOGOS: SectionLogo[] = [
-  // A brain conversation is Lichen's own (founder 2026-12-01): the ringed
-  // Lichen circle with the brain riding as its section badge.
+  // A brain conversation wears the brain alone, big (founder 2026-12-02).
   { prefix: '/assistant',   label: 'Brain',       icon: 'brain'         },
   { prefix: '/market',      label: 'Marketplace', icon: 'store'         },
   { prefix: '/mycelium',    label: 'My-celium',   custom: true          },
@@ -304,6 +303,14 @@ export default function TopBar({
             /* No section mark on Profile — the page's own photo IS the identity;
                a duplicate circle above it just pushed content down. */
             null
+          ) : section.prefix === '/assistant' ? (
+            /* A BRAIN CONVERSATION WEARS THE BRAIN ALONE (founder 2026-12-02:
+               "it should just be your brain as one large logo piece") — the
+               brain is the subject here, not a badge on Lichen's circle. */
+            <div className="top-bar__section-mark top-bar__whose top-bar__whose--brain"
+              role="img" aria-label="Your brain" title="Your brain">
+              <img src="/claude-avatar.svg" alt="" width={68} height={68} />
+            </div>
           ) : section.custom && section.prefix === '/mycelium' ? (
             <div
               className="top-bar__section-mark top-bar__section-mark--custom"

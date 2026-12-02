@@ -4,7 +4,7 @@
 }
 
 .conc__head {
-  padding: var(--s-5) var(--s-5) var(--s-2);
+  padding: var(--s-1) var(--s-5) var(--s-2);
   text-align: center;
 }
 
@@ -48,7 +48,6 @@
 }
 .conc__ai-note svg { flex-shrink: 0; margin-top: 2px; }
 
-.conc__whose { font-family: var(--font-display); font-size: var(--t-lg); color: var(--ink); line-height: 1.2; margin-bottom: 2px; }
 .conc__title {
   font-family: var(--font-body);
   font-weight: 100;

@@ -279,6 +279,8 @@
    platform's beige inside, one thin gray line around it. */
 .top-bar__whose--lichen { background: var(--bone); border: 1px solid var(--ink-faint); }
 .top-bar__whose--web { border: 0; }
+.top-bar__whose--brain { border: 0; overflow: hidden; }
+.top-bar__whose--brain img { width: 100%; height: 100%; display: block; }
 .top-bar__section-badge {
   position: absolute; right: -4px; bottom: -4px;
   width: 28px; height: 28px; border-radius: var(--r-full);

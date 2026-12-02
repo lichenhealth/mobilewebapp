@@ -1557,21 +1557,13 @@ export default function SpaceProfile({ spaceId, forcePublic }: { spaceId?: strin
           />
         </div>
         <h1 className="prof__name">{space.name}</h1>
-        <p className="sprof__kind">
-          {kindLabel}
-          <Icon name={KIND_ICON[space.kind]} size={15} />
-          {space.parent && (
-            <>
-              {' · '}
-              <Link className="sprof__parent" to={`/spaces/${space.parent.id}`}>
-                part of {space.parent.name}
-              </Link>
-            </>
-          )}
-          {!space.parent && myProposal && isAdmin && (
-            <> · proposed to {myProposal.parentName}</>
-          )}
-        </p>
+        {(space.parent || (myProposal && isAdmin)) && <p className="sprof__kind">
+          {space.parent ? (
+            <Link className="sprof__parent" to={`/spaces/${space.parent.id}`}>
+              part of {space.parent.name}
+            </Link>
+          ) : <>proposed to {myProposal!.parentName}</>}
+        </p>}
         {space.description && <p className="sprof__desc">{space.description}</p>}
         {!backstage && <ContactList contact={contact} />}
         {space.location && (
