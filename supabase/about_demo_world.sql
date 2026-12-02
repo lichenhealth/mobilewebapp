@@ -446,6 +446,14 @@ update public.assistant_feed_posts set
 where id = '3100986b-f3b4-4181-9dec-5c962a5565d0';
 select left(body,40) from public.assistant_feed_posts where id='3100986b-f3b4-4181-9dec-5c962a5565d0';
 
+-- Station 12 wears a fire helmet with its number; the founder stewards it (2026-12-02).
+update public.spaces set avatar_url='https://mjqnaevertyzgjlpwynr.supabase.co/storage/v1/object/public/avatars/seed-about/station12.png?v=1'
+  where id='de400002-0000-4000-a000-000000000005';
+insert into public.space_members (space_id, profile_id, role)
+values ('de400002-0000-4000-a000-000000000005', (select id from auth.users where email='galyn@lichen.health'), 'admin')
+on conflict (space_id, profile_id) do update set role='admin';
+select role from public.space_members where space_id='de400002-0000-4000-a000-000000000005' and profile_id=(select id from auth.users where email='galyn@lichen.health');
+
 -- Screens are retaken from all of this with scripts/screens/recapture.cjs.
 
 -- ── WIPE (run to remove the whole demo world) ──────────────────────────────
