@@ -60,9 +60,10 @@
 /* ─── Tabs (WOW / KOC / Chat / Urgent Care) ─────────────────────────── */
 .conc__tabs {
   display: flex;
-  justify-content: space-around;
-  gap: var(--s-2);
-  padding: var(--s-3) var(--s-4);
+  flex-wrap: wrap; /* six tabs for providers — wrap whole words, never clip */
+  justify-content: space-between;
+  gap: 2px var(--s-2);
+  padding: var(--s-3) var(--s-3);
   border-bottom: 1px solid var(--bone-edge-soft);
 }
 
