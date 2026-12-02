@@ -567,6 +567,10 @@ update public.assistant_feed_posts set body=$b$That's wonderful, Ruby — you ha
 Mei isn't much for technology, so I'm helping Ruby set up their storefront on Marketplace, so you don't have to. It can stay Ruby's storefront until she's 18.$b$
   where id='9364292f-2b9f-4b9a-807b-39ba80a7aa82';
 
+-- Hank Doyle is a member, so his name links to his profile (founder 2026-12-02).
+update public.assistant_feed_posts set body=replace(body,'**Hank Doyle**','[Hank Doyle](/members/de400001-0000-4000-a000-000000000013)')
+  where id='40ae3a1d-1bab-4cef-9f7c-bf56f1284ea0';
+
 -- Screens are retaken from all of this with scripts/screens/recapture.cjs.
 
 -- ── WIPE (run to remove the whole demo world) ──────────────────────────────

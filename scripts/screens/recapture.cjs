@@ -40,7 +40,8 @@ const JOBS = [
   // The steward, wearing the Foundation's hat (founder 2026-12-01): its logo in the corner.
   // Founder 2026-12-01: the steward's hat stays (top-right), but the admin toggle and the change-photo button aren't part of the story.
   { name: 'about-huachuma', as: 'paloma.about@demo.lichen.health', actAs: S(4), path: '/spaces/' + S(4), hide: '.view-toggle-row,.ppage__ava-solo,.ava-edit' },
-  { name: 'about-rosa', as: T, path: '/members/' + M(1) },
+  // Rosa on her own page (founder 2026-12-02: her face in the corner, not the test account's).
+  { name: 'about-rosa', as: 'rosa.about@demo.lichen.health', path: '/members/' + M(1), hide: '.view-toggle-row,.ava-edit,.ppage__ava-solo' },
   // Tango's Concierge, seen by her steward — the founder herself (2026-12-02: "maybe I
   // should be Tango's steward as Galyn"), so "Steward: Galyn Burke" rides under Tango.
   { name: 'about-rick', as: 'galyn@lichen.health', path: '/concierge/client/de400001-0000-4000-a000-000000000018/chat' },
@@ -55,7 +56,7 @@ const JOBS = [
   // The founder IS the therapist organizing the retreat (2026-12-01): her account, a conversation
   // in her calendar brain titled "Station 12 retreat (website example)".
   { name: 'about-station12', as: 'galyn@lichen.health', actAs: S(5), path: '/assistant/feed?thread=calendar&convo=de400006-0000-4000-a000-000000000006', fromEnd: { n: 1, top: 226 } },
-  { name: 'about-ruby', as: 'ruby.about@demo.lichen.health', path: '/assistant/feed?thread=general&convo=de400006-0000-4000-a000-000000000004', fromEnd: { n: 2, top: 280 } },
+  { name: 'about-ruby', as: 'ruby.about@demo.lichen.health', path: '/assistant/feed?thread=general&convo=de400006-0000-4000-a000-000000000004', fromEnd: { n: 2, top: 258 } },
   // The artisan's OWN assistant (founder 2026-12-01): open with the conversation's title row under the top bar.
   { name: 'about-table-brain', as: 'marco.about@demo.lichen.health', path: '/assistant/feed?thread=market&convo=de400006-0000-4000-a000-000000000005' },
   { name: 'community-grange', kind: 'site', as: T, path: '/spaces/' + S(1) },
