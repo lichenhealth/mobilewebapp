@@ -1274,11 +1274,6 @@ export default function AssistantBrief() {
         <header className="afeed__head afeed__head--brain">
           <div className="afeed__head-text">
             <h1 className="myc__title">Your AI Partner</h1>
-            <p className="afeed__sub">
-              {section === 'home'
-                ? 'Everything you’ve shared and asked — the whole weave, drawing on every thread.'
-                : `Your ${railItems.find((it) => it.section === section)?.label ?? 'section'} conversations — kept with that section, and part of the whole weave.`}
-            </p>
           </div>
         </header>
       ) : (

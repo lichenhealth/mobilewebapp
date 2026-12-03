@@ -1050,19 +1050,18 @@ export default function AssistantFeed() {
           {/* The assistant's PROFILE, same grammar as the brief screen
               (founder 2026-09-13: every assistant surface wears the identity
               + the gray blurb — "the profile and chat blurb"). */}
+          {/* The weave blurb under "Your AI Partner" is retired (founder
+              2026-12-03: "pretty nonsensical, for now, let's remove it");
+              only a space's own rooms keep a line naming whose they are. */}
+          {(builderMode || spaceId) && (
           <p className="afeed__sub">
             {builderMode
               ? `Build with Claude — ${possessive(sctx?.name ?? 'this space')} website changes beside the conversation.`
               : spaceRoom === 'currentcy'
               ? `${possessive(sctx?.name ?? 'This space')} Current-cy room — its treasury, its moves, kept with the ${sctx?.kind ?? 'space'}.`
-              : spaceId
-              ? `${possessive(sctx?.name ?? 'This space')} build thread — its page, its story, kept with the ${sctx?.kind ?? 'space'}.`
-              : litSec
-              ? `Your ${[...BRAIN_RAIL, ...TOPIC_RAIL].find((it) => it.section === litSec)?.label ?? 'section'} conversations — kept with that section, and part of the whole weave.`
-              : thread === 'general'
-              ? 'Everything you’ve shared and asked — the whole weave, drawing on every thread.'
-              : `The ${threadLabel(thread)} thread — this is where that work stays woven together.`}
+              : `${possessive(sctx?.name ?? 'This space')} build thread — its page, its story, kept with the ${sctx?.kind ?? 'space'}.`}
           </p>
+          )}
         </div>
       </header>
 
