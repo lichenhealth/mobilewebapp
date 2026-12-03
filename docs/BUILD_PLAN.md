@@ -1,0 +1,283 @@
+# The Builder Shift — build plan
+
+The founder asked on 2026-12-03 for an agent that builds out Lichen's unfinished
+sections without waiting on her: "build out the entire platform and then let me
+know when there is a first draft of the user interface for each section. And I
+will go through and bug test those sections."
+
+This file is how that work is done. The scheduled **Builder shift** routine
+reads it at the start of every run, takes the next unchecked step, does it,
+ticks the box, writes a line under **Log** and pushes. This file is the only
+memory a run has. Keep it current.
+
+## How each section gets built
+
+Each section goes through the same six steps, in order. One run does as many
+steps as it can finish cleanly. It is usually one, sometimes two.
+
+1. **Audit.** Study the best apps in that field (names listed per section). For
+   each one, write down what makes its interface good: the anatomy of its main
+   screens, the one or two moves people love, what it does badly. Write it into
+   the section's **Audit** notes below, short and concrete. This is the Drive
+   precedent: Google Drive's anatomy was adapted to Lichen's materials, not
+   copied.
+2. **Translate.** Decide what Lichen keeps, changes and drops, given Lichen's
+   doctrine in CLAUDE.md: trust and recommend instead of ratings, no counts or
+   leaderboards, Current-cy and the exchange manners (gift, trade, lend, rent,
+   sale), My-celium, spaces, identities, AI Parity, the shared-state rule, the
+   design grammar (34px circles, light-peach selection, link-cue, one back
+   button, stacked tools rows, FitSelect, the website look). Write the result as
+   a short **Design** note: screens, what is on each, and which existing pieces
+   are reused.
+3. **Integrate.** Answer, in writing, for this section: *what other parts of
+   the Lichen ecosystem plug into it?* Go through every part, one by one:
+   Calendar, Events, Bookings, Marketplace and the exchange flow, Current-cy and
+   the Budget, Drive and folders, Contacts, Inbox and chat, My-celium,
+   trust and recommend, Spaces (each kind), Identities, Maps, Concierge and the
+   care plan, the AI Partner and its tools, Search, notifications, the public
+   website pages, Compose and drafts. For each one that applies, say how. Example:
+   a live online course puts its sessions on the learner's calendar and opens an
+   event with its own Zoom room. Put the list in the section's **Integrations**
+   notes. Build the ones that matter in the build step; leave the rest as
+   written next steps.
+4. **Build.** Make the screens. Reuse what exists (AreaFeed, FeedCard,
+   CollectionPage, Compose, ExchangePanel, the brief, etc.). New tables are
+   fine when the design needs them. Every feature a member can use by hand
+   ships with its AI Partner tool in the same commit (AI Parity), and
+   `npm run check:parity` must pass.
+5. **Verify.** `npx tsc -b` and `npx vite build` clean. Then the cloud harness
+   in CLAUDE.md (test account `galyn+claudetest@lichen.health`, vite preview,
+   Playwright): click through the new screens at 390 and 1280 wide, check for
+   horizontal overflow, look at the screenshots, fix what is wrong. Remove any
+   test rows written to the database.
+6. **Hand over.** Mark the section **Ready for the founder** below, with a short
+   plain-words list: what was built, where to tap, what is not built yet, and
+   any decision that is hers. Tell her (see "Telling the founder").
+
+When a section is done, move to the next one.
+
+## What a run may do, and what waits for the founder
+
+**May do alone:**
+- Build behind the existing **Coming soon** curtain. Courses, Library,
+  Travel and Art are already curtained in `src/App.tsx`: only platform admins
+  see the real rooms, so building them live doesn't touch members. Push to
+  `main`.
+- Additive database changes: new tables, new columns, new functions, RLS for
+  new tables that follows the house patterns (owner-only, SECURITY DEFINER
+  helpers, never a policy cycle). Apply them through the Supabase Management
+  API query endpoint with `SUPABASE_ACCESS_TOKEN`, and also write the file
+  into `supabase/migrations/`. **Never run `supabase db push`.**
+- New or changed edge functions (run `node scripts/build-doctrine.mjs` first).
+- Update CLAUDE.md for every member-visible change, terse, in its style.
+
+**Stops and waits for the founder (write it under "Waiting on Galyn" and move
+on to other work):**
+- **Lifting a Coming-soon curtain.** Opening a room to members is always her
+  call.
+- Anything destructive: dropping or renaming columns, deleting or rewriting
+  existing rows, loosening an RLS policy on an existing table.
+- Money: Stripe, the ledger, Current-cy minting or burning, prices,
+  cash-out.
+- Sign-in, accounts, invitations.
+- Reversing a decision CLAUDE.md records as hers. If a design idea conflicts
+  with one, follow CLAUDE.md and note the idea.
+- Anything that needs a new secret, a new paid service, or a signup.
+- Sending anything to members (emails, bells to people other than the founder).
+
+**Hard rules:** never force-push or rewrite history; if a push is rejected,
+`git pull --rebase` once and retry, and stop if there are conflicts. Never mark
+a dev report fixed (that's the night shift's job). Never post as the founder.
+Keep each commit reviewable; a section can take several runs and several
+commits.
+
+## Telling the founder
+
+When a section reaches **Ready for the founder**, ring her one bell. With
+`SUPABASE_SERVICE_ROLE_KEY`, call the `notify` RPC as the service role for the
+founder's profile `1c01a063-5b05-41bb-ad61-916d7e454dbf`, section `home`, type `builder_ready`,
+title "«Section» is ready for you to test", body one sentence, link to the
+section's route. The call: `POST https://mjqnaevertyzgjlpwynr.supabase.co/rest/v1/rpc/notify`
+with both `apikey` and `Authorization: Bearer` set to the service key and body
+`{"p_recipient":"1c01a063-5b05-41bb-ad61-916d7e454dbf","p_section":"home","p_space":null,"p_type":"builder_ready","p_title":"…","p_body":"…","p_link":"/courses","p_actor":null}`.
+Also end the run's summary with the same news; the routine's
+push notification carries the summary to her phone.
+
+## Order
+
+1. Courses
+2. Library
+3. Travel
+4. Art
+5. Food
+6. Work
+
+---
+
+## 1. Courses — route `/courses`, collections of kind `course`
+
+Already built: the catalog, "Continue weaving", the course page with syllabus
+and the desktop player, Course Builder backstage, sessions on the calendar,
+audience, course notes, cohorts as groups, the courses AI thread
+(`my_courses`, `create_course`, `update_course`). Read CLAUDE.md's Courses
+entries before starting; the audit should find what is still missing, not
+rebuild what exists.
+
+Best in class to study: Canvas, Kajabi, Teachable, Maven (cohort courses),
+Thinkific, Coursera, Duolingo (progress feel), Khan Academy.
+
+Things CLAUDE.md already says are not built: lesson authoring by the AI,
+a teacher's "Provider Studio", cohort scheduling, course-level "never read by
+AI", donate-back scholarships (founder checking tax shape — don't build).
+
+- [ ] Audit
+- [ ] Translate
+- [ ] Integrate
+- [ ] Build
+- [ ] Verify
+- [ ] Hand over
+
+**Audit notes:**
+
+**Design:**
+
+**Integrations:**
+
+**Status:**
+
+## 2. Library — route `/library`
+
+Holds music, books, articles, podcasts, video, field guides and zines. Today
+it is an AreaFeed of posts plus external-resource links (`details.isResource`).
+
+Best in class to study: Libby, Spotify and Apple Podcasts, Bandcamp,
+Goodreads, Readwise/Pocket, Internet Archive, Are.na.
+
+Questions the design must answer: one Library or shelves by medium; how a
+member's own works differ from shared links; how listening and reading happen
+in Lichen (players, reading view) versus linking out; collections as reading
+lists; the AI Partner reading what the member's AI switch allows.
+
+- [ ] Audit
+- [ ] Translate
+- [ ] Integrate
+- [ ] Build
+- [ ] Verify
+- [ ] Hand over
+
+**Audit notes:**
+
+**Design:**
+
+**Integrations:**
+
+**Status:**
+
+## 3. Travel — route `/travel`
+
+Already built: rides, flights and stays as exchanges (travelKind, route,
+vehicle, seats, sleeps), the Rides/Flights/Stays lenses, the Maps travel
+layer, the ISO matcher reading routes.
+
+Best in class to study: Airbnb, Hipcamp, BlaBlaCar, Couchsurfing,
+HomeExchange, Turo, Uber (the request flow), Google Flights (search).
+
+Open threads CLAUDE.md names: a stay linked to a bookable resource so its
+dates are real availability; route-aware search ("ride to Santa Fe");
+place categories on place spaces (needs her call — note, don't build).
+
+- [ ] Audit
+- [ ] Translate
+- [ ] Integrate
+- [ ] Build
+- [ ] Verify
+- [ ] Hand over
+
+**Audit notes:**
+
+**Design:**
+
+**Integrations:**
+
+**Status:**
+
+## 4. Art — route `/art`
+
+Images, sound, words and crafts from members' own hands.
+
+Best in class to study: Behance, Artsy, Saatchi Art, Etsy, Bandcamp,
+Instagram's grid, Are.na.
+
+- [ ] Audit
+- [ ] Translate
+- [ ] Integrate
+- [ ] Build
+- [ ] Verify
+- [ ] Hand over
+
+**Audit notes:**
+
+**Design:**
+
+**Integrations:**
+
+**Status:**
+
+## 5. Food — route `/food`
+
+Already has an AI brief, recipes as posts, checklists on tasks. Not curtained:
+members can see it, so changes here go live. Keep changes additive and
+careful; anything that removes or reshapes what members already use waits for
+the founder.
+
+Best in class to study: NYT Cooking, Paprika, Instacart, Too Good To Go,
+Olio (food sharing), local CSA sites.
+
+- [ ] Audit
+- [ ] Translate
+- [ ] Integrate
+- [ ] Build
+- [ ] Verify
+- [ ] Hand over
+
+**Audit notes:**
+
+**Design:**
+
+**Integrations:**
+
+**Status:**
+
+## 6. Work — route `/work`
+
+Job-board rows today (ListingRow). Not curtained, same care as Food.
+
+Best in class to study: LinkedIn Jobs, Upwork, Idealist (nonprofit jobs),
+TaskRabbit, Wellfound.
+
+- [ ] Audit
+- [ ] Translate
+- [ ] Integrate
+- [ ] Build
+- [ ] Verify
+- [ ] Hand over
+
+**Audit notes:**
+
+**Design:**
+
+**Integrations:**
+
+**Status:**
+
+---
+
+## Waiting on Galyn
+
+(Decisions only she can make, newest first.)
+
+## Log
+
+(One line per run: date, what was done, commits.)
+
+- 2026-12-03 — plan written; the Builder shift scheduled.
