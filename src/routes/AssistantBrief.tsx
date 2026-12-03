@@ -1465,7 +1465,7 @@ export default function AssistantBrief() {
               initialText={params.get('ask') ?? undefined}
               uploaderId={me || undefined}
               attachment={mailRef ? <MailRefCard m={mailRef} onRemove={() => setMailRef(null)} /> : undefined}
-              placeholder={mailRef ? 'Add any context — or just send, and I’ll summarize it and suggest a reply' : sumShown && doorOn && state === 'ready' ? 'Reply to the summary, or ask anything…' : 'Say something…'}
+              placeholder={mailRef ? 'Add any context — or just send, and I’ll summarize it and suggest a reply' : sumShown && doorOn && state === 'ready' ? 'Reply to the summary, or ask anything…' : 'Write something…'}
             />
           </div>
         </>
