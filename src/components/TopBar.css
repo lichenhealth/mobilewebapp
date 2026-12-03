@@ -325,7 +325,7 @@
   :root:has(.top-bar--worded) { --top-h: 128px; }
   .top-bar--worded .top-bar__section-badge { display: none !important; }
   .top-bar--worded .top-bar__underword {
-    display: block; position: absolute; left: 50%; top: calc(100% + 8px);
+    display: inline-flex; align-items: center; gap: 5px; position: absolute; left: 50%; top: calc(100% + 8px);
     transform: translateX(-50%); white-space: nowrap;
     font-family: var(--font-mono, ui-monospace, monospace);
     font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted);
@@ -385,3 +385,8 @@
   :root:has(.top-bar--titled) .ppage--in-app .ppage__hero { padding-top: 0; }
   :root:has(.top-bar--titled) .ppage--in-app .ppage__hero-body { gap: 4px; padding-bottom: var(--s-2); }
 }
+
+/* THE KIND'S MARK RIDES BESIDE ITS WORD (founder 2026-12-03: "the little
+   member icon with the little heart should be next to member") — the glyph
+   teaches the mark people meet alone in lists, menus and pins. */
+.top-bar__kindline svg, .top-bar__underword svg { flex-shrink: 0; color: var(--ink-muted); }

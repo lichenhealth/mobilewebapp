@@ -425,8 +425,8 @@ export default function TopBar({
             group, organization"). Phones: the kind word, then the title.
             Desktop (no title there): one word under the picture — the
             section, or for an entity's page its kind. */}
-        {titled && kindTag && <span className="top-bar__kindline">{kindTag.word}</span>}
-        {underWord && <span className="top-bar__underword">{underWord}</span>}
+        {titled && kindTag && <span className="top-bar__kindline"><Icon name={kindTag.icon as IconName} size={13} />{kindTag.word}</span>}
+        {underWord && <span className="top-bar__underword">{ident && kindTag && <Icon name={kindTag.icon as IconName} size={12} />}{underWord}</span>}
         {titled && <span className="top-bar__title">{titleText}</span>}
         {titled && shownSteward && (
           <Link className="top-bar__steward" to={shownSteward.to} aria-label={`${shownSteward.kind === 'guardian' ? 'Guardian' : 'Stewarded by'} ${shownSteward.name}`}>
