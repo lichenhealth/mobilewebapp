@@ -633,16 +633,14 @@ const ICONS: Record<IconName, IconEntry> = {
     strokeWidth: 1.4,
     content: <><path d="M8.5 5.5h9a3 3 0 013 3v4a3 3 0 01-3 3h-1.2l-2.8 3v-3H8.5a3 3 0 01-3-3v-4a3 3 0 013-3z" stroke="currentColor" strokeLinejoin="round"/><path d="M5.5 9.5H4a2.5 2.5 0 00-2.5 2.5v3A2.5 2.5 0 004 17.5h.8v2.6l2.4-2.6h3.3" stroke="currentColor" strokeLinejoin="round"/><circle cx="10.5" cy="10.5" r="1" fill="currentColor"/><circle cx="13.5" cy="10.5" r="1" fill="currentColor"/><circle cx="16.5" cy="10.5" r="1" fill="currentColor"/></>,
   },
-  // THE AI PARTNER (founder 2026-12-02, sending a human hand shaking a circuit
-  // hand; redrawn same day so the robot hand reads): the left hand is the
-  // robot — squared fingertips, circuit traces ending in hollow nodes — the
-  // right hand is human — rounded, with a cuff. Base: Lucide's
-  // handshake (ISC licence, lucide.dev); the traces are ours.
+  // THE AI BRAIN (founder 2026-12-03, superseding the 12-02 handshake: "a
+  // brain with a little circuit nodule to it so you can tell it's a digital
+  // brain"): the left hemisphere organic folds, the right a node network.
   // The key stays 'brain' so every AI door changes with this one drawing.
   'brain': {
     viewBox: '0 0 24 24',
-    strokeWidth: 1.5,
-    content: <><path d="M13 19l1 1 3-3-1-1"/><path d="M11 17l2 2"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M19.4 4.3l.8 9.6"/><path d="M3 3 2 14l6.5 6.5 1 1 3-3-1-1"/><path d="M3 4h8"/><path d="M2.8 8.5h1.3"/><circle cx="5.1" cy="8.5" r="1"/><path d="M2.5 12h1.6l1.5 1.5"/><circle cx="6.3" cy="14.2" r="1"/></>,
+    strokeWidth: 1.45,
+    content: <><path d="M11 3.6C9.7 2.6 7.7 3 7.1 4.5 5.4 4.4 4 5.9 4.4 7.6 3 8.3 2.6 10.3 3.6 11.6 2.6 12.9 3 14.8 4.4 15.6 4.1 17.3 5.4 18.8 7.1 18.7 7.7 20.2 9.6 20.8 11 19.9Z"/><path d="M11 7.6C9.6 7.6 8.6 8.5 8.4 9.6"/><path d="M5.4 10.4C6.9 10.4 7.8 11.4 7.6 12.8"/><path d="M11 14.4C9.6 14.5 8.6 15.3 8.4 16.5"/><path d="M13 3.6L16.4 4.6M16.4 4.6L19.3 7M19.3 7L20.6 11M20.6 11L19.7 15.2M19.7 15.2L16.9 18.9M16.9 18.9L13 19.9M13 3.6L13 8M13 8L13 12M13 12L13 16M13 16L13 19.9M16.4 4.6L16.4 9M19.3 7L16.4 9M13 8L16.4 9M16.4 9L17.4 13M20.6 11L17.4 13M13 12L17.4 13M17.4 13L15.8 16M19.7 15.2L15.8 16M13 16L15.8 16M15.8 16L16.9 18.9" strokeWidth="1"/><circle cx="13" cy="3.6" r="0.85" fill="currentColor" stroke="none"/><circle cx="16.4" cy="4.6" r="0.85" fill="currentColor" stroke="none"/><circle cx="19.3" cy="7" r="1.15" fill="currentColor" stroke="none"/><circle cx="20.6" cy="11" r="1.15" fill="currentColor" stroke="none"/><circle cx="19.7" cy="15.2" r="1.15" fill="currentColor" stroke="none"/><circle cx="16.9" cy="18.9" r="0.85" fill="currentColor" stroke="none"/><circle cx="13" cy="19.9" r="0.85" fill="currentColor" stroke="none"/><circle cx="13" cy="8" r="0.85" fill="currentColor" stroke="none"/><circle cx="13" cy="12" r="0.85" fill="currentColor" stroke="none"/><circle cx="13" cy="16" r="0.85" fill="currentColor" stroke="none"/><circle cx="16.4" cy="9" r="1.15" fill="currentColor" stroke="none"/><circle cx="17.4" cy="13" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.8" cy="16" r="0.85" fill="currentColor" stroke="none"/></>,
   },
   'settings': {
     viewBox: '0 0 24 24',
