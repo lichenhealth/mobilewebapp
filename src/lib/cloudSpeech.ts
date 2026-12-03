@@ -135,7 +135,7 @@ export function startCloudListening(opts: {
     if (ended) return;
     const d = data as { available?: boolean; token?: string; reason?: string } | null;
     if (error || !d?.token) {
-      if (d?.reason === 'not_set_up') { available = false; try { localStorage.setItem(STATUS_KEY, '0'); } catch { /* */ } }
+      if (d?.reason === 'not_set_up' || d?.reason === 'provider') { available = false; try { localStorage.setItem(STATUS_KEY, '0'); } catch { /* */ } }
       fail(d?.reason === 'capped' ? 'capped' : 'network');
       return;
     }
