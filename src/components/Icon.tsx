@@ -60,6 +60,7 @@ export type IconName =
   | 'mic'
   | 'speaker'
   | 'talk'
+  | 'membership'
   | 'newsfeed'
   | 'more-horizontal'
   | 'grip'
@@ -366,6 +367,13 @@ const ICONS: Record<IconName, IconEntry> = {
     strokeWidth: 1.6,
     content: <><path d="M4 20.5v-2.8a6.2 6.2 0 0 1-2-4.6C2 9.7 4.8 7 8.3 7c2.9 0 5.2 2 5.8 4.6l.7 2.4c.1.4-.2.7-.5.7H13v1.9a1.8 1.8 0 0 1-1.8 1.8H10v2.1" /><path d="M17 10.2a3.2 3.2 0 0 1 0 4.6M19.6 7.8a6.8 6.8 0 0 1 0 9.4" /></>,
   },
+  // MEMBERSHIP (founder 2026-12-03: "maybe… a membership card… a badge or a
+  // credit card", not a $): a member card with a face and two lines.
+  'membership': {
+    viewBox: '0 0 24 24',
+    strokeWidth: 1.6,
+    content: <><rect x="2.5" y="5" width="19" height="14" rx="2.2" /><circle cx="8.3" cy="10.6" r="1.9" /><path d="M5.4 15.6a2.9 2.9 0 0 1 5.8 0M14 10h4.5M14 13.2h3" /></>,
+  },
   'more-horizontal': {
     viewBox: '0 0 24 24',
     strokeWidth: 1.6,
@@ -385,7 +393,7 @@ const ICONS: Record<IconName, IconEntry> = {
   'contacts': {
     viewBox: '0 0 24 24',
     strokeWidth: 1.6,
-    content: <><rect x="4.5" y="3" width="13" height="18" rx="2" /><path d="M17.5 7.5h2M17.5 12h2M17.5 16.5h2" /><circle cx="11" cy="10" r="2.5" /><path d="M7 17a4 4 0 0 1 8 0" /></>,
+    content: <><rect x="6.5" y="3" width="13" height="18" rx="2" /><path d="M4.5 7.5h2M4.5 12h2M4.5 16.5h2" /><circle cx="13" cy="10" r="2.5" /><path d="M9 17a4 4 0 0 1 8 0" /></>,
   },
   'link': {
     viewBox: '0 0 24 24',

@@ -1788,7 +1788,7 @@ export default function AssistantFeed() {
           key={params.get('ask') ?? 'blank'}
           onSend={send}
           initialText={params.get('ask') ?? undefined}
-          placeholder="Write something…"
+          placeholder="How can I help?"
           uploaderId={me || undefined}
         />
       </div>
