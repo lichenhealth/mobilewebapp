@@ -256,7 +256,7 @@ export default function SideMenu({ open, onClose }: SideMenuProps) {
         >
           {p.to === '/mycelium'
             ? <MyceliumMark size={20} label="" />
-            : <Icon name={p.icon} size={p.icon === 'profile' ? 18 : 20} />}
+            : <Icon name={p.icon} size={p.icon === 'profile' ? 18 : 20} style={p.icon === 'profile' ? { margin: '0 1px' } : undefined} />}
           <span>{p.label}</span>
           {count > 0 && <span className="nav-badge side-menu__badge">{count > 9 ? '9+' : count}</span>}
         </NavLink>
@@ -355,7 +355,7 @@ export default function SideMenu({ open, onClose }: SideMenuProps) {
                   onClick={() => toggleAndGo(s)}
                   aria-expanded={expanded[s.key]}
                 >
-                  <Icon name={s.icon} size={s.icon === 'location' ? 16 : 20} />
+                  <Icon name={s.icon} size={s.icon === 'location' ? 16 : 20} style={s.icon === 'location' ? { margin: '0 2px' } : undefined} />
                   <span className="side-menu__header-label">{s.title}</span>
                   {/* A shut list must not hide what waits at its desks
                       (2026-08-20, when admin view stopped auto-opening):
