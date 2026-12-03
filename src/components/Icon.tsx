@@ -59,6 +59,7 @@ export type IconName =
   | 'message'
   | 'mic'
   | 'speaker'
+  | 'talk'
   | 'newsfeed'
   | 'more-horizontal'
   | 'grip'
@@ -357,6 +358,13 @@ const ICONS: Record<IconName, IconEntry> = {
     viewBox: '0 0 24 24',
     strokeWidth: 1.6,
     content: <><path d="M3.5 9.5h3.5L11.5 5.5v13L7 14.5H3.5z" /><path d="M15 9a4 4 0 0 1 0 6M17.5 6.5a7.5 7.5 0 0 1 0 11" /></>,
+  },
+  // TALK WITH YOUR AI PARTNER (founder 2026-12-03): a person speaking —
+  // the conversation door, told apart from the mic (voice to text).
+  'talk': {
+    viewBox: '-0.26 1.75 24 24',
+    strokeWidth: 1.6,
+    content: <><path d="M4 20.5v-2.8a6.2 6.2 0 0 1-2-4.6C2 9.7 4.8 7 8.3 7c2.9 0 5.2 2 5.8 4.6l.7 2.4c.1.4-.2.7-.5.7H13v1.9a1.8 1.8 0 0 1-1.8 1.8H10v2.1" /><path d="M17 10.2a3.2 3.2 0 0 1 0 4.6M19.6 7.8a6.8 6.8 0 0 1 0 9.4" /></>,
   },
   'more-horizontal': {
     viewBox: '0 0 24 24',

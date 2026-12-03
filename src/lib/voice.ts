@@ -21,7 +21,16 @@ import { vlog, cut } from './voiceLog';
 import { readyToSpeak } from './cloudSpeech';
 const KEY = 'lichen.voiceMode';
 let on = false;
-try { on = localStorage.getItem(KEY) === '1'; } catch { /* private window */ }
+// VOICE MODE STARTS OFF EACH VISIT (founder 2026-12-03: "when I go into the
+// brain, tap to talk is already selected"): it stays on while you're using
+// it (across screens and the AI Partner bubble), but reopening Lichen after
+// a while starts with plain typing — photo · mic · talk.
+const STALE_MS = 15 * 60_000;
+try {
+  on = localStorage.getItem(KEY) === '1' && Date.now() - Number(localStorage.getItem(KEY + '.at') ?? 0) < STALE_MS;
+  if (!on) localStorage.setItem(KEY, '0');
+} catch { /* private window */ }
+export function touchVoiceMode() { try { if (on) localStorage.setItem(KEY + '.at', String(Date.now())); } catch { /* */ } }
 let speaking = false;
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
@@ -38,7 +47,7 @@ export function voiceOn(): boolean { return on; }
 export function setVoiceOn(v: boolean) {
   vlog('voice-mode', v);
   on = v;
-  try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* */ }
+  try { localStorage.setItem(KEY, v ? '1' : '0'); localStorage.setItem(KEY + '.at', String(Date.now())); } catch { /* */ }
   if (!v) stopSpeaking();
   // Hands-free lives inside voice mode — voice off ends it too.
   if (!v && handsFree) { handsFree = false; try { localStorage.setItem(HKEY, '0'); } catch { /* */ } }
@@ -167,6 +176,7 @@ export function speak(text: string): Promise<void> {
   const clean = forSpeech(text);
   if (!clean) return Promise.resolve();
   vlog('speak:call', cut(clean));
+  touchVoiceMode();
   closeVoiceStream();
   const my = ++token;
   // iPHONE SAFARI WENT SILENT (founder 2026-11-30: "Hear it… goes from voice

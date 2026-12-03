@@ -49,7 +49,7 @@ export default function LocalSpeechChoice() {
         <button className="lsc__x" onClick={() => close(null)} aria-label="Close">×</button>
         <h2 className="lsc__title">How would you like to use your voice?</h2>
         <div className={'lsc__opt' + (req.prefer === 'talk' ? ' is-lead' : '')}>
-          <div className="lsc__opthead"><Icon name="speaker" size={18} /><strong>Voice conversations with Claude</strong></div>
+          <div className="lsc__opthead"><Icon name="talk" size={18} /><strong>Voice conversations with Claude</strong></div>
           <p className="lsc__optp">You talk, and Claude talks back — hands free. Lichen opens in Safari, signed in on this same screen, with voice on.</p>
           <OpenInBrowser flags={{ voice: '1' }} />
           <button className="lsc__link" onClick={() => close('talk')}>Or stay here and just have replies read aloud</button>

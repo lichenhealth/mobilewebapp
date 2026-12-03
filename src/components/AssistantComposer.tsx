@@ -11,7 +11,7 @@ import { askIosVoice, askVoiceChoice, canDictate, canWakeListen, startDictation,
 import { localSpeechAgreed, localSpeechStatusNow, useLocalSpeechStatus } from '../lib/localSpeech';
 import { revealBelow } from '../lib/smartReveal';
 import VoiceTicker from './VoiceTicker';
-import { applyHandsFreeCommand, canListen, canSpeak, handsFreeCommand, heardOwnWords, pushWakeHandler, setHandsFree, setVoiceOn, speak, unlockSpeech, stopSpeaking, useHandsFree, useSpeaking, useVoiceMode, voiceOn } from '../lib/voice';
+import { applyHandsFreeCommand, canListen, canSpeak, handsFreeCommand, heardOwnWords, pushWakeHandler, setHandsFree, setVoiceOn, speak, touchVoiceMode, unlockSpeech, stopSpeaking, useHandsFree, useSpeaking, useVoiceMode, voiceOn } from '../lib/voice';
 import './AssistantComposer.css';
 
 /** The text box every surface that talks to Claude sends through — the
@@ -262,6 +262,7 @@ export default function AssistantComposer({
     return (!!prev && SEND_ALONE.test(added)) || SEND_SET_OFF.test(phrase);
   };
   function voiceListen() {
+    touchVoiceMode();
     unlockSpeech();
     if (!SR) return;
     // A session still winding down (stop() is asynchronous) used to make
@@ -535,7 +536,7 @@ export default function AssistantComposer({
           </label>
         )}
         {(SR || iosApp) && !voice && (
-          <button type="button" className="assist-composer__btn" onClick={dictate} aria-label="Speak instead">
+          <button type="button" className="assist-composer__btn" onClick={dictate} aria-label="Voice to text" title="Voice to text — your words appear, you send">
             <Icon name="mic" size={17} />
           </button>
         )}
@@ -548,8 +549,8 @@ export default function AssistantComposer({
         )}
         {canSpeak() && !voice && (
           <button type="button" className="assist-composer__btn assist-composer__voice"
-            onClick={toggleVoice} aria-label="Voice mode — talk, and hear the reply" title="Voice mode">
-            <Icon name="speaker" size={17} />
+            onClick={toggleVoice} aria-label="Talk with your AI Partner — it answers out loud" title="Talk with your AI Partner">
+            <Icon name="talk" size={18} />
           </button>
         )}
         {voice && (
@@ -565,7 +566,7 @@ export default function AssistantComposer({
               }}
               aria-pressed={!wakeMode}
               aria-label={speakingNow ? 'Stop reading and talk' : 'Tap to talk, then say send'}>
-              <Icon name="speaker" size={15} />
+              <Icon name="talk" size={16} />
               <span>{speakingNow ? 'Speaking… tap'
                 : thinking ? <><span className="assist-composer__thinking" aria-hidden="true"><i /><i /><i /></span>Thinking…</>
                 : wakeMode ? 'Tap to talk'
