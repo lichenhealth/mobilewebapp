@@ -1,0 +1,209 @@
+import { supabase } from './supabase';
+import { vlog, cut } from './voiceLog';
+
+/** LICHEN HEARS YOU THROUGH DEEPGRAM (founder 2026-12-03: "the recording
+ *  where the decibels go up… seems to be just for show… there's a very long
+ *  lag for text to show up… that's a big priority").
+ *
+ *  The browser engines can't do both jobs on a phone: iPhone Safari hands
+ *  words over only when you stop, and Lichen couldn't open a second mic to
+ *  read your real loudness. Here Lichen opens the microphone ONCE, reads its
+ *  loudness for the ticker, and streams the sound to Deepgram's live
+ *  speech-to-text, which sends words back as you speak. It works in the
+ *  iPhone home-screen app too (a web page may open the mic there; it was
+ *  only Apple's own recognizer that was walled off).
+ *
+ *  The Deepgram key never reaches the phone: the speech-token edge function
+ *  hands out a 30-second pass good for opening one connection. Lichen keeps
+ *  no audio; Deepgram is asked not to train on it (mip_opt_out). */
+
+const STATUS_KEY = 'lichen.cloudSpeech';
+let available: boolean | null = (() => {
+  try { const v = localStorage.getItem(STATUS_KEY); return v === '1' ? true : v === '0' ? false : null; } catch { return null; }
+})();
+
+/** Ask the server once per sign-in whether cloud speech is set up. */
+export async function primeCloudSpeech(): Promise<void> {
+  try {
+    const { data } = await supabase.functions.invoke('speech-token', { body: { mode: 'status' } });
+    available = !!(data as { available?: boolean } | null)?.available;
+    try { localStorage.setItem(STATUS_KEY, available ? '1' : '0'); } catch { /* */ }
+  } catch { /* keep the last answer */ }
+}
+/** Can this device listen through Deepgram right now? (Synchronous — read
+ *  inside a tap.) */
+export function cloudSpeechOn(): boolean {
+  return available === true && typeof WebSocket !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
+}
+
+// The live session's loudness, 0–1, for the voice ticker.
+let level = 0;
+let live = 0;
+export const cloudLevelLive = () => live > 0;
+export const cloudLevel = () => level;
+
+const SILENCE_STOP_MS = 60_000;   // a mic left open with nobody talking stops itself
+const MAX_SESSION_MS = 15 * 60_000;
+
+export interface CloudSession { stop: () => void; abort: () => void }
+
+export function startCloudListening(opts: {
+  onPhrase: (phrase: string) => void;
+  onEnd: () => void;
+  continuous?: boolean;
+  onError?: (code: string) => void;
+  onInterim?: (rough: string) => void;
+  onSound?: (on: boolean) => void;
+}): CloudSession {
+  let ended = false;
+  let stopping = false;
+  let ws: WebSocket | null = null;
+  let stream: MediaStream | null = null;
+  let ctx: AudioContext | null = null;
+  let proc: ScriptProcessorNode | null = null;
+  const queue: ArrayBuffer[] = [];
+  const finals: string[] = [];
+  let rough = '';
+  let lastSpeech = Date.now();
+  let speaking = false;
+  const started = Date.now();
+  let timer = 0;
+  live++;
+
+  const phrase = () => finals.join(' ').replace(/\s+/g, ' ').trim();
+  const cleanup = () => {
+    window.clearInterval(timer);
+    try { proc?.disconnect(); } catch { /* */ }
+    stream?.getTracks().forEach((t) => t.stop());
+    void ctx?.close().catch(() => {});
+    try { if (ws && ws.readyState <= 1) ws.close(); } catch { /* */ }
+  };
+  const end = (keepRough = true) => {
+    if (ended) return;
+    ended = true;
+    live = Math.max(0, live - 1);
+    level = 0;
+    if (keepRough && rough) { finals.push(rough); rough = ''; opts.onInterim?.(''); opts.onPhrase(phrase()); }
+    else if (rough) { rough = ''; opts.onInterim?.(''); }
+    if (speaking) { speaking = false; opts.onSound?.(false); }
+    cleanup();
+    vlog('cloud:end', { text: cut(phrase()) });
+    opts.onEnd();
+  };
+  const fail = (code: string) => { if (ended) return; vlog('cloud:error', { code }); opts.onError?.(code); end(); };
+
+  // 1. The microphone — opened inside the tap so phones allow it.
+  try {
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    ctx = new AC();
+    void ctx.resume().catch(() => {});
+  } catch { /* fail below */ }
+  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then((s) => {
+    if (ended) { s.getTracks().forEach((t) => t.stop()); return; }
+    stream = s;
+    if (!ctx) { fail('start'); return; }
+    vlog('cloud:mic-on', { rate: ctx.sampleRate });
+    const src = ctx.createMediaStreamSource(s);
+    proc = ctx.createScriptProcessor(4096, 1, 1);
+    const ratio = ctx.sampleRate / 16000;
+    proc.onaudioprocess = (e) => {
+      if (ended) return;
+      const input = e.inputBuffer.getChannelData(0);
+      // Loudness for the ticker.
+      let sum = 0;
+      for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
+      level = Math.min(1, Math.sqrt(sum / input.length) * 6);
+      // Down to 16kHz, 16-bit — what Deepgram is told to expect.
+      const n = Math.floor(input.length / ratio);
+      const out = new Int16Array(n);
+      for (let i = 0; i < n; i++) {
+        const v = Math.max(-1, Math.min(1, input[Math.floor(i * ratio)]));
+        out[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
+      }
+      if (ws && ws.readyState === 1) ws.send(out.buffer);
+      else if (queue.length < 40) queue.push(out.buffer);
+    };
+    src.connect(proc);
+    proc.connect(ctx.destination);
+  }).catch((err) => {
+    const name = (err as { name?: string })?.name ?? '';
+    fail(name === 'NotAllowedError' || name === 'SecurityError' ? 'not-allowed' : 'audio-capture');
+  });
+
+  // 2. The pass, then the connection.
+  void supabase.functions.invoke('speech-token', { body: { mode: 'token' } }).then(({ data, error }) => {
+    if (ended) return;
+    const d = data as { available?: boolean; token?: string; reason?: string } | null;
+    if (error || !d?.token) {
+      if (d?.reason === 'not_set_up') { available = false; try { localStorage.setItem(STATUS_KEY, '0'); } catch { /* */ } }
+      fail(d?.reason === 'capped' ? 'capped' : 'network');
+      return;
+    }
+    const q = new URLSearchParams({
+      model: 'nova-3', language: (navigator.language || 'en-US').startsWith('en') ? 'en-US' : 'multi',
+      encoding: 'linear16', sample_rate: '16000', channels: '1',
+      interim_results: 'true', smart_format: 'true', punctuate: 'true',
+      endpointing: '300', utterance_end_ms: '1200', vad_events: 'true', mip_opt_out: 'true',
+    });
+    try { ws = new WebSocket(`wss://api.deepgram.com/v1/listen?${q}`, ['bearer', d.token]); }
+    catch { fail('network'); return; }
+    ws.binaryType = 'arraybuffer';
+    ws.onopen = () => {
+      vlog('cloud:open');
+      while (queue.length) ws?.send(queue.shift()!);
+    };
+    ws.onmessage = (ev) => {
+      if (ended) return;
+      let m: {
+        type?: string; is_final?: boolean; speech_final?: boolean;
+        channel?: { alternatives?: { transcript?: string }[] };
+      };
+      try { m = JSON.parse(String(ev.data)); } catch { return; }
+      if (m.type === 'SpeechStarted') {
+        lastSpeech = Date.now();
+        if (!speaking) { speaking = true; opts.onSound?.(true); }
+        return;
+      }
+      if (m.type === 'UtteranceEnd') {
+        if (speaking) { speaking = false; opts.onSound?.(false); }
+        if (!opts.continuous && phrase()) end();
+        return;
+      }
+      if (m.type !== 'Results') return;
+      const t = (m.channel?.alternatives?.[0]?.transcript ?? '').trim();
+      if (t) lastSpeech = Date.now();
+      if (m.is_final) {
+        if (t) { finals.push(t); opts.onPhrase(phrase()); }
+        if (rough) { rough = ''; opts.onInterim?.(''); }
+        if (m.speech_final && !opts.continuous && phrase()) end();
+      } else if (t !== rough) {
+        rough = t;
+        opts.onInterim?.(t);
+      }
+    };
+    ws.onerror = () => { if (!stopping) fail('network'); };
+    ws.onclose = () => { if (!ended) end(); };
+  });
+
+  // 3. A mic left open with nobody talking stops itself — Deepgram bills
+  // for streamed audio, silence included.
+  timer = window.setInterval(() => {
+    if (ended) return;
+    const now = Date.now();
+    if (now - lastSpeech > SILENCE_STOP_MS || now - started > MAX_SESSION_MS) { vlog('cloud:auto-stop'); session.stop(); }
+  }, 2000);
+
+  const session: CloudSession = {
+    stop: () => {
+      if (ended || stopping) return;
+      stopping = true;
+      try { proc?.disconnect(); } catch { /* */ }
+      stream?.getTracks().forEach((t) => t.stop());
+      // Ask Deepgram for its last words, then close.
+      try { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'CloseStream' })); else end(); } catch { end(); }
+      window.setTimeout(() => end(), 1500);
+    },
+    abort: () => end(false),
+  };
+  return session;
+}

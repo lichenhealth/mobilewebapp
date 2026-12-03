@@ -35,7 +35,8 @@ other's way. Every agent reads it before starting and updates it as it works.
 
 ## Active claims
 
-- Daytime session — cloud speech (Deepgram): src/lib/dictation.ts, src/lib/cloudSpeech.ts, src/components/VoiceTicker.tsx, supabase/functions/speech-token — 2026-12-03 3:00pm Denver
+(None right now.)
+
 
 
 ## Needs attention

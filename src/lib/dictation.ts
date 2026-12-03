@@ -1,5 +1,6 @@
 import { isStandaloneApp } from './topWindow';
 import { vlog, cut } from './voiceLog';
+import { cloudSpeechOn, startCloudListening } from './cloudSpeech';
 import { localSpeechAgreed, localSpeechStatusNow, localSpeechOnly, localSpeechSupported, LOCAL_SPEECH_MB, startLocalListening } from './localSpeech';
 
 // Speech recognition that's actually USABLE here — not merely present.
@@ -48,6 +49,11 @@ function isIOS(): boolean {
 /** Can this page hear at all — the browser's own speech service, or the
  *  on-phone Whisper (2026-11-26) where the browser has none? */
 export function canDictate(): boolean {
+  return cloudSpeechOn() || !!speechRecognition() || localSpeechSupported();
+}
+/** Can the always-on "Hey Partner" listener run here? It uses the
+ *  browser's free engine (or the on-phone one), never the paid cloud. */
+export function canWakeListen(): boolean {
   return !!speechRecognition() || localSpeechSupported();
 }
 /** Ask once for the on-phone download when this device will listen with
@@ -82,7 +88,7 @@ export async function ensureLocalSpeech(prefer: 'talk' | 'text' = 'talk'): Promi
 }
 /** Which ear a session will use. */
 export function usesLocalSpeech(): boolean {
-  return localSpeechSupported() && (localSpeechOnly() || !speechRecognition());
+  return !cloudSpeechOn() && localSpeechSupported() && (localSpeechOnly() || !speechRecognition());
 }
 
 
@@ -144,6 +150,25 @@ export function startDictation(opts: {
   onSound?: (on: boolean) => void;
 }): DictationSession | null {
   if (opts.background && foreground > 0) return null;
+  // DEEPGRAM (2026-12-03): anything a person starts listens through the
+  // cloud engine when it's set up — real loudness for the ticker, words as
+  // you speak, the iPhone home-screen app included. The always-on wake
+  // listener stays on the browser's free engine: streaming silence all day
+  // would be billed.
+  if (!opts.background && cloudSpeechOn()) {
+    for (const b of [...background]) { b.abort ? b.abort() : b.stop(); }
+    vlog('listen:cloud', { cont: !!opts.continuous });
+    let ended = false;
+    foreground++;
+    const c = startCloudListening({
+      onPhrase: opts.onPhrase, onInterim: opts.onInterim, onSound: opts.onSound, onError: opts.onError,
+      continuous: opts.continuous,
+      onEnd: () => { if (ended) return; ended = true; foreground = Math.max(0, foreground - 1); hushers.delete(hush); opts.onEnd(); },
+    });
+    const hush = () => c.abort();
+    hushers.add(hush);
+    return { stop: c.stop, abort: c.abort };
+  }
   // ON-PHONE WHISPER (2026-11-26): where the browser can't listen (an
   // iPhone's home-screen app) or the person chose private listening, this
   // device turns speech into words itself — audio never leaves it. A

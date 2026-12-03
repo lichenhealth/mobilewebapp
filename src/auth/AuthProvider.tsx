@@ -4,6 +4,7 @@ import type { Session, User } from '@supabase/supabase-js';
 import { supabase, storedSession } from '../lib/supabase';
 import { syncAssistantConsent } from '../lib/assistantConsentApi';
 import { resyncPush } from '../lib/webPush';
+import { primeCloudSpeech } from '../lib/cloudSpeech';
 
 type AuthState = {
   session: Session | null;
@@ -114,7 +115,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // any device. Fire-and-forget: a failed sync keeps the last known state.
   useEffect(() => {
     if (userId) void syncAssistantConsent(userId);
-    if (userId) void resyncPush(userId);
+    if (userId) { void resyncPush(userId); void primeCloudSpeech(); }
   }, [userId]);
 
   useEffect(() => {

@@ -1,5 +1,5 @@
 import { canListen, canSpeak, chosenVoiceName, devicePlatform, PLATFORM_LABEL, setDefaultVoice, setVoiceName, useDefaultVoiceName, setHandsFree, setVoiceOn, speak, useHandsFree, useVoiceMode, useVoices } from '../lib/voice';
-import { ensureLocalSpeech, usesLocalSpeech } from '../lib/dictation';
+import { canWakeListen, ensureLocalSpeech, usesLocalSpeech } from '../lib/dictation';
 import {
   forgetLocalSpeech, localSpeechAgreed, localSpeechOnly, localSpeechSupported, setLocalSpeechOnly,
   useLocalSpeechPrefs, useLocalSpeechStatus, LOCAL_SPEECH_MB,
@@ -23,6 +23,7 @@ export default function VoiceSettings({ compact = false }: { compact?: boolean }
   useLocalSpeechPrefs();
   const st = useLocalSpeechStatus();
   const listen = canListen();
+  const wake = canWakeListen();
   const local = usesLocalSpeech();
   const browserCanToo = !!speechRecognition() && localSpeechSupported();
   // The iPhone home-screen app recommends the browser hand-off even though
@@ -72,12 +73,12 @@ export default function VoiceSettings({ compact = false }: { compact?: boolean }
           {dMsg && <p className="vset__fine" style={{ flexBasis: '100%', margin: 0 }}>{dMsg}</p>}
         </div>
       )}
-      <label className={'vset__row' + (listen ? '' : ' is-off')}>
-        <input type="checkbox" checked={hands && listen} disabled={!listen}
+      <label className={'vset__row' + (wake ? '' : ' is-off')}>
+        <input type="checkbox" checked={hands && wake} disabled={!wake}
           onChange={(e) => { const v = e.target.checked; if (!v) { setHandsFree(false); return; } void ensureLocalSpeech('talk').then((ok) => { if (ok) setHandsFree(true); }); }} />
         <span>
           <strong>Hands-free</strong> — no taps: start with “Hey Partner” (or “Hey Claude”), then say what you need, and the brain answers aloud. Voices that don’t start with it are ignored. Say “hands-free off” to stop.
-          {listen && !iosApp
+          {wake && !iosApp
             ? ' Listens only while Lichen is open on your screen.'
             : iosApp
               ? ' Best in Safari — Lichen opens there signed in with hands-free on, using Apple’s speech recognition. On an iPhone only Safari can listen — not the home-screen app, and not Chrome.'

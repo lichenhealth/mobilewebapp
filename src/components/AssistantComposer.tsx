@@ -3,10 +3,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
 import { uploadPageImage } from '../lib/avatarApi';
 import { iosCantListen } from '../lib/browserHandoff';
+import { cloudSpeechOn } from '../lib/cloudSpeech';
 import { inCompanion, tellParent } from '../lib/companion';
 import { isIosDevice, isStandaloneApp } from '../lib/topWindow';
 import { vlog } from '../lib/voiceLog';
-import { askIosVoice, askVoiceChoice, canDictate, startDictation, usesLocalSpeech, type DictationSession } from '../lib/dictation';
+import { askIosVoice, askVoiceChoice, canDictate, canWakeListen, startDictation, usesLocalSpeech, type DictationSession } from '../lib/dictation';
 import { localSpeechAgreed, localSpeechStatusNow, useLocalSpeechStatus } from '../lib/localSpeech';
 import { revealBelow } from '../lib/smartReveal';
 import VoiceTicker from './VoiceTicker';
@@ -138,7 +139,7 @@ export default function AssistantComposer({
   // doesn't work"): the panel is a frame inside the page, and an iPhone's
   // listening is only proven at the top of the page.
   function toFullScreen(): boolean {
-    if (!(isIosDevice() && inCompanion() && !iosApp)) return false;
+    if (!(isIosDevice() && inCompanion() && !iosApp) || cloudSpeechOn()) return false;
     vlog('panel:to-full-screen');
     setVoiceOn(true);
     tellParent({ type: 'lichen:navigate', path: window.location.pathname + window.location.search });
@@ -571,7 +572,7 @@ export default function AssistantComposer({
                 : SR && !iosApp ? 'Tap to talk'
                 : canListen() ? 'Voice on' : 'Replies read aloud'}</span>
             </button>
-            {!secondary && canListen() && (
+            {!secondary && canWakeListen() && (
               <button type="button" className={'assist-composer__vpill-wake' + (wakeMode ? ' is-on' : '')}
                 onClick={() => { if (!wakeMode) { unlockSpeech(); setHandsFree(true); } }}
                 aria-pressed={wakeMode}

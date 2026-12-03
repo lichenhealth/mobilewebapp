@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { cloudLevel, cloudLevelLive } from '../lib/cloudSpeech';
 
 /** THE RUNNING TICKER (founder 2026-11-30, from a screenshot of Claude's own
  *  recording bar: "I need them to move up and down with my voice… And I like
@@ -46,7 +47,8 @@ export default function VoiceTicker({ active, pulse = 0, sound = false, classNam
     let ctx: AudioContext | null = null;
     let analyser: AnalyserNode | null = null;
     let buf: Uint8Array<ArrayBuffer> | null = null;
-    if (realMicOK()) {
+    // Deepgram listening already holds the mic and reads its loudness.
+    if (!cloudLevelLive() && realMicOK()) {
       navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then((s) => {
         if (stop) { s.getTracks().forEach((t) => t.stop()); return; }
         stream = s;
@@ -74,10 +76,12 @@ export default function VoiceTicker({ active, pulse = 0, sound = false, classNam
         for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
         peak = Math.max(peak, Math.min(1, Math.sqrt(sum / buf.length) * 6));
       }
+      if (cloudLevelLive()) peak = Math.max(peak, cloudLevel());
       if (now - last >= STEP_MS) {
         last = now;
         let lvl: number;
-        if (analyser) { lvl = peak < 0.06 ? 0 : peak; peak = 0; }
+        if (cloudLevelLive()) { lvl = peak < 0.06 ? 0 : peak; peak = 0; }
+        else if (analyser) { lvl = peak < 0.06 ? 0 : peak; peak = 0; }
         else {
           const talking = soundRef.current || Date.now() - kick.current < 700;
           const target = talking ? 0.3 + Math.random() * 0.7 : 0;
