@@ -42,6 +42,26 @@ let live = 0;
 export const cloudLevelLive = () => live > 0;
 export const cloudLevel = () => level;
 
+// THE PHONE TALKS BACK AGAIN (founder 2026-12-03: with Deepgram on, voice
+// mode stopped reading replies aloud in the iPhone app). Opening the mic
+// puts the iPhone's audio into record mode — speech afterwards plays muted
+// or out of the earpiece. Lichen now says when the mic is in use and hands
+// the audio back for playback when it's done, and speech waits a beat
+// after the mic is released (WebKit's navigator.audioSession, iOS 16.4+;
+// elsewhere a no-op).
+type AudioSessionNav = Navigator & { audioSession?: { type: string } };
+export function setAudioSession(type: 'auto' | 'playback' | 'play-and-record') {
+  try { const a = (navigator as AudioSessionNav).audioSession; if (a && a.type !== type) a.type = type; } catch { /* */ }
+}
+let releasedAt = 0;
+/** Before speaking: give the phone its speakers back. */
+export async function readyToSpeak(): Promise<void> {
+  if (live > 0) return;
+  setAudioSession('playback');
+  const wait = releasedAt + 700 - Date.now();
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+}
+
 const SILENCE_STOP_MS = 60_000;   // a mic left open with nobody talking stops itself
 const MAX_SESSION_MS = 15 * 60_000;
 
@@ -75,7 +95,9 @@ export function startCloudListening(opts: {
     window.clearInterval(timer);
     try { proc?.disconnect(); } catch { /* */ }
     stream?.getTracks().forEach((t) => t.stop());
-    void ctx?.close().catch(() => {});
+    releasedAt = Date.now();
+    void ctx?.close().catch(() => {}).finally(() => { releasedAt = Date.now(); setAudioSession('auto'); });
+    if (!ctx) setAudioSession('auto');
     try { if (ws && ws.readyState <= 1) ws.close(); } catch { /* */ }
   };
   const end = (keepRough = true) => {
@@ -93,6 +115,7 @@ export function startCloudListening(opts: {
   const fail = (code: string) => { if (ended) return; vlog('cloud:error', { code }); opts.onError?.(code); end(); };
 
   // 1. The microphone — opened inside the tap so phones allow it.
+  setAudioSession('play-and-record');
   try {
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     ctx = new AC();

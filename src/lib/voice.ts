@@ -18,6 +18,7 @@ import { canDictate, foregroundListening, hushAllListening, startDictation, type
  *  hearing. */
 
 import { vlog, cut } from './voiceLog';
+import { readyToSpeak } from './cloudSpeech';
 const KEY = 'lichen.voiceMode';
 let on = false;
 try { on = localStorage.getItem(KEY) === '1'; } catch { /* private window */ }
@@ -183,7 +184,7 @@ export function speak(text: string): Promise<void> {
   lastSpoken = clean; spokeUntil = Infinity;
   const wait = hushed ? 700 : wasBusy ? 150 : 0;
   const start = wait ? new Promise<void>((r) => window.setTimeout(r, wait)) : Promise.resolve();
-  return start.then(() => (my === token ? runChunks(chunksOf(clean), my) : 'ok')).then(() => {
+  return start.then(() => readyToSpeak()).then(() => (my === token ? runChunks(chunksOf(clean), my) : 'ok')).then(() => {
     if (my === token) { speaking = false; spokeUntil = Date.now(); emit(); }
   });
 }
@@ -281,6 +282,7 @@ function streamSay(s: VoiceStream, seg: string) {
   const my = s.my;
   s.chain = s.chain.then(async () => {
     if (my !== token) { s.cut = true; return; }
+    await readyToSpeak();
     if (await runChunks(chunksOf(clean), my) === 'refused') s.cut = true;
   });
 }
