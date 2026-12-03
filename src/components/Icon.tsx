@@ -633,14 +633,14 @@ const ICONS: Record<IconName, IconEntry> = {
     strokeWidth: 1.4,
     content: <><path d="M8.5 5.5h9a3 3 0 013 3v4a3 3 0 01-3 3h-1.2l-2.8 3v-3H8.5a3 3 0 01-3-3v-4a3 3 0 013-3z" stroke="currentColor" strokeLinejoin="round"/><path d="M5.5 9.5H4a2.5 2.5 0 00-2.5 2.5v3A2.5 2.5 0 004 17.5h.8v2.6l2.4-2.6h3.3" stroke="currentColor" strokeLinejoin="round"/><circle cx="10.5" cy="10.5" r="1" fill="currentColor"/><circle cx="13.5" cy="10.5" r="1" fill="currentColor"/><circle cx="16.5" cy="10.5" r="1" fill="currentColor"/></>,
   },
-  // THE AI BRAIN (founder 2026-12-03, superseding the 12-02 handshake: "a
-  // brain with a little circuit nodule to it so you can tell it's a digital
-  // brain"): the left hemisphere organic folds, the right a node network.
-  // The key stays 'brain' so every AI door changes with this one drawing.
+  // THE AI BRAIN (founder 2026-12-03, choosing the second of two references
+  // after trying half-organic/half-network: "the one that is just the brain
+  // with AI"): a whole brain, an AI chip at its centre with traces into each
+  // hemisphere. The key stays 'brain' so every AI door changes with it.
   'brain': {
     viewBox: '0 0 24 24',
     strokeWidth: 1.45,
-    content: <><path d="M11 3.6C9.7 2.6 7.7 3 7.1 4.5 5.4 4.4 4 5.9 4.4 7.6 3 8.3 2.6 10.3 3.6 11.6 2.6 12.9 3 14.8 4.4 15.6 4.1 17.3 5.4 18.8 7.1 18.7 7.7 20.2 9.6 20.8 11 19.9Z"/><path d="M11 7.6C9.6 7.6 8.6 8.5 8.4 9.6"/><path d="M5.4 10.4C6.9 10.4 7.8 11.4 7.6 12.8"/><path d="M11 14.4C9.6 14.5 8.6 15.3 8.4 16.5"/><path d="M13 3.6L16.4 4.6M16.4 4.6L19.3 7M19.3 7L20.6 11M20.6 11L19.7 15.2M19.7 15.2L16.9 18.9M16.9 18.9L13 19.9M13 3.6L13 8M13 8L13 12M13 12L13 16M13 16L13 19.9M16.4 4.6L16.4 9M19.3 7L16.4 9M13 8L16.4 9M16.4 9L17.4 13M20.6 11L17.4 13M13 12L17.4 13M17.4 13L15.8 16M19.7 15.2L15.8 16M13 16L15.8 16M15.8 16L16.9 18.9" strokeWidth="1"/><circle cx="13" cy="3.6" r="0.85" fill="currentColor" stroke="none"/><circle cx="16.4" cy="4.6" r="0.85" fill="currentColor" stroke="none"/><circle cx="19.3" cy="7" r="1.15" fill="currentColor" stroke="none"/><circle cx="20.6" cy="11" r="1.15" fill="currentColor" stroke="none"/><circle cx="19.7" cy="15.2" r="1.15" fill="currentColor" stroke="none"/><circle cx="16.9" cy="18.9" r="0.85" fill="currentColor" stroke="none"/><circle cx="13" cy="19.9" r="0.85" fill="currentColor" stroke="none"/><circle cx="13" cy="8" r="0.85" fill="currentColor" stroke="none"/><circle cx="13" cy="12" r="0.85" fill="currentColor" stroke="none"/><circle cx="13" cy="16" r="0.85" fill="currentColor" stroke="none"/><circle cx="16.4" cy="9" r="1.15" fill="currentColor" stroke="none"/><circle cx="17.4" cy="13" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.8" cy="16" r="0.85" fill="currentColor" stroke="none"/></>,
+    content: <><path d="M11.3 4.3C10.4 3 8.3 2.9 7.4 4.3 5.6 4 4.1 5.6 4.5 7.3 3 8 2.6 10 3.6 11.4 2.6 12.8 3 14.8 4.5 15.6 4.2 17.4 5.6 19 7.4 18.8 8.1 20.3 10.2 20.8 11.3 19.7"/><path d="M11.3 4.3V9.2"/><path d="M11.3 14.8V19.7"/><path d="M9.2 11H7.4C6.5 11 5.9 10.3 5.9 9.4"/><path d="M9.2 13H7.6C6.8 13 6.3 13.6 6.3 14.4"/><path d="M8.7 6.4C8 6.7 7.6 7.3 7.6 8"/><path d="M 12.7 4.3 C 13.6 3 15.7 2.9 16.6 4.3 18.4 4 19.9 5.6 19.5 7.3 21 8 21.4 10 20.4 11.4 21.4 12.8 21 14.8 19.5 15.6 19.8 17.4 18.4 19 16.6 18.8 15.9 20.3 13.8 20.8 12.7 19.7"/><path d="M 12.7 4.3 V 9.2"/><path d="M 12.7 14.8 V 19.7"/><path d="M 14.8 11 H 16.6 C 17.5 11 18.1 10.3 18.1 9.4"/><path d="M 14.8 13 H 16.4 C 17.2 13 17.7 13.6 17.7 14.4"/><path d="M 15.3 6.4 C 16 6.7 16.4 7.3 16.4 8"/><rect x="9.2" y="9.2" width="5.6" height="5.6" rx="0.9"/><path d="M10.5 13.1L11.25 10.9 12 13.1M10.75 12.4H11.75M13.4 10.9V13.1" strokeWidth="0.95"/></>,
   },
   'settings': {
     viewBox: '0 0 24 24',
