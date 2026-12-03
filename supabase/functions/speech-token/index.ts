@@ -51,7 +51,15 @@ Deno.serve(async (req) => {
   let body: { mode?: string } = {};
   try { body = await req.json(); } catch { /* status */ }
   if (!DG) return json({ available: false, reason: 'not_set_up' });
-  if (body.mode !== 'token') return json({ available: true });
+  if (body.mode !== 'token') {
+    // Only say yes when the key can really mint a pass — a key with too
+    // little access must leave the browser's own engine in charge.
+    const ok = await fetch('https://api.deepgram.com/v1/auth/grant', {
+      method: 'POST', headers: { Authorization: `Token ${DG}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ttl_seconds: 1 }),
+    }).then((r) => r.ok).catch(() => false);
+    return json(ok ? { available: true } : { available: false, reason: 'provider' });
+  }
 
   const since = new Date(Date.now() - 24 * 3600 * 1000);
   const used = await sb(`assistant_queries?profile_id=eq.${me}&context=eq.speech&created_at=gte.${since.toISOString()}&select=id`, {
