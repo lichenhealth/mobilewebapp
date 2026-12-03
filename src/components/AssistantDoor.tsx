@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Icon } from './Icon';
 import { consentOn, setConsent } from '../lib/assistantConsentApi';
 import './AssistantDoor.css';
@@ -64,7 +63,6 @@ export default function AssistantDoor({ section, label, size = 34, scope }:
     /** Extra query the briefing needs to know WHICH thing in the section it's
      *  reading — e.g. `collection=<id>` for one course. */
     scope?: string }) {
-  const navigate = useNavigate();
   // THE CIRCLE RULE (founder 2026-11-04, setting the platform grammar in
   // three passes one sitting: "clicking it turn[s] it on and that creates
   // the click thru arrow… just like homepage", then "For all circle icons:
@@ -85,9 +83,12 @@ export default function AssistantDoor({ section, label, size = 34, scope }:
   // whatever happened while it was off.
   const [, bump] = useState(0);
   const on = aiDoorOn(section);
-  const go = () => navigate(`/assistant?section=${section}${scope ? `&${scope}` : ''}`);
+  const href = `/assistant?section=${section}${scope ? `&${scope}` : ''}`;
   return (
-    <span className="ai-door-wrap">
+    // The floating AI Partner reads this to open the briefing for THIS screen
+    // (founder 2026-12-03: the circle here is only the on/off switch; the
+    // floating partner is the one way in, and it lands on where you were).
+    <span className="ai-door-wrap" data-ai-href={href}>
       <button
         className={'ai-door' + (on ? '' : ' is-off')}
         style={size === 34 ? undefined : { width: size, height: size }}
@@ -95,23 +96,13 @@ export default function AssistantDoor({ section, label, size = 34, scope }:
           setAiDoor(section, !on);
           bump((n) => n + 1);   // aiDoorOn reads a module cache — re-render to flip the face
         }}
-        aria-label={on ? 'AI is on for this section — tap to turn it off' : 'AI is off for this section — tap to turn it on'}
+        aria-label={(label ?? aiTip(section)) + (on ? ' — AI is on here, tap to turn it off' : ' — AI is off here, tap to turn it on')}
         aria-pressed={on}
         data-tip={on ? 'AI on — tap to turn off' : 'AI off — tap to turn on'}
       >
         <Icon name="brain" size={Math.round(size * 0.47)} />
         {!on && <span className="ai-door__slash" aria-hidden />}
       </button>
-      {on && (
-        <button
-          className="ai-door__tab"
-          onClick={go}
-          aria-label={label ?? aiTip(section)}
-          data-tip={aiTip(section)}
-        >
-          <Icon name="chevron-right" size={14} />
-        </button>
-      )}
     </span>
   );
 }

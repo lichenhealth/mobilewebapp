@@ -257,13 +257,13 @@ export default function ContributionsFeed({ profileId, spaceId, handle, me, lead
             </button>
           ))}
           {assistantSection && (
-            <span className="cfeed__aiwrap">
+            <span className="cfeed__aiwrap" data-ai-href={briefPath}>
             <button
               className={'cfeed__area cfeed__area--ai' + (aiOn ? ' is-ai-on' : ' is-ai-off')}
               onClick={toggleAi}
               aria-pressed={aiOn}
               title={aiOn
-                ? 'AI on — tap to turn off · the arrow opens your briefing'
+                ? 'AI on — tap to turn off'
                 : assistantOff
                   ? 'This one works without the assistant. Your own is still a tap away.'
                   : 'AI off — tap to turn on'}
@@ -274,12 +274,6 @@ export default function ContributionsFeed({ profileId, spaceId, handle, me, lead
               </span>
               <span className="cfeed__area-label">AI</span>
             </button>
-            {aiOn && (
-              <button className="icon-row__door cfeed__aidoor" onClick={() => navigate(briefPath)}
-                aria-label="Open the briefing" data-tip="Work with AI">
-                <Icon name="chevron-right" size={14} />
-              </button>
-            )}
             </span>
           )}
           {signals && <span className="cfeed__signals">{signals}</span>}
