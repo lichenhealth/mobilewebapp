@@ -34,7 +34,7 @@ other's way. Every agent reads it before starting and updates it as it works.
 
 ## Active claims
 
-(None yet.)
+- Daytime session — handing more work to the agents (docs/BUILD_PLAN.md, docs/AGENT_LANES.md, CLAUDE.md) — 2026-12-03 2:30pm Denver
 
 ## Needs attention
 
