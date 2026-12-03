@@ -639,10 +639,10 @@ const ICONS: Record<IconName, IconEntry> = {
   // hemisphere. The key stays 'brain' so every AI door changes with it.
   'brain': {
     viewBox: '0 0 24 24',
-    strokeWidth: 1.6,
+    strokeWidth: 1.25,
     // SIMPLER + BIGGER (founder 2026-12-03: "less detail… make the word AI
     // bigger… so that the icon is readable"): the outline, a big chip, AI.
-    content: <><path d="M11.2 4.4C9.6 2.8 6.9 3.1 6.1 5.1 3.9 5.2 2.5 7.4 3.4 9.4 1.7 10.8 1.7 13.4 3.4 14.7 2.5 16.7 3.9 18.9 6.1 19 6.9 21 9.6 21.2 11.2 19.6"/><path d="M11.2 4.4V7.6"/><path d="M11.2 16.4V19.6"/><path d="M 12.8 4.4 C 14.4 2.8 17.1 3.1 17.9 5.1 20.1 5.2 21.5 7.4 20.6 9.4 22.3 10.8 22.3 13.4 20.6 14.7 21.5 16.7 20.1 18.9 17.9 19 17.1 21 14.4 21.2 12.8 19.6"/><path d="M 12.8 4.4 V 7.6"/><path d="M 12.8 16.4 V 19.6"/><rect x="7" y="7.6" width="10" height="8.8" rx="1.6"/><path d="M8.9 14.3L10.3 9.7 11.7 14.3M9.4 12.9H11.2M14.6 9.7V14.3" strokeWidth="1.5"/></>,
+    content: <><path d="M11.2 4.4C9.6 2.8 6.9 3.1 6.1 5.1 3.9 5.2 2.5 7.4 3.4 9.4 1.7 10.8 1.7 13.4 3.4 14.7 2.5 16.7 3.9 18.9 6.1 19 6.9 21 9.6 21.2 11.2 19.6"/><path d="M11.2 4.4V7.6"/><path d="M11.2 16.4V19.6"/><path d="M 12.8 4.4 C 14.4 2.8 17.1 3.1 17.9 5.1 20.1 5.2 21.5 7.4 20.6 9.4 22.3 10.8 22.3 13.4 20.6 14.7 21.5 16.7 20.1 18.9 17.9 19 17.1 21 14.4 21.2 12.8 19.6"/><path d="M 12.8 4.4 V 7.6"/><path d="M 12.8 16.4 V 19.6"/><rect x="7" y="7.6" width="10" height="8.8" rx="1.6"/><text x="12" y="14.35" textAnchor="middle" fontSize="6.2" fontWeight="700" fontFamily="Archivo, Helvetica, Arial, sans-serif" letterSpacing="0.2" fill="currentColor" stroke="none">AI</text></>,
   },
   'settings': {
     viewBox: '0 0 24 24',
