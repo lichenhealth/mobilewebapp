@@ -83,8 +83,10 @@ ordinary way), so never mark `fixed` until the fix is actually live.
 reporter deserves an answer.
 **THE NIGHT SHIFT** (founder 2026-08-24: "a real cloud session that goes in
 and fixes things"): cloud routine `trig_01AyUHhjBEAVzQZofDmNf8CB` ("Lichen
-night shift — bug fixes", claude.ai/code/routines) runs EVERY 2 HOURS around
-the clock since 2026-12-03 in Anthropic's cloud: reads the queue via REST,
+night shift — bug fixes", claude.ai/code/routines) runs daily at 3am Denver,
+joined since 2026-12-03 by its twin `trig_01SL3GFHU97CKeSwneQ95FVN` ("Lichen bug
+shift — around the clock", every 2 hours; the original was made outside an
+agent and only the founder can edit or delete it) in Anthropic's cloud: reads the queue via REST,
 fixes ≤3 reports a run — client/edge code, additive migrations, and auth/RLS
 under BUILD_PLAN.md's verify-or-revert safeguard; never ledger/payment rows;
 build must pass — pushes to main, and marks rows `{status:'fixed',

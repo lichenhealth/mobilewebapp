@@ -11,7 +11,8 @@ other's way. Every agent reads it before starting and updates it as it works.
 |---|---|---|
 | **Daytime session** — the founder working with Claude | Daytime | Anything live: fixes, polish, updates |
 | **Builder shift** (routine "Lichen builder shift — unfinished sections") | Every hour, around the clock | The curtained sections in `docs/BUILD_PLAN.md` |
-| **Night shift** (routine "Lichen night shift — bug fixes") | Every 2 hours, around the clock | Small bug fixes from `dev_reports` |
+| **Night shift** (routine "Lichen night shift — bug fixes") | 3am Denver |
+| **Bug shift** (routine "Lichen bug shift — around the clock") | Every 2 hours, around the clock | Small bug fixes from `dev_reports` |
 | **Air traffic control** (routine "Lichen air traffic control") | Every 2 hours | Watches the others; fixes breakage |
 
 ## The rules every agent follows
