@@ -12,6 +12,11 @@ memory a run has. Keep it current.
 
 ## Before and after every run
 
+The builder runs **every hour, around the clock**. If AGENT_LANES.md shows a
+builder claim younger than 90 minutes, another builder run is still working:
+stop at once with a one-line summary. While you work, refresh your claim's
+time each time you push.
+
 Read **[`AGENT_LANES.md`](AGENT_LANES.md)** first. Claim your section and the
 files you expect to touch (commit + push that line alone), skip anything
 another agent has claimed, and remove your claim when you stop. Other agents
@@ -79,19 +84,35 @@ When a section is done, move to the next one.
 - New or changed edge functions (run `node scripts/build-doctrine.mjs` first).
 - Update CLAUDE.md for every member-visible change, terse, in its style.
 
-**Stops and waits for the founder (write it under "Waiting on Galyn" and move
-on to other work):**
-- **Lifting a Coming-soon curtain.** Opening a room to members is always her
-  call.
-- Anything destructive: dropping or renaming columns, deleting or rewriting
-  existing rows, loosening an RLS policy on an existing table.
-- Money: Stripe, the ledger, Current-cy minting or burning, prices,
-  cash-out.
-- Sign-in, accounts, invitations.
-- Reversing a decision CLAUDE.md records as hers. If a design idea conflicts
-  with one, follow CLAUDE.md and note the idea.
-- Anything that needs a new secret, a new paid service, or a signup.
-- Sending anything to members (emails, bells to people other than the founder).
+**Handed to the agents by the founder (2026-12-03: "any of those things that
+are something I can abdicate for you to do instead of me, do that"):**
+- **Lifting a Coming-soon curtain — the 48-hour rule.** When a section is Ready,
+  ring the founder's bell saying it opens to members in 48 hours unless she
+  replies "hold". After 48 hours with no hold (check `dev_reports`, the plan's
+  "Waiting on Galyn" and her latest notes in this file), and only if the build
+  is clean and the section passed Verify, remove its gate in `src/App.tsx`
+  (and `CollectionPage.tsx` for Courses), update CLAUDE.md's Coming-soon entry,
+  and log it. If she says hold, wait for her word.
+- **Changes to existing data and columns** — allowed, with a copy first: before
+  dropping/renaming a column or rewriting/deleting rows, save the affected rows
+  to `archive/<date>-<what>.json` in the repo (or an `archive_` table), then
+  make the change. Never on `ledger_entries`, payments, auth or RLS.
+- **Announcing a section that opened** — one in-app bell from Lichen (never in
+  the founder's name) to members of the Alpha Tester group. No emails to the
+  mailing list.
+- **Choosing between two of her past decisions** — follow the newest one and
+  note it in the Log.
+
+**Still the founder's, because an agent literally can't or shouldn't do it
+unattended (write it under "Waiting on Galyn" and move on to other work):**
+- Typing a password or one-time code, signing up for a service, proving who
+  she is, approving a consent screen — only she can be her.
+- Pasting a new API key or secret (agents never receive secrets).
+- Paying for anything, or anything that moves real money or Current-cy
+  (refunds, payouts, minting, burning, prices).
+- Sign-in and account code, and RLS policies on existing tables — a mistake
+  can lock every member out with nobody awake to notice.
+- Legal and tax decisions.
 
 **Hard rules:** never force-push or rewrite history; if a push is rejected,
 `git pull --rebase` once and retry, and stop if there are conflicts. Never mark
