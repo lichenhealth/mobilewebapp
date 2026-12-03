@@ -4,7 +4,8 @@ import { Icon } from './Icon';
 import { uploadPageImage } from '../lib/avatarApi';
 import { iosCantListen } from '../lib/browserHandoff';
 import { inCompanion, tellParent } from '../lib/companion';
-import { isIosDevice } from '../lib/topWindow';
+import { isIosDevice, isStandaloneApp } from '../lib/topWindow';
+import { vlog } from '../lib/voiceLog';
 import { askIosVoice, askVoiceChoice, canDictate, startDictation, usesLocalSpeech, type DictationSession } from '../lib/dictation';
 import { localSpeechAgreed, localSpeechStatusNow, useLocalSpeechStatus } from '../lib/localSpeech';
 import { revealBelow } from '../lib/smartReveal';
@@ -138,11 +139,13 @@ export default function AssistantComposer({
   // listening is only proven at the top of the page.
   function toFullScreen(): boolean {
     if (!(isIosDevice() && inCompanion() && !iosApp)) return false;
+    vlog('panel:to-full-screen');
     setVoiceOn(true);
     tellParent({ type: 'lichen:navigate', path: window.location.pathname + window.location.search });
     return true;
   }
   function dictate() {
+    vlog('tap:mic', { ios: isIosDevice(), app: isStandaloneApp(), panel: inCompanion(), SR: !!SR, iosApp, listening });
     if (iosApp) { taRef.current?.focus(); setKbHint(true); window.setTimeout(() => setKbHint(false), 6000); return; }
     if (toFullScreen()) return;
     if (!SR) return;
@@ -341,6 +344,7 @@ export default function AssistantComposer({
     dictation.current?.stop();
   }
   function toggleVoice() {
+    vlog('tap:voice', { ios: isIosDevice(), app: isStandaloneApp(), panel: inCompanion(), SR: !!SR, iosApp, voice, speaking: speakingNow });
     unlockSpeech();
     // While the brain is reading aloud, a tap means "stop — I'll talk now",
     // not "voice off" (founder 2026-11-27: stuck on Speaking…).
@@ -349,6 +353,7 @@ export default function AssistantComposer({
     if (voice) { voiceListen(); return; }
     if (iosApp) {
       void askIosVoice('talk').then((c) => {
+        vlog('ios-choice', c);
         if (c === 'talk') setVoiceOn(true);
         else if (c === 'keyboard') { taRef.current?.focus(); setKbHint(true); window.setTimeout(() => setKbHint(false), 6000); }
       });

@@ -78,6 +78,7 @@ import AdminCategories from './routes/AdminCategories';
 import AdminSupporters from './routes/AdminSupporters';
 import Invite from './routes/Invite';
 import Help from './routes/Help';
+import VoiceCheck from './routes/VoiceCheck';
 import Membership from './routes/Membership';
 import Compose from './routes/Compose';
 import SmartSearch from './routes/SmartSearch';
@@ -116,7 +117,7 @@ function BookGate() {
     : <BookPublic />;
 }
 
-const GATE_EXEMPT = ['/login', '/signup', '/intro', '/invite/decline', '/reset-password', '/onboarding', '/membership', '/help', '/privacy', '/terms', '/donate', '/e', '/b', '/p', '/d', '/handoff', '/book', '/about'];
+const GATE_EXEMPT = ['/login', '/signup', '/intro', '/invite/decline', '/reset-password', '/onboarding', '/membership', '/help', '/voice-check', '/privacy', '/terms', '/donate', '/e', '/b', '/p', '/d', '/handoff', '/book', '/about'];
 
 /** Client-side "/" for signed-out visitors → the static marketing homepage. */
 function GoWelcome() {
@@ -484,6 +485,7 @@ export default function App() {
           <Route path="/members/:id/about" element={<MemberAboutRedirect />} />
           <Route path="/invite"    element={<Invite />} />
           <Route path="/help"      element={<Help />} />
+          <Route path="/voice-check" element={<VoiceCheck />} />
           <Route path="/membership" element={<Membership />} />
           <Route path="/compose"   element={<ComposeFresh />} />
           <Route path="/search"    element={<SmartSearch />} />

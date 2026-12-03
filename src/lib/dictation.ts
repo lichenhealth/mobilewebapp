@@ -1,4 +1,5 @@
 import { isStandaloneApp } from './topWindow';
+import { vlog, cut } from './voiceLog';
 import { localSpeechAgreed, localSpeechStatusNow, localSpeechOnly, localSpeechSupported, LOCAL_SPEECH_MB, startLocalListening } from './localSpeech';
 
 // Speech recognition that's actually USABLE here — not merely present.
@@ -170,7 +171,8 @@ export function startDictation(opts: {
     return session;
   }
   const Ctor = speechRecognition();
-  if (!Ctor) return null;
+  if (!Ctor) { vlog('listen:no-engine', { bg: !!opts.background }); return null; }
+  vlog('listen:create', { bg: !!opts.background, cont: !!opts.continuous });
   // A TAP WHILE "HEY BRAIN" IS LISTENING HEARD NOTHING (founder 2026-11-30,
   // iPhone: the orange mic dot lit, yet "Didn't hear anything"): the wake
   // listener still held the microphone when the new session started in the
@@ -193,6 +195,12 @@ export function startDictation(opts: {
     r.onspeechend = () => opts.onSound?.(false);
     r.onsoundend = () => opts.onSound?.(false);
   }
+  { const r = rec as unknown as Record<string, unknown>;
+    const prevSound = r.onsoundstart as (() => void) | undefined;
+    r.onstart = () => vlog('listen:started');
+    r.onaudiostart = () => vlog('listen:mic-on');
+    r.onsoundstart = () => { vlog('listen:sound'); prevSound?.(); };
+    r.onnomatch = () => vlog('listen:nomatch'); }
   let ended = false;
   let session: DictationSession | null = null;
   const end = () => {
@@ -227,6 +235,7 @@ export function startDictation(opts: {
       // The same segment twice in a row is a duplicate delivery, not speech.
       if (t && parts[parts.length - 1] !== t) parts.push(t);
     }
+    vlog('listen:result', { n: e.results.length, final: parts.length > 0, text: cut((parts.length ? parts : loose).join(' ')) });
     if (parts.length) {
       gotFinal = true;
       const f = parts.join(' ');
@@ -250,12 +259,14 @@ export function startDictation(opts: {
     if (lastRough) { lastRough = ''; opts.onInterim?.(''); }
   };
   rec.onend = () => {
+    vlog('listen:end', { gotFinal, pending: cut(pending) });
     hushers.delete(hush);
     settle();
     end();
   };
   rec.onerror = (ev: unknown) => {
     const code = (ev as { error?: string })?.error ?? 'error';
+    vlog('listen:error', { code, msg: (ev as { message?: string })?.message });
     hushers.delete(hush);
     if (code !== 'aborted' && !hushed) opts.onError?.(code);
     settle();
@@ -267,10 +278,10 @@ export function startDictation(opts: {
   if (yielded) {
     window.setTimeout(() => {
       if (cancelled || ended) return;
-      try { rec.start(); } catch { hushers.delete(hush); opts.onError?.('start'); end(); }
+      try { rec.start(); vlog('listen:start-called', { delayed: true }); } catch (err) { vlog('listen:start-threw', String(err)); hushers.delete(hush); opts.onError?.('start'); end(); }
     }, 450);
   } else {
-    try { rec.start(); } catch { return null; }
+    try { rec.start(); vlog('listen:start-called'); } catch (err) { vlog('listen:start-threw', String(err)); return null; }
   }
   // iPhones sometimes never fire onend after stop(): the session then looked
   // alive forever and every later tap went nowhere. Give it 1.5s, then abort

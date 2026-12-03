@@ -1,0 +1,13 @@
+.vcheck { max-width: 560px; margin: 0 auto; padding: var(--s-4) 0 var(--s-8); display: flex; flex-direction: column; gap: var(--s-4); }
+.vcheck__title { font-family: var(--font-display); font-weight: 400; font-size: 32px; margin: 0; }
+.vcheck__lead { color: var(--ink-soft); line-height: 1.5; margin: 0; }
+.vcheck__env { display: grid; gap: 6px; margin: 0; padding: var(--s-4); background: #fff; border: 1px solid var(--bone-edge); border-radius: 14px; }
+.vcheck__env div { display: flex; justify-content: space-between; gap: var(--s-3); }
+.vcheck__env dt { color: var(--ink-muted); }
+.vcheck__env dd { margin: 0; text-align: right; }
+.vcheck__go { align-self: stretch; min-height: 56px; border: 0; border-radius: 999px; background: var(--peach); color: #fff; font: inherit; font-size: 17px; font-weight: 500; }
+.vcheck__go:disabled { background: var(--peach-tint); color: var(--peach-deep); }
+.vcheck__heard { font-style: italic; color: var(--ink-soft); margin: 0; text-align: center; }
+.vcheck__res { margin: 0; padding-left: 20px; line-height: 1.7; }
+.vcheck__ok { color: var(--green-deep, #3d6b4a); margin: 0; font-weight: 500; }
+.vcheck__err { color: var(--red-deep, #a2432f); margin: 0; }

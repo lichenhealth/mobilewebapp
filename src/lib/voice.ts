@@ -17,6 +17,7 @@ import { canDictate, foregroundListening, hushAllListening, startDictation, type
  *  still READS every reply aloud and the keyboard's own mic does the
  *  hearing. */
 
+import { vlog, cut } from './voiceLog';
 const KEY = 'lichen.voiceMode';
 let on = false;
 try { on = localStorage.getItem(KEY) === '1'; } catch { /* private window */ }
@@ -34,6 +35,7 @@ try {
 } catch { /* */ }
 export function voiceOn(): boolean { return on; }
 export function setVoiceOn(v: boolean) {
+  vlog('voice-mode', v);
   on = v;
   try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* */ }
   if (!v) stopSpeaking();
@@ -163,6 +165,7 @@ export function speak(text: string): Promise<void> {
   if (!canSpeak()) return Promise.resolve();
   const clean = forSpeech(text);
   if (!clean) return Promise.resolve();
+  vlog('speak:call', cut(clean));
   closeVoiceStream();
   const my = ++token;
   // iPHONE SAFARI WENT SILENT (founder 2026-11-30: "Hear it… goes from voice
@@ -233,12 +236,12 @@ function runChunks(chunks: string[], my: number): Promise<'ok' | 'refused'> {
           check(t0);
         }, 500);
       };
-      u.onstart = () => { started = true; };
+      u.onstart = () => { started = true; vlog('speak:started'); };
       const v = pickVoice();
       if (v) { u.voice = v; u.lang = v.lang; } else u.lang = navigator.language || 'en-US';
       u.rate = 1;
       u.onend = go;
-      u.onerror = go;
+      u.onerror = (ev) => { vlog('speak:error', (ev as unknown as { error?: string })?.error); go(); };
       try { window.speechSynthesis.speak(u); check(Date.now()); } catch { done('refused'); }
     };
     next(0);
