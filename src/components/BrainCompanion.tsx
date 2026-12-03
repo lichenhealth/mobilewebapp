@@ -50,9 +50,12 @@ export default function BrainCompanion() {
   const { pathname } = useLocation();
   // The brain's own screens already ARE the brain.
   if (pathname.startsWith('/assistant')) return null;
+  // A chat thread (phones) or the Inbox's split pane (desktop) has a composer
+  // in the lower right — the circle rides above it (founder 2026-12-03).
   const chatThread = /^\/chat\/[^/]+$/.test(pathname);
+  const deskChat = pathname === '/chat' || pathname.startsWith('/concierge');
   return (
-    <button type="button" className={'brainc__fab' + (chatThread ? ' brainc__fab--high' : '')}
+    <button type="button" className={'brainc__fab' + (chatThread ? ' brainc__fab--high' : '') + (deskChat ? ' brainc__fab--deskchat' : '')}
       onClick={() => navigate(briefFor(pathname))}
       aria-label="Open your AI Partner here" title="Your AI Partner — opens on this section">
       <Icon name="brain" size={22} />

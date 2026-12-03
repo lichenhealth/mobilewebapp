@@ -61,7 +61,8 @@
 .brainc__frame { flex: 1; width: 100%; border: 0; background: var(--bone, #f7f2ea); }
 
 @media (min-width: 1024px) {
-  .brainc__fab, .brainc__fab--high { bottom: 24px; right: 24px; }
+  .brainc__fab { bottom: 24px; right: 24px; }
+  .brainc__fab--high, .brainc__fab--deskchat { bottom: 96px; right: 24px; }
   .brainc { right: 24px; bottom: 24px; width: 400px; height: min(620px, calc(100dvh - var(--top-h, 110px) - 48px)); }
 }
 
