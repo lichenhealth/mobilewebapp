@@ -1,0 +1,45 @@
+# Agent lanes — who is working where
+
+Several Claude agents push to `main` on the same codebase (founder 2026-12-03:
+"a third agent that monitors the two agents' work, identifies overlaps, and
+almost air traffic controls for us"). This file is how they stay out of each
+other's way. Every agent reads it before starting and updates it as it works.
+
+## The agents
+
+| Agent | When | Usual territory |
+|---|---|---|
+| **Daytime session** — the founder working with Claude | Daytime | Anything live: fixes, polish, updates |
+| **Builder shift** (routine "Lichen builder shift — unfinished sections") | 7:17pm, 10:17pm, 1:17am, 4:17am Denver | The curtained sections in `docs/BUILD_PLAN.md` |
+| **Night shift** (routine "Lichen night shift — bug fixes") | 3am Denver | Small bug fixes from `dev_reports` |
+| **Air traffic control** (routine "Lichen air traffic control") | Every 2 hours | Watches the others; fixes breakage |
+
+## The rules every agent follows
+
+1. **Claim before you start.** Add a line under *Active claims*: who, what, the
+   files or folders you expect to touch, and the time (Denver). Commit and
+   push that line first, on its own.
+2. **Check before you claim.** If another agent's live claim covers a file you
+   need, work on something else first. If you truly need the file, keep your
+   change small and say so in your claim.
+3. **Shared files are fine, in small edits.** `CLAUDE.md`, `src/App.tsx`,
+   `docs/parity.json`, `src/components/Icon.tsx` and `src/styles/global.css`
+   are touched by nearly every change. Add to them in small, separate hunks;
+   never reformat or reorder them.
+4. **Pull before every push.** `git pull --rebase`, then build (`npx tsc -b`),
+   then push. If the rebase conflicts in code you didn't write, stop and leave
+   a note under *Needs attention* instead of choosing for the other agent.
+5. **Release when you stop.** Delete your claim line when your work is pushed.
+   A claim older than 6 hours is stale and anyone may remove it.
+
+## Active claims
+
+(None yet.)
+
+## Needs attention
+
+(Overlaps or breakage the controller couldn't fix on its own, newest first.)
+
+## Controller log
+
+(One line per controller run that found something: time, what it found, what it did.)

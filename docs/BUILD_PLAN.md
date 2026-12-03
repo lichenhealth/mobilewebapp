@@ -10,6 +10,14 @@ reads it at the start of every run, takes the next unchecked step, does it,
 ticks the box, writes a line under **Log** and pushes. This file is the only
 memory a run has. Keep it current.
 
+## Before and after every run
+
+Read **[`AGENT_LANES.md`](AGENT_LANES.md)** first. Claim your section and the
+files you expect to touch (commit + push that line alone), skip anything
+another agent has claimed, and remove your claim when you stop. Other agents
+(the daytime session, the night shift, air traffic control) push to `main`
+too.
+
 ## How each section gets built
 
 Each section goes through the same six steps, in order. One run does as many
