@@ -550,7 +550,7 @@ export default function AssistantComposer({
         {canSpeak() && !voice && (
           <button type="button" className="assist-composer__btn assist-composer__voice"
             onClick={toggleVoice} aria-label="Talk with your AI Partner — it answers out loud" title="Talk with your AI Partner">
-            <Icon name="talk" size={18} />
+            <Icon name="talk" size={21} />
           </button>
         )}
         {voice && (
