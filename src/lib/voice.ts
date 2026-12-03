@@ -17,7 +17,7 @@ import { canDictate, foregroundListening, hushAllListening, startDictation, type
  *  still READS every reply aloud and the keyboard's own mic does the
  *  hearing. */
 
-import { vlog, cut } from './voiceLog';
+import { vlog, cut, sendVoiceLog } from './voiceLog';
 import { readyToSpeak } from './cloudSpeech';
 const KEY = 'lichen.voiceMode';
 let on = false;
@@ -224,7 +224,7 @@ function runChunks(chunks: string[], my: number): Promise<'ok' | 'refused'> {
     let finished = false;
     let timer = 0;
     const done = (how: 'ok' | 'refused' = 'ok') => {
-      if (how === 'refused') unlocked = false;
+      if (how === 'refused') { unlocked = false; vlog('speak:refused'); sendVoiceLog('reply-not-spoken'); }
       if (finished) return; finished = true; window.clearTimeout(timer);
       resolve(how);
     };

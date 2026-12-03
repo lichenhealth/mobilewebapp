@@ -22,3 +22,23 @@ export function readVoiceLog(): VoiceLogLine[] {
 }
 export function clearVoiceLog() { try { localStorage.removeItem(KEY); } catch { /* */ } }
 export const cut = (s: string) => (s.length > 40 ? s.slice(0, 40) + '…' : s);
+
+/** SENT BY ITSELF WHEN A REPLY DOESN'T PLAY (founder 2026-12-03: "set up a
+ *  way for you to get direct information back"): the phone posts its own
+ *  voice record to voice_diagnostics (the member's own row — the same table
+ *  /voice-check writes) the moment speech fails, at most once per 10 min. */
+let lastSent = 0;
+export function sendVoiceLog(reason: string) {
+  if (Date.now() - lastSent < 10 * 60_000) return;
+  lastSent = Date.now();
+  void import('./supabase').then(({ supabase }) => {
+    const nav = navigator as Navigator & { standalone?: boolean };
+    const env = {
+      reason, auto: true, ua: navigator.userAgent,
+      standalone: !!nav.standalone || window.matchMedia?.('(display-mode: standalone)').matches,
+      inFrame: window.top !== window, build: (document.querySelector('script[type=module][src*="/assets/"]') as HTMLScriptElement | null)?.src.split('/').pop(),
+      voices: (() => { try { return window.speechSynthesis?.getVoices().length ?? 0; } catch { return -1; } })(),
+    };
+    return supabase.from('voice_diagnostics').insert({ report: { env, tests: null, log: readVoiceLog().slice(-80) } });
+  }).catch(() => {});
+}
