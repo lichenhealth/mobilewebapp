@@ -301,8 +301,13 @@ export default function TopBar({
     if (main && mo) mo.observe(main, { childList: true, subtree: true, characterData: true });
     return () => { mo?.disconnect(); document.querySelectorAll('.is-topbar-dup').forEach((h) => h.classList.remove('is-topbar-dup')); };
   }, [titled, titleText, pathname, section?.label]);
+  const underWord: string | null = !user || compact ? null
+    : ident ? (kindTag?.word ?? null)
+    : section && section.prefix !== '/profile'
+      ? (section.prefix === '/assistant' ? 'AI Partner' : section.label ?? null)
+      : null;
   return (
-    <header className={'top-bar' + (compact ? ' top-bar--compact' : '') + (scrolled ? ' is-scrolled' : '') + (titled ? ' top-bar--titled' : '') + (titled && shownSteward ? ' top-bar--steward' : '') + (titled && kindTag ? ' top-bar--kinded' : '') + (titled && ident ? ' top-bar--entity' : '')}>
+    <header className={'top-bar' + (compact ? ' top-bar--compact' : '') + (scrolled ? ' is-scrolled' : '') + (titled ? ' top-bar--titled' : '') + (titled && shownSteward ? ' top-bar--steward' : '') + (titled && kindTag ? ' top-bar--kinded' : '') + (titled && ident ? ' top-bar--entity' : '') + (underWord ? ' top-bar--worded' : '')}>
       <div className="top-bar__left">
         {/* No badge on the hamburger (founder 2026-09-13: notifications live
             in the BELL alone on mobile; the desktop left nav carries its own).
@@ -414,9 +419,14 @@ export default function TopBar({
             (founder 2026-12-02: "as you're scrolling, it says concierge below…
             let me see how I feel about it"). Phones only; the page's own
             heading steps aside while it's here (TopBar.css). */}
-        {titled && kindTag && (
-          <span className="top-bar__kindline"><Icon name={kindTag.icon} size={14} />{kindTag.word}</span>
-        )}
+        {/* WORDS, NOT BADGES (founder 2026-12-03, matching the /about mocks:
+            "underneath your profile picture … it says inbox, so you don't
+            need to do the icon… It just says below their profile, member,
+            group, organization"). Phones: the kind word, then the title.
+            Desktop (no title there): one word under the picture — the
+            section, or for an entity's page its kind. */}
+        {titled && kindTag && <span className="top-bar__kindline">{kindTag.word}</span>}
+        {underWord && <span className="top-bar__underword">{underWord}</span>}
         {titled && <span className="top-bar__title">{titleText}</span>}
         {titled && shownSteward && (
           <Link className="top-bar__steward" to={shownSteward.to} aria-label={`${shownSteward.kind === 'guardian' ? 'Guardian' : 'Stewarded by'} ${shownSteward.name}`}>

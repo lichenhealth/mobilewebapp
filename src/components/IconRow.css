@@ -131,3 +131,9 @@
    beige wedge shows above or below the join. The circle sits on top
    (z-index 1), so its taps stay its own; the chevron keeps its place. */
 .icon-row__door { width: 37px; margin-left: -17px; padding-left: 15px; }
+
+/* ANY circle that carries a › tab sits above it (founder 2026-12-03, the
+   Inbox's lit Chat lens drawn under a solid orange block: Chat's lens circles
+   aren't .icon-row__btn, so the tab — which starts at the circle's centre —
+   painted over them). The first child of a lens wrap is always its circle. */
+.icon-row__lenswrap > :first-child { position: relative; z-index: 1; }

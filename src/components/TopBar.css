@@ -318,7 +318,19 @@
 /* THE TITLE IN THE FROZEN HEADER — a trial on Concierge (founder 2026-12-02).
    Phones only: the word sits under the photo and stays as you scroll; the bar
    grows to hold it, and the page's own heading steps aside. */
-.top-bar__title, .top-bar__steward, .top-bar__kind-titled, .top-bar__kindline { display: none; }
+.top-bar__title, .top-bar__steward, .top-bar__kind-titled, .top-bar__kindline, .top-bar__underword { display: none; }
+/* Desktop: the word under the picture replaces every badge on it (founder
+   2026-12-03 — the /about mocks' grammar: words, not icons). */
+@media (min-width: 1024px) {
+  :root:has(.top-bar--worded) { --top-h: 128px; }
+  .top-bar--worded .top-bar__section-badge { display: none !important; }
+  .top-bar--worded .top-bar__underword {
+    display: block; position: absolute; left: 50%; top: calc(100% + 8px);
+    transform: translateX(-50%); white-space: nowrap;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted);
+  }
+}
 @media (max-width: 1023px) {
   .top-bar--titled .top-bar__title {
     display: block; position: absolute; left: 50%; top: calc(100% + 4px);
@@ -346,8 +358,6 @@
     white-space: nowrap; font-family: var(--font-mono, ui-monospace, monospace);
     font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted);
   }
-  .top-bar__kindline svg { color: var(--ink-muted); }
-  .top-bar__kindline svg * { stroke-width: 1.2px; }
   .top-bar--kinded .top-bar__title { top: calc(100% + 26px); }
   .top-bar--kinded.top-bar--steward .top-bar__steward { top: calc(100% + 60px); }
   :root:has(.top-bar--kinded) { --top-h: 236px; }

@@ -100,7 +100,7 @@ export default function AssistantDoor({ section, label, size = 34, scope }:
         aria-pressed={on}
         data-tip={on ? 'AI on — tap to turn off' : 'AI off — tap to turn on'}
       >
-        <Icon name="brain" size={Math.round(size * 0.47)} />
+        <Icon name="brain" size={Math.round(size * 0.66)} />
         {!on && <span className="ai-door__slash" aria-hidden />}
       </button>
     </span>
