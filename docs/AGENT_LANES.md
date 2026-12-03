@@ -10,8 +10,8 @@ other's way. Every agent reads it before starting and updates it as it works.
 | Agent | When | Usual territory |
 |---|---|---|
 | **Daytime session** — the founder working with Claude | Daytime | Anything live: fixes, polish, updates |
-| **Builder shift** (routine "Lichen builder shift — unfinished sections") | 7:17pm, 10:17pm, 1:17am, 4:17am Denver | The curtained sections in `docs/BUILD_PLAN.md` |
-| **Night shift** (routine "Lichen night shift — bug fixes") | 3am Denver | Small bug fixes from `dev_reports` |
+| **Builder shift** (routine "Lichen builder shift — unfinished sections") | Every hour, around the clock | The curtained sections in `docs/BUILD_PLAN.md` |
+| **Night shift** (routine "Lichen night shift — bug fixes") | Every 2 hours, around the clock | Small bug fixes from `dev_reports` |
 | **Air traffic control** (routine "Lichen air traffic control") | Every 2 hours | Watches the others; fixes breakage |
 
 ## The rules every agent follows
@@ -34,7 +34,8 @@ other's way. Every agent reads it before starting and updates it as it works.
 
 ## Active claims
 
-- Daytime session — handing more work to the agents (docs/BUILD_PLAN.md, docs/AGENT_LANES.md, CLAUDE.md) — 2026-12-03 2:30pm Denver
+(None right now.)
+
 
 ## Needs attention
 

@@ -96,23 +96,36 @@ are something I can abdicate for you to do instead of me, do that"):**
 - **Changes to existing data and columns** — allowed, with a copy first: before
   dropping/renaming a column or rewriting/deleting rows, save the affected rows
   to `archive/<date>-<what>.json` in the repo (or an `archive_` table), then
-  make the change. Never on `ledger_entries`, payments, auth or RLS.
+  make the change. Never on `ledger_entries` or payment rows (auth/RLS: see the safeguard below).
 - **Announcing a section that opened** — one in-app bell from Lichen (never in
   the founder's name) to members of the Alpha Tester group. No emails to the
   mailing list.
 - **Choosing between two of her past decisions** — follow the newest one and
   note it in the Log.
+- **Sign-in/account code and RLS on existing tables** (founder 2026-12-03:
+  "give up anything that I don't need to do that you can do for me, and that's
+  a rule always") — allowed, with a verify-or-revert safeguard: first save the
+  current policy/function definitions (`pg_get_functiondef`, `pg_policies`) to
+  `archive/<date>-<what>.sql`; apply as ONE transaction; then prove with the
+  test account AND a disposable Admin-API user (deleted after) that sign-in,
+  signup and the touched reads/writes still work — and that a stranger still
+  can't read what they shouldn't. Anything fails → restore from the archive at
+  once, note it under "Waiting on Galyn". Ring her one bell naming what changed.
+- **Preparing money and legal work** — everything up to the final act: draft
+  the refund/payout/price change with the exact amounts and the reason, draft
+  the legal or tax question for her counsel with the facts. Leave her ONE tap
+  or one yes, never a list of steps.
 
 **Still the founder's, because an agent literally can't or shouldn't do it
 unattended (write it under "Waiting on Galyn" and move on to other work):**
 - Typing a password or one-time code, signing up for a service, proving who
   she is, approving a consent screen — only she can be her.
 - Pasting a new API key or secret (agents never receive secrets).
-- Paying for anything, or anything that moves real money or Current-cy
-  (refunds, payouts, minting, burning, prices).
-- Sign-in and account code, and RLS policies on existing tables — a mistake
-  can lock every member out with nobody awake to notice.
-- Legal and tax decisions.
+- The final tap that moves real money or Current-cy (refunds, payouts,
+  minting, burning, prices) — irreversible, so a bug at 3am must not be able
+  to spend it. Agents prepare it; she presses it.
+- Legal and tax decisions — they bind the nonprofit and need a person.
+  Agents research and draft; she decides.
 
 **Hard rules:** never force-push or rewrite history; if a push is rejected,
 `git pull --rebase` once and retry, and stop if there are conflicts. Never mark
