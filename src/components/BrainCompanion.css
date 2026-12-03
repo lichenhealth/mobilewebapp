@@ -5,16 +5,18 @@
   position: fixed; z-index: 70;
   right: 14px;
   bottom: calc(var(--nav-h, 90px) + var(--safe-bot, 0px) + 14px);
-  width: 48px; height: 48px; border-radius: 50%;
+  width: 60px; height: 60px; padding: 0;
   display: grid; place-items: center;
-  background: var(--bone-warm, #fff); color: var(--peach-deep);
-  border: 1.5px solid var(--peach);
-  box-shadow: 0 6px 18px rgba(40, 30, 20, 0.16);
+  /* No circle — just the brain (founder 2026-12-03). A soft paper halo
+     keeps its lines readable over photos and cards. */
+  background: none; border: 0; color: var(--peach-deep);
+  filter: drop-shadow(0 0 1.5px var(--bone-warm, #fff)) drop-shadow(0 0 4px var(--bone-warm, #fff)) drop-shadow(0 3px 8px rgba(40, 30, 20, 0.22));
   cursor: pointer;
 }
+.brainc__fab.is-off { color: var(--ink-faint); }
 /* Wins over global.css's [data-tip]{position:relative} if a tip ever returns. */
 .brainc__fab.brainc__fab { position: fixed; left: auto; }
-.brainc__fab:hover { background: var(--peach-tint); }
+.brainc__fab:hover { color: var(--peach); transform: scale(1.06); }
 /* Above a chat thread's send button. */
 .brainc__fab--high { bottom: calc(var(--nav-h, 90px) + var(--safe-bot, 0px) + 84px); }
 

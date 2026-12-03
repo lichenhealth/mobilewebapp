@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { aiOffEverywhere } from '../lib/assistantConsentApi';
 import { Icon } from './Icon';
 import './BrainCompanion.css';
 
@@ -48,6 +50,14 @@ function briefFor(pathname: string): string {
 export default function BrainCompanion() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  // ALWAYS ORANGE unless AI is off for everything (founder 2026-12-03).
+  const [allOff, setAllOff] = useState(aiOffEverywhere());
+  useEffect(() => {
+    const f = () => setAllOff(aiOffEverywhere());
+    f();
+    window.addEventListener('lichen:consent', f);
+    return () => window.removeEventListener('lichen:consent', f);
+  }, [pathname]);
   // The brain's own screens already ARE the brain.
   if (pathname.startsWith('/assistant')) return null;
   // A chat thread (phones) or the Inbox's split pane (desktop) has a composer
@@ -55,10 +65,14 @@ export default function BrainCompanion() {
   const chatThread = /^\/chat\/[^/]+$/.test(pathname);
   const deskChat = pathname === '/chat' || pathname.startsWith('/concierge');
   return (
-    <button type="button" className={'brainc__fab' + (chatThread ? ' brainc__fab--high' : '') + (deskChat ? ' brainc__fab--deskchat' : '')}
+    <button type="button" className={'brainc__fab' + (chatThread ? ' brainc__fab--high' : '') + (deskChat ? ' brainc__fab--deskchat' : '') + (allOff ? ' is-off' : '')}
       onClick={() => navigate(briefFor(pathname))}
-      aria-label="Open your AI Partner here" title="Your AI Partner — opens on this section">
-      <Icon name="brain" size={22} />
+      aria-label={allOff ? 'Open your AI Partner — AI is off everywhere' : 'Open your AI Partner here'}
+      title={allOff ? 'AI is off everywhere — open your AI Partner to turn it on' : 'Your AI Partner — opens on this section'}>
+      {/* THE BRAIN ITSELF IS THE DOOR (founder 2026-12-03: "instead of having
+          the AI brain have a circle on the outline, just have the actual
+          folds of the brain in the lower right"). */}
+      <Icon name="brain" size={58} />
     </button>
   );
 }

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Icon } from './Icon';
 import { consentOn, setConsent } from '../lib/assistantConsentApi';
 import './AssistantDoor.css';
 
@@ -84,6 +83,11 @@ export default function AssistantDoor({ section, label, size = 34, scope }:
   const [, bump] = useState(0);
   const on = aiDoorOn(section);
   const href = `/assistant?section=${section}${scope ? `&${scope}` : ''}`;
+  // THE UPPER LEFT SAYS "AI" (founder 2026-12-03: "in the upper left, have
+  // it just say AI versus having the brain itself… on the top left, you turn
+  // AI on and off, but in the bottom right is where you use the brain"). The
+  // word is the per-section switch; the brain glyph belongs to the floating
+  // partner alone.
   return (
     // The floating AI Partner reads this to open the briefing for THIS screen
     // (founder 2026-12-03: the circle here is only the on/off switch; the
@@ -100,7 +104,7 @@ export default function AssistantDoor({ section, label, size = 34, scope }:
         aria-pressed={on}
         data-tip={on ? 'AI on — tap to turn off' : 'AI off — tap to turn on'}
       >
-        <Icon name="brain" size={Math.round(size * 0.66)} />
+        <span className="ai-door__word" style={size === 34 ? undefined : { fontSize: Math.round(size * 0.38) }}>AI</span>
         {!on && <span className="ai-door__slash" aria-hidden />}
       </button>
     </span>

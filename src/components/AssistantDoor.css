@@ -42,3 +42,6 @@
    beige wedge shows above or below the join. The circle sits on top
    (z-index 1), so its taps stay its own; the chevron keeps its place. */
 .ai-door__tab { width: 37px; margin-left: -17px; padding-left: 15px; }
+
+/* The switch wears the word, not the brain (founder 2026-12-03). */
+.ai-door__word { font: 700 12.5px/1 'Archivo', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; }

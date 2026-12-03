@@ -68,6 +68,7 @@ export function setConsent(scopeType: ScopeType, scopeId: string, on: boolean): 
   if (!cache) cache = new Map();
   if (on) cache.delete(key(scopeType, scopeId));
   else cache.set(key(scopeType, scopeId), false);
+  try { window.dispatchEvent(new Event('lichen:consent')); } catch { /* no window */ }
   if (scopeType === 'section') {
     if (on) localStorage.removeItem(MIRROR_PREFIX + scopeId);
     else localStorage.setItem(MIRROR_PREFIX + scopeId, 'off');
@@ -140,6 +141,7 @@ export async function syncAssistantConsent(userId: string): Promise<void> {
     const next = new Map<string, boolean>();
     for (const r of rows) next.set(key(r.scope_type, r.scope_id), r.enabled);
     cache = next;
+    try { window.dispatchEvent(new Event('lichen:consent')); } catch { /* no window */ }
 
     // Refresh the mirror: 'off' for disabled sections, gone otherwise.
     const wantOff = new Set(rows.filter((r) => r.scope_type === 'section' && r.enabled === false).map((r) => r.scope_id));
@@ -151,4 +153,10 @@ export async function syncAssistantConsent(userId: string): Promise<void> {
     stale.forEach((k) => localStorage.removeItem(k));
     wantOff.forEach((s) => localStorage.setItem(MIRROR_PREFIX + s, 'off'));
   } catch { /* consent stays at its last known state; next boot retries */ }
+}
+
+/** Has the member switched AI off in EVERY section? (The floating partner
+ *  goes gray only then — founder 2026-12-03.) */
+export function aiOffEverywhere(): boolean {
+  return CONSENT_SECTIONS.every((s) => !consentOn('section', s.id));
 }

@@ -90,3 +90,6 @@
    under the circle's centre — the knit — and the circle paints on top. */
 .cfeed__aiwrap .cfeed__area-circle { position: relative; z-index: 2; }
 .cfeed__area.is-ai-on .cfeed__area-circle { border-color: var(--peach); background: var(--peach-tint); color: var(--peach-deep); }
+
+/* The per-section switch says "AI"; the brain glyph is the floating partner's (founder 2026-12-03). */
+.cfeed__area-aiword { font: 700 12.5px/1 'Archivo', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; }

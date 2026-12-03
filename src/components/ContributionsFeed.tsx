@@ -269,7 +269,7 @@ export default function ContributionsFeed({ profileId, spaceId, handle, me, lead
                   : 'AI off — tap to turn on'}
             >
               <span className="cfeed__area-circle">
-                <Icon name="brain" size={16} />
+                <span className="cfeed__area-aiword">AI</span>
                 {!aiOn && <span className="cfeed__area-slash" aria-hidden />}
               </span>
               <span className="cfeed__area-label">AI</span>
