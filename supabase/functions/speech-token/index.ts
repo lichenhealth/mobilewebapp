@@ -65,8 +65,9 @@ Deno.serve(async (req) => {
     body: JSON.stringify({ ttl_seconds: 30 }),
   }).catch(() => null);
   if (!r || !r.ok) {
-    console.error('grant failed', r?.status, await r?.text().catch(() => ''));
-    return json({ available: false, reason: 'provider' });
+    const why = (await r?.text().catch(() => '') ?? '').slice(0, 300);
+    console.error('grant failed', r?.status, why);
+    return json({ available: false, reason: 'provider', status: r?.status ?? 0, detail: why });
   }
   const d = await r.json().catch(() => ({}));
   if (!d?.access_token) return json({ available: false, reason: 'provider' });
