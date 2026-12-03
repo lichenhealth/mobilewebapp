@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { isIosDevice, isStandaloneApp, topWin } from './topWindow';
 
 /** OPEN IN SAFARI OR CHROME, STILL SIGNED IN (founder 2026-11-26: "have the
  *  installed app on iPhone take you to the web version on either Safari or
@@ -10,11 +11,7 @@ import { supabase } from './supabase';
 
 export function isIosHomeScreenApp(): boolean {
   if (typeof window === 'undefined') return false;
-  const iOS = /iP(hone|ad|od)/.test(navigator.userAgent)
-    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const standalone = window.matchMedia?.('(display-mode: standalone)').matches
-    || (navigator as unknown as { standalone?: boolean }).standalone === true;
-  return iOS && !!standalone;
+  return isIosDevice() && isStandaloneApp();
 }
 
 /** iPhone Chrome, Firefox, Edge, Opera, the Google app (founder 2026-11-27:
@@ -38,10 +35,12 @@ export async function openInBrowser(browser: HandoffBrowser, to: string, flags: 
   const { data, error } = await supabase.functions.invoke('voice-handoff', { body: { mode: 'mint' } });
   if (error || !data?.code) throw new Error('Couldn’t prepare the hand-off — try again.');
   const qs = new URLSearchParams({ c: data.code, to: to.startsWith('/') ? to : '/home', ...flags });
-  const https = `${window.location.origin}/handoff?${qs}`;
+  // From the AI Partner panel's frame, the WHOLE app leaves for the browser.
+  const w = topWin();
+  const https = `${w.location.origin}/handoff?${qs}`;
   const bare = https.replace(/^https?:\/\//, '');
   // Safari's own scheme (iOS 17+) and Chrome's; if neither opens, the plain
   // link still leaves the app for the browser.
-  window.location.href = browser === 'chrome' ? `googlechromes://${bare}` : `x-safari-https://${bare}`;
-  window.setTimeout(() => { if (document.visibilityState === 'visible') window.open(https, '_blank'); }, 1400);
+  w.location.href = browser === 'chrome' ? `googlechromes://${bare}` : `x-safari-https://${bare}`;
+  window.setTimeout(() => { if (w.document.visibilityState === 'visible') w.open(https, '_blank'); }, 1400);
 }

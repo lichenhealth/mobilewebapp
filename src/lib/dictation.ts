@@ -1,3 +1,4 @@
+import { isStandaloneApp } from './topWindow';
 import { localSpeechAgreed, localSpeechStatusNow, localSpeechOnly, localSpeechSupported, LOCAL_SPEECH_MB, startLocalListening } from './localSpeech';
 
 // Speech recognition that's actually USABLE here — not merely present.
@@ -24,9 +25,7 @@ export function speechRecognition(): (new () => SpeechRecognitionLike) | null {
     || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   // The hang is the INSTALLED app's; Safari itself listens fine (2026-11-26,
   // voice mode), so only a standalone iOS web app is refused.
-  const standalone = window.matchMedia?.('(display-mode: standalone)').matches
-    || (navigator as unknown as { standalone?: boolean }).standalone === true;
-  if (iOS && standalone) return null;
+  if (iOS && isStandaloneApp()) return null;
   // iPhone Chrome/Firefox/Edge expose the object but never hear anything
   // (Apple's in-app web view) — refuse it so callers offer Safari instead.
   if (iOS && /CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(navigator.userAgent)) return null;

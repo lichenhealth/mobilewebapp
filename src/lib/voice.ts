@@ -25,6 +25,13 @@ const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
 const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 
+// The AI Partner panel is its own frame with its own copy of this module:
+// voice switched on there must reach the page around it (and back).
+try {
+  window.addEventListener('storage', (e) => {
+    if (e.key === KEY) { const v = e.newValue === '1'; if (v !== on) { on = v; emit(); } }
+  });
+} catch { /* */ }
 export function voiceOn(): boolean { return on; }
 export function setVoiceOn(v: boolean) {
   on = v;

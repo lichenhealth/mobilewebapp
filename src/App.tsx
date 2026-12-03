@@ -611,7 +611,8 @@ export default function App() {
       {!isAuth && !isGuest && !isEmbed && <GuestGate />}
       {!isEmbed && <InstallGuide />}
       {!isEmbed && !isGuest && <GlobalWake />}
-      {!isEmbed && <LocalSpeechChoice />}
+      {/* The panel's frame needs the voice choice too — without it, voice there waited forever. */}
+      {(!isEmbed || companionFrame) && <LocalSpeechChoice />}
       {!isGuest && !isEmbed && <AccountMismatch />}
       {/* The docked desktop rail is app chrome too — it stands down with the
           rest on a naked-site rendering (founder 2026-09-09: the builder's

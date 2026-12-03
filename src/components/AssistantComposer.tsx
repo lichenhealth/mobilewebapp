@@ -3,6 +3,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
 import { uploadPageImage } from '../lib/avatarApi';
 import { iosCantListen } from '../lib/browserHandoff';
+import { inCompanion, tellParent } from '../lib/companion';
+import { isIosDevice } from '../lib/topWindow';
 import { askIosVoice, askVoiceChoice, canDictate, startDictation, usesLocalSpeech, type DictationSession } from '../lib/dictation';
 import { localSpeechAgreed, localSpeechStatusNow, useLocalSpeechStatus } from '../lib/localSpeech';
 import { revealBelow } from '../lib/smartReveal';
@@ -130,8 +132,19 @@ export default function AssistantComposer({
     else if (c === 'text') startText();
     else if (c === 'keyboard') taRef.current?.focus();
   }
+  // In the AI Partner PANEL on an iPhone (Safari), voice opens the same
+  // conversation full screen instead (founder 2026-12-03: "voice still
+  // doesn't work"): the panel is a frame inside the page, and an iPhone's
+  // listening is only proven at the top of the page.
+  function toFullScreen(): boolean {
+    if (!(isIosDevice() && inCompanion() && !iosApp)) return false;
+    setVoiceOn(true);
+    tellParent({ type: 'lichen:navigate', path: window.location.pathname + window.location.search });
+    return true;
+  }
   function dictate() {
     if (iosApp) { taRef.current?.focus(); setKbHint(true); window.setTimeout(() => setKbHint(false), 6000); return; }
+    if (toFullScreen()) return;
     if (!SR) return;
     // Second tap while live = stop (dictation.onEnd clears the light).
     if (listening) { dictation.current?.stop(); return; }
@@ -332,6 +345,7 @@ export default function AssistantComposer({
     // While the brain is reading aloud, a tap means "stop — I'll talk now",
     // not "voice off" (founder 2026-11-27: stuck on Speaking…).
     if (voice && speakingNow) { stopSpeaking(); window.setTimeout(() => voiceListen(), 250); return; }
+    if (toFullScreen()) return;
     if (voice) { voiceListen(); return; }
     if (iosApp) {
       void askIosVoice('talk').then((c) => {
@@ -528,7 +542,7 @@ export default function AssistantComposer({
         )}
         {canSpeak() && !voice && (
           <button type="button" className="assist-composer__btn assist-composer__voice"
-            onClick={toggleVoice} aria-label="Voice mode — talk, and hear the reply" data-tip="Voice mode">
+            onClick={toggleVoice} aria-label="Voice mode — talk, and hear the reply" title="Voice mode">
             <Icon name="speaker" size={17} />
           </button>
         )}
