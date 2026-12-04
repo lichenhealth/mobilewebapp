@@ -50,3 +50,6 @@
 .xch__trip-done { margin: 0; font-size: 14px; color: var(--ink-soft); }
 .xch__trip-other { background: none; border: 0; padding: 0; color: var(--peach-deep); font: inherit; font-size: 13px; cursor: pointer; }
 .xch__trip .addcal { flex-basis: 100%; }
+.xch__trip-pick { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); font-size: 13px; color: var(--ink-soft); }
+.xch__trip-pick label { display: flex; flex-direction: column; gap: 4px; }
+.xch__trip-pick input { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--bone-edge); border-radius: 8px; background: var(--white, #fff); color: var(--ink); }

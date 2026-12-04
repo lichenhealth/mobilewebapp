@@ -34,7 +34,7 @@ other's way. Every agent reads it before starting and updates it as it works.
    A claim older than 6 hours is stale and anyone may remove it.
 
 ## Active claims
-- Builder shift — Work next step: add the work to my calendar after an accepted exchange (ExchangePanel/TripToCalendar, PostPage, CLAUDE.md, BUILD_PLAN.md) — 10:16 Denver
+(None right now.)
 
 
 

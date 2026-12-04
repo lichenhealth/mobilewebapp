@@ -168,6 +168,9 @@ export default function ExchangePanel({ post, me }: { post: FeedPost; me: string
       {(x.status === 'accepted' || x.status === 'completed') && postAreas(post).includes('travel') && (
         <TripToCalendar post={post} me={me} />
       )}
+      {(x.status === 'accepted' || x.status === 'completed') && postAreas(post).includes('work') && !postAreas(post).includes('travel') && (
+        <TripToCalendar post={post} me={me} work />
+      )}
       {msg && <p className="xch__msg">{msg}</p>}
     </div>
   );

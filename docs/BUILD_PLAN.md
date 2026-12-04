@@ -646,7 +646,7 @@ TaskRabbit, Wellfound.
 - On someone else's post: **I can help ›** (help wanted) or **Ask about it ›** (help offered) opens a chat with the post pinned. Help offered as paid/trade/gift also has the exchange door.
 - AI Partner: "is anyone looking for help with fencing?" or "find remote work" (find_work); "post that I need help mending a fence two Saturdays" (draft_post carries kind/where/when/skills). Work is its own row in Profile → Privacy's AI switches now.
 
-**Not built yet (next steps):** (trust lens on /work — BUILT 2026-12-04) "add the shift to my calendar" after an accepted exchange, a Work map layer, apprenticeships paired with Courses, care-plan links.
+**Not built yet (next steps):** (trust lens on /work — BUILT 2026-12-04) ("add the work to my calendar" after an accepted exchange — BUILT 2026-12-04) a Work map layer, apprenticeships paired with Courses, care-plan links.
 
 ---
 
@@ -678,3 +678,4 @@ TaskRabbit, Wellfound.
 - 2026-12-04 — Work: Audit/Translate/Integrate (a184139a); Build (a)–(c) (10a76cfa): The work block (kind/where/when/skills) on Compose, rows and page chips, I can help / Ask about it + exchange doors, All | Help wanted | Offering, find_work + draft_post work fields, work in CONSENT_SECTIONS. Verify passed (harness 390+1280; TEST post removed). Hand over: Ready bell rung (Work already live). All six sections are now Ready; remaining work = curtain lifts (Courses/Library/Travel/Art after their 48h) and the written next steps.
 - 2026-12-04 — Work next step: trust lens on /work (AreaFeed `trustLens` prop reusing `useTrustLens`); harness 390+1280 clean (no work posts live yet, so the filter itself was proven on Travel). Library status line corrected. Curtain lifts for Courses/Library/Travel/Art not due until 2026-12-06.
 - 2026-12-04 — Food next step: scale a recipe's servings (− Serves N + on the recipe card, leading quantities rescaled as fractions, shopping list uses the scaled amounts; `src/lib/recipeScale.ts`). Harness 390+1280 clean, TEST post removed. Skipped trust lenses on /art and /food: the new Your-network circle (afff2e1) is replacing word-chip trust lenses, folding Travel/Work in waits on the founder.
+- 2026-12-04 — Work next step: Add the work to my calendar after an accepted exchange (TripToCalendar `work` mode — pick a day + optional time, private event or outside calendar). tsc/vite/parity clean; NOT clicked through in the harness (needs a two-account accepted exchange) — next run may verify. Curtain lifts still not due until 2026-12-06.
