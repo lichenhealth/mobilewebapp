@@ -102,7 +102,7 @@ export const FEED_LENSES: { icon: IconName; label: string; area: string; room: s
   { icon: 'store',          label: 'Marketplace', area: 'marketplace', room: '/market'  },
   { icon: 'rsvp',           label: 'Events',      area: 'events',      room: '/events'  },
   { icon: 'briefcase',      label: 'Work',        area: 'work',        room: '/work'    },
-  { icon: 'graduation-cap', label: 'Education',   area: 'courses',     room: '/courses' },
+  { icon: 'graduation-cap', label: 'Courses',     area: 'courses',     room: '/courses' },
   { icon: 'fork-spoon',     label: 'Food',        area: 'food',        room: '/food'    },
   { icon: 'palette',        label: 'Creative',    area: 'art',         room: '/art'     },
   { icon: 'location',       label: 'Places',      area: 'places',      room: '/places'  },
