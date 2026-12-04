@@ -34,7 +34,7 @@ other's way. Every agent reads it before starting and updates it as it works.
    A claim older than 6 hours is stale and anyone may remove it.
 
 ## Active claims
-(None right now.)
+- 2026-12-04 daytime session — Maps + Places merge: src/routes/MapView.tsx/.css, App.tsx (/places route), SideMenu.tsx (Places link)
 
 
 
