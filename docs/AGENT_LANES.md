@@ -83,7 +83,7 @@ collides.
    A claim older than 6 hours is stale and anyone may remove it.
 
 ## Active claims
-(None right now.)
+- Work agent · Work pay bubbles (Gifted/Salaried/Hourly/Trade) · src/routes/Work.tsx, src/lib/work.ts, src/routes/AreaFeed.tsx (one opt-in prop), Compose's Work fields, small Icon.tsx hunk (clock + salary), ListingRow, lifeTools find_work/draft_post · 2026-12-04 Denver
 
 
 
