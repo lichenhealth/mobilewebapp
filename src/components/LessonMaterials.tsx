@@ -10,6 +10,8 @@ import {
 import { listDriveFiles, signDriveFiles, uploadDriveFile, type DriveFileRow, type DriveFileKind } from '../lib/driveFilesApi';
 import { isDocx, importDocxAsDoc } from '../lib/docxImport';
 import { isPptx, importPptxAsSlides } from '../lib/pptxImport';
+import { listDocsSharedWithMe } from '../lib/chatDocsApi';
+import { requestItemUse, revokeItemUse, conditionWords, type UseRequest } from '../lib/itemUseApi';
 import './LessonMaterials.css';
 
 /** LESSON MATERIALS (founder 2026-12-04: "a course becomes a repository with
@@ -24,6 +26,7 @@ import './LessonMaterials.css';
  *  only (enforce_folder_file); asking to use someone else's is the next pass. */
 export default function LessonMaterials({
   collectionId, details, lessonKey, lessonTitle, files, canEdit, heading, onDetails, onFilesChanged, onOpen, selectedKey, noTake,
+  requests = [], onServerChange,
 }: {
   collectionId: string;
   details: OfferingMeta;
@@ -40,6 +43,10 @@ export default function LessonMaterials({
   /** The course asks for no downloads and this viewer isn't its creator:
    *  files open IN the page, never as a raw tab. */
   noTake?: boolean;
+  /** My asks to use other people's items in this course (itemUseApi). */
+  requests?: UseRequest[];
+  /** The server changed the course (an ask was granted at once) — re-read it. */
+  onServerChange?: () => Promise<void>;
 }) {
   const navigate = useNavigate();
   const mine = materialsFor(details, lessonKey, files);
@@ -108,7 +115,30 @@ export default function LessonMaterials({
     if (u) window.open(u, '_blank', 'noopener');
   }
 
-  if (!canEdit && mine.length === 0) return null;
+  // Someone else's piece: who made it, and anything they asked of us.
+  const credits = details.credits ?? {};
+  const keysHere = (details.materials ?? {})[lessonKey] ?? [];
+  const present = new Set(files.map((f) => `${f.type}:${f.id}`));
+  const gone = keysHere.filter((k) => !present.has(k) && credits[k]?.gone);
+  const waiting = requests.filter((q) => q.status === 'pending' && (q.lesson_key ?? '_course') === lessonKey && q.target_type !== 'post');
+  const condsFor = (k: string) => requests.find((q) => q.status === 'approved' && `${q.target_type}:${q.target_id}` === k)?.conditions ?? [];
+
+  async function ask(d: { id: string; title: string; owner: string }, message: string) {
+    setPicking(false); setBusy('Asking…'); setNote('');
+    try {
+      const r = await requestItemUse(collectionId, lessonKey, 'doc', d.id, message);
+      if (r.status === 'approved') {
+        setNote(`${d.owner} lets anyone on Lichen use their content — «${d.title}» is in.`);
+        await onServerChange?.();
+      } else {
+        setNote(`Asked ${d.owner} in a chat message. It's added the moment they say yes.`);
+        await onServerChange?.();
+      }
+    } catch (e) { setNote(e instanceof Error ? e.message : String(e)); }
+    setBusy('');
+  }
+
+  if (!canEdit && mine.length === 0 && gone.length === 0) return null;
 
   return (
     <div className={'lmat' + (heading ? ' lmat--shelf' : '')}>
@@ -121,18 +151,65 @@ export default function LessonMaterials({
             role={readable ? 'button' : undefined} tabIndex={readable ? 0 : undefined}
             onClick={() => void open(f)} onKeyDown={(e) => { if (e.key === 'Enter') void open(f); }}>
             <span className="lmat__icon"><Icon name={iconFor(f)} size={14} /></span>
-            <span className="lmat__title">{readable ? f.title : 'A private file'}</span>
+            <span className="lmat__title">{readable ? f.title : 'A private file'}
+              {credits[k] && !credits[k].gone && (
+                <span className="lmat__by"> · by {credits[k].cite && credits[k].profile
+                  ? <a className="link-cue" href={`/members/${credits[k].profile}`} onClick={(e) => { e.stopPropagation(); e.preventDefault(); navigate(`/members/${credits[k].profile}`); }}>{credits[k].by}</a>
+                  : credits[k].by}</span>
+              )}
+            </span>
             <span className="lmat__kind">{readable ? kindWord(f) : 'Only its owner can open it'}</span>
             {canEdit && (
               <button type="button" className="lmat__x" aria-label="Take it off this lesson"
                 onClick={(e) => {
                   e.stopPropagation();
-                  void detachMaterial(collectionId, details, f).then(onDetails).then(onFilesChanged).catch(console.error);
+                  // Someone else's piece: withdrawing the ask is what takes it out
+                  // (their list then stops saying it's in use).
+                  const granted = requests.find((q) => q.status === 'approved' && q.target_type === f.type && q.target_id === f.id);
+                  void (granted ? revokeItemUse(granted.id) : Promise.resolve(''))
+                    .then(() => detachMaterial(collectionId, details, f)).then(onDetails)
+                    .then(() => (granted ? onServerChange?.() : onFilesChanged())).catch(console.error);
                 }}>Remove</button>
             )}
           </div>
         );
       })}
+      {canEdit && mine.some((f) => condsFor(`${f.type}:${f.id}`).length > 0) && (
+        <div className="lmat__conds">
+          {mine.filter((f) => condsFor(`${f.type}:${f.id}`).length > 0).map((f) => {
+            const k = `${f.type}:${f.id}`;
+            return (
+              <p key={k} className="lmat__note"><strong>You agreed with {credits[k]?.by ?? 'its owner'}</strong> for «{f.title}»: {condsFor(k).map((c) => conditionWords(c, credits[k]?.by ?? 'them')).join(' · ')}</p>
+            );
+          })}
+        </div>
+      )}
+      {gone.map((k) => (
+        <div key={k} className="lmat__row is-locked lmat__row--gone">
+          <span className="lmat__icon"><Icon name="paperclip" size={14} /></span>
+          <span className="lmat__title">No longer available</span>
+          <span className="lmat__kind">{credits[k]?.by ?? 'Its owner'} took it back</span>
+          {canEdit && (
+            <button type="button" className="lmat__x" onClick={(e) => {
+              e.stopPropagation();
+              const map = { ...(details.materials ?? {}) };
+              map[lessonKey] = (map[lessonKey] ?? []).filter((x) => x !== k);
+              void onDetails({ ...details, materials: map }).catch(console.error);
+            }}>Clear</button>
+          )}
+        </div>
+      ))}
+      {canEdit && waiting.map((q) => (
+        <div key={q.id} className="lmat__row is-locked lmat__row--waiting">
+          <span className="lmat__icon"><Icon name="chat" size={14} /></span>
+          <span className="lmat__title">{q.item_title ?? 'Their piece'}</span>
+          <span className="lmat__kind">Waiting on {q.owner?.full_name ?? 'its owner'}&rsquo;s yes</span>
+          <button type="button" className="lmat__x" onClick={(e) => {
+            e.stopPropagation();
+            void revokeItemUse(q.id).then(() => onServerChange?.()).catch(console.error);
+          }}>Withdraw</button>
+        </div>
+      ))}
       {canEdit && (
         <div className="lmat__add">
           <button type="button" className="lmat__addbtn" onClick={() => { setMenu((m) => !m); setPicking(false); }}
@@ -154,7 +231,8 @@ export default function LessonMaterials({
             onChange={(e) => void upload(e.target.files)} />
           {picking && (
             <DrivePicker
-              exclude={new Set(files.map((f) => `${f.type}:${f.id}`))}
+              exclude={new Set([...files.map((f) => `${f.type}:${f.id}`), ...requests.filter((q) => q.status === 'pending').map((q) => `${q.target_type}:${q.target_id}`)])}
+              onAsk={(d, msg) => void ask(d, msg)}
               onPick={(f) => { setPicking(false); setBusy('Adding…'); void attach(f).catch((e) => setNote(e instanceof Error ? e.message : String(e))).finally(() => setBusy('')); }}
               onClose={() => setPicking(false)} />
           )}
@@ -227,18 +305,24 @@ function kindWord(f: FolderFile): string {
 }
 
 /** Your own Drive docs and files, searchable, one tap to attach. */
-function DrivePicker({ exclude, onPick, onClose }: {
+function DrivePicker({ exclude, onPick, onAsk, onClose }: {
   exclude: Set<string>;
   onPick: (f: { type: 'doc' | 'file'; id: string }) => void;
+  onAsk: (d: { id: string; title: string; owner: string }, message: string) => void;
   onClose: () => void;
 }) {
   const [docs, setDocs] = useState<ChatDocRow[] | null>(null);
   const [driveFiles, setDriveFiles] = useState<DriveFileRow[]>([]);
+  const [shared, setShared] = useState<{ id: string; title: string; kind: string; owner: string }[]>([]);
+  const [asking, setAsking] = useState<{ id: string; title: string; owner: string } | null>(null);
+  const [askMsg, setAskMsg] = useState('');
   const [q, setQ] = useState('');
   useEffect(() => {
     let live = true;
-    void Promise.all([listMyPersonalDocs(), listDriveFiles()]).then(([d, f]) => {
-      if (live) { setDocs(d.filter((x) => x.kind !== 'poll')); setDriveFiles(f); }
+    void Promise.all([listMyPersonalDocs(), listDriveFiles(), listDocsSharedWithMe().catch(() => [])]).then(([d, f, sh]) => {
+      if (!live) return;
+      setDocs(d.filter((x) => x.kind !== 'poll')); setDriveFiles(f);
+      setShared(sh.filter((x) => x.kind !== 'poll').map((x) => ({ id: x.id, title: x.title, kind: x.kind, owner: x.owner_name && x.owner_name !== 'A member' ? x.owner_name : 'its owner' })));
     });
     return () => { live = false; };
   }, []);
@@ -248,6 +332,7 @@ function DrivePicker({ exclude, onPick, onClose }: {
     ...driveFiles.map((f) => ({ type: 'file' as const, id: f.id, title: f.title ?? 'A file', kind: f.kind as string, at: f.created_at })),
   ].filter((r) => !exclude.has(`${r.type}:${r.id}`) && (!needle || r.title.toLowerCase().includes(needle)))
     .sort((a, b) => b.at.localeCompare(a.at)).slice(0, 40);
+  const sharedRows = shared.filter((d) => !exclude.has(`doc:${d.id}`) && (!needle || d.title.toLowerCase().includes(needle))).slice(0, 20);
   return (
     <div className="lmat__picker">
       <div className="lmat__picker-head">
@@ -256,7 +341,7 @@ function DrivePicker({ exclude, onPick, onClose }: {
         <button type="button" className="lmat__x" onClick={onClose}>Close</button>
       </div>
       {docs == null ? <p className="lmat__note">Loading your Drive…</p>
-        : rows.length === 0 ? <p className="lmat__note">{needle ? 'Nothing in your Drive matches.' : 'Nothing in your Drive yet — create or upload instead.'}</p>
+        : rows.length === 0 && sharedRows.length === 0 ? <p className="lmat__note">{needle ? 'Nothing in your Drive matches.' : 'Nothing in your Drive yet — create or upload instead.'}</p>
         : rows.map((r) => (
           <button key={r.type + r.id} type="button" className="lmat__pickrow" onClick={() => onPick({ type: r.type, id: r.id })}>
             <span className="lmat__icon"><Icon name={iconFor({ type: r.type, id: r.id, title: r.title, kind: r.kind, updated_at: null })} size={14} /></span>
@@ -264,6 +349,27 @@ function DrivePicker({ exclude, onPick, onClose }: {
             <span className="lmat__kind">{new Date(r.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
           </button>
         ))}
+      {docs != null && sharedRows.length > 0 && (
+        <>
+          <p className="lmat__pick-h">Shared with you — ask to use it</p>
+          {sharedRows.map((d) => asking?.id === d.id ? (
+            <div key={d.id} className="lmat__ask">
+              <p className="lmat__note">Ask {d.owner === 'its owner' ? 'the owner' : d.owner} to use «{d.title}» in this course? They get a chat message; it&rsquo;s added only once they say yes, and they can take it back any time.</p>
+              <input className="lmat__search" placeholder="Add a note (optional)" value={askMsg} maxLength={1000} onChange={(e) => setAskMsg(e.target.value)} />
+              <div className="lmat__ask-btns">
+                <button type="button" className="lmat__addbtn" onClick={() => onAsk(d, askMsg)}>{d.owner === 'its owner' ? 'Ask the owner' : `Ask ${d.owner.split(' ')[0]}`}</button>
+                <button type="button" className="lmat__x" onClick={() => setAsking(null)}>Cancel</button>
+              </div>
+            </div>
+          ) : (
+            <button key={d.id} type="button" className="lmat__pickrow" onClick={() => { setAsking(d); setAskMsg(''); }}>
+              <span className="lmat__icon"><Icon name={iconFor({ type: 'doc', id: d.id, title: d.title, kind: d.kind, updated_at: null })} size={14} /></span>
+              <span className="lmat__title">{d.title}</span>
+              <span className="lmat__kind">{d.owner === 'its owner' ? 'Shared with you' : `${d.owner}’s`} · Ask</span>
+            </button>
+          ))}
+        </>
+      )}
     </div>
   );
 }

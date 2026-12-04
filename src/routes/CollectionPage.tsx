@@ -40,7 +40,10 @@ import { DOC_KIND_ICON, DOC_KIND_LABEL, type ChatDocKind } from '../lib/chatDocs
 import { signDriveFiles } from '../lib/driveFilesApi';
 import { useCollect } from '../collections/CollectPrompt';
 import LessonMaterials, { FileMedia, NO_TAKE_NOTE } from '../components/LessonMaterials';
-import { COURSE_KEY } from '../lib/collectionsApi';
+import { COURSE_KEY, coursePriceCents, dollarsLabel, myCoursePayment, startCourseCheckout, payCourseWithCurrentcy } from '../lib/collectionsApi';
+import { Bolt } from '../components/CurrentcyCard';
+import { myBalance, numericAmount } from '../lib/ledgerApi';
+import { listUseRequestsForCollection, type UseRequest } from '../lib/itemUseApi';
 import './CollectionPage.css';
 
 const LEVELS = ['Intro', 'Deepening', 'Advanced'];
@@ -177,6 +180,38 @@ export default function CollectionPage() {
    *  One "Manage this course" pill is the door. */
   const [pageParams] = useSearchParams();
   const managing = canEdit && pageParams.get('manage') === '1';
+
+  // PAID COURSES (founder 2026-12-04): a priced course enrolls by paying —
+  // card through Lichen's Stripe, or the learner's own Current-cy.
+  const priceCents = coursePriceCents(meta?.details);
+  const mustPay = !!me && !!priceCents && !enrolled && !canEdit;
+  const [payOpen, setPayOpen] = useState(false);
+  // My asks to use other people's items in this course (shown to its makers).
+  const [useReqs, setUseReqs] = useState<UseRequest[]>([]);
+  const reloadUseReqs = useCallback(async () => { setUseReqs(canEdit ? await listUseRequestsForCollection(id) : []); }, [canEdit, id]);
+  useEffect(() => { void reloadUseReqs(); }, [reloadUseReqs]);
+  const afterServerChange = useCallback(async () => { await Promise.all([load(), reloadUseReqs(), reloadFiles()]); }, [load, reloadUseReqs]);  // eslint-disable-line react-hooks/exhaustive-deps
+  const [chargeText, setChargeText] = useState('');
+  useEffect(() => {
+    const c = coursePriceCents(meta?.details);
+    setChargeText(c ? String(c % 100 === 0 ? c / 100 : (c / 100).toFixed(2)) : '');
+  }, [meta?.details]);
+  const [payState, setPayState] = useState<'pending' | 'failed' | 'paid' | null>(null);
+  const [balance, setBalance] = useState<number | null>(null);
+  const justPaid = pageParams.get('paid') === '1';
+  useEffect(() => {
+    if (!mustPay || !me) return;
+    let live = true;
+    void Promise.all([myCoursePayment(id), myBalance(me)]).then(([st, b]) => { if (live) { setPayState(st); setBalance(b); } });
+    return () => { live = false; };
+  }, [mustPay, me, id]);
+  // Back from Stripe: the webhook lands a breath later — re-read until enrolled.
+  useEffect(() => {
+    if (!justPaid || enrolled) return;
+    let n = 0;
+    const t = window.setInterval(() => { n++; void load(); if (n >= 10) window.clearInterval(t); }, 2500);
+    return () => window.clearInterval(t);
+  }, [justPaid, enrolled, load]);
   // Accordion state — independent sections, same as Profile/SpaceProfile.
   const [openSects, setOpenSects] = useState<Set<string>>(new Set());
   const toggleSect = (k: string) => setOpenSects((cur) => {
@@ -462,6 +497,7 @@ export default function CollectionPage() {
   // Start / Continue: enroll (once), then open the first unfinished lesson.
   async function startOrContinue() {
     if (!firstUnfinished) return;
+    if (mustPay) { setPayOpen(true); return; }
     if (!enrolled) { await enroll(id); setEnrolled(true); }
     // In the player the next lesson opens in the pane right here.
     if (playerMode) { setSel(firstUnfinished.id); return; }
@@ -469,6 +505,7 @@ export default function CollectionPage() {
   }
 
   function toggleLesson(postId: string) {
+    if (mustPay) { setPayOpen(true); return; }
     const next = !done.has(postId);
     setDone((cur) => { const s = new Set(cur); if (next) s.add(postId); else s.delete(postId); return s; });
     if (!enrolled && next) setEnrolled(true);
@@ -603,6 +640,8 @@ export default function CollectionPage() {
     setName(meta.name);
     setDescription(meta.description ?? '');
     setForm(meta.details ?? {});
+    const c = coursePriceCents(meta.details);
+    setChargeText(c ? String(c % 100 === 0 ? c / 100 : (c / 100).toFixed(2)) : '');
   }
   async function saveMeta() {
     if (!meta) return;
@@ -649,7 +688,7 @@ export default function CollectionPage() {
                 </span>
               )}
               <button className="btn btn-primary colp__start" onClick={() => void act(startOrContinue)} disabled={busy}>
-                {!enrolled ? (meta.kind === 'course' ? 'Start course' : 'Start') : pct === 100 ? 'Revisit' : 'Continue'}
+                {!enrolled ? (mustPay ? `Enroll · ${dollarsLabel(priceCents!)}` : meta.kind === 'course' ? 'Start course' : 'Start') : pct === 100 ? 'Revisit' : 'Continue'}
               </button>
             </div>
           )}
@@ -804,6 +843,44 @@ export default function CollectionPage() {
       </header>
 
       {error && <p className="colp__error">{error}</p>}
+      {structured && !managing && justPaid && !enrolled && (
+        <p className="colp__paynote">Payment received — opening the course for you…</p>
+      )}
+      {structured && !managing && mustPay && (payOpen || payState === 'pending' || payState === 'failed') && (
+        <section className="colp__pay" aria-label="Enroll">
+          <div className="colp__pay-head">
+            <span className="colp__pay-price">{dollarsLabel(priceCents!)}</span>
+            <span className="colp__pay-what">to enroll in {meta.name}</span>
+            {payOpen && <button type="button" className="colp__pay-x" aria-label="Not now" onClick={() => setPayOpen(false)}>×</button>}
+          </div>
+          {payState === 'pending' ? (
+            <p className="colp__pay-line">Your bank transfer is on its way — it usually clears within a few business days, and you&rsquo;ll get a bell when you&rsquo;re in.</p>
+          ) : (
+            <>
+              {payState === 'failed' && <p className="colp__pay-line colp__pay-line--warn">Your last bank transfer didn&rsquo;t go through — you can pay again below.</p>}
+              <div className="colp__pay-btns">
+                <button type="button" className="btn btn-primary" disabled={busy}
+                  onClick={() => void act(async () => { window.location.href = await startCourseCheckout(id); })}>
+                  Pay {dollarsLabel(priceCents!)} by card
+                </button>
+                <button type="button" className="btn colp__pay-cc"
+                  disabled={busy || (balance != null && balance < priceCents! / 100)}
+                  onClick={() => void act(async () => {
+                    await payCourseWithCurrentcy(id, priceCents!);
+                    setPayOpen(false); await load();
+                  })}>
+                  Pay <Bolt small />{priceCents! / 100 % 1 === 0 ? priceCents! / 100 : (priceCents! / 100).toFixed(2)} from your Current-cy
+                </button>
+              </div>
+              <p className="colp__pay-line">
+                {balance != null && balance < priceCents! / 100
+                  ? <>You hold <Bolt small />{Math.floor(balance * 100) / 100} Current-cy — <Link className="link-cue" to="/currentcy">load more</Link> or pay by card.</>
+                  : <>Paying enrolls you right away. Card or bank transfer goes through Lichen&rsquo;s Stripe; Current-cy moves from your wallet to {meta.space_id ? 'the group' : 'the teacher'}.</>}
+              </p>
+            </>
+          )}
+        </section>
+      )}
 
       {/* The course circle: chat, cohort, and scheduling — the integrated
           platform showing up inside the course (founder + Melanie 2026-07-26). */}
@@ -1140,7 +1217,7 @@ export default function CollectionPage() {
 
           {/* What it costs — a course's answer to a space's Current-cy
               section (founder 2026-08-15). */}
-          <CollapsibleSection id="colp-cost" title="Cost &amp; access" active={!!form.price}
+          <CollapsibleSection id="colp-cost" title="Cost &amp; access" active={!!form.price || !!form.priceCents}
             open={openSects.has('cost')} onToggle={() => toggleSect('cost')}>
             <input className="prof__input" value={form.price ?? ''}
               placeholder="Free, $120, Sliding $40–$120, By donation…"
@@ -1149,6 +1226,30 @@ export default function CollectionPage() {
               Shown as a chip on the {kindWord(meta.kind).toLowerCase()}. Leave it empty and nothing is claimed
               about price; write &ldquo;Free&rdquo; to say so out loud.
             </p>
+            {structured && (
+              <>
+                <label className="colp__charge">
+                  <span className="colp__charge-label">Charge to enroll</span>
+                  <span className="colp__charge-row">$
+                    <input className="prof__input colp__charge-input" inputMode="decimal" placeholder="0"
+                      value={chargeText}
+                      onChange={(e) => {
+                        const t = numericAmount(e.target.value);
+                        setChargeText(t);
+                        const c = Math.round(Number(t || 0) * 100);
+                        setForm((f) => ({ ...f, priceCents: c >= 100 ? c : undefined }));
+                      }} />
+                  </span>
+                </label>
+                <p className="colp__addhint">
+                  Leave it empty to keep it free. With a price, learners pay by card (through Lichen&rsquo;s Stripe) or
+                  from their Current-cy, and paying is what enrolls them. You receive it as Current-cy, 1 to 1
+                  {meta.space_id ? ', in the group’s treasury' : ' — cash it out any time from Exchange'}. $1 to $5,000.
+                  Lesson materials open only to people enrolled; lessons you&rsquo;ve posted publicly can still be read by anyone,
+                  so keep paid content in the materials.
+                </p>
+              </>
+            )}
           </CollapsibleSection>
 
           {structured && (
@@ -1496,7 +1597,8 @@ export default function CollectionPage() {
         {structured && (
           <LessonMaterials collectionId={id} details={meta.details} lessonKey={COURSE_KEY}
             lessonTitle={meta.name} files={folderFiles} canEdit={managing}
-            heading="Course materials" onDetails={saveDetails} onFilesChanged={reloadFiles} noTake={noTake} />
+            heading="Course materials" onDetails={saveDetails} onFilesChanged={reloadFiles} noTake={noTake}
+            requests={useReqs} onServerChange={afterServerChange} />
         )}
         {!structured && folderFiles.length > 0 && (
           <div className="colp__files">
@@ -1658,6 +1760,7 @@ export default function CollectionPage() {
                       <LessonMaterials collectionId={id} details={meta.details} lessonKey={p.id}
                         lessonTitle={p.title || p.body.slice(0, 60) || meta.name} files={folderFiles}
                         canEdit={managing} onDetails={saveDetails} onFilesChanged={reloadFiles} noTake={noTake}
+                        requests={useReqs} onServerChange={afterServerChange}
                         onOpen={playerMode ? (f) => { setSel(p.id); setSelMat(f); } : undefined}
                         selectedKey={playerMode && sel === p.id && selMat ? `${selMat.type}:${selMat.id}` : null} />
                     </li>

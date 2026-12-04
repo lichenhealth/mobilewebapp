@@ -178,6 +178,8 @@ refusal for items the teacher can SEE but doesn't own:
 
 ## 11. Use permissions — a PLATFORM layer (founder via Main agent, 2026-12-04)
 
+**BUILT 2026-12-04 (Courses agent)** — see CLAUDE.md "ASK, DON'T DENY — USE PERMISSIONS". v1 covers docs (shared with you), files and public posts for courses; standing yes = profile default or per item ("anyone on Lichen"); circles-level standing permissions and non-course uses are next.
+
 Refines §10. Shared machinery (not inside CollectionPage) so Art, Library and
 any surface that reuses Drive items inherit it. Commit as "platform rule:".
 

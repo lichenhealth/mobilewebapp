@@ -349,6 +349,29 @@ Deno.serve(async (req) => {
         }
       }
 
+      // PAID COURSES (founder 2026-12-04): the teacher accrues Current 1:1
+      // and the learner is enrolled, via record_course_payment — idempotent
+      // per session; a thrown error 500s so Stripe retries until it lands.
+      // A bank debit records a pending row; it lands on async success.
+      if (s.metadata?.kind === 'course_payment' && s.metadata?.collection && s.metadata?.profile) {
+        if (s.payment_status === 'paid') {
+          const { error } = await admin.rpc('record_course_payment', {
+            p_collection: s.metadata.collection,
+            p_profile: s.metadata.profile,
+            p_session: s.id,
+            p_amount_cents: s.amount_total ?? 0,
+          });
+          if (error) throw new Error(`record_course_payment: ${error.message}`);
+        } else {
+          try {
+            await admin.from('course_payments').upsert({
+              collection_id: s.metadata.collection, profile_id: s.metadata.profile,
+              amount_cents: s.amount_total ?? 0, method: 'card', status: 'pending', stripe_session_id: s.id,
+            }, { onConflict: 'stripe_session_id', ignoreDuplicates: true });
+          } catch (e) { console.error('course pending row:', e); }
+        }
+      }
+
       const giveKind = s.metadata?.kind === 'sponsorship' ? 'sponsorship'
         : s.metadata?.kind === 'donation' ? 'donation' : null;
       if (giveKind && s.payment_status === 'paid') {
@@ -403,6 +426,12 @@ Deno.serve(async (req) => {
       if (s.metadata?.kind === 'load') {
         await admin.from('pending_loads')
           .update({ status: 'failed', resolved_at: new Date().toISOString() })
+          .eq('stripe_session_id', s.id).eq('status', 'pending');
+      }
+      // A course payment's bank transfer bounced: the pending row says so and
+      // the pay door opens again.
+      if (s.metadata?.kind === 'course_payment') {
+        await admin.from('course_payments').update({ status: 'failed' })
           .eq('stripe_session_id', s.id).eq('status', 'pending');
       }
       // A guest listing purchase's bank transfer bounced: reopen the pay door

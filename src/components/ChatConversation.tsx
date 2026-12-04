@@ -20,6 +20,7 @@ import Avatar from './Avatar';
 import { postOpenPath } from '../lib/feedMapping';
 import DocRefCard from './ChatDocCard';
 import CalFeedCard from './CalFeedCard';
+import UseRequestCard from './UseRequestCard';
 import { useConfirm } from './ConfirmDialog';
 import { createChatDoc, DOC_KIND_LABEL, type ChatDocKind } from '../lib/chatDocsApi';
 import '../routes/ChatThread.css';
@@ -1049,6 +1050,9 @@ function MessageRun({
                 ))}
                 {(m.attachments ?? []).filter((a) => a.type === 'postref').map((a, k) => (
                   <PostRefCard key={`post${k}`} postId={a.url} />
+                ))}
+                {(m.attachments ?? []).filter((a) => a.type === 'use_request').map((a, k) => (
+                  <UseRequestCard key={`use${k}`} requestId={a.url} me={me} />
                 ))}
                 {(m.attachments ?? []).filter((a) => a.type === 'calfeed').map((a, k) => (
                   <CalFeedCard key={`cal${k}`} url={a.url} name={a.name} mine={m.sender_id === me} />

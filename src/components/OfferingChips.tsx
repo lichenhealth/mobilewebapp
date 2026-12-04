@@ -12,6 +12,10 @@ export default function OfferingChips({ meta, lessonCount, itemWord = 'lesson' }
   const est = minutesLabel(courseMinutes(meta));
   if (est) chips.push({ key: 'time', label: est });
   if (meta.price) chips.push({ key: 'price', label: meta.price });
+  else if (Number.isInteger(meta.priceCents) && (meta.priceCents ?? 0) >= 100) {
+    const c = meta.priceCents as number;
+    chips.push({ key: 'price', label: '$' + (c % 100 === 0 ? String(c / 100) : (c / 100).toFixed(2)) });
+  }
   // The declared audience (founder 2026-10-05) leads; the free-text
   // profile (forWhom) still shows beside it — different information.
   if (meta.audience) {

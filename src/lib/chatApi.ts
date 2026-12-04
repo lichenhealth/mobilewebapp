@@ -32,9 +32,9 @@ export type MediaType = 'photo' | 'video' | 'audio';
  *  post card a chat-about message rides on, rendered at read time through
  *  RLS so a post that later closes shows an honest stub. Never send a docref
  *  or postref to media signing. */
-export interface Attachment { type: MediaType | 'docref' | 'postref' | 'calfeed'; url: string; kind?: 'doc' | 'poll' | 'sheet'; /** calfeed: whose calendar */ name?: string; }
+export interface Attachment { type: MediaType | 'docref' | 'postref' | 'calfeed' | 'use_request'; url: string; kind?: 'doc' | 'poll' | 'sheet'; /** calfeed: whose calendar */ name?: string; }
 /** A reference card (doc, post, shared calendar) — never signed as media. */
-export const isRefAttachment = (a: Attachment) => a.type === 'docref' || a.type === 'postref' || a.type === 'calfeed';
+export const isRefAttachment = (a: Attachment) => a.type === 'docref' || a.type === 'postref' || a.type === 'calfeed' || a.type === 'use_request';
 
 export interface MemberInfo { profile_id: string; name: string; avatarUrl?: string | null; }
 export interface MessageRow {
@@ -241,6 +241,7 @@ export function messagePreview(msg: MessageRow): string {
     }
     if (first.type === 'postref') return '🔗 A post';
     if (first.type === 'calfeed') return '📅 A shared calendar';
+    if (first.type === 'use_request') return '🤝 Asking to use your content';
     const label = first.type === 'photo' ? 'Photo' : first.type === 'video' ? 'Video' : 'Audio';
     return `📎 ${label}${a.length > 1 ? ` +${a.length - 1}` : ''}`;
   }

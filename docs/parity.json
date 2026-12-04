@@ -1008,5 +1008,26 @@
  },
  "libraryShelfApi:setShelfStatus": {
   "tool": "my_shelf"
+ },
+ "collectionsApi:startCourseCheckout": {
+  "exempt": "moving money — the learner pays on Stripe's own page (no assistant path pays)"
+ },
+ "collectionsApi:payCourseWithCurrentcy": {
+  "gap": "3",
+  "why": "paying for a course from Current-cy — belongs on the confirm card with the money ceilings"
+ },
+ "itemUseApi:requestItemUse": {
+  "gap": "2",
+  "why": "asks another member — a draft ask the teacher sends (update_course says to ask from the lesson for now)"
+ },
+ "itemUseApi:answerItemUse": {
+  "exempt": "the owner's own yes/no about their content — the person taps, never the model"
+ },
+ "itemUseApi:revokeItemUse": {
+  "gap": "3",
+  "why": "take back / withdraw — a confirm-card act"
+ },
+ "itemUseApi:setContentUseDefault": {
+  "exempt": "widens who may use your content without asking — the person sets it, never the model (consent doctrine)"
  }
 }

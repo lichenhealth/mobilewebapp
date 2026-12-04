@@ -38,3 +38,10 @@
 .lmat__media--img { object-fit: contain; user-select: none; -webkit-user-drag: none; }
 .lmat__media--audio { width: min(520px, calc(100% - 32px)); margin: 32px 16px; }
 .lmat__media--frame { width: 100%; height: calc(100dvh - 140px); border: 0; background: #fff; }
+.lmat__by { color: var(--ink-muted); font-size: 12px; }
+.lmat__row--gone .lmat__title, .lmat__row--waiting .lmat__title { color: var(--ink-soft); }
+.lmat__row--waiting { border-style: dashed; border-color: var(--peach); }
+.lmat__pick-h { margin: 8px 8px 2px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
+.lmat__ask { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--peach); border-radius: 10px; background: var(--peach-tint); }
+.lmat__ask-btns { display: flex; gap: 8px; align-items: center; }
+.lmat__conds { display: flex; flex-direction: column; gap: 2px; }

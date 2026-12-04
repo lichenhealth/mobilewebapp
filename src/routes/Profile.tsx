@@ -45,6 +45,7 @@ import AssistantAllowances from '../components/AssistantAllowances';
 import VoiceSettings from '../components/VoiceSettings';
 import { ContactSharesList } from '../components/ContactShares';
 import DownloadMyLichen from '../components/DownloadMyLichen';
+import ContentUses from '../components/ContentUses';
 import Connections from '../components/Connections';
 import ContactActionsPicker from '../components/ContactActionsPicker';
 import BuildModeSplit, { FillWithClaude } from '../components/BuildModeSplit';
@@ -1271,6 +1272,11 @@ export default function Profile() {
         </label>
 
         <EndorsePublicSwitch me={user?.id ?? ''} />
+
+        {/* Use permissions (founder 2026-12-04, "ask, don't deny"): using your
+            content in someone else's course asks you first, unless you say so. */}
+        <p className="prof__privacy-sub" id="content-uses">Your content in other people&rsquo;s courses</p>
+        <ContentUses />
 
         <p className="prof__privacy-sub">What the assistant may read</p>
         <label className="prof__consent">

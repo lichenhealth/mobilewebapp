@@ -1,0 +1,20 @@
+/* ASK, DON'T DENY — the request card in a chat bubble. */
+.usereq { margin-top: 6px; border: 1px solid var(--peach); background: #fff; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; text-align: left; color: var(--ink); max-width: 360px; }
+.usereq--loading { min-height: 60px; background: var(--bone-warm); border-color: var(--bone-edge); }
+.usereq--gone { font-size: 13px; color: var(--ink-muted); border-color: var(--bone-edge); }
+.usereq__eyebrow { margin: 0; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--peach-deep); }
+.usereq__what { margin: 0; font-size: 14px; line-height: 1.4; text-wrap: pretty; }
+.usereq__fine { margin: 0; font-size: 12px; color: var(--ink-muted); line-height: 1.4; }
+.usereq__btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.usereq__btns .btn { white-space: nowrap; }
+.usereq__alt { background: #fff; border: 1px solid var(--peach); color: var(--peach-deep); }
+.usereq__quiet { border: 0; background: none; font: inherit; font-size: 13px; color: var(--ink-muted); cursor: pointer; padding: 4px 6px; }
+.usereq__quiet:hover { color: var(--peach-deep); }
+.usereq__conds { display: flex; flex-direction: column; gap: 8px; }
+.usereq__check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.35; }
+.usereq__field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-soft); }
+.usereq__field input { border: 1px solid var(--bone-edge); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 14px; background: var(--bone); color: var(--ink); }
+.usereq__status { margin: 0; font-size: 13px; color: var(--ink-soft); display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.usereq__status--yes > span { color: var(--green-deep); }
+.usereq__condlist { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-soft); }
+.usereq__err { margin: 0; font-size: 12px; color: var(--red-deep); }

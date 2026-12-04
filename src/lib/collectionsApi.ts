@@ -14,6 +14,13 @@ export interface OfferingMeta {
   length?: string;   // "6 weeks", "4 lessons"
   forWhom?: string;  // "New practitioners"
   price?: string;    // "Free", "$120", "Sliding $40–$120"
+  /** PAID COURSES (founder 2026-12-04): what Lichen collects to enroll,
+   *  in cents ($1–$5,000). Absent = free to enroll. Paying is enrolling. */
+  priceCents?: number;
+  /** USE PERMISSIONS (founder 2026-12-04): someone else's item placed in
+   *  this course with their yes — keyed 'doc:<id>'. Written server-side by
+   *  _grant_item_use / revoke_item_use; gone = they took it back. */
+  credits?: Record<string, { by: string; profile?: string; cite?: boolean; gone?: boolean }>;
   /** Canvas-style modules: named groups of lesson post ids, in order.
    *  Lessons not named in any module render under the default group. */
   modules?: { title: string; ids: string[] }[];
@@ -305,6 +312,44 @@ export async function loadUpNext(enrolled: EnrolledCourse[]): Promise<UpNext> {
     minutes: courseMinutes(pick.meta.details, [nextId]),
   };
   return out;
+}
+
+/** The course's charge in cents, or null when free (the SQL twin is
+ *  course_price_cents — keep in step). */
+export function coursePriceCents(d: OfferingMeta | null | undefined): number | null {
+  const n = Number(d?.priceCents);
+  return Number.isInteger(n) && n >= 100 && n <= 500000 ? n : null;
+}
+export function dollarsLabel(cents: number): string {
+  return '$' + (cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2));
+}
+
+/** My standing payment for a course: a bank transfer on its way, or one that bounced. */
+export async function myCoursePayment(collectionId: string): Promise<'pending' | 'failed' | 'paid' | null> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return null;
+  const { data } = await supabase.from('course_payments').select('status')
+    .eq('collection_id', collectionId).eq('profile_id', user.id)
+    .order('created_at', { ascending: false }).limit(1).maybeSingle();
+  return (data?.status as 'pending' | 'failed' | 'paid' | undefined) ?? null;
+}
+
+/** Pay by card: opens Lichen's Stripe checkout. The amount is the course's own. */
+export async function startCourseCheckout(collectionId: string): Promise<string> {
+  const { data, error } = await supabase.functions.invoke('course-checkout', { body: { collection: collectionId } });
+  if (error) {
+    let msg = error.message;
+    try { const j = await (error as { context?: Response }).context?.json(); if (j?.error) msg = j.error; } catch { /* keep */ }
+    throw new Error(msg);
+  }
+  if (!data?.url) throw new Error(data?.error ?? 'Checkout didn’t open — try again.');
+  return data.url as string;
+}
+
+/** Pay from my own Current-cy — the member's tap. Refuses if the price moved. */
+export async function payCourseWithCurrentcy(collectionId: string, expectedCents: number): Promise<void> {
+  const { error } = await supabase.rpc('pay_course_with_currentcy', { p_collection: collectionId, p_expected_cents: expectedCents });
+  if (error) throw new Error(error.message);
 }
 
 /** Start a course/path (idempotent). */

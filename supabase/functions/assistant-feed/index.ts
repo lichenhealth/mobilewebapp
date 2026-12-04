@@ -503,7 +503,8 @@ const COURSE_TOOLS = [
         level: { type: 'string', description: 'Intro, Deepening, Advanced — or their own word.' },
         format: { type: 'string', enum: ['Live', 'Self-paced', 'Mixed'] },
         length: { type: 'string', description: 'In their words: "6 weeks", "4 lessons".' },
-        price: { type: 'string', description: 'Words, not billing: "Free", "$120", "sliding $40–120".' },
+        price: { type: 'string', description: 'Words shown as a chip: "Free", "$120", "sliding $40–120". To actually collect payment, set charge_usd.' },
+        charge_usd: { type: 'number', description: 'PAID COURSES: what Lichen collects to enroll, in dollars ($1–$5,000; 0 = free). Learners pay by card or from their Current-cy and paying enrolls them; the teacher receives Current-cy 1:1. Only when THEY name a charge.' },
         for_whom: { type: 'string', description: 'Who it is for, in their words ("alpha testers", "new practitioners").' },
         modules: { type: 'array', items: { type: 'string' }, description: 'Module titles IN ORDER — each becomes a named group in the builder, ready for lessons.' },
         sessions: { type: 'array', items: { type: 'object', properties: { date: { type: 'string', description: 'YYYY-MM-DD' }, time: { type: 'string', description: 'HH:MM, 24h. Omit for all-day.' }, duration_min: { type: 'number' }, title: { type: 'string' } }, required: ['date'] }, description: 'Scheduled sessions (Live/Mixed only) — shown on the course page where any viewer can add them to their own calendar.' },
@@ -525,12 +526,13 @@ const COURSE_TOOLS = [
         format: { type: 'string', enum: ['Live', 'Self-paced', 'Mixed'] },
         length: { type: 'string' },
         price: { type: 'string' },
+        charge_usd: { type: 'number', description: 'PAID COURSES: what Lichen collects to enroll, in dollars ($1–$5,000; 0 = free). Learners pay by card or from their Current-cy and paying enrolls them; the teacher receives Current-cy 1:1. Only when THEY name a charge.' },
         for_whom: { type: 'string' },
         modules: { type: 'array', items: { type: 'string' } },
         sessions: { type: 'array', items: { type: 'object', properties: { date: { type: 'string' }, time: { type: 'string' }, duration_min: { type: 'number' }, title: { type: 'string' } }, required: ['date'] } },
         audience: { type: 'object', properties: { kind: { type: 'string', enum: ['lichen', 'mycelium', 'identities'] }, identities: { type: 'array', items: { type: 'string' } } }, required: ['kind'] },
         lesson_minutes: { type: 'array', items: { type: 'object', properties: { lesson: { type: 'string', description: 'The lesson\'s EXACT title from my_courses.' }, minutes: { type: 'number', description: 'About how long it takes, 1–600. 0 clears the estimate.' } }, required: ['lesson', 'minutes'] }, description: 'Time estimates per lesson — shown as "~12 min" on the syllabus and summed on the course card. Only the lessons named change.' },
-        attach_materials: { type: 'array', items: { type: 'object', properties: { item: { type: 'string', description: 'The EXACT title of one of THEIR OWN Drive docs, spreadsheets, presentations or uploaded files (drive_doc list).' }, lesson: { type: 'string', description: 'The lesson\'s EXACT title from my_courses; empty = the course as a whole (Course materials).' } }, required: ['item'] }, description: 'Put their own Drive items under a lesson — one item, living in Drive and in the course at once; enrolled learners can open it read-only once the course is published. Make a new deck/doc with drive_doc first, then attach it here. Only their OWN items (someone else\'s content needs that person\'s yes — say so).' },
+        attach_materials: { type: 'array', items: { type: 'object', properties: { item: { type: 'string', description: 'The EXACT title of one of THEIR OWN Drive docs, spreadsheets, presentations or uploaded files (drive_doc list).' }, lesson: { type: 'string', description: 'The lesson\'s EXACT title from my_courses; empty = the course as a whole (Course materials).' } }, required: ['item'] }, description: 'Put their own Drive items under a lesson — one item, living in Drive and in the course at once; enrolled learners can open it read-only once the course is published. Make a new deck/doc with drive_doc first, then attach it here. Only their OWN items. Someone else\'s content needs that person\'s yes: the teacher asks from the lesson\'s Add material → From your Drive → Shared with you, which sends the owner a chat message to answer (Yes / Yes, with conditions / Not this time) — say so.' },
         remove_materials: { type: 'array', items: { type: 'string' }, description: 'EXACT titles of materials to take off the course (the items stay in their Drive).' },
       },
       required: ['name'],
@@ -2944,6 +2946,11 @@ Deno.serve(async (req) => {
       if (inp.length !== undefined) out.length = String(inp.length).trim().slice(0, 60) || undefined;
       if (inp.price !== undefined) out.price = String(inp.price).trim().slice(0, 80) || undefined;
       if (inp.for_whom !== undefined) out.forWhom = String(inp.for_whom).trim().slice(0, 160) || undefined;
+      if (inp.charge_usd !== undefined) {
+        const d = Number(inp.charge_usd);
+        if (!Number.isFinite(d) || d < 0 || (d > 0 && d < 1) || d > 5000) errs.push('charge_usd must be 0 (free) or $1–$5,000');
+        else out.priceCents = d === 0 ? null : Math.round(d * 100);
+      }
       if (inp.sessions !== undefined) {
         const rows = (Array.isArray(inp.sessions) ? inp.sessions : []).slice(0, 52).map((s) => {
           const r = s as Record<string, unknown>;
@@ -3095,7 +3102,7 @@ Deno.serve(async (req) => {
             : d.audience?.kind === 'mycelium' ? 'for their My-celium'
             : d.audience?.kind === 'lichen' ? 'for all of Lichen' : '';
           return `"${c.name}" (${c.kind === 'path' ? 'ordered collection' : 'course'}, ${c.is_public ? 'PUBLISHED' : 'unpublished'}`
-            + `${d.level ? `, ${d.level}` : ''}${d.format ? `, ${d.format}` : ''}${d.length ? `, ${d.length}` : ''}${d.price ? `, ${d.price}` : ''}`
+            + `${d.level ? `, ${d.level}` : ''}${d.format ? `, ${d.format}` : ''}${d.length ? `, ${d.length}` : ''}${d.price ? `, ${d.price}` : ''}${Number(d.priceCents) >= 100 ? `, charges $${(Number(d.priceCents) / 100).toFixed(2).replace(/\.00$/, '')} to enroll` : ''}`
             + `${d.forWhom ? `, for: ${d.forWhom}` : ''}${aud ? `, ${aud}` : ''}`
             + `; ${lessonCount.get(c.id) ?? 0} lesson${(lessonCount.get(c.id) ?? 0) === 1 ? '' : 's'}`
             + `${mods.length ? `; modules: ${mods.map((m) => `${m.title} (${m.ids?.length ?? 0})`).join(' · ')}` : '; no modules yet'}`
@@ -3126,7 +3133,7 @@ Deno.serve(async (req) => {
       const modules = [...new Set((Array.isArray(input.modules) ? input.modules : []).map((m) => String(m).trim().slice(0, 80)).filter(Boolean))]
         .slice(0, 24).map((title) => ({ title, ids: [] as string[] }));
       const details: Record<string, unknown> = {};
-      for (const [k, v] of Object.entries(meta)) if (v !== undefined) details[k] = v;
+      for (const [k, v] of Object.entries(meta)) if (v !== undefined && v !== null) details[k] = v;
       if (modules.length) details.modules = modules;
       const r = await sb('collections', {
         method: 'POST', headers: { Prefer: 'return=representation' },
@@ -3158,7 +3165,8 @@ Deno.serve(async (req) => {
       for (const [k, v] of Object.entries(meta)) {
         if (k === 'sessions') continue;
         if (v === undefined) continue;
-        details[k] = v; changed.push(k === 'forWhom' ? 'who it is for' : k);
+        if (v === null) { delete details[k]; changed.push(k === 'priceCents' ? 'charge removed (free to enroll)' : `${k} cleared`); continue; }
+        details[k] = v; changed.push(k === 'forWhom' ? 'who it is for' : k === 'priceCents' ? `charge to enroll $${(Number(v) / 100).toFixed(2).replace(/\.00$/, '')}` : k);
       }
       if (sessionsSet) {
         if (meta.sessions) { details.sessions = meta.sessions; changed.push('sessions'); }
