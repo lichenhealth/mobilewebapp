@@ -194,7 +194,13 @@ export async function docCourseHold(docId: string): Promise<{ inCourse: boolean;
     .map((r) => r.collections).filter((c): c is { kind: string; details: Record<string, unknown> | null } => !!c && (c.kind === 'course' || c.kind === 'path'));
   return {
     inCourse: rows.length > 0,
-    noTake: rows.some((c) => c.details?.downloadable === false || !!c.details?.protectedTeaching),
+    // Per-piece first: details.materialDownload["doc:<id>"] (true/false) is the
+    // teacher's choice for THIS item; absent, the course-wide promise decides.
+    noTake: rows.some((c) => {
+      const per = (c.details?.materialDownload as Record<string, unknown> | undefined)?.['doc:' + docId];
+      if (typeof per === 'boolean') return !per;
+      return c.details?.downloadable === false || !!c.details?.protectedTeaching;
+    }),
   };
 }
 
