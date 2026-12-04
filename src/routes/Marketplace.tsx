@@ -19,7 +19,7 @@ import { loadTrustWeb, loadTrustEdgesFor, trustPathTo, namesFor, type TrustWeb }
 import CategoryPicker, { type Category } from '../components/CategoryPicker';
 import ViewToggle from '../components/ViewToggle';
 import { supabase } from '../lib/supabase';
-import { NetworkCircle, NetworkLensBar, type NetworkDegree } from '../components/NetworkLens';
+import { NetworkCircle, NetworkLensBar, NetworkSeg, type NetworkDegree } from '../components/NetworkLens';
 import { webAuthorFilter, posterTrustKey, trustPostPoster } from '../lib/myceliumApi';
 import { loadFeed, loadAuthorFeed, loadForIdentity, deletePost, postAreas, type FeedPost } from '../lib/postsApi';
 import { resolveIdentityScope } from '../lib/identityScope';
@@ -396,10 +396,15 @@ export default function Marketplace() {
           aria-label="List something" data-tip="List something">
           <span className="mkt__action-circle"><Icon name="plus" size={16} /></span>
         </button>
-        {me && <NetworkCircle on={netOn} onToggle={() => setNetOn((o) => !o)} />}
         <div className="mkt__action mkt__action--door mkt__action--assistant">
           <AssistantDoor section="market" label="Your assistant — offers, seeks, and what moved" />
         </div>
+        {me && (
+          <div className="netright">
+            {netOn && <NetworkSeg degree={netDegree} onDegree={setNetDegree} />}
+            <NetworkCircle on={netOn} onToggle={() => setNetOn((o) => !o)} />
+          </div>
+        )}
         {/* The Lichen★ entrust DOOR is RETIRED (founder 2026-10-12, crossing
             it out: "Lichen shouldn't be its own tab - if you '+' a post you
             can set distribution to be where its needed most on lichen, but
@@ -439,7 +444,8 @@ export default function Marketplace() {
       </div>
 
       {me && netOn && (
-        <NetworkLensBar me={me} degree={netDegree} onDegree={setNetDegree} webSize={myPeople} what="offerings" className="netlens--mkt" />
+        <NetworkLensBar me={me} degree={netDegree} onDegree={setNetDegree} webSize={myPeople} what="offerings" className="netlens--mkt" hideSeg
+          onCustom={() => setShowSearch(true)} />
       )}
 
       {showSearch && (

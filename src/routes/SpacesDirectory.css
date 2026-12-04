@@ -80,7 +80,7 @@
    brings its own 12px gap, so the double class overrides it. */
 .sdir__bar.h-scroll {
   display: flex; align-items: center; gap: var(--s-2);
-  margin-bottom: var(--s-3); flex-wrap: nowrap;
+  margin-bottom: var(--s-3); flex-wrap: wrap; row-gap: 8px;
 }
 .sdir__door {
   width: 36px; height: 36px; border-radius: var(--r-full); flex-shrink: 0;

@@ -101,7 +101,8 @@ export type IconName =
   | 'trade'
   | 'user-multiple'
   | 'video'
-  | 'web';
+  | 'web'
+  | 'network';
 
 interface IconEntry {
   viewBox: string;
@@ -615,6 +616,11 @@ const ICONS: Record<IconName, IconEntry> = {
   // HOW YOU'RE CONNECTED (founder 2026-12-01): three joined nodes — the
   // connection menu's mark on member and space pages. Neutral on purpose:
   // the shield means trust alone, user-multiple is My-celium itself.
+  'network': {
+    viewBox: '0 0 24 24',
+    strokeWidth: 1.4,
+    content: <><circle cx="12" cy="12.2" r="2.3" stroke="currentColor"/><circle cx="12" cy="3.4" r="1.6" stroke="currentColor"/><circle cx="20.2" cy="9.2" r="1.6" stroke="currentColor"/><circle cx="17.4" cy="20.4" r="1.6" stroke="currentColor"/><circle cx="6.6" cy="20.4" r="1.6" stroke="currentColor"/><circle cx="3.8" cy="9.2" r="1.6" stroke="currentColor"/><path d="M12.0 9.9L12.0 5.0 M14.2 11.4L18.7 9.7 M13.3 14.1L16.5 19.1 M10.7 14.1L7.5 19.1 M9.8 11.4L5.3 9.7 M13.3 4.3L18.9 8.3 M6.2 18.8L4.2 10.8" stroke="currentColor" strokeLinecap="round"/></>,
+  },
   'web': {
     viewBox: '0 0 24 24',
     strokeWidth: 1.5,

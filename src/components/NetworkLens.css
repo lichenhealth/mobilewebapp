@@ -10,3 +10,11 @@
 .netlens__teach strong { color: var(--peach-deep); font-weight: 600; }
 .netlens__ok { flex-shrink: 0; border: 1px solid var(--peach); background: #fff; color: var(--peach-deep); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
 .netlens__grow { background: none; border: 0; padding: 0; font: inherit; font-size: 12.5px; color: var(--ink); cursor: pointer; }
+/* The right-hand group in a tools row (2026-12-04): the choice + the circle,
+   pushed right; if the row runs out of room the pair wraps whole and stays
+   right. The notes below line up with it. */
+.netright { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
+.netright .netlens__seg { font-size: 12.5px; }
+.netright .netlens__side { padding: 4px 10px; font-size: 12.5px; }
+.netlens--right { align-items: flex-end; text-align: right; }
+.netlens .netlens__teach { text-align: left; }

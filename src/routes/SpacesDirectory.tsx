@@ -1,4 +1,4 @@
-import { NetworkCircle, NetworkLensBar, type NetworkDegree } from '../components/NetworkLens';
+import { NetworkCircle, NetworkLensBar, NetworkSeg, type NetworkDegree } from '../components/NetworkLens';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '../components/Icon';
@@ -211,19 +211,25 @@ export default function SpacesDirectory({ kind }: { kind: SpaceKind }) {
             <Icon name="plus" size={14} />
           </button>
         )}
-        {me && <NetworkCircle on={netOn} onToggle={() => setNetOn((o) => !o)}
-          className="sdir__door sdir__door--net" circleClass="sdir__door-glyph" size={14} />}
         {me && (
           <AssistantDoor section={assistantSection} size={36} scope={`mine=${scope === 'mine' ? '1' : '0'}`}
             label={scope === 'mine'
               ? `What's happening across your ${copy.title.toLowerCase()}`
               : `What's new across all ${copy.title.toLowerCase()}, and what might fit you`} />
         )}
+        {me && (
+          <div className="netright">
+            {netOn && <NetworkSeg degree={netDegree} onDegree={setNetDegree} />}
+            <NetworkCircle on={netOn} onToggle={() => setNetOn((o) => !o)}
+              className="sdir__door sdir__door--net" circleClass="sdir__door-glyph" size={14} />
+          </div>
+        )}
       </ScrollHintRow>
 
       {me && netOn && (
         <NetworkLensBar me={me} degree={netDegree} onDegree={setNetDegree}
-          webSize={webPeople} what={copy.title.toLowerCase()}
+          webSize={webPeople} what={copy.title.toLowerCase()} hideSeg className="netlens--right"
+          onCustom={() => setSearchOpen(true)}
           firstLine={`Only ${copy.title.toLowerCase()} you've woven into your web, or that someone you trust recommends.`}
           outLine={`Adds ${copy.title.toLowerCase()} recommended by the people they trust — one step out from you.`} />
       )}
