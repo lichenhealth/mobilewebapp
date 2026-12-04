@@ -590,7 +590,7 @@ Olio (food sharing), local CSA sites.
 - Food offered as a gift/trade/sale shows **Ask for it** (the same exchange as Marketplace) and a "Pick up by Sat, Dec 12" chip; after that date it reads "Gone by now" and the door closes.
 - AI Partner: "find me a recipe with squash" or "is anyone sharing food right now?" (find_food); "post my soup recipe — serves 4, squash, onion, stock" (draft_post now carries the recipe). Food is also its own row in Profile → Privacy's AI switches now.
 
-**Not built yet (next steps):** scaling servings, a trust lens on /food, potluck "bring a dish" sign-ups on events, a "food to share near me" map layer, CSA subscriptions.
+**Not built yet (next steps):** (scaling servings — BUILT 2026-12-04) a trust lens on /food, potluck "bring a dish" sign-ups on events, a "food to share near me" map layer, CSA subscriptions.
 
 ## 6. Work — route `/work`
 
@@ -677,3 +677,4 @@ TaskRabbit, Wellfound.
 - 2026-12-04 — Food: Audit/Translate/Integrate (6c97fd34); Build (a)–(c) (3b5ae2e0): recipe block + Add to a shopping list, food to share with pick-up-by + exchange door, All | Recipes | To share, find_food + draft_post food fields, food in CONSENT_SECTIONS. Verify passed (harness 390+1280; TEST post + 2 test lists removed). Hand over: Ready bell rung (Food already live). Next: Work audit (Work is live to members — additive only).
 - 2026-12-04 — Work: Audit/Translate/Integrate (a184139a); Build (a)–(c) (10a76cfa): The work block (kind/where/when/skills) on Compose, rows and page chips, I can help / Ask about it + exchange doors, All | Help wanted | Offering, find_work + draft_post work fields, work in CONSENT_SECTIONS. Verify passed (harness 390+1280; TEST post removed). Hand over: Ready bell rung (Work already live). All six sections are now Ready; remaining work = curtain lifts (Courses/Library/Travel/Art after their 48h) and the written next steps.
 - 2026-12-04 — Work next step: trust lens on /work (AreaFeed `trustLens` prop reusing `useTrustLens`); harness 390+1280 clean (no work posts live yet, so the filter itself was proven on Travel). Library status line corrected. Curtain lifts for Courses/Library/Travel/Art not due until 2026-12-06.
+- 2026-12-04 — Food next step: scale a recipe's servings (− Serves N + on the recipe card, leading quantities rescaled as fractions, shopping list uses the scaled amounts; `src/lib/recipeScale.ts`). Harness 390+1280 clean, TEST post removed. Skipped trust lenses on /art and /food: the new Your-network circle (afff2e1) is replacing word-chip trust lenses, folding Travel/Work in waits on the founder.

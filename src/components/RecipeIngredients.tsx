@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from './Icon';
 import { createShoppingList } from '../lib/remindersApi';
+import { baseServings, formatQty, scaleLine } from '../lib/recipeScale';
 import './RecipeIngredients.css';
 
 export type Recipe = { serves?: string; time?: string; ingredients: string[] };
@@ -30,12 +31,18 @@ export default function RecipeIngredients({ recipe, title, me }: { recipe: Recip
   const [busy, setBusy] = useState(false);
   const [made, setMade] = useState<string | null>(null);
   const [err, setErr] = useState('');
+  // Scale the servings (Food next step): only when "Serves" holds a number.
+  const base = baseServings(recipe.serves);
+  const [serves, setServes] = useState<number | null>(base);
+  const factor = base && serves ? serves / base : 1;
+  const lines = recipe.ingredients.map((t) => scaleLine(t, factor));
+  const step = (d: number) => setServes((n) => Math.max(1, Math.min(100, Math.round((n ?? base ?? 1) + d))));
 
   async function addList() {
     if (!me || busy) return;
     setBusy(true); setErr('');
     try {
-      const id = await createShoppingList(me, `Shopping: ${title}`, tomorrowIso(), recipe.ingredients);
+      const id = await createShoppingList(me, factor === 1 ? `Shopping: ${title}` : `Shopping: ${title} (serves ${formatQty(serves ?? 1)})`, tomorrowIso(), lines);
       setMade(id);
     } catch (e) {
       setErr((e as Error).message || 'Couldn\'t make the list.');
@@ -46,15 +53,23 @@ export default function RecipeIngredients({ recipe, title, me }: { recipe: Recip
     <section className="recipe" aria-label="Recipe">
       {(recipe.serves || recipe.time) && (
         <div className="recipe__facts">
-          {recipe.serves && <span className="recipe__fact"><Icon name="user-multiple" size={13} /> Serves {recipe.serves}</span>}
+          {recipe.serves && (base
+            ? <span className="recipe__fact recipe__fact--scale">
+                <button className="recipe__step" onClick={() => step(-1)} disabled={(serves ?? base) <= 1} aria-label="Fewer servings">−</button>
+                <Icon name="user-multiple" size={13} /> Serves {factor === 1 ? recipe.serves : formatQty(serves ?? base)}
+                <button className="recipe__step" onClick={() => step(1)} aria-label="More servings">+</button>
+              </span>
+            : <span className="recipe__fact"><Icon name="user-multiple" size={13} /> Serves {recipe.serves}</span>)}
           {recipe.time && <span className="recipe__fact"><Icon name="calendar" size={13} /> {recipe.time}</span>}
         </div>
       )}
       {recipe.ingredients.length > 0 && (<>
         <h2 className="recipe__h">Ingredients</h2>
         <ul className="recipe__list">
-          {recipe.ingredients.map((t, i) => <li key={i}>{t}</li>)}
+          {lines.map((t, i) => <li key={i}>{t}</li>)}
         </ul>
+        {factor !== 1 && <p className="recipe__scaled">Amounts scaled from serves {recipe.serves}.{' '}
+          <button className="recipe__go link-cue" onClick={() => setServes(base)}>Back to the original</button></p>}
         {me && (made
           ? <p className="recipe__done">On your calendar for tomorrow ✓{' '}
               <button className="recipe__go link-cue" onClick={() => navigate(`/tasks/${made}`)}>Open the list ›</button></p>
