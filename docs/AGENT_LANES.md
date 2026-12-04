@@ -83,7 +83,7 @@ collides.
    A claim older than 6 hours is stale and anyone may remove it.
 
 ## Active claims
-(None right now.)
+- Calendar & bookings — no top-bar shadow on the calendar grid · src/components/TopBar.tsx · 2026-12-04
 
 
 
