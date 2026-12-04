@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import ConnectMenu from '../components/ConnectMenu';
-import { useTopIdentityFor } from '../lib/topIdentity';
+import { useTopIdentityFor, useTopPhotoEditFor } from '../lib/topIdentity';
 import Avatar from '../components/Avatar';
 import { useAuth } from '../auth/AuthProvider';
 import ClinicalHomeLine from '../components/ClinicalHomeLine';
@@ -224,6 +224,10 @@ export default function MemberProfile({ memberId, forcePublic }: { memberId?: st
 
   const isBeing = !!member && !!member.kind && member.kind !== 'person';
 
+  // The change-photo bubble rides the frozen picture in the top bar.
+  useTopPhotoEditFor(member && isSelf && !previewing && !embedded
+    ? { hasPhoto: !!member.avatar_url, busy: avatarBusy, subjectName: member.full_name || 'you', onFile: (f) => void onAvatarFile(f) }
+    : null);
   if (loading) return <div className="prof"><p className="mprof__muted">Loading…</p></div>;
   if (!member) {
     return (

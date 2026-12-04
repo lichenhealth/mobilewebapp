@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { APP_ORIGIN } from '../lib/customDomain';
 import FitSelect from './FitSelect';
@@ -92,8 +93,14 @@ export function ContactSharesList({ me }: { me: string }) {
 /** The group page's one-time question (asked once per group, never again;
  *  skipping = Nobody, the default). */
 export function ContactShareAsk({ me, spaceId, spaceName }: { me: string; spaceId: string; spaceName: string }) {
+  // ONE LINE, NOT A FORM (founder 2026-12-04: "a more space-effective way…
+  // it just states your default, and if you want to change it…" + "the brain
+  // can do that for us from here"). Says the default, offers Change in place
+  // or the AI Partner, and an × that settles it.
   const topic = `contact-share-${spaceId}`;
   const [show, setShow] = useState(false);
+  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
   useEffect(() => {
     if (!me) return;
     let live = true;
@@ -107,16 +114,24 @@ export function ContactShareAsk({ me, spaceId, spaceName }: { me: string; spaceI
   }, [me, spaceId]);
   if (!show) return null;
   const done = () => { void markPrompt(me, topic); setShow(false); };
+  const ask = `In ${spaceName}, I'd like `;
   return (
-    <div className="cshare__ask">
-      <p className="cshare__ask-q">Who in <strong>{spaceName}</strong> can see your contact info?</p>
-      <p className="cshare__ask-sub">Your email and phone stay private unless you choose. Stewards might want them to reach you off Lichen; fellow members may not have them at all.</p>
-      <ShareRow me={me} spaceId={spaceId} onSaved={() => void markPrompt(me, topic)} />
-      <div className="cshare__ask-acts">
-        <button className="cshare__ask-btn" onClick={done}>Done</button>
-        <button className="cshare__ask-skip" onClick={done}>Keep it private</button>
+    <div className="cshare__ask cshare__ask--line">
+      <div className="cshare__ask-row">
+        <span className="cshare__ask-q">Your email and phone are private in <strong>{spaceName}</strong>.</span>
+        <button className="cshare__ask-x" onClick={done} aria-label="Keep it private" title="Keep it private">×</button>
       </div>
-      <p className="cshare__fine">Change it any time in Profile → Privacy, or on this group’s Members tab.</p>
+      {open ? (
+        <ShareRow me={me} spaceId={spaceId} onSaved={() => void markPrompt(me, topic)} />
+      ) : (
+        <div className="cshare__ask-acts">
+          <button className="cshare__ask-link" onClick={() => setOpen(true)}>Change</button>
+          <span aria-hidden>·</span>
+          <button className="cshare__ask-link" onClick={() => { void markPrompt(me, topic); navigate(`/assistant/feed?thread=profile&convo=new&ask=${encodeURIComponent(ask)}`); }}>
+            Or tell your AI Partner
+          </button>
+        </div>
+      )}
     </div>
   );
 }

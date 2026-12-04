@@ -195,7 +195,16 @@ passed through Lichen. Never give investment, tax or legal advice.
 
 **Maps** — layers for events, travel, places, members' shared locations and
 the member's own contact cards; directions with stops, and live turn-by-turn
-navigation in Lichen Maps (or hand off to Google/Apple Maps).
+navigation in Lichen Maps (or hand off to Google/Apple Maps). Maps and Places
+are one screen: a list of what's in view sits under the map (a sheet to pull up
+on phones, a column beside the map on computers), nearest first, with
+Everything | Yours; tapping a row lights its pin. Places in the side menu opens
+that list with the Places layer lit.
+
+Who in each group can see a member's email and phone defaults to nobody; a
+group page says so in one line with Change, and the AI Partner can set it for
+them (one group or all of them: nobody, stewards, or everyone in it).
+The change-photo bubble sits on the picture in the top bar.
 
 **Profile** — who the member is inside Lichen (name, photo, headline,
 pronouns, identities), their public website (a page with tabs, photos,

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Icon, type IconName } from '../components/Icon';
 import ConnectMenu from '../components/ConnectMenu';
-import { useTopIdentityFor } from '../lib/topIdentity';
+import { useTopIdentityFor, useTopPhotoEditFor } from '../lib/topIdentity';
 import { domainsForHandle } from '../lib/customDomain';
 import { SURFACES, resolveSurface, readableAccent, type PageSurface } from '../lib/pageColors';
 import { brandSchemeFromLogo, uploadPageImage, imageFocusPct } from '../lib/avatarApi';
@@ -1032,6 +1032,11 @@ export default function SpaceProfile({ spaceId, forcePublic }: { spaceId?: strin
     setSaving(false);
   }
 
+  // The change-photo bubble rides the frozen picture in the top bar.
+  useTopPhotoEditFor(space && isAdmin && !searchParams.get('manage') && searchParams.get('preview') !== '1'
+    && !searchParams.has('brand') && !searchParams.has('ground') && searchParams.get('embed') !== '1'
+    ? { hasPhoto: !!space.avatar_url, busy: avatarBusy, subjectName: space.name, onFile: (f) => void onAvatarFile(f) }
+    : null);
   if (loading) return <div className="prof"><p className="sprof__muted">Loading…</p></div>;
   if (!space) {
     // Signed-out arrivals (e.g. a notification email opened in a fresh

@@ -326,6 +326,20 @@ export const LIFE_TOOLS = [
     input_schema: { type: 'object', properties: { action: { type: 'string', enum: ['list', 'add_to_lichen'] }, owner: { type: 'string' } } },
   },
   {
+    name: 'contact_privacy',
+    description: 'Who in each of the member\'s groups/communities/organizations/places can see their email and phone. Levels: nobody (the default), stewards (the space\'s admins), members (everyone in it). action=list reads every space they belong to with its current levels. action=set changes one space (exact name) or ALL of their spaces (space = "all") — email_level and/or phone_level; a field left out stays as it is. Only act on what the member asked in their own words, and say back exactly what changed.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['list', 'set'] },
+        space: { type: 'string' },
+        email_level: { type: 'string', enum: ['nobody', 'stewards', 'members'] },
+        phone_level: { type: 'string', enum: ['nobody', 'stewards', 'members'] },
+      },
+      required: ['action'],
+    },
+  },
+  {
     name: 'set_clinical_home',
     description: 'For licensed providers: name the HIPAA tool where their CLINICAL conversations and records live (SimplePractice, Spruce, Hushmail…), with an optional client-portal link and a short note for clients. Members see "For anything clinical, X uses …" on their profile and care team. Lichen is not a HIPAA platform yet — it points there and never holds clinical records. service empty clears it. A url only if they typed it in this conversation.',
     input_schema: { type: 'object', properties: { service: { type: 'string' }, url: { type: 'string' }, note: { type: 'string' } }, required: ['service'] },
@@ -421,7 +435,7 @@ export const LIFE_TOOLS = [
 
 export const LIFE_TOOL_SECTION: Record<string, string> = {
   my_lists: 'calendar', change_task: 'calendar', budget_line: 'currentcy', subscriptions: 'currentcy', coupons: 'currentcy',
-  drive_folder: 'saved', drive_doc: 'saved', contacts: 'saved', save_or_hide_post: 'saved', my_shelf: 'library', find_travel: 'market', find_art: 'art', find_food: 'food', find_work: 'work', rsvp: 'events', set_candle: 'home', notification_settings: 'profile', my_event: 'events', add_calendar_event: 'calendar', delete_calendar_event: 'calendar', my_calendar_drafts: 'calendar', my_imported_calendar: 'calendar', invite_to_event: 'calendar', draft_message: 'chat', share_calendar: 'calendar', calendars_shared_with_me: 'calendar', remove_duplicate_messages: 'chat', set_clinical_home: 'profile', drive_time: 'maps', set_care_funding: 'concierge', revenue_streams: 'concierge',
+  drive_folder: 'saved', drive_doc: 'saved', contacts: 'saved', save_or_hide_post: 'saved', my_shelf: 'library', find_travel: 'market', find_art: 'art', find_food: 'food', find_work: 'work', rsvp: 'events', set_candle: 'home', notification_settings: 'profile', my_event: 'events', add_calendar_event: 'calendar', delete_calendar_event: 'calendar', my_calendar_drafts: 'calendar', my_imported_calendar: 'calendar', invite_to_event: 'calendar', draft_message: 'chat', share_calendar: 'calendar', calendars_shared_with_me: 'calendar', remove_duplicate_messages: 'chat', set_clinical_home: 'profile', contact_privacy: 'profile', drive_time: 'maps', set_care_funding: 'concierge', revenue_streams: 'concierge',
 };
 
 const enc = encodeURIComponent;
@@ -1855,6 +1869,37 @@ export async function runLifeTool(
       apple_link: amaps,
       map_door: `/maps?route=${from.at[0].toFixed(6)},${from.at[1].toFixed(6)};${to.at[0].toFixed(6)},${to.at[1].toFixed(6)}&names=${enc(clean(fromName) + '|' + clean(to.via || to.label))}&addrs=${enc(clean(fromHere ? '' : from.label) + '|' + clean(to.label))}${fromHere ? '&here=1' : ''}${mode !== 'driving' ? `&mode=${mode}` : ''}&start=lichen`,
     };
+  }
+
+  if (name === 'contact_privacy') {
+    const mem = await (await sb(`space_members?profile_id=eq.${me}&select=space:spaces(id,name,status)`)).json();
+    const spaces: { id: string; name: string }[] = (Array.isArray(mem) ? mem : [])
+      .map((r: { space: { id: string; name: string; status?: string } | null }) => r.space)
+      .filter((s: { status?: string } | null): s is { id: string; name: string } => !!s && s.status !== 'offline');
+    const cur = await (await sb(`contact_shares?profile_id=eq.${me}&select=space_id,email_level,phone_level`)).json();
+    const byId = new Map<string, { email_level: string; phone_level: string }>((Array.isArray(cur) ? cur : []).map((r: { space_id: string; email_level: string; phone_level: string }) => [r.space_id, r]));
+    const word = (l: string) => (l === 'members' ? 'everyone in it' : l === 'stewards' ? 'its stewards' : 'nobody');
+    const line = (s: { id: string; name: string }) => {
+      const r = byId.get(s.id);
+      return `${s.name}: email → ${word(r?.email_level ?? 'nobody')}, phone → ${word(r?.phone_level ?? 'nobody')}`;
+    };
+    if (String(input.action) !== 'set') {
+      return { ok: true, spaces: spaces.map(line), door: '/profile#privacy', note: spaces.length ? undefined : 'They are not in any spaces yet.' };
+    }
+    const want = String(input.space ?? '').trim().toLowerCase();
+    const targets = want === 'all' ? spaces : spaces.filter((s) => s.name.trim().toLowerCase() === want);
+    if (!targets.length) return { ok: false, error: `No space of theirs is named "${input.space}". Theirs: ${spaces.map((s) => s.name).join(', ') || 'none'}.` };
+    const lv = (v: unknown) => (v === 'nobody' || v === 'stewards' || v === 'members' ? v : null);
+    const e = lv(input.email_level); const ph = lv(input.phone_level);
+    if (!e && !ph) return { ok: false, error: 'Say who should see the email and/or the phone: nobody, stewards or members.' };
+    const rows = targets.map((s) => {
+      const r = byId.get(s.id);
+      return { profile_id: me, space_id: s.id, email_level: e ?? r?.email_level ?? 'nobody', phone_level: ph ?? r?.phone_level ?? 'nobody', updated_at: new Date().toISOString() };
+    });
+    const res = await sb('contact_shares?on_conflict=profile_id,space_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(rows) });
+    if (!res.ok) return { ok: false, error: 'It would not save.' };
+    rows.forEach((r) => byId.set(r.space_id, r));
+    return { ok: true, change: targets.map(line).join('; '), door: '/profile#privacy' };
   }
 
   if (name === 'set_clinical_home') {

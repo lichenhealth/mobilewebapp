@@ -40,3 +40,18 @@
 .dml__btn:disabled { opacity: 0.6; cursor: default; }
 .dml__ok { margin: 0; font-size: 12.5px; color: var(--green-deep, #4f6b45); }
 .dml__err { margin: 0; font-size: 12.5px; color: var(--red-deep); }
+
+/* The one-line version (founder 2026-12-04) — states the default, Change in
+   place, or the AI Partner; × keeps it private and settles it. */
+.cshare__ask--line { padding: 10px 14px; gap: 6px; }
+.cshare__ask--line .cshare__ask-row { display: flex; align-items: flex-start; gap: 10px; }
+.cshare__ask--line .cshare__ask-q { flex: 1; margin: 0; font-size: 14px; line-height: 1.4; }
+.cshare__ask-x {
+  flex-shrink: 0; width: 24px; height: 24px; border-radius: var(--r-full);
+  background: transparent; border: 0; color: var(--ink-faint); font-size: 18px; line-height: 1; cursor: pointer;
+}
+.cshare__ask-x:hover { color: var(--ink); }
+.cshare__ask--line .cshare__ask-acts { display: flex; align-items: center; gap: 8px; color: var(--ink-faint); font-size: 13px; }
+.cshare__ask-link { background: transparent; border: 0; padding: 0; color: var(--peach-deep); font-size: 13px; cursor: pointer; }
+.cshare__ask-link:hover { text-decoration: underline; }
+.cshare__ask--line { background: var(--bone-warm); border-color: var(--bone-edge); }

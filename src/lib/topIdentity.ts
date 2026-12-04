@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 // DE-BRANDING (founder 2026-07-30): on an entity's profile — group, org,
 // place, person — the top bar wears THEIR mark, not Lichen's. "Remove
@@ -66,4 +66,32 @@ export function useTopIdentityFor(subject: TopIdentity) {
     return () => setTopIdentity(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, name, avatarUrl, kind, badge, stKey]);
+}
+
+// THE PHOTO BUBBLE RIDES THE PICTURE (founder 2026-12-04: "the profile
+// picture change should be a little bubble on the actual profile picture,
+// not down to the right"). An entity's page freezes its photo in the top
+// bar, so the change-photo control lives there too — set by the page for
+// whoever may change it, cleared when the page goes.
+export type TopPhotoEdit = { hasPhoto: boolean; busy?: boolean; subjectName: string; onFile: (f: File) => void } | null;
+let photoEdit: TopPhotoEdit = null;
+const photoSubs = new Set<() => void>();
+export function useTopPhotoEdit(): TopPhotoEdit {
+  return useSyncExternalStore(
+    (cb) => { photoSubs.add(cb); return () => photoSubs.delete(cb); },
+    () => photoEdit,
+  );
+}
+export function useTopPhotoEditFor(v: TopPhotoEdit) {
+  const fileRef = useRef(v?.onFile);
+  fileRef.current = v?.onFile;
+  const on = !!v;
+  const hasPhoto = !!v?.hasPhoto;
+  const busy = !!v?.busy;
+  const subjectName = v?.subjectName ?? '';
+  useEffect(() => {
+    photoEdit = on ? { hasPhoto, busy, subjectName, onFile: (f) => fileRef.current?.(f) } : null;
+    photoSubs.forEach((f) => f());
+  }, [on, hasPhoto, busy, subjectName]);
+  useEffect(() => () => { photoEdit = null; photoSubs.forEach((f) => f()); }, []);
 }

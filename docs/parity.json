@@ -388,7 +388,7 @@
   "exempt": "read-only RPC"
  },
  "contactSharesApi:setContactShare": {
-  "gap": "3"
+  "tool": "contact_privacy"
  },
  "contactSharesApi:loadSpaceMemberContacts": {
   "exempt": "read-only RPC"

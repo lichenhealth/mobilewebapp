@@ -16,8 +16,9 @@ import { myPresence, setAlwaysPresent } from '../lib/presenceApi';
 import { listMyAdminDeskCounts } from '../lib/spacesApi';
 import PresencePrompt from './PresencePrompt';
 import { clearPromptCache } from '../lib/promptsApi';
+import { AvatarEditBadge } from './AvatarEditBadge';
 import Avatar from './Avatar';
-import { useTopIdentity } from '../lib/topIdentity';
+import { useTopIdentity, useTopPhotoEdit } from '../lib/topIdentity';
 import { scopeForPath } from '../lib/sections';
 import { useVanityScope } from '../lib/vanityScope';
 import { markFamily } from '../lib/navFamily';
@@ -232,6 +233,7 @@ export default function TopBar({
   }
 
   const ident = useTopIdentity();
+  const photoEdit = useTopPhotoEdit();
   const shownSteward: StewardFace | null = ident ? (ident.steward ?? null)
     : (whose.kind === 'person' && !scopeMark && actor.type === 'self' ? myGuardian : null);
   // THE KIND LINE (founder 2026-12-02, retiring the tiny kind badge on the
@@ -357,8 +359,13 @@ export default function TopBar({
       <div className="top-bar__logo">
         {ident ? (
           user ? (
-            <div className="top-bar__section-mark top-bar__whose" role="img" aria-label={ident.name} title={ident.name}>
+            <div className="top-bar__section-mark top-bar__whose" role={photoEdit ? 'group' : 'img'} aria-label={ident.name} title={ident.name}>
               <Avatar id={ident.id} name={ident.name} url={ident.avatarUrl ?? undefined} size={66} />
+              {photoEdit && (
+                <span className="top-bar__photoedit">
+                  <AvatarEditBadge {...photoEdit} />
+                </span>
+              )}
               {/* Whose page, and what kind (founder 2026-12-01): the frozen photo
                   wears its kind — a community's two people, a member's
                   person-with-heart — the way Concierge wears its heart. */}

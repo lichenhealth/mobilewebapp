@@ -390,3 +390,7 @@
    member icon with the little heart should be next to member") — the glyph
    teaches the mark people meet alone in lists, menus and pins. */
 .top-bar__kindline svg, .top-bar__underword svg { flex-shrink: 0; color: var(--ink-muted); }
+/* The change-photo bubble sits ON the frozen picture's lower-right edge
+   (founder 2026-12-04) — never a stray circle beside the page. */
+.top-bar__photoedit { position: absolute; right: -4px; bottom: -4px; z-index: 3; }
+.top-bar__photoedit .ava-edit { position: static; width: 24px; height: 24px; }

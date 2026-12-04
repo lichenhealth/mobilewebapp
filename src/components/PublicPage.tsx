@@ -1232,7 +1232,7 @@ export default function PublicPage(props: PublicPageProps) {
         )}
         {!siteHead && <div className="ppage__hero-body ppage__hero-body--top" data-edit-region="identity">
           {props.avatarInBar && props.signedIn ? (
-            props.avatarEdit ? <span className="ava-edit-wrap ppage__ava-solo">{props.avatarEdit}</span> : null
+            null
           ) : (
             <span className="ava-edit-wrap">
               <Avatar id={props.id} name={name} url={avatarUrl ?? undefined}
