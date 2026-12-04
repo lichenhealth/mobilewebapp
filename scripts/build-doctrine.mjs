@@ -26,8 +26,12 @@ import { execSync } from 'node:child_process';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(root, 'supabase/functions/_shared/doctrine.ts');
 
+// THE SHORT GUIDE (founder 2026-12-04, after the API credits ran out): the
+// in-app AI used to carry ALL of CLAUDE.md (~230k tokens) on every reply,
+// summary and chat answer. It now carries the member guide — what each
+// section is for and the principles — and its tools read the real data.
 const SOURCES = [
-  ['CLAUDE.md', 'The project brain: how Lichen works and WHY it was built this way.'],
+  ['docs/MEMBER_GUIDE.md', 'The member guide: what each part of Lichen is for, and the principles behind it.'],
   ['docs/ASSISTANT_ACTIONS.md', 'What an assistant may and may not do on a member’s behalf.'],
 ];
 
@@ -35,8 +39,9 @@ const SOURCES = [
  *  quote column names and RLS policies at a confused member. */
 const RULE = `HOW TO USE WHAT FOLLOWS
 
-This is Lichen's own engineering documentation. It is given to you so your
-answers are TRUE and current, not so you can recite it.
+This is Lichen's member guide plus its list of assistant actions and recent
+ships. It is given to you so your answers are TRUE and current, not so you
+can recite it. Your tools read the member's real data; this is the map.
 
 - TRANSLATE, never quote. A member asking why they can't find someone should
   hear "they've set themselves unfindable", never "profiles.findable" or the
@@ -69,7 +74,7 @@ try {
   const log = execSync("git log --first-parent -n 40 --date=short --pretty=format:'%ad  %s' HEAD", { cwd: root, encoding: 'utf8' })
     .split('\n').filter((l) => l && !/\bMerge (main|branch|remote)/i.test(l)).slice(0, 30);
   if (log.length) {
-    recent = `\n\n===== RECENTLY SHIPPED — the newest ships, newest first (YYYY-MM-DD  title). If a member asks "what's new", start here; the details live in CLAUDE.md below. Something a member says was built that appears neither here nor below is NOT built — say so plainly and offer to file it with file_dev_report. =====\n\n${log.join('\n')}`;
+    recent = `\n\n===== RECENTLY SHIPPED — the newest ships, newest first (YYYY-MM-DD  title). If a member asks "what's new", start here; the guide below describes each section. Something a member says was built that appears neither here nor below is NOT built — say so plainly and offer to file it with file_dev_report. =====\n\n${log.join('\n')}`;
     console.log(`  + recent ships               ${String(log.length).padStart(7)} lines`);
   }
 } catch { console.warn('  (skipped recent ships — no git history here)'); }
@@ -85,5 +90,11 @@ mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, `${banner}\nexport const LICHEN_DOCTRINE = ${JSON.stringify(body)};\n`);
 
 const tokens = Math.round(body.length / 4);
+// A GUARD so the bundle can never quietly grow back into the whole builder's
+// notebook: every reply pays for every token here.
+if (body.length > 160_000) {
+  console.error(`\n  ✗ doctrine is ${body.length} bytes (~${tokens} tokens) — over the 160KB budget. Trim docs/MEMBER_GUIDE.md.`);
+  process.exit(1);
+}
 console.log(`\n  → ${OUT.replace(root + '/', '')}`);
 console.log(`    ${body.length} bytes  ~${tokens} tokens (prompt-cached, so paid once per cache window)`);
