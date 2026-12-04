@@ -117,3 +117,18 @@
 .assist-composer__recstop span { width: 12px; height: 12px; border-radius: 2px; background: var(--ink); }
 .assist-composer__ticker { flex: 1; min-width: 0; height: 30px; color: var(--ink); display: block; }
 .assist-composer__recword { flex: 1; min-width: 0; }
+
+/* The remember-my-mic tip (2026-12-04): full width above the tools row. */
+.assist-composer__mictip {
+  position: relative; flex: 1 0 100%; order: -1;
+  margin: 0 0 var(--s-2); padding: 10px 34px 10px 12px;
+  background: var(--peach-tint); border: 1px solid var(--peach); border-radius: 12px;
+  font-size: 13px; line-height: 1.45; color: var(--ink-soft);
+}
+.assist-composer__mictip strong { display: block; color: var(--peach-deep); margin-bottom: 2px; }
+.assist-composer__mictip ol { margin: 4px 0 0; padding-left: 18px; }
+.assist-composer__mictip p { margin: 2px 0 0; }
+.assist-composer__mictip-x {
+  position: absolute; top: 4px; right: 6px; width: 26px; height: 26px;
+  border: 0; background: none; font-size: 18px; color: var(--ink-muted); cursor: pointer;
+}

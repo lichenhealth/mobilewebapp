@@ -1,3 +1,4 @@
+import { micTipToShow, noteMicUse, dismissMicTip, type MicTip } from '../lib/micTip';
 import { isHeic } from '../lib/heic';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
@@ -224,6 +225,15 @@ export default function AssistantComposer({
   // reading "Voice on" with nobody listening. Now it says so, with a tap to
   // try again; a refused microphone says that instead.
   const [voiceNote, setVoiceNote] = useState<string | null>(null);
+  // The remember-my-mic tip: counts each time listening starts, and when it
+  // stops, asks whether the browser forgot the person's "Allow".
+  const [micTip, setMicTip] = useState<MicTip | null>(null);
+  const wasListening = useRef(false);
+  useEffect(() => {
+    if (listening && !wasListening.current) noteMicUse();
+    if (!listening && wasListening.current) void micTipToShow().then(setMicTip);
+    wasListening.current = listening;
+  }, [listening]);
   // THINKING (2026-11-27): between a spoken send and the reply being read
   // aloud, the pill says Claude is working on it — never a blank wait.
   const [thinking, setThinking] = useState(false);
@@ -541,6 +551,28 @@ export default function AssistantComposer({
           </button>
         )}
         {kbHint && <span className="assist-composer__voiceword">Tap the mic on your keyboard</span>}
+        {micTip && !listening && (
+          <div className="assist-composer__mictip" role="note">
+            <button type="button" className="assist-composer__mictip-x" aria-label="Got it"
+              onClick={() => { dismissMicTip(); setMicTip(null); }}>×</button>
+            {micTip === 'ios-safari' && (<>
+              <strong>Stop the microphone question</strong>
+              <ol><li>Tap <b>aA</b> at the left of the address bar</li><li>Tap <b>Website Settings</b></li><li>Under <b>Microphone</b>, pick <b>Allow</b></li></ol>
+            </>)}
+            {micTip === 'ios-app' && (<>
+              <strong>Why it keeps asking</strong>
+              <p>Apple doesn’t let Home Screen apps remember the microphone. In Safari it can: open lichen.health there, tap <b>aA</b> → <b>Website Settings</b> → <b>Microphone</b> → <b>Allow</b>.</p>
+            </>)}
+            {micTip === 'android' && (<>
+              <strong>Stop the microphone question</strong>
+              <p>Next time it asks, pick <b>While visiting the site</b>, not <b>Only this time</b>. Or now: tap the icon left of the address bar → <b>Permissions</b> → <b>Microphone</b> → <b>Allow</b>.</p>
+            </>)}
+            {micTip === 'other' && (<>
+              <strong>Stop the microphone question</strong>
+              <p>Click the icon left of the address bar and set <b>Microphone</b> to <b>Allow</b>.</p>
+            </>)}
+          </div>
+        )}
         {voiceNote && !speakingNow && (
           <button type="button" className="assist-composer__voicenote"
             onClick={() => { if (voice) voiceListen(); else { setVoiceNote(null); dictate(); } }}>
