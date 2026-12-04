@@ -137,8 +137,8 @@ Help wanted carries **I can help ›** and help offered **Ask about it ›** (ea
 opens a chat with the post pinned); paid or traded help closes through the
 exchange door. The AI Partner finds work (find_work) and drafts work posts.
 
-**Inbox** — every conversation organized by who: People, Groups,
-Communities, Places, Organizations; medium filters for chat, email (Mail
+**Inbox** — every conversation organized by who — icon circles (Feed = everyone, then People, Groups,
+Communities, Places, Organizations; pick several); medium filters for chat, email (Mail
 testers) and texts (not connected yet). Chat has photos/video/audio,
 reactions, replies, polls/docs/sheets in space rooms, Save to Drive, and
 delete-for-me / for-everyone / for-the-group (admins). A member can text

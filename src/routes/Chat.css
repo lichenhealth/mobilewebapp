@@ -459,7 +459,6 @@ img.conv-row__group-bub { object-fit: cover; }
 }
 .chat__tool-circle:hover { border-color: var(--peach); color: var(--ink); }
 .chat__tool-circle.is-on { background: var(--peach-tint); border-color: var(--peach); color: var(--peach-deep); }
-.chat__tabs { margin: calc(-1 * var(--s-2)) 0 var(--s-3); }
 
 /* THE MEDIUM LENSES (founder 2026-11-14): All · Chat · Texts · Email, pushed
    right in the tools row; lit = the platform's light-peach selection. */
@@ -504,3 +503,12 @@ img.conv-row__group-bub { object-fit: cover; }
 .chat__acct { padding: 5px 12px; border-radius: var(--r-full); border: 1px solid var(--bone-edge); background: #fff;
   color: var(--ink-soft); font-size: 12.5px; cursor: pointer; white-space: nowrap; }
 .chat__acct.is-on { background: var(--peach-tint); border-color: var(--peach); color: var(--peach-deep); }
+/* WHO IT'S WITH — kind filter circles (founder 2026-12-04, replacing the
+   All/People/Groups/… word tabs): a lit Feed = everyone; kinds narrow,
+   multi-select. Filters are 28px and hug the right (the platform rule). */
+.chat__kinds { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 6px; margin: 4px 0 var(--s-3); }
+.chat__kind { background: none; border: 0; padding: 0; cursor: pointer; }
+.chat__kind-circle { width: 28px; height: 28px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+  background: #fff; border: 1px solid var(--bone-edge); color: var(--ink); }
+.chat__kind.is-on .chat__kind-circle { background: var(--peach-tint); border-color: var(--peach); color: var(--peach-deep); }
+.chat__kinds .chat__kind:last-child[data-tip]::after { left: auto; right: 0; transform: none; }

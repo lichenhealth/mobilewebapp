@@ -1,8 +1,8 @@
-import FilterRow from '../components/FilterRow';
 import { useEffect, useMemo, useRef, useState, ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTopBackFor } from '../lib/topBack';
-import { Icon } from '../components/Icon';
+import { Icon, type IconName } from '../components/Icon';
+import { SPACE_KIND_ICON } from '../lib/spaceKindIcon';
 import Avatar from '../components/Avatar';
 import { useAuth } from '../auth/AuthProvider';
 import { useActing } from '../acting/ActingProvider';
@@ -190,17 +190,26 @@ export default function Chat() {
   // conversation files under WHO it's with — a DM or help room under People,
   // a space's room (or a conversation where a space is the party) under that
   // space's kind. Tabs are presence-gated: only kinds you actually have show.
-  const [tab, setTab] = useState('All');
+  // Since 2026-12-04 (founder: "those should be basically feed, and then
+  // the icons… for consistency") the word tabs are CIRCLES in Home's lens
+  // grammar: a lit Feed = everything; picking kinds unlights Feed and
+  // narrows to those (multi-select); tapping Feed clears.
+  const [kindSel, setKindSel] = useState<string[]>([]);
   const scopedTabs = useMemo(() => {
     if (asSpace) return [] as string[];
     const have = new Set(scoped.map(inboxGroupOf));
     if (mailRows.length) have.add('People');
     const t = INBOX_TABS.filter((x) => have.has(x));
-    return t.length > 1 ? ['All', ...t] : [];
+    return t.length > 1 ? t : [];
   }, [scoped, asSpace]);
+  const liveSel = kindSel.filter((k) => scopedTabs.includes(k));
+  const toggleKind = (k: string) => setKindSel((cur) => {
+    const next = cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k];
+    return next.length >= scopedTabs.length ? [] : next;
+  });
   const tabbed = useMemo(() => (
-    tab === 'All' || !scopedTabs.includes(tab) ? scoped : scoped.filter((c) => inboxGroupOf(c) === tab)
-  ), [scoped, tab, scopedTabs]);
+    liveSel.length === 0 ? scoped : scoped.filter((c) => liveSel.includes(inboxGroupOf(c)))
+  ), [scoped, liveSel.join('|')]);
 
   const hits = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -223,7 +232,7 @@ export default function Chat() {
         out.push({ key: 'c:' + c.id, t: c.last?.created_at ?? '', chat: c });
       }
     }
-    const tabOk = tab === 'All' || tab === 'People' || !scopedTabs.includes(tab);
+    const tabOk = liveSel.length === 0 || liveSel.includes('People');
     if (shows('mail') && tabOk) {
       const q = query.trim().toLowerCase();
       for (const m of mailRows) {
@@ -234,7 +243,7 @@ export default function Chat() {
     }
     return out.sort((a, b) => (b.t > a.t ? 1 : b.t < a.t ? -1 : 0));
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hits, mailRows, chan, tab, scopedTabs, query, me, acctSel]);
+  }, [hits, mailRows, chan, liveSel.join('|'), scopedTabs, query, me, acctSel]);
 
   // THE PANE IS NEVER EMPTY ON DESKTOP (founder 2026-11-14: "auto select the
   // top convo and show it on the right, so there's always content in the
@@ -322,7 +331,21 @@ export default function Chat() {
         )}
       </div>
       {scopedTabs.length > 0 && (
-        <div className="chat__tabs"><FilterRow options={scopedTabs} value={scopedTabs.includes(tab) ? tab : 'All'} onChange={setTab} /></div>
+        <div className="chat__kinds" role="toolbar" aria-label="Who it's with">
+          <button className={'chat__kind' + (liveSel.length === 0 ? ' is-on' : '')} aria-pressed={liveSel.length === 0}
+            onClick={() => setKindSel([])} aria-label="Feed — everyone" data-tip="Feed">
+            <span className="chat__kind-circle"><Icon name="newsfeed" size={13} /></span>
+          </button>
+          {scopedTabs.map((k) => {
+            const on = liveSel.includes(k);
+            return (
+              <button key={k} className={'chat__kind' + (on ? ' is-on' : '')} aria-pressed={on}
+                onClick={() => toggleKind(k)} aria-label={k} data-tip={k}>
+                <span className="chat__kind-circle"><Icon name={KIND_ICON[k]} size={13} /></span>
+              </button>
+            );
+          })}
+        </div>
       )}
       {shows('mail') && mailAccts.length > 1 && (
         <div className="chat__accts" role="group" aria-label="Which inboxes">
@@ -569,6 +592,10 @@ function MailRow({ m, highlight, onClick, active = false }: { m: ThreadSummary; 
 }
 
 const INBOX_TABS = ['People', 'Groups', 'Communities', 'Places', 'Organizations'];
+const KIND_ICON: Record<string, IconName> = {
+  People: 'member-heart', Groups: SPACE_KIND_ICON.group, Communities: SPACE_KIND_ICON.community,
+  Places: SPACE_KIND_ICON.place, Organizations: SPACE_KIND_ICON.organization,
+};
 const KIND_TAB: Record<string, string> = { group: 'Groups', community: 'Communities', place: 'Places', organization: 'Organizations' };
 /** Which inbox tab a conversation files under: who it is WITH. */
 function inboxGroupOf(c: ChatVM): string {
