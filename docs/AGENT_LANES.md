@@ -38,6 +38,17 @@ doctrine. A section agent:
 - lists anything waiting on the founder under *Waiting on Galyn* in its own
   line, with the section's name.
 
+**Syndication** (founder 2026-12-04: "you can see if any of the other
+sub-agents are building something out for their section. You'll let them
+finish, and then you will take that and syndicate that change across all the
+other sections if it's universally a rule for Lichen"): a section agent builds
+in its own section and ships; the Main agent watches what lands, never builds
+a second copy of work another agent has in progress (check *Active claims* and
+the agent's session first), and once it ships, carries any change that is a
+platform-wide rule to every other section that shares the shape, then writes
+the rule into CLAUDE.md. A section agent that knows its change is universal
+says so in its commit message ("platform rule:") so the Main agent picks it up.
+
 **Ship order** — when two section agents have changes ready for the same
 file, the one listed first in *Active claims* ships first and the other
 rebases onto it. Air traffic control watches every push and settles what
