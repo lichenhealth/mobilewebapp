@@ -1,4 +1,4 @@
-import type { OfferingMeta } from '../lib/collectionsApi';
+import { courseMinutes, minutesLabel, type OfferingMeta } from '../lib/collectionsApi';
 import './OfferingChips.css';
 
 /** The legible "offering" of a course/path, as small chips: level · format ·
@@ -9,6 +9,8 @@ export default function OfferingChips({ meta, lessonCount, itemWord = 'lesson' }
   if (meta.format) chips.push({ key: 'format', label: meta.format });
   if (meta.length) chips.push({ key: 'length', label: meta.length });
   else if (lessonCount != null) chips.push({ key: 'length', label: `${lessonCount} ${itemWord}${lessonCount === 1 ? '' : 's'}` });
+  const est = minutesLabel(courseMinutes(meta));
+  if (est) chips.push({ key: 'time', label: est });
   if (meta.price) chips.push({ key: 'price', label: meta.price });
   // The declared audience (founder 2026-10-05) leads; the free-text
   // profile (forWhom) still shows beside it — different information.

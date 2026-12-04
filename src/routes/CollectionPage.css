@@ -545,3 +545,11 @@
 .colp__subnote { margin: 0 0 8px; color: var(--green-deep, #3d6b45); font-size: 13px; }
 
 @media (min-width: 1024px) { .colp__droptop { bottom: 32px; } }
+
+/* Lesson time estimates (builder shift 2026-12-04). */
+.colp__syl-time { flex-shrink: 0; font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); }
+.colp__module-time { font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); }
+.colp__minin {
+  width: 44px; font-size: 11px; padding: 3px 5px; border-radius: 6px; text-align: right;
+  border: 1px solid var(--bone-edge); background: var(--bone-warm); color: var(--ink-soft);
+}

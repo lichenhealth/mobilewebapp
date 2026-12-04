@@ -17,6 +17,10 @@ export interface OfferingMeta {
   /** Canvas-style modules: named groups of lesson post ids, in order.
    *  Lessons not named in any module render under the default group. */
   modules?: { title: string; ids: string[] }[];
+  /** TIME ESTIMATES (builder shift 2026-12-04, the Coursera move): minutes
+   *  per lesson, keyed by lesson post id. The syllabus shows "~12 min" per
+   *  row, a module its total, and the card "~2 hr". Absent = no estimate. */
+  lessonMin?: Record<string, number>;
   /** The course's circle — a real Lichen GROUP (chat, events, find-a-time
    *  ride along for free). Set when the owner creates it. */
   circleId?: string;
@@ -55,6 +59,21 @@ export interface OfferingMeta {
   shareable?: boolean;
   downloadable?: boolean;
   aiReadable?: boolean;
+}
+
+/** Sum of the lesson estimates (optionally only the given lesson ids). */
+export function courseMinutes(meta: OfferingMeta, ids?: string[]): number {
+  const m = meta.lessonMin ?? {};
+  const keys = ids ?? Object.keys(m);
+  return keys.reduce((t, k) => t + (Number(m[k]) > 0 ? Number(m[k]) : 0), 0);
+}
+
+/** "~12 min" / "~1 hr 20 min" / "~3 hr" — empty for 0. */
+export function minutesLabel(n: number): string {
+  if (!(n > 0)) return '';
+  if (n < 60) return `~${Math.round(n)} min`;
+  const h = Math.floor(n / 60), r = Math.round(n % 60);
+  return r >= 5 && h < 5 ? `~${h} hr ${r} min` : `~${Math.round(n / 60)} hr`;
 }
 
 export interface CollectionRow {

@@ -519,6 +519,7 @@ const COURSE_TOOLS = [
         modules: { type: 'array', items: { type: 'string' } },
         sessions: { type: 'array', items: { type: 'object', properties: { date: { type: 'string' }, time: { type: 'string' }, duration_min: { type: 'number' }, title: { type: 'string' } }, required: ['date'] } },
         audience: { type: 'object', properties: { kind: { type: 'string', enum: ['lichen', 'mycelium', 'identities'] }, identities: { type: 'array', items: { type: 'string' } } }, required: ['kind'] },
+        lesson_minutes: { type: 'array', items: { type: 'object', properties: { lesson: { type: 'string', description: 'The lesson\'s EXACT title from my_courses.' }, minutes: { type: 'number', description: 'About how long it takes, 1–600. 0 clears the estimate.' } }, required: ['lesson', 'minutes'] }, description: 'Time estimates per lesson — shown as "~12 min" on the syllabus and summed on the course card. Only the lessons named change.' },
       },
       required: ['name'],
     },
@@ -2904,10 +2905,21 @@ Deno.serve(async (req) => {
       const rows = await (await sb(`collections?owner_id=eq.${profile_id}&kind=in.(course,path)&select=id,name,kind,is_public,description,details&order=created_at`)).json();
       const list = (Array.isArray(rows) ? rows : []) as { id: string; name: string; kind: string; is_public: boolean; description: string | null; details: Record<string, unknown> | null }[];
       if (!list.length) return { ok: true, courses: 'none yet — they have not created a course or ordered collection' };
-      const counts = await (await sb(`collection_items?collection_id=in.(${list.map((c) => c.id).join(',')})&select=collection_id`)).json();
+      const counts = await (await sb(`collection_items?collection_id=in.(${list.map((c) => c.id).join(',')})&select=collection_id,target_id,target_type&order=position`)).json();
       const lessonCount = new Map<string, number>();
-      for (const it of (Array.isArray(counts) ? counts : []) as { collection_id: string }[]) {
+      const lessonIds = new Map<string, string[]>();
+      for (const it of (Array.isArray(counts) ? counts : []) as { collection_id: string; target_id: string; target_type: string }[]) {
         lessonCount.set(it.collection_id, (lessonCount.get(it.collection_id) ?? 0) + 1);
+        if (it.target_type === 'post') lessonIds.set(it.collection_id, [...(lessonIds.get(it.collection_id) ?? []), it.target_id]);
+      }
+      // Lesson titles (+ any time estimate) so lesson_minutes can name them.
+      const allIds = [...lessonIds.values()].flat().slice(0, 300);
+      const titleOf = new Map<string, string>();
+      if (allIds.length) {
+        const ps = await (await sb(`posts?id=in.(${allIds.join(',')})&select=id,title,body`)).json();
+        for (const p of (Array.isArray(ps) ? ps : []) as { id: string; title: string | null; body: string | null }[]) {
+          titleOf.set(p.id, (p.title || (p.body ?? '').slice(0, 60)).trim());
+        }
       }
       return {
         ok: true,
@@ -2924,7 +2936,11 @@ Deno.serve(async (req) => {
             + `${d.forWhom ? `, for: ${d.forWhom}` : ''}${aud ? `, ${aud}` : ''}`
             + `; ${lessonCount.get(c.id) ?? 0} lesson${(lessonCount.get(c.id) ?? 0) === 1 ? '' : 's'}`
             + `${mods.length ? `; modules: ${mods.map((m) => `${m.title} (${m.ids?.length ?? 0})`).join(' · ')}` : '; no modules yet'}`
-            + `${sess.length ? `; ${sess.length} session${sess.length === 1 ? '' : 's'} (first ${sess[0].date}${sess[0].time ? ' ' + sess[0].time : ''})` : ''})`;
+            + `${sess.length ? `; ${sess.length} session${sess.length === 1 ? '' : 's'} (first ${sess[0].date}${sess[0].time ? ' ' + sess[0].time : ''})` : ''}`
+            + `${(lessonIds.get(c.id) ?? []).length ? `; lessons: ${(lessonIds.get(c.id) ?? []).slice(0, 40).map((id) => {
+              const mins = Number((d as { lessonMin?: Record<string, number> }).lessonMin?.[id] ?? 0);
+              return `"${titleOf.get(id) ?? '(untitled)'}"${mins > 0 ? ` ~${mins} min` : ''}`;
+            }).join(' · ')}` : ''})`;
         }),
       };
     }
@@ -2978,6 +2994,33 @@ Deno.serve(async (req) => {
         if (meta.sessions) { details.sessions = meta.sessions; changed.push('sessions'); }
         else { delete details.sessions; changed.push('sessions cleared'); }
       }
+      let lessonNote: string | undefined;
+      if (Array.isArray(input.lesson_minutes) && input.lesson_minutes.length) {
+        const items = await (await sb(`collection_items?collection_id=eq.${course.id}&target_type=eq.post&select=target_id`)).json();
+        const ids = ((Array.isArray(items) ? items : []) as { target_id: string }[]).map((x) => x.target_id);
+        const ps = ids.length ? await (await sb(`posts?id=in.(${ids.join(',')})&select=id,title,body`)).json() : [];
+        const byTitle = new Map<string, string[]>();
+        for (const p of (Array.isArray(ps) ? ps : []) as { id: string; title: string | null; body: string | null }[]) {
+          const t = (p.title || (p.body ?? '').slice(0, 60)).trim().toLowerCase();
+          byTitle.set(t, [...(byTitle.get(t) ?? []), p.id]);
+        }
+        const mins = { ...((details.lessonMin ?? {}) as Record<string, number>) };
+        const missing: string[] = []; const dupes: string[] = []; let n = 0;
+        for (const e of input.lesson_minutes as { lesson?: unknown; minutes?: unknown }[]) {
+          const t = String(e?.lesson ?? '').trim();
+          const hit = byTitle.get(t.toLowerCase()) ?? [];
+          if (!hit.length) { missing.push(t); continue; }
+          if (hit.length > 1) { dupes.push(t); continue; }
+          const m = Math.round(Number(e?.minutes));
+          if (m > 0 && m <= 600) mins[hit[0]] = m; else delete mins[hit[0]];
+          n++;
+        }
+        if (n) { details.lessonMin = mins; changed.push(`time estimates on ${n} lesson${n === 1 ? '' : 's'}`); }
+        if (missing.length || dupes.length) {
+          lessonNote = [missing.length ? `No lesson titled ${missing.map((m) => `"${m}"`).join(', ')} — use exact titles from my_courses.` : '',
+            dupes.length ? `Several lessons share the title ${dupes.map((m) => `"${m}"`).join(', ')} — set those in the builder.` : ''].filter(Boolean).join(' ');
+        }
+      }
       let moduleNote: string | undefined;
       if (input.modules !== undefined) {
         // Wholesale replacement of TITLES — but a kept title keeps its
@@ -3009,7 +3052,7 @@ Deno.serve(async (req) => {
       return {
         ok: true,
         change: `updated the course "${course.name}": ${changed.join(', ')}`,
-        note: moduleNote,
+        note: [moduleNote, lessonNote].filter(Boolean).join(' ') || undefined,
       };
     }
 

@@ -33,6 +33,7 @@ import {
   type CollectionRow, type OfferingMeta, type CollectionSuggestionRow,
   listCourseNotes, addCourseNote, updateCourseNote, deleteCourseNote, courseFolder,
   type CourseNote, loadCollectionFiles, type FolderFile, createCollection, moveCollection,
+  courseMinutes, minutesLabel,
 } from '../lib/collectionsApi';
 import { startFolderDrag, endFolderDrag, folderDropProps, onFolderDrag } from '../lib/folderDrag';
 import { DOC_KIND_ICON, DOC_KIND_LABEL, type ChatDocKind } from '../lib/chatDocsApi';
@@ -1460,6 +1461,9 @@ export default function CollectionPage() {
               {showModules && (
                 <div className="colp__module">
                   <span className="colp__module-title">{g.title}</span>
+                  {minutesLabel(courseMinutes(meta.details, g.posts.map((x) => x.id))) && (
+                    <span className="colp__module-time">{minutesLabel(courseMinutes(meta.details, g.posts.map((x) => x.id)))}</span>
+                  )}
                   <span className="colp__module-count">
                     {gdone === g.posts.length && g.posts.length > 0
                       ? 'Complete'
@@ -1496,6 +1500,9 @@ export default function CollectionPage() {
                         <Icon name="chevron-right" size={13} />
                         <span className="colp__syl-n">{gi + 1}</span>
                         <span className="colp__syl-title">{p.title || p.body.slice(0, 72)}</span>
+                        {!managing && (meta.details.lessonMin?.[p.id] ?? 0) > 0 && (
+                          <span className="colp__syl-time">{minutesLabel(meta.details.lessonMin![p.id])}</span>
+                        )}
                         {isDone && <span className="colp__syl-mark">Completed</span>}
                         {isNext && <span className="colp__syl-mark colp__syl-mark--next">Up next</span>}
                       </button>
@@ -1513,6 +1520,18 @@ export default function CollectionPage() {
                       )}
                       {managing && (
                         <span className="colp__sylrow-admin">
+                          <input className="colp__minin" type="text" inputMode="numeric"
+                            defaultValue={meta.details.lessonMin?.[p.id] ?? ''}
+                            placeholder="min" aria-label="About how many minutes this lesson takes"
+                            title="About how many minutes this lesson takes"
+                            onBlur={(e) => {
+                              const v = Math.round(Number(e.target.value.replace(/[^0-9]/g, '')));
+                              const cur = meta.details.lessonMin?.[p.id] ?? 0;
+                              if ((v || 0) === cur) return;
+                              const nextMin = { ...(meta.details.lessonMin ?? {}) };
+                              if (v > 0 && v <= 600) nextMin[p.id] = v; else delete nextMin[p.id];
+                              void act(() => saveDetails({ ...meta.details, lessonMin: nextMin }));
+                            }} />
                           {meta.kind === 'course' && (meta.details.modules?.length ?? 0) > 0 && (
                             <select className="colp__modsel" value={moduleOf(p.id)}
                               onChange={(e) => void act(() => setLessonModule(p.id, e.target.value))}
