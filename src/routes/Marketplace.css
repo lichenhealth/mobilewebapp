@@ -596,3 +596,6 @@
 /* Route-aware travel search's read-back line (builder shift 2026-12-04). */
 .afeed__routeread { margin: var(--s-2) 0 var(--s-3); font-size: 13px; color: var(--ink-muted); }
 .afeed__routeread strong { color: var(--peach-deep); font-weight: 500; }
+/* The network lens's choice row lines up with the tool circles' gutter and
+   tucks into the lens row's tooltip floor (2026-12-04). */
+.netlens.netlens--mkt { padding-inline: var(--s-5); margin: -16px 0 14px; }

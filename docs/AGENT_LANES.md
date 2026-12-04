@@ -34,7 +34,7 @@ other's way. Every agent reads it before starting and updates it as it works.
    A claim older than 6 hours is stale and anyone may remove it.
 
 ## Active claims
-- builder session (daytime) — network lens circle: src/routes/Marketplace.tsx, src/routes/SpacesDirectory.tsx, src/components/NetworkLens.*, Marketplace.css, SpacesDirectory.css — 2026-12-04
+(None right now.)
 
 
 

@@ -19,6 +19,7 @@ import { loadTrustWeb, loadTrustEdgesFor, trustPathTo, namesFor, type TrustWeb }
 import CategoryPicker, { type Category } from '../components/CategoryPicker';
 import ViewToggle from '../components/ViewToggle';
 import { supabase } from '../lib/supabase';
+import { NetworkCircle, NetworkLensBar, type NetworkDegree } from '../components/NetworkLens';
 import { webAuthorFilter, posterTrustKey, trustPostPoster } from '../lib/myceliumApi';
 import { loadFeed, loadAuthorFeed, loadForIdentity, deletePost, postAreas, type FeedPost } from '../lib/postsApi';
 import { resolveIdentityScope } from '../lib/identityScope';
@@ -171,15 +172,14 @@ export default function Marketplace() {
   // you trust OR the listing/seller is recommended by someone you trust;
   // 'second' = the same, one hop out (and includes first).
   type TrustLens = 'first' | 'second';
-  const [trustLenses, setTrustLenses] = useState<Set<TrustLens>>(new Set());
-  const toggleLens = (l: TrustLens) => {
-    setTrustLenses((prev) => {
-      const next = new Set(prev);
-      if (next.has(l)) next.delete(l); else next.add(l);
-      return next;
-    });
-  };
-  const clearLenses = () => setTrustLenses(new Set());
+  // The network lens (founder 2026-12-04): one "Your network" circle, off
+  // by default every visit; on, My web (1st) or One step out (2nd).
+  const [netOn, setNetOn] = useState(false);
+  const [netDegree, setNetDegree] = useState<NetworkDegree>('web');
+  const trustLenses = useMemo<Set<TrustLens>>(
+    () => netOn ? new Set([netDegree === 'web' ? 'first' : 'second']) : new Set(),
+    [netOn, netDegree]);
+  const [myPeople, setMyPeople] = useState<number | undefined>(undefined);
   const [web, setWeb] = useState<TrustWeb | null>(null);
   // Category dropdowns (founder 2026-07-28, Figma 286-3905): the composer's
   // pickers as FILTERS — goods, services, places & spaces. A listing passes
@@ -300,7 +300,7 @@ export default function Marketplace() {
       const [{ web, vouched: myc }, recs, saves] = await Promise.all([loadMyWeb(), loadMyRecommendations(), loadMySaved()]);
       const ov = await loadEndorsements(feed, { web, vouched: myc });
       if (!live) return;
-      setMyWebSet(web); setMyMyc(myc); setMyRecs(recs); setMySaves(saves); setOverlays(ov); setPosts(feed); setReady(true);
+      setMyWebSet(web); setMyPeople([...web].filter((k) => k.startsWith('profile:')).length); setMyMyc(myc); setMyRecs(recs); setMySaves(saves); setOverlays(ov); setPosts(feed); setReady(true);
     })();
     return () => { live = false; };
   }, [member, space, identity]);
@@ -402,6 +402,7 @@ export default function Marketplace() {
           aria-label="List something" data-tip="List something">
           <span className="mkt__action-circle"><Icon name="plus" size={16} /></span>
         </button>
+        {me && <NetworkCircle on={netOn} onToggle={() => setNetOn((o) => !o)} />}
         <div className="mkt__action mkt__action--door mkt__action--assistant">
           <AssistantDoor section="market" label="Your assistant — offers, seeks, and what moved" />
         </div>
@@ -443,6 +444,10 @@ export default function Marketplace() {
         })}
       </div>
 
+      {me && netOn && (
+        <NetworkLensBar me={me} degree={netDegree} onDegree={setNetDegree} webSize={myPeople} what="offers" className="netlens--mkt" />
+      )}
+
       {showSearch && (
         <Suspense fallback={<p className="mkt__empty-sub">Loading search…</p>}>
           <SmartSearchCore
@@ -467,27 +472,6 @@ export default function Marketplace() {
             )
           ))}
         </div>
-        {/* Scrolls rather than wraps (design audit, 2026-08-17): at phone width
-            the five chips broke to a second line and stranded "Recommended
-            (2nd)" on its own — the same orphan the Groups directory had. Fade
-            mode, because hide-mode leaves a hidden chip's box as a hole in a
-            text row. */}
-        {me && (
-          <ScrollHintRow className="mkt__trustlens h-scroll" role="group" ariaLabel="Who you'll do business with" fade>
-            <button className={'mkt__trustlens-chip' + (trustLenses.size === 0 ? ' is-on' : '')}
-              onClick={clearLenses}>Anyone</button>
-            {([
-              ['first', 'Trusted / Recommended (1st)', 'The seller is someone you trust, or this is recommended by someone you trust'],
-              ['second', 'Trusted / Recommended (2nd)', 'One hop out: trusted or recommended by someone trusted by someone you trust'],
-            ] as const).map(([v, l, title]) => {
-              const on = trustLenses.has(v);
-              return (
-                <button key={v} className={'mkt__trustlens-chip' + (on ? ' is-on' : '')}
-                  onClick={() => toggleLens(v)} title={title}>{l}{on ? ' ✓' : ''}</button>
-              );
-            })}
-          </ScrollHintRow>
-        )}
       </div>
 
       {/* Smart search takes the results area over while it's active — the
@@ -518,7 +502,7 @@ export default function Marketplace() {
             {posts.length === 0
               ? 'Be the first — tap List and offer something to the network.'
               : trustLenses.size > 0
-              ? 'Nobody in your trust web is offering this yet — widen to Anyone, or weave more people in.'
+              ? (netDegree === 'web' ? 'Nobody in your web is offering this yet — try One step out, or turn Your network off to see everyone.' : 'Nobody one step out is offering this yet — turn Your network off to see everyone, or weave more people in.')
               : 'Try clearing a filter or searching differently.'}
           </p>
         </div>

@@ -1,3 +1,4 @@
+import { NetworkCircle, NetworkLensBar, type NetworkDegree } from '../components/NetworkLens';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '../components/Icon';
@@ -75,13 +76,12 @@ export default function SpacesDirectory({ kind }: { kind: SpaceKind }) {
    *  the ones you're in and how the ones you steward are doing. */
   const [scope, setScope] = useState<'mine' | 'all'>('mine');
   const [searchOpen, setSearchOpen] = useState(false);
-  // The relationship lenses, in Marketplace's grammar: text + check when on.
-  const [lenses, setLenses] = useState<Set<'web' | 'rec-mine' | 'rec-second'>>(new Set());
-  const toggleLens = (v: 'web' | 'rec-mine' | 'rec-second') => setLenses((cur) => {
-    const next = new Set(cur);
-    if (next.has(v)) next.delete(v); else next.add(v);
-    return next;
-  });
+  // The network lens (founder 2026-12-04): one "Your network" circle, off
+  // every visit; on, My web (woven in, or recommended by someone you trust)
+  // or One step out (adds what people THEY trust recommend).
+  const [netOn, setNetOn] = useState(false);
+  const [netDegree, setNetDegree] = useState<NetworkDegree>('web');
+  const [webPeople, setWebPeople] = useState<number | undefined>(undefined);
   const [web, setWeb] = useState<Set<string>>(new Set());
   const [recDegree, setRecDegree] = useState<Map<string, 'mine' | 'second'>>(new Map());
   // The search says WHICH pile it's about (founder 2026-08-15) — the toggle
@@ -142,6 +142,7 @@ export default function SpacesDirectory({ kind }: { kind: SpaceKind }) {
       const [{ web: myWeb }, tw] = await Promise.all([loadMyWeb(), loadTrustWeb(me)]);
       if (!live) return;
       setWeb(myWeb);
+      setWebPeople([...myWeb].filter((k) => k.startsWith('profile:')).length);
       const { data } = await supabase.from('recommendations')
         .select('recommender_id, target_id')
         .eq('target_type', 'space')
@@ -174,11 +175,11 @@ export default function SpacesDirectory({ kind }: { kind: SpaceKind }) {
     let out = rows;
     // Yours = the ones you're actually in; All = every one of the kind.
     if (scope === 'mine') out = out.filter((r) => mine.has(r.id));
-    if (lenses.size > 0) {
+    if (netOn) {
       out = out.filter((r) => (
-        (lenses.has('web') && web.has('space:' + r.id))
-        || (lenses.has('rec-mine') && recDegree.get(r.id) === 'mine')
-        || (lenses.has('rec-second') && recDegree.get(r.id) === 'second')
+        web.has('space:' + r.id)
+        || recDegree.get(r.id) === 'mine'
+        || (netDegree === 'out' && recDegree.get(r.id) === 'second')
       ));
     }
     if (!n) return out;
@@ -186,7 +187,7 @@ export default function SpacesDirectory({ kind }: { kind: SpaceKind }) {
       r.name.toLowerCase().includes(n)
       || (r.description ?? '').toLowerCase().includes(n)
       || (r.parent?.name ?? '').toLowerCase().includes(n));
-  }, [rows, q, scope, mine, lenses, web, recDegree]);
+  }, [rows, q, scope, mine, netOn, netDegree, web, recDegree]);
 
   return (
     <div className="sdir">
@@ -210,25 +211,22 @@ export default function SpacesDirectory({ kind }: { kind: SpaceKind }) {
             <Icon name="plus" size={14} />
           </button>
         )}
+        {me && <NetworkCircle on={netOn} onToggle={() => setNetOn((o) => !o)}
+          className="sdir__door sdir__door--net" circleClass="sdir__door-glyph" size={14} />}
         {me && (
           <AssistantDoor section={assistantSection} size={36} scope={`mine=${scope === 'mine' ? '1' : '0'}`}
             label={scope === 'mine'
               ? `What's happening across your ${copy.title.toLowerCase()}`
               : `What's new across all ${copy.title.toLowerCase()}, and what might fit you`} />
         )}
-        {me && <span className="sdir__bar-divider" aria-hidden />}
-        {me && ([
-          ['web', 'My-celium', 'In your web'],
-          ['rec-mine', 'Recommended (1st)', 'Recommended by someone you trust'],
-          ['rec-second', 'Recommended (2nd)', 'Recommended by someone trusted by someone you trust'],
-        ] as const).map(([v, l, title]) => {
-          const on = lenses.has(v);
-          return (
-            <button key={v} className={'sdir__lens' + (on ? ' is-on' : '')}
-              onClick={() => toggleLens(v)} title={title}>{l}{on ? ' ✓' : ''}</button>
-          );
-        })}
       </ScrollHintRow>
+
+      {me && netOn && (
+        <NetworkLensBar me={me} degree={netDegree} onDegree={setNetDegree}
+          webSize={webPeople} what={copy.title.toLowerCase()}
+          firstLine={`Only ${copy.title.toLowerCase()} you've woven into your web, or that someone you trust recommends.`}
+          outLine={`Adds ${copy.title.toLowerCase()} recommended by the people they trust — one step out from you.`} />
+      )}
 
       {searchOpen && (
         <div className="sdir__search">
@@ -309,8 +307,8 @@ export default function SpacesDirectory({ kind }: { kind: SpaceKind }) {
         <p className="sdir__muted">
           {q.trim()
             ? <>Nothing matches &ldquo;{q.trim()}&rdquo;.</>
-            : lenses.size > 0
-              ? <>None of these {copy.title.toLowerCase()} match those filters.</>
+            : netOn
+              ? <>Nothing here is vouched for by your {netDegree === 'web' ? 'web' : 'web or one step out'} yet. Turn Your network off to see every one.</>
               : scope === 'mine'
                 ? <>
                     You&rsquo;re not in any {copy.title.toLowerCase()} yet.{' '}

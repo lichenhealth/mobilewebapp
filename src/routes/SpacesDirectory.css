@@ -114,3 +114,6 @@
   background: transparent; border: 0; padding: 0; cursor: pointer;
   font: inherit; color: var(--peach); text-decoration: underline;
 }
+/* The network lens circle (2026-12-04): lit = the platform's light peach. */
+.sdir__door--net.is-on { background: var(--peach-tint); border-color: var(--peach); color: var(--peach-deep); }
+.sdir__door-glyph { display: inline-flex; }

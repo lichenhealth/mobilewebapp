@@ -92,6 +92,11 @@ to open ISOs and rings both sides. Buying happens through an exchange
 (request → accept → both say done → Current-cy moves). A paid post in any
 section also lists in Marketplace. Sellers can share a private listing link
 with someone off Lichen, who can ask to buy and pay by card as a guest.
+The **Your network** circle (Marketplace and the Communities, Groups,
+Organizations and Places directories) narrows to what your web vouches for:
+**My web** = people you trust or recommend, or what they recommend; **One
+step out** adds the people THEY trust. Off (the default each visit) shows
+everyone. Trusting and recommending people is what fills it.
 
 **Events** — posts tied to a real calendar event. RSVP Going/Maybe/Can't.
 Hosts invite members, circles, emails and phone numbers; send a designed
