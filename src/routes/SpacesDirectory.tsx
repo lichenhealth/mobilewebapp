@@ -1,3 +1,4 @@
+import { loadEndorseState, endorsedByMe, endorsedOneOut, EMPTY_ENDORSE, type EndorseState } from '../lib/endorse';
 import { NetworkCircle, NetworkLensBar, NetworkSeg, type NetworkDegree } from '../components/NetworkLens';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -9,7 +10,6 @@ import { listSpacesByKind, createSpaceWithLocation, holdsDuty, type SpaceDirecto
 import AssistantDoor from '../components/AssistantDoor';
 import { ScrollHintRow } from '../components/ScrollHintRow';
 import { loadMyWeb } from '../lib/myceliumApi';
-import { loadTrustWeb, loadTrustEdgesFor, trustPathTo, type TrustWeb } from '../lib/trustPath';
 import './SpacesDirectory.css';
 
 /** The real Communities / Groups / Organizations / Places sections: every
@@ -49,7 +49,7 @@ export default function SpacesDirectory({ kind }: { kind: SpaceKind }) {
   // (founder: "I want to add a community and there's no plus button").
   // Organizations are still created from Profile, places from Maps — those
   // kinds keep no door here.
-  const canCreate = (kind === 'group' || kind === 'community') && !!user;
+  const canCreate = !!user; // a + on every kind (founder 2026-12-04: search · + · AI for consistency)
   const assistantSection = kind === 'community' ? 'communities'
     : kind === 'group' ? 'groups'
     : kind === 'organization' ? 'organizations' : 'places';
@@ -81,10 +81,15 @@ export default function SpacesDirectory({ kind }: { kind: SpaceKind }) {
   // or One step out (adds what people THEY trust recommend).
   const [netOn, setNetOn] = useState(false);
   const [netDegree, setNetDegree] = useState<NetworkDegree>('web');
-  const [trustedSpaces, setTrustedSpaces] = useState<Set<string>>(new Set());
+  const [endorse, setEndorse] = useState<EndorseState>(EMPTY_ENDORSE);
+  useEffect(() => {
+    if (!me || !netOn || !rows.length) return;
+    let live = true;
+    void loadEndorseState(me, rows.map((r) => ({ type: 'space' as const, id: r.id }))).then((st) => { if (live) setEndorse(st); });
+    return () => { live = false; };
+  }, [me, netOn, rows]);
   const [webPeople, setWebPeople] = useState<number | undefined>(undefined);
   const [web, setWeb] = useState<Set<string>>(new Set());
-  const [recDegree, setRecDegree] = useState<Map<string, 'mine' | 'second'>>(new Map());
   // The search says WHICH pile it's about (founder 2026-08-15) — the toggle
   // already scopes the results, so the field should admit it rather than
   // leaving you to guess whether you're searching yours or all of them.
@@ -137,37 +142,13 @@ export default function SpacesDirectory({ kind }: { kind: SpaceKind }) {
   // read only through `trust_edges_for_targets`, scoped to the recommenders
   // already in view — never a whole-graph read.
   useEffect(() => {
-    if (!me || rows.length === 0) { setWeb(new Set()); setRecDegree(new Map()); return; }
+    if (!me || rows.length === 0) { setWeb(new Set()); return; }
     let live = true;
     void (async () => {
-      const [{ web: myWeb }, tw] = await Promise.all([loadMyWeb(), loadTrustWeb(me)]);
+      const { web: myWeb } = await loadMyWeb();
       if (!live) return;
       setWeb(myWeb);
-      setTrustedSpaces(new Set([...tw.myVouched].filter((k) => k.startsWith('space:'))));
       setWebPeople([...myWeb].filter((k) => k.startsWith('profile:')).length);
-      const { data } = await supabase.from('recommendations')
-        .select('recommender_id, target_id')
-        .eq('target_type', 'space')
-        .in('target_id', rows.map((r) => r.id));
-      const recs = ((data as { recommender_id: string; target_id: string }[] | null) ?? [])
-        .filter((r) => r.recommender_id !== me);
-      if (!recs.length) { if (live) setRecDegree(new Map()); return; }
-      const who = [...new Set(recs.map((r) => r.recommender_id))];
-      const extra = await loadTrustEdgesFor(who.map((id) => ({ type: 'profile' as const, id })));
-      if (!live) return;
-      const full: TrustWeb = { ...tw, edges: [...tw.edges, ...extra] };
-      const degOf = new Map<string, 'mine' | 'second'>();
-      for (const id of who) {
-        const hit = trustPathTo(full, 'profile', id);
-        if (hit) degOf.set(id, hit.degree);
-      }
-      const best = new Map<string, 'mine' | 'second'>();
-      for (const r of recs) {
-        const d = degOf.get(r.recommender_id);
-        if (!d) continue;
-        if (d === 'mine' || !best.has(r.target_id)) best.set(r.target_id, d);
-      }
-      setRecDegree(best);
     })();
     return () => { live = false; };
   }, [me, rows]);
@@ -178,22 +159,23 @@ export default function SpacesDirectory({ kind }: { kind: SpaceKind }) {
     // Yours = the ones you're actually in; All = every one of the kind.
     if (scope === 'mine') out = out.filter((r) => mine.has(r.id));
     if (netOn) {
-      // Three layers (2026-12-04): My web = woven in or recommended by someone
-      // you trust; Trusted = you trust it or someone you trust recommends it;
-      // One step out = adds recommendations from the people they trust.
+      // Three layers (founder 2026-12-04): My web = in your web; Trusted =
+      // you endorse it directly (trust or recommend); One step out = adds
+      // what's endorsed by the people you endorse.
       out = out.filter((r) => {
-        const trusted = trustedSpaces.has('space:' + r.id) || recDegree.get(r.id) === 'mine';
-        if (netDegree === 'trusted') return trusted;
-        if (netDegree === 'out') return trusted || recDegree.get(r.id) === 'second';
-        return trusted || web.has('space:' + r.id);
+        const k = ['space:' + r.id];
+        if (netDegree === 'web') return web.has(k[0]);
+        if (netDegree === 'trusted') return endorsedByMe(endorse, k);
+        return endorsedByMe(endorse, k) || endorsedOneOut(endorse, k);
       });
+
     }
     if (!n) return out;
     return out.filter((r) =>
       r.name.toLowerCase().includes(n)
       || (r.description ?? '').toLowerCase().includes(n)
       || (r.parent?.name ?? '').toLowerCase().includes(n));
-  }, [rows, q, scope, mine, netOn, netDegree, web, recDegree, trustedSpaces]);
+  }, [rows, q, scope, mine, netOn, netDegree, web, endorse]);
 
   return (
     <div className="sdir">
@@ -214,7 +196,7 @@ export default function SpacesDirectory({ kind }: { kind: SpaceKind }) {
           </button>
         )}
         {me && (
-          <AssistantDoor section={assistantSection} size={36} scope={`mine=${scope === 'mine' ? '1' : '0'}`}
+          <AssistantDoor section={assistantSection} size={34} scope={`mine=${scope === 'mine' ? '1' : '0'}`}
             label={scope === 'mine'
               ? `What's happening across your ${copy.title.toLowerCase()}`
               : `What's new across all ${copy.title.toLowerCase()}, and what might fit you`} />
@@ -232,9 +214,9 @@ export default function SpacesDirectory({ kind }: { kind: SpaceKind }) {
         <NetworkLensBar me={me} degree={netDegree} onDegree={setNetDegree}
           webSize={webPeople} what={copy.title.toLowerCase()} hideSeg className="netlens--right"
           onCustom={() => setSearchOpen(true)}
-          firstLine={`Only ${copy.title.toLowerCase()} you've woven into your web, or that someone you trust recommends.`}
-          trustedLine={`Only ${copy.title.toLowerCase()} you trust, or that someone you trust recommends.`}
-          outLine={`Adds ${copy.title.toLowerCase()} recommended by the people they trust — one step out from you.`} />
+          firstLine={`${copy.title} in your web.`}
+          trustedLine={`${copy.title} you endorse directly.`}
+          outLine={`${copy.title} endorsed by people you endorse.`} />
       )}
 
       {searchOpen && (
@@ -303,7 +285,9 @@ export default function SpacesDirectory({ kind }: { kind: SpaceKind }) {
               // community is born (founder 2026-08-20: a community needs
               // human work; an identity asks none).
               ? 'A community is a circle you tend — members who actually engage, with you as its first steward.'
-              : 'Standalone is fine — a group can join a community later from its own page.'}
+              : kind === 'group' ? 'Standalone is fine — a group can join a community later from its own page.'
+              : kind === 'place' ? 'Name it now — add its address and pin from its own page.'
+              : 'You become its first steward — fill in the rest from its own page.'}
           </p>
         </div>
       )}

@@ -19,6 +19,7 @@ import { loadTrustWeb, loadTrustEdgesFor, trustPathTo, namesFor, type TrustWeb }
 import CategoryPicker, { type Category } from '../components/CategoryPicker';
 import ViewToggle from '../components/ViewToggle';
 import { supabase } from '../lib/supabase';
+import { loadEndorseState, endorsedByMe, endorsedOneOut, postKeys, EMPTY_ENDORSE, type EndorseState } from '../lib/endorse';
 import { NetworkCircle, NetworkLensBar, NetworkSeg, type NetworkDegree } from '../components/NetworkLens';
 import { webAuthorFilter, posterTrustKey, trustPostPoster } from '../lib/myceliumApi';
 import { loadFeed, loadAuthorFeed, loadForIdentity, deletePost, postAreas, type FeedPost } from '../lib/postsApi';
@@ -180,6 +181,9 @@ export default function Marketplace() {
     () => netOn ? new Set([netDegree === 'out' ? 'second' : 'first']) : new Set(),
     [netOn, netDegree]);
   const [myPeople, setMyPeople] = useState<number | undefined>(undefined);
+  // ENDORSEMENT (founder 2026-12-04): Trusted = what you trust or recommend
+  // directly; One step out = what the people you endorse endorse.
+  const [endorse, setEndorse] = useState<EndorseState>(EMPTY_ENDORSE);
   const [web, setWeb] = useState<TrustWeb | null>(null);
   // Category dropdowns (founder 2026-07-28, Figma 286-3905): the composer's
   // pickers as FILTERS — goods, services, places & spaces. A listing passes
@@ -305,6 +309,17 @@ export default function Marketplace() {
     return () => { live = false; };
   }, [member, space, identity]);
 
+  useEffect(() => {
+    if (!me || !netOn || !posts.length) return;
+    let live = true;
+    const targets = posts.flatMap((p) => [
+      { type: 'post' as const, id: p.id },
+      p.author_space_id ? { type: 'space' as const, id: p.author_space_id } : { type: 'profile' as const, id: p.author_id },
+    ]);
+    void loadEndorseState(me, targets).then((st) => { if (live) setEndorse(st); });
+    return () => { live = false; };
+  }, [me, netOn, posts]);
+
   const filtered = useMemo(() => {
     const wanted = new Set(activeChips.flatMap((c) => CHIP_MODES[c]));
     // Unlabeled listings stay visible while any lens is on — only an
@@ -324,25 +339,20 @@ export default function Marketplace() {
       });
     }
     if (netOn) {
-      // THREE LAYERS (founder 2026-12-04): My web = the seller is woven into
-      // your web or someone in your web recommends it; Trusted = you trust the
-      // seller or someone you trust recommends it; One step out = adds those
-      // trusted by (or recommendations from) the people you trust.
+      // THREE LAYERS (founder 2026-12-04): My web = the poster is in your web;
+      // Trusted = you endorse the post or its poster directly (trust or
+      // recommend); One step out = adds what the people you endorse endorse.
       list = list.filter((p) => {
         if (p.author_id === me) return true;
-        const sp = sellerPaths.get(p.id), rp = recPaths.get(p.id);
-        const trustedSpace = !!p.author_space_id && !!web?.myVouched.has('space:' + p.author_space_id);
-        const trusted = sp?.degree === 'mine' || rp?.degree === 'mine' || trustedSpace;
-        if (netDegree === 'trusted') return trusted;
-        if (netDegree === 'out') return trusted || !!sp || !!rp;
-        const authorKey = p.author_space_id ? 'space:' + p.author_space_id : 'profile:' + p.author_id;
-        return trusted || myWebSet.has(authorKey)
-          || (postRecommenders.get(p.id) ?? []).some((rid) => myWebSet.has('profile:' + rid));
+        const keys = postKeys(p);
+        if (netDegree === 'web') return myWebSet.has(keys[1]);
+        if (netDegree === 'trusted') return endorsedByMe(endorse, keys);
+        return endorsedByMe(endorse, keys) || endorsedOneOut(endorse, keys);
       });
     }
 
     return list;
-  }, [posts, activeChips, netOn, netDegree, sellerPaths, recPaths, me, catFilter, allCats, web, myWebSet, postRecommenders]);
+  }, [posts, activeChips, netOn, netDegree, me, catFilter, allCats, myWebSet, endorse]);
 
   const toggleChip = (c: Chip) =>
     setActiveChips((cur) => (cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c]));
@@ -512,7 +522,7 @@ export default function Marketplace() {
             {posts.length === 0
               ? 'Be the first — tap List and offer something to the network.'
               : trustLenses.size > 0
-              ? (netDegree === 'out' ? 'Nobody one step out is offering this yet — turn the My-celium filter off to see everyone, or weave more people in.' : netDegree === 'trusted' ? 'Nobody you trust is offering this yet — try One step out, or turn the My-celium filter off to see everyone.' : 'Nobody in your web is offering this yet — try One step out, or turn the My-celium filter off to see everyone.')
+              ? (netDegree === 'out' ? 'Nobody one step out is offering this yet — turn the My-celium filter off to see everyone, or weave more people in.' : netDegree === 'trusted' ? 'Nothing you endorse is here yet — try One step out, or turn the My-celium filter off to see everyone.' : 'Nobody in your web is offering this yet — try One step out, or turn the My-celium filter off to see everyone.')
               : 'Try clearing a filter or searching differently.'}
           </p>
         </div>

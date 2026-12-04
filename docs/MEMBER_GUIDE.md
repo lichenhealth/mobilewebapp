@@ -94,9 +94,9 @@ section also lists in Marketplace. Sellers can share a private listing link
 with someone off Lichen, who can ask to buy and pay by card as a guest.
 The **My-celium filter** (the My-celium circle on the right of Marketplace and
 the Communities, Groups, Organizations and Places directories) narrows what you
-see in three layers: **My web** = people and spaces woven into your web, or
-what they recommend; **Trusted** = people you trust, or what they recommend;
-**One step out** adds the people THEY trust. Off (the default each visit)
+see in three layers (trusting and recommending are both endorsements): **My
+web** = from people and spaces in your web; **Trusted** = what you endorse
+directly; **One step out** adds what the people you endorse endorse. Off (the default each visit)
 shows everyone. For one specific person's picks, use search ("recommended by
 Rick"). On Maps, the Directions circle is the navigation arrow.
 

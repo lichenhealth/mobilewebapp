@@ -18,6 +18,7 @@ import './NetworkLens.css';
 export type NetworkDegree = 'web' | 'trusted' | 'out';
 
 const TOPIC = 'network-lens';
+const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 
 export function NetworkCircle({ on, onToggle, className = 'mkt__action mkt__action--door', circleClass = 'mkt__action-circle', size = 16 }: {
   on: boolean; onToggle: () => void; className?: string; circleClass?: string; size?: number;
@@ -64,15 +65,15 @@ export function NetworkLensBar({ me, degree, onDegree, webSize, what = 'offering
       {!hideSeg && <NetworkSeg degree={degree} onDegree={onDegree} />}
       <p className="netlens__line">
         {degree === 'web'
-          ? (firstLine ?? `Only ${what} from people in your web — or that someone in your web recommends.`)
+          ? (firstLine ?? `${cap(what)} from people in your web.`)
           : degree === 'trusted'
-          ? (trustedLine ?? `Only ${what} from people you trust — or that they recommend.`)
-          : (outLine ?? `Adds ${what} from the people THEY trust, one step out from you.`)}
+          ? (trustedLine ?? `${cap(what)} you endorse directly.`)
+          : (outLine ?? `${cap(what)} endorsed by people you endorse.`)}
       </p>
       {teach && (
         <div className="netlens__teach" role="note">
           <p>
-            <strong>Your My-celium is your filter.</strong> My web is everyone you've woven in; Trusted is the people you vouch for; One step out adds who they trust. Most of us can really know 5 to 8 people well —
+            <strong>Your My-celium is your filter.</strong> Trusting or recommending is an endorsement. My web is everyone you've woven in; Trusted is what you endorse directly; One step out adds what the people you endorse endorse. Most of us can really know 5 to 8 people well —
             and through who they trust, a circle grows to about 150, where real collaboration still happens.
             Trusting or recommending someone on Lichen is what fills this view.
             {onCustom && <> To see what one person or group vouches for, use search — try “recommended by Rick”.</>}
