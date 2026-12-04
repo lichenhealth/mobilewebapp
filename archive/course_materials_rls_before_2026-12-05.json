@@ -1,0 +1,98 @@
+{
+  "policies": [
+    {
+      "schemaname": "storage",
+      "tablename": "objects",
+      "policyname": "drive bucket own",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "public"
+      ],
+      "cmd": "ALL",
+      "qual": "((bucket_id = 'drive'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text))",
+      "with_check": "((bucket_id = 'drive'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text))"
+    },
+    {
+      "schemaname": "storage",
+      "tablename": "objects",
+      "policyname": "drive shared doc pictures",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "authenticated"
+      ],
+      "cmd": "SELECT",
+      "qual": "((bucket_id = 'drive'::text) AND drive_object_in_visible_doc(name, auth.uid()))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "chat_docs",
+      "policyname": "chat docs create",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "public"
+      ],
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((created_by = auth.uid()) AND ((chat_id IS NULL) OR is_chat_member(chat_id, auth.uid())))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "chat_docs",
+      "policyname": "chat docs edit",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "authenticated"
+      ],
+      "cmd": "UPDATE",
+      "qual": "\nCASE\n    WHEN (chat_id IS NULL) THEN ((created_by = auth.uid()) OR (doc_share_level(id, auth.uid()) = 'edit'::text))\n    ELSE is_chat_member(chat_id, auth.uid())\nEND",
+      "with_check": "\nCASE\n    WHEN (chat_id IS NULL) THEN ((created_by = auth.uid()) OR (doc_share_level(id, auth.uid()) = 'edit'::text))\n    ELSE is_chat_member(chat_id, auth.uid())\nEND"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "chat_docs",
+      "policyname": "chat docs read",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "authenticated"
+      ],
+      "cmd": "SELECT",
+      "qual": "\nCASE\n    WHEN (chat_id IS NULL) THEN ((created_by = auth.uid()) OR (doc_share_level(id, auth.uid()) IS NOT NULL) OR (link_access = ANY (ARRAY['lichen'::text, 'anyone'::text])))\n    ELSE is_chat_member(chat_id, auth.uid())\nEND",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "chat_docs",
+      "policyname": "chat docs remove",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "public"
+      ],
+      "cmd": "DELETE",
+      "qual": "((created_by = auth.uid()) OR ((space_id IS NOT NULL) AND is_space_admin(space_id, auth.uid())))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "drive_files",
+      "policyname": "drive files own",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "public"
+      ],
+      "cmd": "ALL",
+      "qual": "(profile_id = auth.uid())",
+      "with_check": "(profile_id = auth.uid())"
+    }
+  ],
+  "fns": [
+    {
+      "name": "can_see_chat_doc",
+      "def": "CREATE OR REPLACE FUNCTION public.can_see_chat_doc(p_doc uuid, p_uid uuid)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n  select exists (\n    select 1 from chat_docs d\n    where d.id = p_doc\n      and ((d.chat_id is null and (d.created_by = p_uid\n              or exists (select 1 from chat_doc_shares s where s.doc_id = d.id and s.profile_id = p_uid)\n              or (p_uid is not null and d.link_access in ('lichen','anyone'))))\n        or (d.chat_id is not null and is_chat_member(d.chat_id, p_uid)))\n  );\n$function$\n"
+    },
+    {
+      "name": "drive_object_in_visible_doc",
+      "def": "CREATE OR REPLACE FUNCTION public.drive_object_in_visible_doc(p_name text, p_uid uuid)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n  select p_uid is not null and exists (\n    select 1 from chat_docs d\n    where d.chat_id is null\n      and (d.created_by::text = split_part(p_name, '/', 1)\n           or exists (select 1 from chat_doc_shares s2 where s2.doc_id = d.id and s2.profile_id::text = split_part(p_name, '/', 1)))\n      and position(p_name in coalesce(d.data::text, '')) > 0\n      and (d.created_by = p_uid\n           or exists (select 1 from chat_doc_shares s where s.doc_id = d.id and s.profile_id = p_uid)\n           or d.link_access in ('lichen','anyone'))\n  );\n$function$\n"
+    }
+  ]
+}
