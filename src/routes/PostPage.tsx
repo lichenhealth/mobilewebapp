@@ -23,6 +23,7 @@ import {
 import './PostPage.css';
 import { loadSpaceNames } from '../lib/postsApi';
 import ShelfControl from '../components/ShelfControl';
+import LibraryReader from '../components/LibraryReader';
 import ExchangePanel from '../components/ExchangePanel';
 import GuestSharePanel from '../components/GuestSharePanel';
 import { loadRelatedPosts, railArea } from '../lib/relatedPosts';
@@ -181,6 +182,13 @@ export default function PostPage(props: { postId?: string } = {}) {
   // same exchange door and facts panel a marketplace listing gets — the
   // SF-apartment-for-French-villa trade closes here, not in a DM.
   const isTravel = postAreas(p).includes('travel') && !p.linked_event_id;
+  // LEND A REAL COPY (builder shift 2026-12-04, Library build d — Libby +
+  // the Little Free Library): a Library piece offered in an exchange manner
+  // (a book to lend, a zine to gift) closes through the same exchange door.
+  const LIB_MANNERS = ['gift', 'free', 'trade', 'lend', 'borrow', 'rent', 'sale', 'paid', 'sliding'];
+  const libModes = Array.isArray((p.details as { modes?: unknown })?.modes) ? (p.details as { modes: string[] }).modes : [];
+  const isLibLend = postAreas(p).includes('library') && !p.linked_event_id
+    && libModes.some((m) => LIB_MANNERS.includes(m));
 
   // The five fields Compose has written since 2026-07-28 with no reader.
   const d = (p.details ?? {}) as Record<string, unknown>;
@@ -302,6 +310,10 @@ export default function PostPage(props: { postId?: string } = {}) {
 
       {/* MY SHELF (builder shift 2026-12-04): a Library piece can sit on the
           member's private shelf — Want to · In progress · Finished. */}
+      {postAreas(p).includes('library') && !p.linked_event_id && (p.body ?? '').trim().split(/\s+/).length >= 250 && (
+        <LibraryReader title={p.title?.trim() || 'A Library piece'}
+          by={p.author_space?.name ?? p.author?.full_name ?? 'A Lichen member'} body={p.body ?? ''} />
+      )}
       {me && postAreas(p).includes('library') && !p.linked_event_id && (
         <ShelfControl postId={p.id} onChange={(s) => speak(
           s ? `On your shelf ✓ — ${s === 'want' ? 'Want to' : s === 'reading' ? 'In progress' : 'Finished'}. Only you see it.` : 'Off your shelf.',
@@ -311,7 +323,7 @@ export default function PostPage(props: { postId?: string } = {}) {
       {/* THE EXCHANGE (founder 2026-08-05). A marketplace listing finally has
           a door forward that isn't a pasted URL: ask for it, then a live strip
           showing what it's waiting on. */}
-      {(isMarket || isTravel) && me && (
+      {(isMarket || isTravel || isLibLend) && me && (
         <ExchangePanel post={p} me={me} />
       )}
 
