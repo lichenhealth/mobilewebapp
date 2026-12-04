@@ -241,6 +241,62 @@ export async function listMyEnrolledCourses(): Promise<EnrolledCourse[]> {
   }));
 }
 
+/** UP NEXT (builder shift 2026-12-04, Courses build b — Duolingo's "you never
+ *  wonder what to do next", without streaks): the ONE next lesson across your
+ *  enrolled courses — the course you touched most recently, its first
+ *  unfinished lesson in the syllabus's own order — plus the next live session
+ *  of any enrolled course within the coming week. Private by construction:
+ *  reads only your own enrollments/progress. */
+export interface UpNext {
+  lesson: { courseId: string; courseName: string; postId: string; title: string; minutes: number } | null;
+  session: { courseId: string; courseName: string; date: string; time?: string; title?: string } | null;
+}
+export async function loadUpNext(enrolled: EnrolledCourse[]): Promise<UpNext> {
+  const out: UpNext = { lesson: null, session: null };
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || !enrolled.length) return out;
+
+  // Next live session within 7 days (local calendar dates; time optional).
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const from = iso(today);
+  const until = iso(new Date(today.getTime() + 7 * 864e5));
+  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  const soon = enrolled.flatMap(({ meta }) => (meta.details.sessions ?? [])
+    .filter((s) => s.date >= from && s.date <= until)
+    .filter((s) => s.date > from || !s.time || (Number(s.time.slice(0, 2)) * 60 + Number(s.time.slice(3, 5))) >= nowMin)
+    .map((s) => ({ courseId: meta.id, courseName: meta.name, ...s })));
+  soon.sort((a, b) => (a.date + (a.time ?? '00:00')).localeCompare(b.date + (b.time ?? '00:00')));
+  out.session = soon[0] ?? null;
+
+  // The course to continue: unfinished, most recently touched first.
+  const open = enrolled.filter((c) => c.total > 0 && c.done < c.total);
+  if (!open.length) return out;
+  const ids = open.map((c) => c.meta.id);
+  const { data: prog } = await supabase.from('collection_progress')
+    .select('collection_id, post_id, done_at').eq('profile_id', user.id).in('collection_id', ids);
+  const rows = (prog as { collection_id: string; post_id: string; done_at: string }[] | null) ?? [];
+  const last = new Map<string, string>();
+  rows.forEach((r) => { if ((last.get(r.collection_id) ?? '') < r.done_at) last.set(r.collection_id, r.done_at); });
+  const pick = [...open].sort((a, b) =>
+    (last.get(b.meta.id) ?? '').localeCompare(last.get(a.meta.id) ?? ''))[0];
+  const doneSet = new Set(rows.filter((r) => r.collection_id === pick.meta.id).map((r) => r.post_id));
+  const { data: items } = await supabase.from('collection_items')
+    .select('target_id, position').eq('collection_id', pick.meta.id)
+    .eq('target_type', 'post').order('position');
+  const order = ((items as { target_id: string }[] | null) ?? []).map((r) => r.target_id);
+  const nextId = order.find((pid) => !doneSet.has(pid));
+  if (!nextId) return out;
+  const [post] = await loadPostsByIds([nextId]);
+  if (!post) return out;
+  out.lesson = {
+    courseId: pick.meta.id, courseName: pick.meta.name, postId: nextId,
+    title: post.title || (post.body ?? '').split('\n')[0].slice(0, 80) || 'Your next lesson',
+    minutes: courseMinutes(pick.meta.details, [nextId]),
+  };
+  return out;
+}
+
 /** Start a course/path (idempotent). */
 export async function enroll(collectionId: string): Promise<void> {
   const { data: { user } } = await supabase.auth.getUser();

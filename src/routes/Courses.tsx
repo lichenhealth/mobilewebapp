@@ -6,8 +6,8 @@ import AreaFeed from './AreaFeed';
 import OfferingChips from '../components/OfferingChips';
 import { useAuth } from '../auth/AuthProvider';
 import {
-  createCollection, listMyEnrolledCourses, listPublicCollections,
-  type CollectionRow, type EnrolledCourse,
+  createCollection, listMyEnrolledCourses, listPublicCollections, loadUpNext, minutesLabel,
+  type CollectionRow, type EnrolledCourse, type UpNext,
 } from '../lib/collectionsApi';
 import './Courses.css';
 
@@ -43,6 +43,7 @@ export default function Courses() {
   const [catalog, setCatalog] = useState<CollectionRow[]>([]);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [upNext, setUpNext] = useState<UpNext | null>(null);
 
   useEffect(() => {
     if (feedView) return;
@@ -56,6 +57,11 @@ export default function Courses() {
       setMine(enrolled);
       setCatalog(pub);
       setReady(true);
+      // Up next rides after the first paint — never holds the catalog up.
+      if (enrolled.length) {
+        const nx = await loadUpNext(enrolled).catch(() => null);
+        if (live) setUpNext(nx);
+      }
     })();
     return () => { live = false; };
   }, [me, feedView]);
@@ -129,6 +135,39 @@ export default function Courses() {
 
       {!ready && <p className="crs__muted">Loading…</p>}
 
+      {/* UP NEXT — the one next step across every course you're in
+          (Duolingo's clarity, none of its streaks), plus a live session
+          coming up this week. */}
+      {ready && me && upNext && (upNext.lesson || upNext.session) && (
+        <section className="crs__section crs__upnext" aria-label="Up next">
+          <h2 className="crs__h2">Up next</h2>
+          {upNext.lesson && (
+            <button className="crs__nextcard" onClick={() => navigate(`/collections/${upNext.lesson!.courseId}`)}>
+              <span className="crs__nexticon" aria-hidden><Icon name="graduation-cap" size={16} /></span>
+              <span className="crs__nextbody">
+                <span className="crs__nexttitle">{upNext.lesson.title}</span>
+                <span className="crs__nextmeta">
+                  {upNext.lesson.courseName}
+                  {upNext.lesson.minutes > 0 ? ` · ${minutesLabel(upNext.lesson.minutes)}` : ''}
+                </span>
+              </span>
+              <span className="crs__railgo">Start</span>
+            </button>
+          )}
+          {upNext.session && (
+            <button className="crs__nextcard crs__nextcard--live" onClick={() => navigate(`/collections/${upNext.session!.courseId}`)}>
+              <span className="crs__nexticon" aria-hidden><Icon name="calendar" size={16} /></span>
+              <span className="crs__nextbody">
+                <span className="crs__nexttitle">{upNext.session.title || 'Live session'}</span>
+                <span className="crs__nextmeta">
+                  {upNext.session.courseName} · {sessionWhen(upNext.session.date, upNext.session.time)}
+                </span>
+              </span>
+            </button>
+          )}
+        </section>
+      )}
+
       {/* CONTINUE WEAVING — the Canvas-dashboard rail: your courses, your
           progress, one tap back into the next unfinished lesson (the course
           page's own Continue button carries it from there). */}
@@ -200,4 +239,17 @@ export default function Courses() {
       )}
     </div>
   );
+}
+
+/** "Today, 6pm" / "Thursday, 10:30am" / "Thursday" — local, plain words. */
+function sessionWhen(date: string, time?: string): string {
+  const d = new Date(`${date}T12:00:00`);
+  const t = new Date(); t.setHours(12, 0, 0, 0);
+  const diff = Math.round((d.getTime() - t.getTime()) / 864e5);
+  const day = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow'
+    : d.toLocaleDateString(undefined, { weekday: 'long' });
+  if (!time) return day;
+  const [h, m] = time.split(':').map(Number);
+  const hh = ((h + 11) % 12) + 1;
+  return `${day}, ${hh}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}`;
 }
