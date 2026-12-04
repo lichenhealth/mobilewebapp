@@ -327,7 +327,7 @@ lists; the AI Partner reading what the member's AI switch allows.
 - [x] Audit
 - [x] Translate
 - [x] Integrate
-- [ ] Build
+- [x] Build
 - [ ] Verify
 - [ ] Hand over
 
@@ -374,7 +374,7 @@ lists; the AI Partner reading what the member's AI switch allows.
 
 **Build order:** (a) `library_shelf` table + Want/In progress/Finished control on a Library piece's page + `my_shelf` AI tool; (b) Library home with the Shelf view; (c) Reader view; (d) lend a real copy (ExchangePanel on library posts with an exchange manner); (e) Made here · Found lens pair; (f) recommended-by-your-web shelf.
 
-**Status:** Audit, Translate, Integrate done 2026-12-04. Next: Build (a).
+**Status:** Audit, Translate, Integrate done 2026-12-04. Build done 2026-12-04: (a) My shelf — `library_shelf` table (owner-only), Want to / In progress / Finished on a Library piece's page, `my_shelf` AI tool; (b) Library home — AreaFeed + `topSlot` band (Library | My shelf toggle, Pick up where you left off), `/library?view=shelf`; (c) Reader view for 250+ word pieces; (d) lend a real copy — ExchangePanel on Library pieces with an exchange manner; (e) Made here · Found lenses. (f) recommended-by-your-web shelf DEFERRED to a later pass (needs the endorsement overlay wired into AreaFeed tiles first). Next: Verify (Library is admin-curtained — verify with a local gate bypass in the preview build, as Courses did).
 
 ## 3. Travel — route `/travel`
 
@@ -493,3 +493,4 @@ TaskRabbit, Wellfound.
 - 2026-12-04 — Courses build (f): Provider Studio `/courses/teach` + `course_learners` RPC (migration 20261204090000, applied live).
 - 2026-12-04 — Courses build (g): `my_learning` + `course_learners` AI reads. Build step ticked. Direct `functions deploy` refused again (CLI needs --yes in agent mode) — the assistant-doctrine workflow redeploys assistant-feed on push. Next run: Verify in the harness (Courses is admin-curtained — verify needs an admin session or a temporary local gate bypass in the preview build).
 - 2026-12-04 — Courses Verify passed (harness, 390+1280, gate bypassed in a local build only; test rows removed); This week strip stops repeating a schedule that's all this week. Hand over: Ready bell rung. Curtain may lift after 2026-12-06 ~03:00 Denver if no hold. Next: Library audit.
+- 2026-12-04 — Library: Audit/Translate/Integrate notes; Build (a)–(e): My shelf + `my_shelf` tool (migration 20261204120000, applied live; anon refused), Library home shelf band + shelf view, reader view, lend a real copy, Made here · Found lenses. (f) deferred. Commits 2ab5c58f, a0398709, 7c4e7c60 + this. Next: Library Verify.

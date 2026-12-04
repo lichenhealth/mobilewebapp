@@ -49,7 +49,7 @@ const EMPTY_NOUN: Record<string, string> = {
   art: 'art', food: 'food', travel: 'trips',
 };
 
-export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLabel, emptyHint, mediaLenses, travelLenses, collections, structuredKind, browse, browseStyle = 'tiles', topSlot }: {
+export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLabel, emptyHint, mediaLenses, travelLenses, collections, structuredKind, browse, browseStyle = 'tiles', topSlot, originLenses }: {
   area: ServiceArea;
   icon: IconName;
   crumb: string;
@@ -63,6 +63,9 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
   /** A section's own band under the tools row (Library's shelf toggle +
    *  pick-up rail, builder shift 2026-12-04). */
   topSlot?: ReactNode;
+  /** Made here · Found (Library build e): a member's own work vs a link to
+   *  something hosted elsewhere (`details.isResource`). */
+  originLenses?: boolean;
   // Rides | Stays lenses for Travel (founder 2026-10-06) — same signal
   // grammar as the media lenses; untagged posts show while both are on.
   travelLenses?: boolean;
@@ -113,6 +116,7 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
   const [showSearch, setShowSearch] = useState(false);
   // All lenses start ON (founder): everything shows; deselect to narrow.
   const [media, setMedia] = useState<PostMedium[]>(MEDIA_LENSES.map((m) => m.medium));
+  const [origins, setOrigins] = useState<('made' | 'found')[]>(['made', 'found']);
   const [travelKinds, setTravelKinds] = useState<('ride' | 'flight' | 'stay')[]>(['ride', 'flight', 'stay']);
   const [publicCols, setPublicCols] = useState<CollectionRow[]>([]);
   const [structuredCols, setStructuredCols] = useState<CollectionRow[]>([]);
@@ -188,6 +192,9 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
   const filtered = useMemo(() => {
     let list = posts;
     if (mediaLenses) list = list.filter((p) => media.includes(postMedium(p)));
+    if (originLenses && origins.length < 2) {
+      list = list.filter((p) => origins.includes((p.details as { isResource?: unknown } | null)?.isResource ? 'found' : 'made'));
+    }
     if (travelLenses && travelKinds.length < 3) {
       // One lens off = a real narrowing; a post that never declared a kind
       // only shows while all three are on (the whole-shelf view). A legacy
@@ -209,7 +216,7 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
         || (p.author_space?.name ?? '').toLowerCase().includes(q));
     }
     return list;
-  }, [posts, media, travelLenses, travelKinds, query]);
+  }, [posts, media, travelLenses, travelKinds, query, originLenses, origins]);
 
   const toggleMedium = (m: PostMedium) =>
     setMedia((cur) => (cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m]));
@@ -320,6 +327,21 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
                 >
                   <Icon name={m.icon} size={16} />
                   {m.label}{on ? ' ✓' : ''}
+                </button>
+              );
+            })}
+          </>
+        )}
+        {originLenses && (
+          <>
+            <div className="mkt__action-spacer" />
+            {([['made', 'Made here', 'sparkle'], ['found', 'Found', 'link']] as const).map(([k, label, ic]) => {
+              const on = origins.includes(k);
+              return (
+                <button key={k} className={'mkt__lens' + (on ? ' is-on' : '')} aria-pressed={on}
+                  onClick={() => setOrigins((cur) => cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k])}>
+                  <Icon name={ic} size={16} />
+                  {label}{on ? ' ✓' : ''}
                 </button>
               );
             })}

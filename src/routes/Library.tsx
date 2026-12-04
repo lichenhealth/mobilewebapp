@@ -116,6 +116,6 @@ export default function Library() {
       title="Lichen" italic="Library."
       sub="Essays, field guides, and zines on land, food, and care."
       addLabel="Contribute" emptyHint="Be the first — tap Contribute and share a piece worth keeping."
-      mediaLenses collections structuredKind="path" browse topSlot={band} />
+      mediaLenses originLenses collections structuredKind="path" browse topSlot={band} />
   );
 }
