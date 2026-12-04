@@ -478,6 +478,16 @@ const SEND_APP_DOOR_TOOL = {
 
 const COURSE_TOOLS = [
   {
+    name: 'my_learning',
+    description: 'Read the courses THEY are enrolled in as a learner — how far along they are (lessons done of total), the one next unfinished lesson with its time estimate, and any live session in the next 14 days. Use it for "what\'s next in my course", "where am I", "when is the next class". Their progress is private to them — never compare them with anyone. A course its teacher closed to AI shows its lesson titles only.',
+    input_schema: { type: 'object', properties: {}, required: [] },
+  },
+  {
+    name: 'course_learners',
+    description: 'For a course THEY teach (exact name from my_courses): the people enrolled — names and when they joined. Never anyone\'s progress (that stays private to each learner), and never a number to brag with.',
+    input_schema: { type: 'object', properties: { name: { type: 'string', description: 'The exact course name from my_courses.' } }, required: ['name'] },
+  },
+  {
     name: 'my_courses',
     description: 'Read their own courses — names, modules (with lesson counts), sessions, audience, published state. Always call this FIRST before creating or changing anything, and use it to confirm what you did.',
     input_schema: { type: 'object', properties: {}, required: [] },
@@ -1564,6 +1574,7 @@ Deno.serve(async (req) => {
   if (canCourses) {
     coursesRule = '\n\nYOU CAN ACTUALLY CREATE AND CHANGE THEIR COURSES. They have turned on "Let Claude edit my page directly", which arms your course tools here. How to hold it:'
       + '\n- Read my_courses FIRST, act, then report plainly what you made or changed.'
+      + '\n- As a LEARNER they can ask what\'s next or when the next class is: read my_learning (their enrolled courses, progress, the next lesson, live sessions soon). As a TEACHER they can ask who has joined: course_learners — names only, never anyone\'s progress.'
       + '\n- YOUR TOOLS AND THE COURSE BUILDER ARE THE SAME COURSE, not two systems: everything you set here — name, modules, sessions, audience — is already loaded when they open the Course Builder, and everything they change there you read back with my_courses. Say so when they ask how the two relate.'
       + '\n- When they describe a course in conversation ("Module 1 is X, module 2 is Y"), create it with those modules — that is exactly what the tool is for. Modules arrive as named, empty groups; the LESSONS (actual content) are added from the builder or Compose, and you say so.'
       + '\n- A new course is UNPUBLISHED. Publishing is their own deliberate act from the course page — never claim a course is live or visible to others.'
@@ -2901,6 +2912,58 @@ Deno.serve(async (req) => {
       return { row: rows[0] };
     };
 
+    if (name === 'my_learning') {
+      const enr = (await (await sb(`collection_enrollments?profile_id=eq.${profile_id}&select=collection_id&limit=60`)).json()) as { collection_id: string }[] | null;
+      const ids = (Array.isArray(enr) ? enr : []).map((r) => r.collection_id);
+      if (!ids.length) return { ok: true, learning: 'not enrolled in any course yet' };
+      const [cols, items, prog] = await Promise.all([
+        sb(`collections?id=in.(${ids.join(',')})&kind=in.(course,path)&select=id,name,details,owner:profiles!collections_owner_id_fkey(full_name)`).then((r) => r.json()),
+        sb(`collection_items?collection_id=in.(${ids.join(',')})&target_type=eq.post&select=collection_id,target_id&order=position`).then((r) => r.json()),
+        sb(`collection_progress?profile_id=eq.${profile_id}&collection_id=in.(${ids.join(',')})&select=collection_id,post_id`).then((r) => r.json()),
+      ]);
+      const doneSet = new Set(((Array.isArray(prog) ? prog : []) as { collection_id: string; post_id: string }[]).map((r) => `${r.collection_id}:${r.post_id}`));
+      const order = new Map<string, string[]>();
+      for (const it of (Array.isArray(items) ? items : []) as { collection_id: string; target_id: string }[]) order.set(it.collection_id, [...(order.get(it.collection_id) ?? []), it.target_id]);
+      const today = new Date().toISOString().slice(0, 10);
+      const horizon = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+      const nextIds: string[] = [];
+      const rows = ((Array.isArray(cols) ? cols : []) as { id: string; name: string; details: Record<string, unknown> | null; owner: { full_name: string | null } | null }[]).map((c) => {
+        const lessons = order.get(c.id) ?? [];
+        const next = lessons.find((pid) => !doneSet.has(`${c.id}:${pid}`));
+        if (next) nextIds.push(next);
+        const sess = ((c.details?.sessions as { date: string; time?: string; title?: string }[] | undefined) ?? []).filter((x) => x.date >= today && x.date <= horizon);
+        return { c, lessons, next, sess };
+      });
+      const titles = new Map<string, string>();
+      if (nextIds.length) {
+        const ps = await (await sb(`posts?id=in.(${nextIds.join(',')})&select=id,title,body`)).json();
+        for (const p of (Array.isArray(ps) ? ps : []) as { id: string; title: string | null; body: string | null }[]) titles.set(p.id, (p.title || (p.body ?? '').slice(0, 60)).trim());
+      }
+      return {
+        ok: true,
+        learning: rows.map(({ c, lessons, next, sess }) => {
+          const mins = (c.details?.lessonMin as Record<string, number> | undefined) ?? {};
+          const done = lessons.filter((pid) => doneSet.has(`${c.id}:${pid}`)).length;
+          return {
+            course: c.name,
+            teacher: c.owner?.full_name ?? undefined,
+            progress: `${done} of ${lessons.length} lessons done`,
+            up_next: next ? `${titles.get(next) ?? 'the next lesson'}${mins[next] ? ` (~${mins[next]} min)` : ''}` : 'finished — every lesson done',
+            live_soon: sess.length ? sess.map((x) => `${x.date}${x.time ? ' ' + x.time : ''}${x.title ? ' — ' + x.title : ''}`) : undefined,
+            open: `/collections/${c.id}`,
+          };
+        }),
+      };
+    }
+
+    if (name === 'course_learners') {
+      const found = await courseByName(String(input.name ?? ''));
+      if (found.error) return { error: found.error };
+      const ls = (await (await sb(`collection_enrollments?collection_id=eq.${found.row!.id}&select=enrolled_at,profile:profiles!collection_enrollments_profile_id_fkey(full_name)&order=enrolled_at`)).json()) as { enrolled_at: string; profile: { full_name: string | null } | null }[] | null;
+      const list = Array.isArray(ls) ? ls : [];
+      return { ok: true, course: found.row!.name, enrolled: list.length ? list.map((l) => `${l.profile?.full_name ?? 'A member'} (joined ${l.enrolled_at.slice(0, 10)})`) : 'nobody yet', note: 'Names only — progress stays private to each learner. The full list lives in Courses → Yours.' };
+    }
+
     if (name === 'my_courses') {
       const rows = await (await sb(`collections?owner_id=eq.${profile_id}&kind=in.(course,path)&select=id,name,kind,is_public,description,details&order=created_at`)).json();
       const list = (Array.isArray(rows) ? rows : []) as { id: string; name: string; kind: string; is_public: boolean; description: string | null; details: Record<string, unknown> | null }[];
@@ -3694,7 +3757,7 @@ Deno.serve(async (req) => {
     my_booking_requests: 'calendar', respond_booking_request: 'calendar',
     set_booking_type_active: 'calendar', add_task: 'calendar',
     calendar_feed_link: 'calendar', my_event: 'events',
-    my_courses: 'courses', create_course: 'courses', update_course: 'courses',
+    my_courses: 'courses', create_course: 'courses', update_course: 'courses', my_learning: 'courses', course_learners: 'courses',
     my_posts: 'marketplace', draft_post: 'marketplace', update_post: 'marketplace', draft_event: 'events', design_invite: 'events', delete_draft: 'marketplace', edit_draft: 'marketplace',
     my_money_activity: 'currentcy', open_space_treasury: 'currentcy',
     save_post_to_drive: 'drive', google_drive: 'drive',
