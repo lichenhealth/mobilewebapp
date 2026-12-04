@@ -195,3 +195,31 @@ any surface that reuses Drive items inherit it. Commit as "platform rule:".
   enforced in checkout yet).
 - Order: lesson materials ship owner-only first (pass 1); this layer is pass 2,
   built as shared tables claimed in AGENT_LANES.
+
+## 12. Guest learners — off-Lichen enrollment (founder 2026-12-04)
+
+"People outside of Lichen should be able to enroll… courses should be viewable
+outside of Lichen, just like the public view of a profile… they shouldn't have
+to join Lichen to join a course, but they should be invited to join Lichen as
+an alpha tester." Built on the event-guest pattern (tokens are the
+authorization, SECURITY DEFINER anon RPCs):
+
+- **Public course page** for published courses — the open-web view, like a
+  public profile (syllabus, teacher, schedule, price; materials locked).
+- **Enroll link with tiers, like an event's link**: anyone · invited only
+  (recognized by email/phone) · anyone can ask (teacher approves).
+- **A guest enrolls with name + email or phone** → a private learner link
+  `/c/<token>` (the /e/ /b/ /p/ family): lessons and materials (read-only,
+  through the course arm keyed on the token), tick-off progress, the schedule
+  with Add-to-calendar, emailed calendar invitations + the day-before reminder,
+  the session's Zoom link once enrolled. A member's email is recognized →
+  "sign in to keep it with your account".
+- **What stays member-only (honestly said on the guest page):** the cohort's
+  group chat and classmates, private course notes + the auto Drive folder, the
+  AI Partner's help with the course, messaging the teacher in-app (guests reply
+  by email), Current-cy payment. Each is a reason to join, offered as the alpha
+  invitation at enrollment and again on finishing ("Woven").
+- Paid courses for guests later ride the guest-checkout machinery (card, frozen
+  price) — founder hasn't chosen now vs later.
+- Build as pass 3, after materials (1) and use permissions (2); guest seats on
+  session events reuse `event_guests` so events' mail/reminders/Zoom just work.
