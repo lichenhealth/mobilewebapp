@@ -35,7 +35,7 @@ other's way. Every agent reads it before starting and updates it as it works.
 
 ## Active claims
 
-- **Builder shift** — Courses (audit/translate/integrate notes): `docs/BUILD_PLAN.md` only — 2026-12-03 22:16 Denver
+(None right now.)
 
 
 
