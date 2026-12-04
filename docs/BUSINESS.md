@@ -68,14 +68,21 @@ the WeavePitch template.
   free event software on Lichen). **Repeat clients are exempt**: bookings
   with the SAME provider never use a permit — the practitioner's membership
   covers their own clients; a new provider, event or course does. The
-  guest sees the count ("your 2nd of 3 free courses — join to keep
-  going"). During alpha the counter shows but never stops anyone (alpha is
+  guest sees the count in the invitation voice below ("This is your
+  2nd of 3 courses as a guest — want to be part of what makes it
+  possible?"). During alpha the counter shows but never stops anyone (alpha is
   free); it starts gating when alpha ends, alongside the $29/$99 tiers.
   Why: the walled garden is the NETWORK (trust, My-celium, the economy),
   not any single tool — free tools exist for each, so the tools are the
   recruiting door and the network is what membership buys. Decks may say
   "guests can try Lichen through what members offer"; never "free forever".
   NOT BUILT YET — one shared permit counter for every guest door.
+- **JOIN PROMPTS INVITE, NEVER THREATEN (founder 2026-12-04):** every
+  guest-door join prompt invites people into a shared utility, with the $29
+  as an investment in the collaborative, never "you lose X unless you pay".
+  "I don't want to fight with people over whether they value this or not…
+  we do that from the beginning with our messaging and our marketing."
+  Decks and marketing speak the same voice.
 - **PAID ADD-ONS — PENDING, founder 2026-11-24** ("let there be ad ons that
   are voluntary, like the cost of a twilio number... some of them are paid
   for by the user - so lichen isn't absorbing those optional costs"): the
