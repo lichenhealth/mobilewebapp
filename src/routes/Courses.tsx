@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import AssistantDoor from '../components/AssistantDoor';
+import { ScrollHintRow } from '../components/ScrollHintRow';
+import './Marketplace.css';
 import AreaFeed from './AreaFeed';
 import OfferingChips from '../components/OfferingChips';
 import { useAuth } from '../auth/AuthProvider';
@@ -106,31 +108,30 @@ export default function Courses() {
         </p>
       </header>
 
-      {/* Doors left, platform grammar: constant tools as icon circles. */}
-      <div className="crs__bar" role="toolbar" aria-label="Courses">
-        <button className="crs__door" aria-label="Search courses"
+      {/* THE DOORS — Marketplace's grammar (founder 2026-12-04): icon
+          circles that speak on hover, a gray hairline under them, the AI
+          always rightmost. */}
+      <ScrollHintRow className="mkt__actions mkt__actions--doors h-scroll" role="toolbar" ariaLabel="Courses tools" gutter>
+        <button className="mkt__action mkt__action--door" aria-label="Search courses" data-tip="Search"
           onClick={() => navigate('/search?area=courses')}>
-          <span className="crs__door-circle"><Icon name="search" size={14} /></span>
-          <em>Search</em>
+          <span className="mkt__action-circle"><Icon name="search" size={16} /></span>
         </button>
         {me && (
-          <button className="crs__door" aria-label="Create a course" disabled={busy}
+          <button className="mkt__action mkt__action--door" aria-label="Teach a course" data-tip="Teach a course" disabled={busy}
             onClick={() => void newCourse()}>
-            <span className="crs__door-circle"><Icon name="plus" size={14} /></span>
-            <em>Teach</em>
+            <span className="mkt__action-circle"><Icon name="plus" size={16} /></span>
           </button>
         )}
         {me && (
-          <button className="crs__door" aria-label="Your teaching" onClick={() => navigate('/courses/teach')}>
-            <span className="crs__door-circle"><Icon name="queue" size={14} /></span>
-            <em>Yours</em>
+          <button className="mkt__action mkt__action--door" aria-label="Your teaching" data-tip="Your teaching"
+            onClick={() => navigate('/courses/teach')}>
+            <span className="mkt__action-circle"><Icon name="queue" size={16} /></span>
           </button>
         )}
-        <span className="crs__door crs__door--ai">
-          <AssistantDoor section="courses" size={36} />
-          <em>AI</em>
-        </span>
-      </div>
+        <div className="mkt__action mkt__action--door mkt__action--assistant">
+          <AssistantDoor section="courses" />
+        </div>
+      </ScrollHintRow>
 
       {/* Catalog | Feed — the word-toggle grammar. Feed is the old stream of
           course-area posts; the catalog is the room's new front. */}

@@ -292,104 +292,84 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
         {!scoped && <p className="mkt__sub">{sub}</p>}
       </header>
 
-      {/* Icon-only Search and + — the home-feed vocabulary (founder 2026-07-24);
-          the + carries creation too via the chooser below. */}
-      <ScrollHintRow className="mkt__actions h-scroll" role="toolbar" ariaLabel="Tools and lenses" gutter>
+      {/* THE DOORS — Marketplace's grammar on every section (founder
+          2026-12-04): search · + · Curate · AI on their own row, the AI
+          always rightmost, a gray hairline under them. */}
+      <ScrollHintRow className="mkt__actions mkt__actions--doors h-scroll" role="toolbar" ariaLabel="Tools" gutter>
         <button
-          className={'mkt__action' + (showSearch ? ' is-active' : '')}
+          className={'mkt__action mkt__action--door' + (showSearch ? ' is-active' : '')}
           aria-label="Search"
           data-tip="Search"
           onClick={() => { setShowSearch((s) => !s); if (showSearch) setQuery(''); }}
         >
-          <span className="mkt__action-circle"><Icon name="search" size={14} /></span>
+          <span className="mkt__action-circle"><Icon name="search" size={16} /></span>
         </button>
         <button
-          className="mkt__action"
+          className="mkt__action mkt__action--door"
           aria-label={addLabel}
           data-tip={addLabel}
           onClick={() => navigate(composeHref)}
         >
-          <span className="mkt__action-circle"><Icon name="plus" size={14} /></span>
+          <span className="mkt__action-circle"><Icon name="plus" size={16} /></span>
         </button>
-        {/* Every section wears its brain (founder 2026-11-26: Food asked for
-            one) — search · + · brain, the platform order. */}
-        <AssistantDoor section={area} size={30} />
-        {/* The third door: Curate, visible and labeled — creation deserves
-            its own front door, not a hiding spot in the + (Library 2026-07-24;
-            Courses joined 2026-07-25, retiring the +'s two-way chooser).
-            A queue glyph, not the page's own crumb icon (founder 2026-08-10)
-            — this door files pieces into order, it doesn't represent the
-            section itself. Equal gap to Search and + — same flex gap, no
-            spacer before it (the spacer moves to sit before the lenses). */}
+        {/* Curate files pieces into order (a queue glyph, not the section's
+            own mark — founder 2026-08-10); it sits before the AI so the AI
+            is always the rightmost door (founder 2026-12-04). */}
         {structuredKind && canCreate && (
           <button
-            className={'mkt__action' + (createOpen ? ' is-active' : '')}
+            className={'mkt__action mkt__action--door' + (createOpen ? ' is-active' : '')}
+            aria-label="Curate"
+            data-tip="Curate"
+            aria-pressed={createOpen}
             onClick={() => setCreateOpen((o) => !o)}
           >
-            <span className="mkt__action-circle"><Icon name="queue" size={14} /></span>
-            <span className="mkt__action-label">Curate</span>
+            <span className="mkt__action-circle"><Icon name="queue" size={16} /></span>
           </button>
         )}
-        {mediaLenses && (
-          <>
-            <div className="mkt__action-spacer" />
-            {/* Read/Look/Listen/Watch read as signals, not doors — same
-                vocabulary as Marketplace's mode lenses and Events' type
-                filters (founder 2026-08-10): text + icon, no circle, a
-                check when it's on. */}
-            {MEDIA_LENSES.map((m) => {
-              const on = media.includes(m.medium);
-              return (
-                <button
-                  key={m.medium}
-                  className={'mkt__lens' + (on ? ' is-on' : '')}
-                  onClick={() => toggleMedium(m.medium)}
-                  aria-pressed={on}
-                >
-                  <Icon name={m.icon} size={16} />
-                  {m.label}{on ? ' ✓' : ''}
-                </button>
-              );
-            })}
-          </>
-        )}
-        {originLenses && (
-          <>
-            <div className="mkt__action-spacer" />
-            {([['made', 'Made here', 'sparkle'], ['found', 'Found', 'link']] as const).map(([k, label, ic]) => {
-              const on = origins.includes(k);
-              return (
-                <button key={k} className={'mkt__lens' + (on ? ' is-on' : '')} aria-pressed={on}
-                  onClick={() => setOrigins((cur) => cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k])}>
-                  <Icon name={ic} size={16} />
-                  {label}{on ? ' ✓' : ''}
-                </button>
-              );
-            })}
-          </>
-        )}
-        {travelLenses && (
-          <>
-            <div className="mkt__action-spacer" />
-            {/* Rides wear the CAR, flights the plane (founder 2026-10-06:
-                "rides should have a car"). */}
-            {([['ride', 'Rides', 'car'], ['flight', 'Flights', 'plane'], ['stay', 'Stays', 'home']] as const).map(([k, label, ic]) => {
-              const on = travelKinds.includes(k);
-              return (
-                <button
-                  key={k}
-                  className={'mkt__lens' + (on ? ' is-on' : '')}
-                  onClick={() => toggleTravelKind(k)}
-                  aria-pressed={on}
-                >
-                  <Icon name={ic} size={16} />
-                  {label}{on ? ' ✓' : ''}
-                </button>
-              );
-            })}
-          </>
-        )}
+        <div className="mkt__action mkt__action--door mkt__action--assistant">
+          <AssistantDoor section={area} />
+        </div>
       </ScrollHintRow>
+
+      {/* THE FILTERS — small circles hugging the right, the word on hover,
+          Marketplace's mode band (founder 2026-12-04: "have the filters in
+          Marketplace with the orange circles… do that for travel, courses,
+          etc"). All lit by default; tap one off to narrow. */}
+      {(mediaLenses || originLenses || travelLenses) && (
+        <div className="mkt__lensrow" role="toolbar" aria-label="Filters">
+          {mediaLenses && MEDIA_LENSES.map((m) => {
+            const on = media.includes(m.medium);
+            return (
+              <button key={m.medium} className={'mkt__action' + (on ? ' is-active' : '')}
+                onClick={() => toggleMedium(m.medium)} aria-pressed={on}
+                aria-label={m.label} data-tip={m.label}>
+                <span className="mkt__action-circle"><Icon name={m.icon} size={13} /></span>
+              </button>
+            );
+          })}
+          {originLenses && ([['made', 'Made here', 'sparkle'], ['found', 'Found', 'link']] as const).map(([k, label, ic]) => {
+            const on = origins.includes(k);
+            return (
+              <button key={k} className={'mkt__action' + (on ? ' is-active' : '')} aria-pressed={on}
+                aria-label={label} data-tip={label}
+                onClick={() => setOrigins((cur) => cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k])}>
+                <span className="mkt__action-circle"><Icon name={ic} size={13} /></span>
+              </button>
+            );
+          })}
+          {/* Rides wear the CAR, flights the plane (founder 2026-10-06). */}
+          {travelLenses && ([['ride', 'Rides', 'car'], ['flight', 'Flights', 'plane'], ['stay', 'Stays', 'home']] as const).map(([k, label, ic]) => {
+            const on = travelKinds.includes(k);
+            return (
+              <button key={k} className={'mkt__action' + (on ? ' is-active' : '')}
+                onClick={() => toggleTravelKind(k)} aria-pressed={on}
+                aria-label={label} data-tip={label}>
+                <span className="mkt__action-circle"><Icon name={ic} size={13} /></span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {showSearch && (
         <div className="mkt__search">
