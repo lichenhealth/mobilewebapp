@@ -34,7 +34,7 @@ other's way. Every agent reads it before starting and updates it as it works.
    A claim older than 6 hours is stale and anyone may remove it.
 
 ## Active claims
-(None right now.)
+- Builder shift — Travel audit notes: docs/BUILD_PLAN.md — claimed 02:23 Denver 2026-12-04
 
 
 
