@@ -83,6 +83,7 @@ import Membership from './routes/Membership';
 import Compose from './routes/Compose';
 import SmartSearch from './routes/SmartSearch';
 import Art from './routes/Art';
+import Food from './routes/Food';
 import AreaFeed from './routes/AreaFeed';
 import Courses from './routes/Courses';
 import Library from './routes/Library';
@@ -313,10 +314,7 @@ export default function App() {
             </>
     ),
     food: (
-      <AreaFeed area="food" icon="fork-spoon" crumb="Food"
-              title="Lichen" italic="Food."
-              sub="Meals, harvests, recipes, and nourishment."
-              addLabel="Share food" emptyHint="Be the first — share a harvest, a recipe, a meal." mediaLenses />
+      <Food />
     ),
     travel: (
       !isAdmin

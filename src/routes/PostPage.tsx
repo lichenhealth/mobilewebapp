@@ -25,6 +25,7 @@ import { loadSpaceNames } from '../lib/postsApi';
 import ShelfControl from '../components/ShelfControl';
 import LibraryReader from '../components/LibraryReader';
 import ExchangePanel from '../components/ExchangePanel';
+import RecipeIngredients, { readRecipe } from '../components/RecipeIngredients';
 import StayDates from '../components/StayDates';
 import GuestSharePanel from '../components/GuestSharePanel';
 import { loadRelatedPosts, railArea } from '../lib/relatedPosts';
@@ -195,6 +196,12 @@ export default function PostPage(props: { postId?: string } = {}) {
   // manner closes through the same exchange door.
   const isArt = postAreas(p).includes('art') && !p.linked_event_id;
   const isArtExchange = isArt && libModes.some((m) => LIB_MANNERS.includes(m));
+  // FOOD TO SHARE (builder shift 2026-12-04, Food build a — Olio / Too Good
+  // To Go): a Food post offered in an exchange manner closes through the same
+  // exchange door; its pick-up-by date rides as a chip.
+  const isFood = postAreas(p).includes('food') && !p.linked_event_id;
+  const isFoodExchange = isFood && libModes.some((m) => LIB_MANNERS.includes(m));
+  const recipe = isFood ? readRecipe(p.details) : null;
 
   // The five fields Compose has written since 2026-07-28 with no reader.
   const d = (p.details ?? {}) as Record<string, unknown>;
@@ -257,7 +264,12 @@ export default function PostPage(props: { postId?: string } = {}) {
     typeof d.artYear === 'string' && d.artYear.trim() ? { icon: 'calendar' as IconName, text: d.artYear.trim() } : null,
     d.commissions === true ? { icon: 'sparkle' as IconName, text: 'Open to commissions' } : null,
   ].filter((x): x is { icon: IconName; text: string } => !!x) : [];
-  const factChips = isTravel ? tripFacts : artFacts;
+  const pickupBy = typeof d.pickupBy === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.pickupBy) ? d.pickupBy : null;
+  const pickupGone = !!pickupBy && pickupBy < new Date().toLocaleDateString('en-CA');
+  const foodFacts: { icon: IconName; text: string }[] = isFood && pickupBy ? [
+    { icon: 'calendar' as IconName, text: pickupGone ? 'Gone by now' : `Pick up by ${new Date(`${pickupBy}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}` },
+  ] : [];
+  const factChips = isTravel ? tripFacts : isArt ? artFacts : foodFacts;
   const condLines = (isMarket || isTravel)
     ? facts.filter((f) => !(isTravel && TRIP_LABELS.has(f.label))).map((f) => (f.label ? `${f.label}: ${f.value}` : f.value))
     : [];
@@ -368,7 +380,12 @@ export default function PostPage(props: { postId?: string } = {}) {
         </button>
       )}
 
-      {(isMarket || isTravel || isLibLend || isArtExchange) && me && (
+      {recipe && (
+        <RecipeIngredients recipe={recipe} me={me ?? null}
+          title={p.title?.trim() || (p.body ?? '').trim().split('\n')[0].slice(0, 60) || 'a recipe'} />
+      )}
+
+      {(isMarket || isTravel || isLibLend || isArtExchange || (isFoodExchange && !pickupGone)) && me && (
         <ExchangePanel post={p} me={me} />
       )}
 

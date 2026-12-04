@@ -311,6 +311,12 @@ export default function Compose() {
   const [artSize, setArtSize] = useState('');
   const [artYear, setArtYear] = useState('');
   const [artCommissions, setArtCommissions] = useState(false);
+  // A recipe's shape + a pick-up-by date for food to share (builder shift
+  // 2026-12-04, Food build a — NYT Cooking's ingredients, Olio's pick-up by).
+  const [recipeServes, setRecipeServes] = useState('');
+  const [recipeTime, setRecipeTime] = useState('');
+  const [recipeIngr, setRecipeIngr] = useState('');
+  const [pickupBy, setPickupBy] = useState('');
   const [myResources, setMyResources] = useState<{ id: string; name: string; space?: { name: string } | null }[] | null>(null);
   useEffect(() => {
     if (!tagsOpen || allCats !== null) return;
@@ -829,6 +835,7 @@ export default function Compose() {
       deliverRadius, paymentPlan, currentcyOnly, catTags, inviteDesign, invSendAt, evTz, evZoom, evHold, evShare, evPoll, pollOpts, pollDeadline, pollWaitAll, pollAuto, pollRules,
       travelKind, routeFrom, routeTo, vehicle, seats, sleeps, stayResource,
       artMedium, artSize, artYear, artCommissions,
+      recipeServes, recipeTime, recipeIngr, pickupBy,
       evRange, evAllDay, evStartMin, evEndMin, bookingUrl,
       sliding, slideLow, slideHigh, unitSel, unitQty, unitText,
       inkind, inkindKind, price, location, online, inPerson, meetingUrl, locGeo,
@@ -940,6 +947,7 @@ export default function Compose() {
       s(d.vehicle, setVehicle); s(d.seats, setSeats); s(d.sleeps, setSleeps); s(d.stayResource, setStayResource);
       s(d.artMedium, setArtMedium); s(d.artSize, setArtSize); s(d.artYear, setArtYear);
       if (d.artCommissions === true) setArtCommissions(true);
+      s(d.recipeServes, setRecipeServes); s(d.recipeTime, setRecipeTime); s(d.recipeIngr, setRecipeIngr); s(d.pickupBy, setPickupBy);
       s(d.evRange, setEvRange); s(d.evAllDay, setEvAllDay);
       s(d.evStartMin, setEvStartMin); s(d.evEndMin, setEvEndMin); s(d.bookingUrl, setBookingUrl);
       s(d.sliding, setSliding); s(d.slideLow, setSlideLow); s(d.slideHigh, setSlideHigh);
@@ -1088,6 +1096,13 @@ export default function Compose() {
       if (typeof d.artSize === 'string') setArtSize(d.artSize);
       if (typeof d.artYear === 'string') setArtYear(d.artYear);
       if (d.commissions === true) setArtCommissions(true);
+      if (d.recipe && typeof d.recipe === 'object') {
+        const r = d.recipe as { serves?: unknown; time?: unknown; ingredients?: unknown };
+        if (typeof r.serves === 'string') setRecipeServes(r.serves);
+        if (typeof r.time === 'string') setRecipeTime(r.time);
+        if (Array.isArray(r.ingredients)) setRecipeIngr(r.ingredients.filter((x) => typeof x === 'string').join('\n'));
+      }
+      if (typeof d.pickupBy === 'string') setPickupBy(d.pickupBy);
       if (typeof d.meetingUrl === 'string' && d.meetingUrl) { setMeetingUrl(d.meetingUrl); setOnline(true); }
       if (typeof d.online === 'boolean') setOnline(d.online);
       if (typeof d.inPerson === 'boolean') setInPerson(d.inPerson);
@@ -1252,6 +1267,7 @@ export default function Compose() {
   const isTravel = areas.has('travel');
   const isLibrary = areas.has('library');
   const isArt = areas.has('art');
+  const isFood = areas.has('food');
   // Default a fresh course/library story to Everyone + the spaces you ADMIN
   // (founder: "when Melanie posts a course it goes to her own profile, the
   // Communities and Groups she runs, and the whole network"). Chips stay
@@ -1561,6 +1577,17 @@ export default function Compose() {
             if (artSize.trim()) details.artSize = artSize.trim();
             if (artYear.trim()) details.artYear = artYear.trim();
             if (artCommissions) details.commissions = true;
+          }
+          if (isFood) {
+            const ingredients = recipeIngr.split('\n').map((l) => l.replace(/^[-•*\s]+/, '').trim()).filter(Boolean).slice(0, 80);
+            if (ingredients.length || recipeServes.trim() || recipeTime.trim()) {
+              details.recipe = {
+                ...(recipeServes.trim() ? { serves: recipeServes.trim() } : {}),
+                ...(recipeTime.trim() ? { time: recipeTime.trim() } : {}),
+                ingredients,
+              };
+            }
+            if (/^\d{4}-\d{2}-\d{2}$/.test(pickupBy)) details.pickupBy = pickupBy;
           }
           if (modes.has('trade') && tradeFor.trim()) {
             const tags = tradeFor.split(',').map((t) => t.trim()).filter(Boolean);
@@ -2981,6 +3008,27 @@ export default function Compose() {
               <input type="checkbox" checked={artCommissions} onChange={(e) => setArtCommissions(e.target.checked)} />
               <span>Open to commissions — people can ask you to make something like this</span>
             </label>
+          </>)}
+
+          {isFood && !isEvent && (<>
+            {/* THE RECIPE + PICK UP BY (builder shift 2026-12-04, Food build a):
+                a recipe's ingredients become a one-tap shopping list on its
+                page; food to share says when it's gone. All optional. */}
+            <label className="cmp__label">The recipe <span className="cmp__label-soft">(optional — if this is a recipe)</span></label>
+            <div className="cmp__row">
+              <input className="cmp__input" value={recipeServes} onChange={(e) => setRecipeServes(e.target.value)}
+                placeholder="Serves (e.g. 4)" aria-label="Serves" />
+              <input className="cmp__input" value={recipeTime} onChange={(e) => setRecipeTime(e.target.value)}
+                placeholder="Time (e.g. 45 min)" aria-label="Time" />
+            </div>
+            <textarea className="cmp__input cmp__textarea" rows={4} value={recipeIngr} onChange={(e) => setRecipeIngr(e.target.value)}
+              placeholder={'Ingredients, one per line\n2 cups flour\n1 tsp salt'} aria-label="Ingredients" />
+            {modes.size > 0 && (<>
+              <label className="cmp__label">Pick up by <span className="cmp__label-soft">(optional — when food you're sharing is gone)</span></label>
+              <div className="cmp__row">
+                <input className="cmp__input" type="date" value={pickupBy} onChange={(e) => setPickupBy(e.target.value)} aria-label="Pick up by" />
+              </div>
+            </>)}
           </>)}
 
           {/* Listing details (Figma 286-4961) — the physical facts. Shown for

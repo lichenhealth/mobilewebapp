@@ -165,6 +165,11 @@ export const LIFE_TOOLS = [
     input_schema: { type: 'object', properties: { query: { type: 'string' }, available: { type: 'boolean' }, commissions: { type: 'boolean' } } },
   },
   {
+    name: 'find_food',
+    description: 'Look through the Food room — recipes members shared and food someone is sharing now (a harvest, a meal, surplus). query is their own words (an ingredient, a dish, a grower\'s name; may be empty for the newest); recipes=true keeps only recipes with an ingredients list (an ingredient word also matches the ingredients); to_share=true keeps only food offered in an exchange manner (gift, trade, sale…) whose pick-up-by date hasn\'t passed. Reads public food posts, never their own. Returns each match with title, who, serves/time, ingredients for recipes, manner/price + pick-up-by for food to share, and a door. Nothing is taken — offer to open it (a recipe page has Add to a shopping list; shared food has its exchange door) or message the cook; or build the shopping list yourself with add_task items.',
+    input_schema: { type: 'object', properties: { query: { type: 'string' }, recipes: { type: 'boolean' }, to_share: { type: 'boolean' } } },
+  },
+  {
     name: 'rsvp',
     description: 'RSVP for them to an event by its exact title: going, maybe, can\'t (declined), or remove their RSVP. Only events they were invited to or that are open to everyone on Lichen. Hosts see the change.',
     input_schema: {
@@ -411,7 +416,7 @@ export const LIFE_TOOLS = [
 
 export const LIFE_TOOL_SECTION: Record<string, string> = {
   my_lists: 'calendar', change_task: 'calendar', budget_line: 'currentcy', subscriptions: 'currentcy', coupons: 'currentcy',
-  drive_folder: 'saved', drive_doc: 'saved', contacts: 'saved', save_or_hide_post: 'saved', my_shelf: 'library', find_travel: 'market', find_art: 'art', rsvp: 'events', set_candle: 'home', notification_settings: 'profile', my_event: 'events', add_calendar_event: 'calendar', delete_calendar_event: 'calendar', my_calendar_drafts: 'calendar', my_imported_calendar: 'calendar', invite_to_event: 'calendar', draft_message: 'chat', share_calendar: 'calendar', calendars_shared_with_me: 'calendar', remove_duplicate_messages: 'chat', set_clinical_home: 'profile', drive_time: 'maps', set_care_funding: 'concierge', revenue_streams: 'concierge',
+  drive_folder: 'saved', drive_doc: 'saved', contacts: 'saved', save_or_hide_post: 'saved', my_shelf: 'library', find_travel: 'market', find_art: 'art', find_food: 'food', rsvp: 'events', set_candle: 'home', notification_settings: 'profile', my_event: 'events', add_calendar_event: 'calendar', delete_calendar_event: 'calendar', my_calendar_drafts: 'calendar', my_imported_calendar: 'calendar', invite_to_event: 'calendar', draft_message: 'chat', share_calendar: 'calendar', calendars_shared_with_me: 'calendar', remove_duplicate_messages: 'chat', set_clinical_home: 'profile', drive_time: 'maps', set_care_funding: 'concierge', revenue_streams: 'concierge',
 };
 
 const enc = encodeURIComponent;
@@ -1085,6 +1090,53 @@ export async function runLifeTool(
         ].filter(Boolean).join(' · ');
       }),
       door: { label: 'Open Art', path: '/art' },
+    };
+  }
+
+  if (name === 'find_food') {
+    const q = String(input.query ?? '').trim().toLowerCase();
+    const words = q.split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
+    const rows = await (await sb(`posts?service_areas=cs.{food}&is_public=eq.true&author_id=neq.${me}&linked_event_id=is.null&select=id,title,body,details,author:profiles!posts_author_id_fkey(full_name),author_space:spaces!posts_author_space_id_fkey(name)&order=created_at.desc&limit=200`)).json();
+    const MANNERS = ['gift', 'free', 'trade', 'lend', 'borrow', 'rent', 'sale', 'paid', 'sliding'];
+    const todayIso = today();
+    type FoodRow = { id: string; title: string | null; body: string | null; details: Record<string, unknown> | null; author?: { full_name?: string } | null; author_space?: { name?: string } | null };
+    const recipeOf = (d: Record<string, unknown>) => {
+      const r = d.recipe as { serves?: unknown; time?: unknown; ingredients?: unknown } | undefined;
+      if (!r || typeof r !== 'object') return null;
+      const ingredients = Array.isArray(r.ingredients) ? (r.ingredients as unknown[]).filter((x): x is string => typeof x === 'string') : [];
+      return { serves: typeof r.serves === 'string' ? r.serves : '', time: typeof r.time === 'string' ? r.time : '', ingredients };
+    };
+    const list = (Array.isArray(rows) ? rows : []) as FoodRow[];
+    const hits = list.filter((p) => {
+      const d = p.details ?? {};
+      if (d.demo || d.aiExcluded) return false;
+      const rec = recipeOf(d);
+      const modes = Array.isArray(d.modes) ? d.modes as string[] : [];
+      const sharing = modes.some((m) => MANNERS.includes(m)) && !(typeof d.pickupBy === 'string' && d.pickupBy < todayIso);
+      if (input.recipes === true && !(rec && rec.ingredients.length)) return false;
+      if (input.to_share === true && !sharing) return false;
+      if (!words.length) return true;
+      const hay = [p.title, p.body, ...(rec?.ingredients ?? []), p.author_space?.name, p.author?.full_name].filter((x) => typeof x === 'string').join(' ').toLowerCase();
+      return words.every((w) => hay.includes(w));
+    }).slice(0, 8);
+    if (!hits.length) return { ok: true, matches: [], note: 'Nothing in the Food room matches yet.', door: { label: 'Open Food', path: '/food' } };
+    return {
+      ok: true,
+      matches: hits.map((p) => {
+        const d = p.details ?? {};
+        const rec = recipeOf(d);
+        const modes = Array.isArray(d.modes) ? (d.modes as string[]).filter((m) => MANNERS.includes(m)).join('/') : '';
+        return [
+          `"${p.title || (p.body ?? '').slice(0, 60)}"`,
+          `by ${p.author_space?.name ?? p.author?.full_name ?? 'a member'}`,
+          rec?.serves ? `serves ${rec.serves}` : '', rec?.time ?? '',
+          rec?.ingredients.length ? `ingredients: ${rec.ingredients.slice(0, 30).join('; ')}` : '',
+          modes, typeof d.price === 'string' ? d.price : '',
+          typeof d.pickupBy === 'string' ? `pick up by ${d.pickupBy}` : '',
+          `/posts/${p.id}`,
+        ].filter(Boolean).join(' · ');
+      }),
+      door: { label: 'Open Food', path: '/food' },
     };
   }
 

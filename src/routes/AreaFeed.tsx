@@ -51,7 +51,7 @@ const EMPTY_NOUN: Record<string, string> = {
   art: 'art', food: 'food', travel: 'trips',
 };
 
-export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLabel, emptyHint, mediaLenses, travelLenses, collections, structuredKind, browse, browseStyle = 'tiles', topSlot, originLenses }: {
+export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLabel, emptyHint, mediaLenses, travelLenses, collections, structuredKind, browse, browseStyle = 'tiles', topSlot, originLenses, postFilter }: {
   area: ServiceArea;
   icon: IconName;
   crumb: string;
@@ -68,6 +68,8 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
   /** Made here · Found (Library build e): a member's own work vs a link to
    *  something hosted elsewhere (`details.isResource`). */
   originLenses?: boolean;
+  /** A section's own narrowing (Food build b — Recipes / To share tabs). */
+  postFilter?: (p: FeedPost) => boolean;
   // Rides | Stays lenses for Travel (founder 2026-10-06) — same signal
   // grammar as the media lenses; untagged posts show while both are on.
   travelLenses?: boolean;
@@ -203,6 +205,7 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
 
   const filtered = useMemo(() => {
     let list = posts;
+    if (postFilter) list = list.filter(postFilter);
     if (mediaLenses) list = list.filter((p) => media.includes(postMedium(p)));
     if (originLenses && origins.length < 2) {
       list = list.filter((p) => origins.includes((p.details as { isResource?: unknown } | null)?.isResource ? 'found' : 'made'));
@@ -231,7 +234,7 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
     }
     if (travelLenses && trust.on) list = list.filter(trust.passes);
     return list;
-  }, [posts, media, travelLenses, travelKinds, query, originLenses, origins, routeQ, trust]);
+  }, [posts, media, travelLenses, travelKinds, query, originLenses, origins, routeQ, trust, postFilter]);
 
   const toggleMedium = (m: PostMedium) =>
     setMedia((cur) => (cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m]));
@@ -531,7 +534,7 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
           <Icon name={icon} size={20} />
           <p><span className="display-italic">Nothing here yet.</span></p>
           <p className="mkt__empty-sub">
-            {posts.length === 0 ? emptyHint
+            {posts.length === 0 || (postFilter && !posts.some(postFilter)) ? emptyHint
               : mediaLenses && media.length === 0 ? 'All lenses are off — tap one to see that kind of piece.'
               : travelLenses && travelKinds.length < 3 ? 'Nothing under that lens yet — turn the others back on to see the whole shelf.'
               : 'Try a different search or turn a lens back on.'}

@@ -542,7 +542,7 @@ Olio (food sharing), local CSA sites.
 - [x] Audit
 - [x] Translate
 - [x] Integrate
-- [ ] Build
+- [x] Build
 - [ ] Verify
 - [ ] Hand over
 

@@ -33,6 +33,7 @@ export const CONSENT_SECTIONS: { id: string; label: string }[] = [
   { id: 'courses', label: 'Courses' },
   { id: 'library', label: 'Library' },
   { id: 'art', label: 'Art' },
+  { id: 'food', label: 'Food' },
   { id: 'saved', label: 'Drive' },
   { id: 'maps', label: 'Maps' },
   { id: 'mail', label: 'Mail (your connected inboxes)' },

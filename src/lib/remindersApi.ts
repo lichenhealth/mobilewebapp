@@ -190,6 +190,20 @@ export async function createReminder(
   if (recipients.length) await writeRecipients((data as { id: string }).id, recipients);
 }
 
+/** A recipe's ingredients as a checklist task (builder shift 2026-12-04, Food
+ *  build a — NYT Cooking's grocery list): one private task on `date` carrying
+ *  the items, opened at /tasks/<id> (the standing checklist page). */
+export async function createShoppingList(me: string, title: string, date: string, texts: string[]): Promise<string> {
+  const items: TaskItem[] = texts.map((t) => t.trim()).filter(Boolean).slice(0, 300)
+    .map((text) => ({ id: crypto.randomUUID(), text }));
+  const { data, error } = await supabase.from('reminders').insert({
+    profile_id: me, title: title.slice(0, 200), start_date: date, end_date: date,
+    at_min: null, lead_min: 0, recurrence: null, done_mode: 'shared', items,
+  }).select('id').single();
+  if (error) throw error;
+  return (data as { id: string }).id;
+}
+
 /** One reminder by id (for the edit composer). */
 export async function getReminder(id: string): Promise<Reminder | null> {
   const { data, error } = await supabase.from('reminders').select(COLS).eq('id', id).maybeSingle();

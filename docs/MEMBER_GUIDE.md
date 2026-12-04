@@ -117,6 +117,13 @@ a video link or a unique Zoom per booking, a bill reminder, and a vanity
 link (lichen.health/book/<handle>/<link>). Guests can book signed out by
 email or phone; members can reschedule and cancel.
 
+**Food** — recipes, harvests and meals, with All · Recipes · To share tabs.
+A recipe can carry serves, time and its ingredients; its page then offers
+**Add to a shopping list** (a checklist on tomorrow's calendar). Food
+offered as a gift, trade or sale has the same exchange door as Marketplace
+and an optional "pick up by" date. The AI Partner finds recipes by
+ingredient or food being shared now (find_food) and drafts recipe posts.
+
 **Inbox** — every conversation organized by who: People, Groups,
 Communities, Places, Organizations; medium filters for chat, email (Mail
 testers) and texts (not connected yet). Chat has photos/video/audio,

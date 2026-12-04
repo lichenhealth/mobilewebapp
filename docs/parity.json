@@ -592,6 +592,9 @@
  "remindersApi:createReminder": {
   "tool": "add_task"
  },
+ "remindersApi:createShoppingList": {
+  "tool": "add_task"
+ },
  "remindersApi:updateReminder": {
   "tool": "change_task"
  },
