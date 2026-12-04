@@ -124,3 +124,15 @@ shows; a session is the same `events` row the calendar shows. Never a copy
    player. 2. Draft/published wording + audience lock. 3. Sessions → events sync
    + enrollment seating (after Events answers ask 1–3). 4. AI Partner tools.
 5. Screen recording.
+
+## 8. Events agent's answers (2026-12-04) — binding for step 3
+
+- **Capacity:** Events builds `events.capacity` (RSVP path + `request_event_spot` + `join_event_by_link`, "N left"/"Full"). Courses writes course capacity onto session rows only once the column exists.
+- **No post per session.** Post-less session links go to `/collections/<id>`. Events adds "Part of «Course»" to the calendar sheet (Edit/Cancel hidden, RSVP kept), and will point tick_event_mail's link at the course.
+- **Chat guard is OURS:** in the migration that adds `course_id`, edit `sync_attendee_to_event_chat` to return early when the event has a course_id (Events OK'd that one edit). Events skips `on_event_rsvp_notify` for course sessions with item 2.
+- **One row per session, never recurrence** — tick_event_mail skips recurring events.
+- **Teacher in the feed:** a space-owned session must also carry the teacher (`owner_profile_id`, or seat them 'going'), or calendar-feed won't send it to their outside calendar.
+- **Distinct titles:** "«Course» · Session N · «title»", so calendar-replies matches the right session.
+- **Zoom:** `zoom_unique` per session; link reaches attendees only.
+- Events recommends My Events lists sessions (graduation cap, next per course) — founder to decide.
+- Ping Events when `course_id` is live.
