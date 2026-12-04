@@ -3479,36 +3479,11 @@ Deno.serve(async (req) => {
         const pay = Array.isArray(input.work_pay) ? (input.work_pay as unknown[]).map((x) => str(x, 10)).filter((x) => ['gift', 'salary', 'hourly', 'trade'].includes(x)) : [];
         if (pay.length) draft.workPay = pay;
       }
-      // ONE DRAFT PER EVENT NAME (2026-11-09): an existing draft of theirs
-      // with this title is UPDATED — only the fields this call actually
-      // carries replace what's there, so a design they already edited in the
-      // composer survives a follow-up ask. Never a second copy.
-      const existingRes = await sb(`post_drafts?profile_id=eq.${profile_id}&draft->>title=ilike.${encodeURIComponent(title)}&select=id,draft&order=updated_at.desc&limit=1`);
-      const existing = existingRes.ok ? (await existingRes.json())[0] : null;
-      let draftId: string;
-      let r: Response;
-      let updatedExisting = false;
-      if (existing?.id) {
-        const prev = (existing.draft ?? {}) as Record<string, unknown>;
-        const filled = (v: unknown) => !(v === '' || v === null || v === undefined || (Array.isArray(v) && v.length === 0));
-        const merged: Record<string, unknown> = { ...prev };
-        for (const [k, v] of Object.entries(draft as Record<string, unknown>)) {
-          if (k === 'inviteDesign' && v && typeof v === 'object') merged[k] = { ...((prev[k] as object) ?? {}), ...(v as object) };
-          else if (filled(v)) merged[k] = v;
-        }
-        draftId = existing.id;
-        updatedExisting = true;
-        r = await sb(`post_drafts?id=eq.${draftId}&profile_id=eq.${profile_id}`, {
-          method: 'PATCH', headers: { Prefer: 'return=minimal' },
-          body: JSON.stringify({ draft: merged, updated_at: new Date().toISOString() }),
-        });
-      } else {
-        draftId = crypto.randomUUID();
-        r = await sb('post_drafts', {
-          method: 'POST', headers: { Prefer: 'return=minimal' },
-          body: JSON.stringify({ id: draftId, profile_id, draft }),
-        });
-      }
+      const draftId = crypto.randomUUID();
+      const r = await sb('post_drafts', {
+        method: 'POST', headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({ id: draftId, profile_id, draft }),
+      });
       if (!r.ok) return { ok: false, error: `The draft would not save: ${(await r.text()).slice(0, 140)}` };
       postDraftDoors.push({ id: draftId, title });
       return {
@@ -3639,11 +3614,36 @@ Deno.serve(async (req) => {
             } }
           : {}),
       };
-      const draftId = crypto.randomUUID();
-      const r = await sb('post_drafts', {
-        method: 'POST', headers: { Prefer: 'return=minimal' },
-        body: JSON.stringify({ id: draftId, profile_id, draft }),
-      });
+      // ONE DRAFT PER EVENT NAME (2026-11-09): an existing draft of theirs
+      // with this title is UPDATED — only the fields this call actually
+      // carries replace what's there, so a design they already edited in the
+      // composer survives a follow-up ask. Never a second copy.
+      const existingRes = await sb(`post_drafts?profile_id=eq.${profile_id}&draft->>title=ilike.${encodeURIComponent(title)}&select=id,draft&order=updated_at.desc&limit=1`);
+      const existing = existingRes.ok ? (await existingRes.json())[0] : null;
+      let draftId: string;
+      let r: Response;
+      let updatedExisting = false;
+      if (existing?.id) {
+        const prev = (existing.draft ?? {}) as Record<string, unknown>;
+        const filled = (v: unknown) => !(v === '' || v === null || v === undefined || (Array.isArray(v) && v.length === 0));
+        const merged: Record<string, unknown> = { ...prev };
+        for (const [k, v] of Object.entries(draft as Record<string, unknown>)) {
+          if (k === 'inviteDesign' && v && typeof v === 'object') merged[k] = { ...((prev[k] as object) ?? {}), ...(v as object) };
+          else if (filled(v)) merged[k] = v;
+        }
+        draftId = existing.id;
+        updatedExisting = true;
+        r = await sb(`post_drafts?id=eq.${draftId}&profile_id=eq.${profile_id}`, {
+          method: 'PATCH', headers: { Prefer: 'return=minimal' },
+          body: JSON.stringify({ draft: merged, updated_at: new Date().toISOString() }),
+        });
+      } else {
+        draftId = crypto.randomUUID();
+        r = await sb('post_drafts', {
+          method: 'POST', headers: { Prefer: 'return=minimal' },
+          body: JSON.stringify({ id: draftId, profile_id, draft }),
+        });
+      }
       if (!r.ok) return { ok: false, error: `The draft would not save: ${(await r.text()).slice(0, 140)}` };
       postDraftDoors.push({ id: draftId, title });
       let listLine = '';
