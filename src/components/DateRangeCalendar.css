@@ -46,3 +46,6 @@
 .cal__cell.is-start { border-radius: var(--r-sm) 0 0 var(--r-sm); }
 .cal__cell.is-end { border-radius: 0 var(--r-sm) var(--r-sm) 0; }
 .cal__cell.is-start.is-end { border-radius: var(--r-sm); }
+
+/* Taken or past days (builder shift 2026-12-04). */
+.cal__cell.is-blocked { color: var(--ink-faint); text-decoration: line-through; cursor: not-allowed; background: none; }

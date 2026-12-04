@@ -598,6 +598,15 @@ const POST_TOOLS = [
         price: { type: 'string', description: 'Only when paid/rent: their asking price, their words ("$45", "$45 per hour", "sliding $20–60").' },
         areas: { type: 'array', items: { type: 'string', enum: ['marketplace', 'courses', 'library', 'work', 'places', 'art', 'food', 'travel'] }, description: 'The section(s) it lives in — e.g. courses, travel, food. A PAID post also lists in Marketplace automatically when they publish, so never add marketplace just because it is paid. Omit for a plain offer (it lands in Marketplace).' },
         audience: { type: 'string', enum: ['everyone', 'mycelium'], description: 'Who sees it — everyone (default) or just their My-celium.' },
+        travel_kind: { type: 'string', enum: ['ride', 'flight', 'stay'], description: 'Travel posts only (areas travel): a ride, a flight or a stay. An ask ("I need a ride to…") is modes iso.' },
+        route_from: { type: 'string', description: 'Ride/flight: leaving from, their words.' },
+        route_to: { type: 'string', description: 'Ride/flight: headed to, their words.' },
+        vehicle: { type: 'string', enum: ['Car', 'Truck', 'Van', 'RV', 'Boat', 'Plane', 'Helicopter'] },
+        seats: { type: 'integer', description: 'Ride/flight: seats or cargo room.' },
+        sleeps: { type: 'integer', description: 'Stay: how many it sleeps.' },
+        avail_from: { type: 'string', description: 'YYYY-MM-DD the ride/stay is available from (a ride: the day it leaves).' },
+        avail_to: { type: 'string', description: 'YYYY-MM-DD it is available until.' },
+        bookable_area: { type: 'string', description: 'Stay only: the EXACT name of one of their own bookable areas (or one in a space they steward) — the stay then shows real open nights from its calendar.' },
       },
       required: ['title', 'body', 'modes'],
     },
@@ -3221,6 +3230,30 @@ Deno.serve(async (req) => {
         ...(price ? { price } : {}),
         media: [],
       };
+      // Travel facts (builder shift 2026-12-04, Travel build d) in Compose's
+      // own snapshot keys.
+      if (areas.includes('travel')) {
+        const tk = ['ride', 'flight', 'stay'].includes(String(input.travel_kind)) ? String(input.travel_kind) : '';
+        if (tk) draft.travelKind = tk;
+        const str = (v: unknown, n = 80) => String(v ?? '').trim().slice(0, n);
+        if (tk !== 'stay') { if (str(input.route_from)) draft.routeFrom = str(input.route_from); if (str(input.route_to)) draft.routeTo = str(input.route_to); }
+        if (str(input.vehicle)) draft.vehicle = str(input.vehicle);
+        if (Number(input.seats) > 0 && tk !== 'stay') draft.seats = String(Math.round(Number(input.seats)));
+        if (Number(input.sleeps) > 0 && tk === 'stay') draft.sleeps = String(Math.round(Number(input.sleeps)));
+        const day = (v: unknown) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v ?? '')) ? String(v) : '');
+        if (day(input.avail_from)) draft.availFrom = day(input.avail_from);
+        if (day(input.avail_to)) draft.availTo = day(input.avail_to);
+        const areaName = str(input.bookable_area, 120);
+        if (tk === 'stay' && areaName) {
+          const mem = await (await sb(`space_members?profile_id=eq.${profile_id}&role=in.(admin,super_admin)&select=space_id`)).json();
+          const sids = (Array.isArray(mem) ? mem : []).map((m: { space_id: string }) => m.space_id);
+          const ors = [`owner_profile_id.eq.${profile_id}`, ...(sids.length ? [`space_id.in.(${sids.join(',')})`] : [])].join(',');
+          const rr = await (await sb(`resources?name=ilike.${encodeURIComponent(areaName)}&bookable=eq.true&or=(${ors})&select=id,name&limit=3`)).json();
+          const hits = Array.isArray(rr) ? rr as { id: string; name: string }[] : [];
+          if (hits.length !== 1) return { ok: false, error: hits.length ? `Several of their bookable areas are named "${areaName}" — ask which.` : `None of their bookable areas is named "${areaName}". Leave bookable_area out, or ask for the exact name.` };
+          draft.stayResource = hits[0].id;
+        }
+      }
       // ONE DRAFT PER EVENT NAME (2026-11-09): an existing draft of theirs
       // with this title is UPDATED — only the fields this call actually
       // carries replace what's there, so a design they already edited in the

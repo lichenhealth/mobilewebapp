@@ -1,0 +1,9 @@
+/* A stay's real open dates (builder shift 2026-12-04, Travel build d). */
+.staydates { margin: var(--s-4) 0; padding: var(--s-4); border: 1px solid var(--bone-edge); border-radius: 14px; background: var(--bone-warm, #fff); }
+.staydates__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.staydates__title { margin: 0; font-size: 16px; font-weight: 500; }
+.staydates__sub { margin: 2px 0 0; font-size: 13px; color: var(--ink-muted); text-wrap: pretty; }
+.staydates__body { margin-top: var(--s-3); display: flex; flex-direction: column; gap: var(--s-3); }
+.staydates__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+.staydates__pick { font-size: 13px; color: var(--ink-soft); }
+.staydates__note, .staydates__msg { margin: 0; font-size: 13px; color: var(--ink-soft); }

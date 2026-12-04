@@ -25,6 +25,7 @@ import { loadSpaceNames } from '../lib/postsApi';
 import ShelfControl from '../components/ShelfControl';
 import LibraryReader from '../components/LibraryReader';
 import ExchangePanel from '../components/ExchangePanel';
+import StayDates from '../components/StayDates';
 import GuestSharePanel from '../components/GuestSharePanel';
 import { loadRelatedPosts, railArea } from '../lib/relatedPosts';
 
@@ -339,6 +340,10 @@ export default function PostPage(props: { postId?: string } = {}) {
       {/* THE EXCHANGE (founder 2026-08-05). A marketplace listing finally has
           a door forward that isn't a pasted URL: ask for it, then a live strip
           showing what it's waiting on. */}
+      {isTravel && d.travelKind === 'stay' && typeof d.resourceId === 'string' && me && (
+        <StayDates resourceId={d.resourceId} isHost={p.author_id === me} />
+      )}
+
       {(isMarket || isTravel || isLibLend) && me && (
         <ExchangePanel post={p} me={me} />
       )}

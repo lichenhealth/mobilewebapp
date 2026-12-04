@@ -95,3 +95,24 @@ export async function resourceSpanContact(resourceId: string, date: string): Pro
   if (error) return null;
   return (data as string | null);
 }
+
+/** Every bookable room/thing this member stewards — their own and their
+ *  admined spaces' (builder shift 2026-12-04: a Travel stay links one so its
+ *  dates are real availability). */
+export async function listMyResources(me: string): Promise<(ResourceRow & { space?: { name: string } | null })[]> {
+  const { data: mem } = await supabase.from('space_members').select('space_id')
+    .eq('profile_id', me).in('role', ['admin', 'super_admin']);
+  const sids = ((mem as { space_id: string }[] | null) ?? []).map((m) => m.space_id);
+  const ors = [`owner_profile_id.eq.${me}`, ...(sids.length ? [`space_id.in.(${sids.join(',')})`] : [])].join(',');
+  const { data, error } = await supabase.from('resources')
+    .select('*, space:spaces(name)').or(ors).eq('bookable', true).order('created_at');
+  if (error) return [];
+  return (data as (ResourceRow & { space?: { name: string } | null })[] | null) ?? [];
+}
+
+/** One resource by id (a stay's linked room). RLS decides who can read it. */
+export async function loadResource(id: string): Promise<ResourceRow | null> {
+  const { data, error } = await supabase.from('resources').select('*').eq('id', id).maybeSingle();
+  if (error) return null;
+  return (data as ResourceRow | null) ?? null;
+}

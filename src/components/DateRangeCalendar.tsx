@@ -11,7 +11,12 @@ const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
  *  the end; clicking earlier restarts. A single day = start === end. Mouse/pen can
  *  also press-and-DRAG across days to paint the stretch in one gesture (touch
  *  keeps tap-tap so the page still scrolls). No deps. */
-export default function DateRangeCalendar({ value, onChange }: { value: DateRange; onChange: (r: DateRange) => void }) {
+export default function DateRangeCalendar({ value, onChange, blocked }: {
+  value: DateRange; onChange: (r: DateRange) => void;
+  /** Days that can't be picked (taken nights, the past) — a range never
+   *  spans one (builder shift 2026-12-04, Airbnb's open-nights-only rule). */
+  blocked?: (iso: string) => boolean;
+}) {
   const base = value.start ? localDate(value.start) : new Date();
   const [view, setView] = useState({ y: base.getFullYear(), m: base.getMonth() });
   const [hover, setHover] = useState<string | null>(null);
@@ -34,7 +39,14 @@ export default function DateRangeCalendar({ value, onChange }: { value: DateRang
     if (drag.current?.moved) { drag.current = null; return; }
     drag.current = null;
     const { start, end } = value;
+    if (blocked?.(iso)) return;
+    const spansBlocked = (a: string, b: string) => {
+      if (!blocked) return false;
+      for (let t = localDate(a); toISO(t) <= b; t.setDate(t.getDate() + 1)) if (blocked(toISO(t))) return true;
+      return false;
+    };
     if (!start || (start && end)) onChange({ start: iso, end: null });      // begin a new range
+    else if (iso >= start && spansBlocked(start, iso)) onChange({ start: iso, end: null });
     else if (iso >= start) onChange({ start, end: iso });                    // close the range
     else onChange({ start: iso, end: null });                               // clicked earlier → restart
   }
@@ -82,7 +94,9 @@ export default function DateRangeCalendar({ value, onChange }: { value: DateRang
               + (iso === value.start ? ' is-start' : '')
               + (iso === value.end ? ' is-end' : '')
               + (inRange(iso) ? ' is-in-range' : '')
-              + (iso === today ? ' is-today' : '')}
+              + (iso === today ? ' is-today' : '')
+              + (blocked?.(iso) ? ' is-blocked' : '')}
+            disabled={blocked?.(iso) || undefined}
             onClick={() => pick(iso)}
             onPointerDown={(e) => dragStart(iso, e)}
             onPointerEnter={(e) => dragOver(iso, e)}

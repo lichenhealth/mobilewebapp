@@ -7,6 +7,8 @@ import { useAuth } from '../auth/AuthProvider';
 import { useActing } from '../acting/ActingProvider';
 import { supabase } from '../lib/supabase';
 import { loadSpaceMembers } from '../lib/spacesApi';
+import { listMyResources } from '../lib/resourcesApi';
+import FitSelect from '../components/FitSelect';
 import { InviteCard } from '../components/InviteCard';
 import { InviteStudio, InvitePreview } from '../components/InviteStudio';
 import { readInvite, invitePhotos, type InviteDesign } from '../lib/inviteDesign';
@@ -300,6 +302,10 @@ export default function Compose() {
   const [vehicle, setVehicle] = useState('');
   const [seats, setSeats] = useState('');
   const [sleeps, setSleeps] = useState('');
+  // A stay's linked bookable room (builder shift 2026-12-04, Travel build d)
+  // — its booking page then shows only open nights.
+  const [stayResource, setStayResource] = useState('');
+  const [myResources, setMyResources] = useState<{ id: string; name: string; space?: { name: string } | null }[] | null>(null);
   useEffect(() => {
     if (!tagsOpen || allCats !== null) return;
     void supabase.from('categories').select('*').order('sort')
@@ -802,6 +808,11 @@ export default function Compose() {
   const [draftCount, setDraftCount] = useState(0);
   const [draftSavedAt, setDraftSavedAt] = useState<number | null>(null);
 
+  useEffect(() => {
+    if (travelKind !== 'stay' || !user || myResources) return;
+    void listMyResources(user.id).then(setMyResources).catch(() => setMyResources([]));
+  }, [travelKind, user, myResources]);
+
   function draftSnapshot(): Record<string, unknown> {
     return {
       contentType, title, body, linkName, invitees, genLink, evLichen, evAnyone, postPeople,
@@ -810,7 +821,7 @@ export default function Compose() {
       giftTo, forIdents, rootedIn, modeNotes, tradeFor,
       condition: [...condition], availFrom, availTo, fulfillment: [...fulfillment],
       deliverRadius, paymentPlan, currentcyOnly, catTags, inviteDesign, invSendAt, evTz, evZoom, evHold, evShare, evPoll, pollOpts, pollDeadline, pollWaitAll, pollAuto, pollRules,
-      travelKind, routeFrom, routeTo, vehicle, seats, sleeps,
+      travelKind, routeFrom, routeTo, vehicle, seats, sleeps, stayResource,
       evRange, evAllDay, evStartMin, evEndMin, bookingUrl,
       sliding, slideLow, slideHigh, unitSel, unitQty, unitText,
       inkind, inkindKind, price, location, online, inPerson, meetingUrl, locGeo,
@@ -919,7 +930,7 @@ export default function Compose() {
       if (typeof d.pollRules === 'string') setPollRules(d.pollRules);
       if (Array.isArray(d.catTags)) setCatTags(d.catTags);
       s(d.travelKind, setTravelKind); s(d.routeFrom, setRouteFrom); s(d.routeTo, setRouteTo);
-      s(d.vehicle, setVehicle); s(d.seats, setSeats); s(d.sleeps, setSleeps);
+      s(d.vehicle, setVehicle); s(d.seats, setSeats); s(d.sleeps, setSleeps); s(d.stayResource, setStayResource);
       s(d.evRange, setEvRange); s(d.evAllDay, setEvAllDay);
       s(d.evStartMin, setEvStartMin); s(d.evEndMin, setEvEndMin); s(d.bookingUrl, setBookingUrl);
       s(d.sliding, setSliding); s(d.slideLow, setSlideLow); s(d.slideHigh, setSlideHigh);
@@ -1063,6 +1074,7 @@ export default function Compose() {
       if (typeof d.vehicle === 'string') setVehicle(d.vehicle);
       if (d.seats != null) setSeats(String(d.seats));
       if (d.sleeps != null) setSleeps(String(d.sleeps));
+      if (typeof d.resourceId === 'string') setStayResource(d.resourceId);
       if (typeof d.meetingUrl === 'string' && d.meetingUrl) { setMeetingUrl(d.meetingUrl); setOnline(true); }
       if (typeof d.online === 'boolean') setOnline(d.online);
       if (typeof d.inPerson === 'boolean') setInPerson(d.inPerson);
@@ -1528,6 +1540,7 @@ export default function Compose() {
             if ((travelKind === 'ride' || travelKind === 'flight') && Number.isFinite(nSeats) && nSeats > 0) details.seats = nSeats;
             const nSleeps = Number(sleeps);
             if (travelKind === 'stay' && Number.isFinite(nSleeps) && nSleeps > 0) details.sleeps = nSleeps;
+            if (travelKind === 'stay' && stayResource) details.resourceId = stayResource;
           }
           if (modes.has('trade') && tradeFor.trim()) {
             const tags = tradeFor.split(',').map((t) => t.trim()).filter(Boolean);
@@ -2903,6 +2916,15 @@ export default function Compose() {
                 <input className="cmp__input cmp__radius-input" type="number" min={1} value={sleeps}
                   onChange={(e) => setSleeps(e.target.value)} placeholder="4" aria-label="Sleeps" />
               </div>
+              {myResources && myResources.length > 0 && (
+                <div className="cmp__row cmp__radius-row">
+                  <span className="cmp__label-soft">Bookable dates from</span>
+                  <FitSelect className="cmp__input" value={stayResource} onChange={(e) => setStayResource(e.target.value)} aria-label="Bookable dates from">
+                    <option value="">Not linked — dates are words</option>
+                    {myResources.map((r) => <option key={r.id} value={r.id}>{r.name}{r.space?.name ? ` · ${r.space.name}` : ''}</option>)}
+                  </FitSelect>
+                </div>
+              )}
               <p className="cmp__hint-ev">
                 Check <strong>In person</strong> below and give the town or address — a stay
                 with a pin shows on Maps. A home swap is just the <strong>Trade</strong> mode
