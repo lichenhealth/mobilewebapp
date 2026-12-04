@@ -61,11 +61,14 @@ export const LIFE_TOOLS = [
   },
   {
     name: 'budget_line',
-    description: 'Add or remove a line on their private Budget (Current-cy page — planning only, no money ever moves). add: label + amount + bucket (expense, income, gift = offered freely, need = something they cannot fund) + cadence (once, monthly, yearly; once may carry a date). remove: by exact label from my_lists budget.',
+    description: 'Add or remove a line on their private Budget (Current-cy page — planning only, no money ever moves). add: label + amount + bucket (expense, income, gift = offered freely, need = something they cannot fund) + cadence (once, monthly, yearly; once may carry a date). remove: by exact label from my_lists budget. log: record what happened against a monthly line — kind=met when the network covered it (a gift, trade, loan or Current-cy; amount = what it would have cost at the store where they shop, their number or a fair guess you SAY out loud) or kind=spent when they bought it; label = the line (exact, from my_lists budget, e.g. Groceries; empty = not on a line), what = the thing ("Apples from June"). "June gave me a bag of apples" -> log met gift on Groceries. The money it frees shows on their Budget as Met by the network.',
     input_schema: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: ['add', 'remove'] },
+        action: { type: 'string', enum: ['add', 'remove', 'log'] },
+        kind: { type: 'string', enum: ['met', 'spent'], description: 'log only.' },
+        manner: { type: 'string', enum: ['gift', 'trade', 'lend', 'currentcy', 'other'], description: 'log + met only: how the network covered it.' },
+        what: { type: 'string', description: 'log only: what it was, in their words.' },
         label: { type: 'string' },
         amount: { type: 'number', description: 'In Current/dollars, e.g. 120.5. 0 is fine for gift or need.' },
         bucket: { type: 'string', enum: ['expense', 'income', 'gift', 'need'] },
@@ -506,9 +509,22 @@ export async function runLifeTool(
       };
     }
     if (which === 'budget') {
-      const rows = await (await sb(`budget_items?profile_id=eq.${me}&post_id=is.null&select=label,amount_cents,bucket,cadence,on_date&order=created_at.asc`)).json();
-      return { ok: true, lines: (Array.isArray(rows) ? rows : []).map((r: { label: string; amount_cents: number | null; bucket: string; cadence: string; on_date: string | null }) =>
-        `"${r.label}" ${((r.amount_cents ?? 0) / 100).toFixed(2)} · ${r.bucket} · ${r.cadence}${r.on_date ? ` on ${r.on_date}` : ''}`) };
+      const rows = await (await sb(`budget_items?profile_id=eq.${me}&post_id=is.null&select=id,label,amount_cents,bucket,cadence,on_date&order=created_at.asc`)).json();
+      // This month's tracker: what they spent and what the network met per line.
+      const now = new Date();
+      const from = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-01`;
+      const ents = await (await sb(`budget_entries?profile_id=eq.${me}&kind=neq.skip&on_date=gte.${from}&select=budget_item_id,kind,cents`)).json();
+      const byLine = new Map<string, { spent: number; met: number }>();
+      for (const e of (Array.isArray(ents) ? ents : []) as { budget_item_id: string | null; kind: string; cents: number }[]) {
+        const k = e.budget_item_id ?? 'none'; const t = byLine.get(k) ?? { spent: 0, met: 0 };
+        if (e.kind === 'met') t.met += e.cents; else t.spent += e.cents; byLine.set(k, t);
+      }
+      const money = (c: number) => (c / 100).toFixed(2);
+      return { ok: true, lines: (Array.isArray(rows) ? rows : []).map((r: { id: string; label: string; amount_cents: number | null; bucket: string; cadence: string; on_date: string | null }) => {
+        const t = byLine.get(r.id);
+        const track = t && r.bucket === 'expense' && r.cadence !== 'once' ? ` · this month: ${money(t.spent)} spent, ${money(t.met)} met by the network` : '';
+        return `"${r.label}" ${money(r.amount_cents ?? 0)} · ${r.bucket} · ${r.cadence}${r.on_date ? ` on ${r.on_date}` : ''}${track}`;
+      }) };
     }
     if (which === 'folders') {
       const rows = await (await sb(`collections?owner_id=eq.${me}&space_id=is.null&select=id,name,kind,is_public,parent_id&order=created_at.desc&limit=200`)).json();
@@ -721,6 +737,28 @@ export async function runLifeTool(
     }) });
     if (!res.ok) return { ok: false, error: 'Couldn’t add it — try again.' };
     return { ok: true, change: `added ${service} to their subscriptions`, saved: { ...patch, cadence: patch.cadence ?? 'monthly' }, door };
+  }
+  if (name === 'budget_line' && input.action === 'log') {
+    const label = String(input.label ?? '').trim().slice(0, 120);
+    const kind = input.kind === 'spent' ? 'spent' : 'met';
+    const manner = ['gift', 'trade', 'lend', 'currentcy', 'other'].includes(String(input.manner)) ? String(input.manner) : 'gift';
+    const cents = Math.round(Number(input.amount ?? 0) * 100);
+    if (!(cents > 0)) return { ok: false, error: kind === 'met' ? 'What would it have cost at the store? Ask, or give a fair guess and say so.' : 'How much did it cost?' };
+    let itemId: string | null = null;
+    if (label) {
+      const rows = await (await sb(`budget_items?profile_id=eq.${me}&post_id=is.null&bucket=eq.expense&label=ilike.${enc(label)}&select=id&limit=2`)).json();
+      const list = Array.isArray(rows) ? rows : [];
+      if (!list.length) return { ok: false, error: `No expense line is labeled "${label}" — read my_lists budget, or log it with no label (not on a line).` };
+      if (list.length > 1) return { ok: false, error: `Several lines are labeled "${label}".` };
+      itemId = list[0].id;
+    }
+    const onDate = /^\d{4}-\d{2}-\d{2}$/.test(String(input.date ?? '')) ? String(input.date) : undefined;
+    const what = String(input.what ?? '').trim().slice(0, 160) || null;
+    const res = await sb('budget_entries', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({
+      profile_id: me, budget_item_id: itemId, kind, manner: kind === 'met' ? manner : null, label: what, cents, ...(onDate ? { on_date: onDate } : {}),
+    }) });
+    if (!res.ok) return { ok: false, error: `It would not save: ${(await res.text()).slice(0, 120)}` };
+    return { ok: true, change: `logged ${kind === 'met' ? `$${(cents / 100).toFixed(2)} met by the network (${manner})` : `$${(cents / 100).toFixed(2)} spent`}${label ? ` on ${label}` : ''}${what ? ` — ${what}` : ''}` };
   }
   if (name === 'budget_line') {
     const label = String(input.label ?? '').trim().slice(0, 120);

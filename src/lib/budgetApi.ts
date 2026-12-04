@@ -199,11 +199,13 @@ export async function listMyMarketplaceTexts(me: string): Promise<string[]> {
 
 /** Real energy in / out for the member since `fromISO` — summed from the
  *  ledger itself, so the budget can never disagree with the statement. */
-export async function ledgerFlows(me: string, fromISO: string): Promise<LedgerFlows> {
-  const { data, error } = await supabase.from('ledger_entries')
+export async function ledgerFlows(me: string, fromISO: string, toISO?: string): Promise<LedgerFlows> {
+  let q = supabase.from('ledger_entries')
     .select('amount, from_type, from_id, to_type, to_id')
     .or(`and(from_type.eq.profile,from_id.eq.${me}),and(to_type.eq.profile,to_id.eq.${me})`)
     .gte('created_at', fromISO);
+  if (toISO) q = q.lt('created_at', toISO);
+  const { data, error } = await q;
   if (error) { console.warn('ledgerFlows:', error.message); return { inAmt: 0, outAmt: 0 }; }
   let inAmt = 0, outAmt = 0;
   for (const e of (data as { amount: number; from_type: string | null; from_id: string | null; to_type: string | null; to_id: string | null }[] | null) ?? []) {
@@ -243,4 +245,131 @@ export async function saveSubscription(me: string, s: Omit<Subscription, 'id'> &
     ? await supabase.from('budget_items').update(row).eq('id', s.id).eq('profile_id', me)
     : await supabase.from('budget_items').insert({ ...row, profile_id: me, bucket: 'expense', direction: 'out', is_subscription: true });
   if (error) throw new Error(error.message);
+}
+
+// ─── The tracker (founder 2026-12-04): what happened against each line ──────
+// "Someone is gifting apples near you… it ticks that off… that apple you got
+// for free. So you have $3 to spend elsewhere." An entry is either dollars I
+// SPENT, or value the network MET (cents = what it would have cost at the
+// store, the member's own number). 'skip' quiets a received exchange that
+// isn't a budget thing. Owner-only; nothing here moves money.
+export type EntryKind = 'spent' | 'met' | 'skip';
+export type MetManner = 'gift' | 'trade' | 'lend' | 'currentcy' | 'other';
+export interface BudgetEntry {
+  id: string;
+  budget_item_id: string | null;
+  kind: EntryKind;
+  manner: MetManner | null;
+  label: string | null;
+  cents: number;
+  on_date: string;
+  post_id: string | null;
+  exchange_id: string | null;
+  created_at: string;
+}
+
+export async function listEntries(me: string, fromDate: string, toDate: string): Promise<BudgetEntry[]> {
+  const { data, error } = await supabase.from('budget_entries')
+    .select('id, budget_item_id, kind, manner, label, cents, on_date, post_id, exchange_id, created_at')
+    .eq('profile_id', me).neq('kind', 'skip')
+    .gte('on_date', fromDate).lt('on_date', toDate)
+    .order('on_date', { ascending: false });
+  if (error) { console.warn('listEntries:', error.message); return []; }
+  return (data ?? []) as BudgetEntry[];
+}
+
+export async function addEntry(me: string, e: {
+  budgetItemId: string | null; kind: EntryKind; manner?: MetManner | null; label?: string | null;
+  cents: number; onDate?: string; postId?: string | null; exchangeId?: string | null;
+}): Promise<void> {
+  const { error } = await supabase.from('budget_entries').insert({
+    profile_id: me, budget_item_id: e.budgetItemId, kind: e.kind,
+    manner: e.kind === 'met' ? (e.manner ?? 'gift') : null,
+    label: e.label?.trim().slice(0, 160) || null, cents: Math.max(0, Math.round(e.cents)),
+    on_date: e.onDate || new Date().toISOString().slice(0, 10),
+    post_id: e.postId ?? null, exchange_id: e.exchangeId ?? null,
+  });
+  if (error && error.code !== '23505') throw new Error(error.message);
+}
+
+export async function removeEntry(id: string): Promise<void> {
+  const { error } = await supabase.from('budget_entries').delete().eq('id', id);
+  if (error) throw new Error(error.message);
+}
+
+/** Exchanges I RECEIVED (completed, as myself) that haven't been counted or
+ *  skipped yet — the "count it toward your budget?" prompt. */
+export interface Received {
+  exchange_id: string; post_id: string | null; title: string; mode: string;
+  amount: number | null; completed_at: string; from_name: string | null;
+  /** The listing's own price, when it named one — a starting guess. */
+  listed_cents: number | null;
+}
+export async function listUncountedReceived(me: string): Promise<Received[]> {
+  const since = new Date(Date.now() - 60 * 86400_000).toISOString();
+  const { data, error } = await supabase.from('exchanges')
+    .select('id, post_id, mode, amount, completed_at, seller_id, seller_space_id, buyer_space_id, post:posts(title, body, details), seller:profiles!exchanges_seller_id_fkey(full_name), seller_space:spaces!exchanges_seller_space_id_fkey(name)')
+    .eq('buyer_id', me).is('buyer_space_id', null).eq('status', 'completed')
+    .gte('completed_at', since).order('completed_at', { ascending: false }).limit(20);
+  if (error) { console.warn('listUncountedReceived:', error.message); return []; }
+  type Row = { id: string; post_id: string | null; mode: string; amount: number | null; completed_at: string;
+    post: { title: string | null; body: string | null; details: { price?: string } | null } | null;
+    seller: { full_name: string | null } | null; seller_space: { name: string | null } | null };
+  const rows = (data ?? []) as unknown as Row[];
+  if (!rows.length) return [];
+  const { data: done } = await supabase.from('budget_entries')
+    .select('exchange_id').eq('profile_id', me).in('exchange_id', rows.map((r) => r.id));
+  const counted = new Set(((done ?? []) as { exchange_id: string }[]).map((d) => d.exchange_id));
+  return rows.filter((r) => !counted.has(r.id)).map((r) => ({
+    exchange_id: r.id, post_id: r.post_id, mode: r.mode, amount: r.amount, completed_at: r.completed_at,
+    title: r.post?.title?.trim() || (r.post?.body ?? '').trim().slice(0, 60) || 'Something from the network',
+    from_name: r.seller_space?.name ?? r.seller?.full_name ?? null,
+    listed_cents: priceCents(r.post?.details?.price),
+  }));
+}
+
+/** How an exchange's mode reads as a way the network met a need. */
+export function mannerOfMode(mode: string): MetManner {
+  if (['gift', 'free', 'lichen'].includes(mode)) return 'gift';
+  if (mode === 'trade') return 'trade';
+  if (['lend', 'borrow', 'rent'].includes(mode)) return 'lend';
+  return 'currentcy';
+}
+
+/** Offerings on Lichen that could fill an envelope — gifts, trades and loans,
+ *  not mine, recent. Nearby first when both sides have a pin. */
+export interface FitPost {
+  id: string; title: string; body: string; service_areas: string[];
+  modes: string[]; photo: string | null; miles: number | null; author: string | null;
+}
+export async function listOpenOfferings(me: string, home: { lat: number; lng: number } | null): Promise<FitPost[]> {
+  const since = new Date(Date.now() - 75 * 86400_000).toISOString();
+  const { data, error } = await supabase.from('posts')
+    .select('id, title, body, service_areas, details, image_url, author_id, author:profiles!posts_author_id_fkey(full_name)')
+    .overlaps('service_areas', ['marketplace', 'food', 'travel'])
+    .neq('author_id', me).gte('created_at', since)
+    .order('created_at', { ascending: false }).limit(160);
+  if (error) { console.warn('listOpenOfferings:', error.message); return []; }
+  type Row = { id: string; title: string | null; body: string | null; service_areas: string[] | null; image_url: string | null;
+    details: { modes?: string[]; mode?: string; geo?: { lat: number; lng: number }; media?: { type?: string; url?: string }[]; quiet?: boolean } | null;
+    author: { full_name: string | null } | null };
+  const GIVE = ['gift', 'free', 'lichen', 'trade', 'lend'];
+  const out: FitPost[] = [];
+  for (const r of (data ?? []) as unknown as Row[]) {
+    const d = r.details ?? {};
+    const modes = d.modes ?? (d.mode ? [d.mode] : []);
+    if (!modes.some((m) => GIVE.includes(m)) || modes.includes('iso')) continue;
+    let miles: number | null = null;
+    if (home && d.geo?.lat != null && d.geo?.lng != null) {
+      const R = 3958.8, toR = (x: number) => x * Math.PI / 180;
+      const dLat = toR(d.geo.lat - home.lat), dLng = toR(d.geo.lng - home.lng);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toR(home.lat)) * Math.cos(toR(d.geo.lat)) * Math.sin(dLng / 2) ** 2;
+      miles = 2 * R * Math.asin(Math.sqrt(a));
+      if (miles > 60) continue;
+    }
+    const photo = d.media?.find((m) => m.type === 'photo' && m.url)?.url ?? r.image_url ?? null;
+    out.push({ id: r.id, title: r.title?.trim() || (r.body ?? '').trim().slice(0, 60) || 'An offering',
+      body: r.body ?? '', service_areas: r.service_areas ?? [], modes, photo, miles, author: r.author?.full_name ?? null });
+  }
+  return out.sort((a, b) => (a.miles ?? 999) - (b.miles ?? 999));
 }

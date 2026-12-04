@@ -1,0 +1,154 @@
+/* THE BUDGET TRACKER (founder 2026-12-04) — envelopes the network can fill.
+   Three-part bars: spent (ink) · met by the network (green) · left (bone). */
+.btrk { display: flex; flex-direction: column; gap: var(--s-4); }
+.btrk__h3 {
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--ink-muted); font-weight: 500; margin: 0 0 6px;
+}
+
+/* Left to spend */
+.btrk__hero {
+  background: var(--bone-warm); border: 1px solid var(--bone-edge);
+  border-radius: var(--r-lg); padding: var(--s-4); display: flex; flex-direction: column; gap: 8px;
+}
+.btrk__eyebrow { margin: 0; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
+.btrk__big {
+  margin: 0; font-family: var(--font-display, serif); font-size: 40px; line-height: 1.05;
+  color: var(--ink); font-weight: 500;
+}
+.btrk__big.is-over { color: var(--red-deep); }
+.btrk__legend { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--ink-soft); }
+.btrk__legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.btrk__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--bone-deep); display: inline-block; }
+.btrk__dot--spent { background: var(--ink-soft); }
+.btrk__dot--met { background: var(--green); }
+.btrk__pace { margin: 0; font-size: 13px; color: var(--ink-muted); }
+.btrk__freed {
+  margin: 2px 0 0; display: flex; gap: 8px; align-items: flex-start;
+  background: var(--green-tint); color: var(--green-deep); border-radius: var(--r-md);
+  padding: 10px 12px; font-size: 13.5px; line-height: 1.4; text-wrap: pretty;
+}
+.btrk__freed svg { flex-shrink: 0; margin-top: 2px; }
+.btrk__logbtn {
+  align-self: flex-start; background: #fff; border: 1px solid var(--peach);
+  color: var(--peach-deep); border-radius: var(--r-full); padding: 5px 14px;
+  font: inherit; font-size: 13px; cursor: pointer; margin-top: 2px;
+}
+
+/* Bars */
+.btrk__bar {
+  height: 8px; border-radius: 99px; background: var(--bone-deep);
+  display: flex; overflow: hidden;
+}
+.btrk__bar--hero { height: 12px; background: #fff; border: 1px solid var(--bone-edge); }
+.btrk__seg { height: 100%; transition: width .3s ease; }
+.btrk__seg--spent { background: var(--ink-soft); }
+.btrk__seg--met { background: var(--green); }
+
+/* Envelopes */
+.btrk__envs { display: flex; flex-direction: column; gap: 4px; }
+.btrk__env { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--bone-edge-soft, var(--bone-edge)); }
+.btrk__env:last-child { border-bottom: 0; }
+.btrk__envhead {
+  display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 0;
+  font: inherit; color: inherit; cursor: pointer; text-align: left; width: 100%;
+}
+.btrk__envhead--static { cursor: default; }
+.btrk__envicon {
+  width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--peach-tint); color: var(--peach-deep); flex-shrink: 0;
+}
+.btrk__envname { flex: 1; min-width: 0; font-size: 15px; color: var(--ink); overflow-wrap: anywhere; }
+.btrk__envleft { font-family: var(--font-mono); font-size: 13px; color: var(--ink); white-space: nowrap; flex-shrink: 0; }
+.btrk__envleft.is-over { color: var(--red-deep); }
+.btrk__envsub { margin: 0; font-size: 12.5px; color: var(--ink-muted); }
+.btrk__metword { color: var(--green-deep); }
+.btrk__envbody { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 0 40px; }
+.btrk__envacts { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: flex-end; }
+.btrk__link {
+  background: none; border: 0; padding: 0; font: inherit; font-size: 13px;
+  color: var(--peach-deep); cursor: pointer;
+}
+.btrk__link:hover { text-decoration: underline; }
+.btrk__link--quiet { color: var(--ink-muted); }
+
+/* Entries */
+.btrk__entries { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.btrk__entry { display: flex; align-items: baseline; gap: 8px; font-size: 13px; }
+.btrk__entrykind { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); flex-shrink: 0; }
+.btrk__entrykind.is-met { color: var(--green-deep); }
+.btrk__entrylabel { flex: 1; min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
+.btrk__entrylabel em { font-style: normal; color: var(--ink-faint); }
+.btrk__entryamt { font-family: var(--font-mono); font-size: 12.5px; flex-shrink: 0; }
+.btrk__x { background: none; border: 0; color: var(--ink-faint); font-size: 16px; cursor: pointer; padding: 0 2px; line-height: 1; }
+
+/* The log form */
+.btrk__log { display: flex; flex-direction: column; gap: 8px; background: #fff; }
+.btrk__hero .btrk__log { background: transparent; }
+.btrk__seg2 { display: inline-flex; border: 1px solid var(--bone-edge); border-radius: var(--r-full); overflow: hidden; align-self: flex-start; max-width: 100%; }
+.btrk__seg2 button {
+  background: #fff; border: 0; font: inherit; font-size: 12.5px; color: var(--ink-muted);
+  padding: 6px 12px; cursor: pointer;
+}
+.btrk__seg2 button + button { border-left: 1px solid var(--bone-edge); }
+.btrk__seg2 button.is-on { background: var(--peach-tint); color: var(--peach-deep); }
+.btrk__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.btrk__chip {
+  background: #fff; border: 1px solid var(--bone-edge); border-radius: var(--r-full);
+  padding: 3px 11px; font: inherit; font-size: 12.5px; color: var(--ink-muted); cursor: pointer;
+}
+.btrk__chip.is-on { background: var(--peach-tint); border-color: var(--peach); color: var(--peach-deep); }
+.btrk__logrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btrk__in {
+  flex: 1 1 160px; min-width: 0; padding: 9px 11px; border: 1px solid var(--bone-edge);
+  border-radius: var(--r-md); background: var(--bone-warm); font: inherit; font-size: 13.5px; color: var(--ink);
+}
+.btrk__hero .btrk__in { background: #fff; }
+.btrk__in--amt { flex: 0 1 130px; }
+.btrk__in--date { flex: 0 0 auto; padding: 7px 9px; font-size: 12.5px; }
+.btrk__sel { flex: 1 1 140px; }
+.btrk__save { flex-shrink: 0; white-space: nowrap; }
+.btrk__hint { margin: 0; font-size: 12px; color: var(--ink-faint); }
+.btrk__err { margin: 0; font-size: 13px; color: var(--red-deep); }
+
+/* Received — count it? */
+.btrk__received {
+  border: 1px dashed var(--peach); border-radius: var(--r-lg); padding: var(--s-3) var(--s-4);
+  display: flex; flex-direction: column; gap: 10px; background: #fff;
+}
+.btrk__rec { display: flex; flex-direction: column; gap: 6px; }
+.btrk__rec + .btrk__rec { border-top: 1px solid var(--bone-edge-soft, var(--bone-edge)); padding-top: 10px; }
+.btrk__rectitle { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; color: var(--ink); }
+.btrk__rectitle svg { color: var(--green-deep); flex-shrink: 0; margin-top: 2px; }
+
+/* Could fill your plan */
+.btrk__fitlead { margin: -2px 0 8px; font-size: 12.5px; color: var(--ink-muted); text-wrap: pretty; }
+.btrk__fitgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.btrk__fit {
+  display: flex; flex-direction: column; gap: 3px; text-decoration: none; color: inherit;
+  border: 1px solid var(--bone-edge); border-radius: var(--r-md); overflow: hidden; background: #fff;
+  padding-bottom: 8px;
+}
+.btrk__fit:hover { border-color: var(--peach); }
+.btrk__fitimg { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--bone-warm); }
+.btrk__fitimg--none { display: flex; align-items: center; justify-content: center; color: var(--peach-deep); }
+.btrk__fittitle { padding: 4px 9px 0; font-size: 13.5px; color: var(--ink); line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.btrk__fitmeta { padding: 0 9px; font-size: 12px; color: var(--ink-muted); }
+.btrk__fitfor { padding: 0 9px; font-size: 12px; color: var(--green-deep); }
+
+/* Empty — plan a month */
+.btrk--empty { background: var(--bone-warm); border: 1px solid var(--bone-edge); border-radius: var(--r-lg); padding: var(--s-4); gap: var(--s-3); }
+.btrk__lead { margin: 0; font-size: 14px; color: var(--ink-soft); line-height: 1.45; text-wrap: pretty; }
+.btrk__starters { display: flex; flex-wrap: wrap; gap: 6px; }
+.btrk__starter {
+  background: #fff; border: 1px solid var(--peach); color: var(--peach-deep); border-radius: var(--r-full);
+  padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer;
+}
+
+@media (max-width: 1023px) {
+  .btrk__envbody { padding-left: 0; }
+}
+.btrk__save { padding: 8px 16px; font-size: 13.5px; }
+/* No photo: a short band, not an empty 4:3 frame. */
+.btrk__fitimg--none { aspect-ratio: auto; height: 56px; background: var(--peach-tint); }

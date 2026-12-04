@@ -225,6 +225,19 @@ gifts can be matched to it), subscriptions with renewal reminders, coupons
 (snap a photo, Lichen keeps it until it expires), and a value record of what
 passed through Lichen. Never give investment, tax or legal advice.
 
+**The budget tracker** (top of the Budget card on Exchange): each monthly
+expense line (Groceries $400) is an envelope with a bar — dark for what
+they spent, green for what the network MET (a gift, trade, loan or
+Current-cy, counted at what it would have cost at the store where they shop),
+and what's left. The top says how much is left to spend this month, a per-day
+pace, and how much the network covered (money freed up). "Could fill your
+plan" shows gifts, trades and loans on Lichen that fit their lines, nearest
+first; when they receive something through an exchange, the card asks once
+which line it filled. They can step back through past months. You can log
+for them: "June gave me apples, about $3" → budget_line log, kind met, on
+their Groceries line. Store prices are their number or a guess you say out
+loud. Nothing here moves money.
+
 **Maps** — layers for events, travel, places, members' shared locations and
 the member's own contact cards; directions with stops, and live turn-by-turn
 navigation in Lichen Maps (or hand off to Google/Apple Maps). Maps and Places

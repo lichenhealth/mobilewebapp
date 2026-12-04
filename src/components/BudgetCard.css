@@ -126,3 +126,13 @@
 .vflow__rev { color: var(--ink-muted); }
 .vflow__rev--reviewed { color: var(--green-deep, #3e5c3a); }
 .vflow__rev--questioned { color: var(--red-deep, #a4442f); }
+
+/* Month/year stepper (the tracker, 2026-12-04). */
+.budg__step { display: flex; align-items: center; gap: 8px; margin-top: -4px; }
+.budg__stepbtn {
+  width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--bone-edge);
+  background: #fff; color: var(--ink-soft); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.budg__stepbtn:disabled { opacity: 0.35; cursor: default; }
+.budg__stepname { font-size: 15px; color: var(--ink); min-width: 0; }
+.budg__stepnow { margin-left: auto; background: none; border: 0; font: inherit; font-size: 13px; color: var(--peach-deep); cursor: pointer; }

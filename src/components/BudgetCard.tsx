@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { myBalance, fmtCurrentNum, numericAmount } from '../lib/ledgerApi';
@@ -8,6 +8,8 @@ import {
   listMyMarketplaceTexts, passiveIncome, saveNeedOffer, saveNeedProvider, searchProviders,
 } from '../lib/budgetApi';
 import { Bolt } from './CurrentcyCard';
+import BudgetTracker from './BudgetTracker';
+import { Icon } from './Icon';
 import './BudgetCard.css';
 
 /** BUDGET (founder 2026-10-02: "like a bank account, but also like
@@ -33,6 +35,9 @@ export default function BudgetCard() {
   const navigate = useNavigate();
 
   const [view, setView] = useState<'month' | 'year'>('month');
+  // Step back through months/years (YNAB's month picker) — 0 = now.
+  const [offset, setOffset] = useState(0);
+  const amtRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<BudgetItem[] | null>(null);
   const [balance, setBalance] = useState<number | null>(null);
   const [flows, setFlows] = useState<{ inAmt: number; outAmt: number } | null>(null);
@@ -50,15 +55,17 @@ export default function BudgetCard() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
-  const periodStart = useMemo(() => {
+  const { pStart, pEnd } = useMemo(() => {
     const now = new Date();
     return view === 'month'
-      ? new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
-      : new Date(now.getFullYear(), 0, 1).toISOString();
-  }, [view]);
+      ? { pStart: new Date(now.getFullYear(), now.getMonth() + offset, 1), pEnd: new Date(now.getFullYear(), now.getMonth() + offset + 1, 1) }
+      : { pStart: new Date(now.getFullYear() + offset, 0, 1), pEnd: new Date(now.getFullYear() + offset + 1, 0, 1) };
+  }, [view, offset]);
+  const periodStart = pStart.toISOString();
+  const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const periodName = view === 'month'
-    ? new Date().toLocaleString(undefined, { month: 'long' })
-    : String(new Date().getFullYear());
+    ? pStart.toLocaleString(undefined, { month: 'long', ...(pStart.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) })
+    : String(pStart.getFullYear());
 
   const load = async () => {
     const [its, bal, texts] = await Promise.all([
@@ -68,8 +75,8 @@ export default function BudgetCard() {
   };
   useEffect(() => { if (me) void load(); /* eslint-disable-line react-hooks/exhaustive-deps */ }, [me]);
   useEffect(() => {
-    if (me) void ledgerFlows(me, periodStart).then(setFlows);
-  }, [me, periodStart]);
+    if (me) void ledgerFlows(me, periodStart, offset === 0 ? undefined : pEnd.toISOString()).then(setFlows);
+  }, [me, periodStart]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!me || items === null) return null;
 
@@ -77,7 +84,7 @@ export default function BudgetCard() {
   // undated one-time lines (legacy + bolt-added listings) are standing and
   // show in every view. Lines dated outside the current period step out of
   // the lists and totals, counted honestly below.
-  const today = new Date();
+  const today = pStart;
   const inPeriod = (i: BudgetItem) => {
     if (i.cadence !== 'once' || !i.on_date) return true;
     const d = new Date(i.on_date + 'T00:00');
@@ -103,7 +110,6 @@ export default function BudgetCard() {
     if (view === 'month') return i.cadence === 'monthly' ? c : c / 12;
     return i.cadence === 'monthly' ? c * 12 : c;
   };
-  const expensesPeriod = expensesRegular.reduce((s, i) => s + perPeriod(i), 0);
   const incomePeriod = income.filter((i) => i.cadence !== 'once').reduce((s, i) => s + perPeriod(i), 0);
   const procureTotal = procure.reduce((s, i) => s + (cents(i) ?? 0), 0);
   const unpriced = procure.filter((i) => i.post_id && !i.postGone && i.postPriceCents == null).length;
@@ -223,27 +229,40 @@ export default function BudgetCard() {
       <div className="budg__head">
         <h2 className="budg__h2">Budget</h2>
         <div className="budg__view" role="tablist">
-          <button className={view === 'month' ? 'is-on' : ''} onClick={() => setView('month')}>Month</button>
-          <button className={view === 'year' ? 'is-on' : ''} onClick={() => setView('year')}>Year</button>
+          <button className={view === 'month' ? 'is-on' : ''} onClick={() => { setView('month'); setOffset(0); }}>Month</button>
+          <button className={view === 'year' ? 'is-on' : ''} onClick={() => { setView('year'); setOffset(0); }}>Year</button>
         </div>
       </div>
+      <div className="budg__step">
+        <button className="budg__stepbtn" aria-label={view === 'month' ? 'Previous month' : 'Previous year'} onClick={() => setOffset((o) => o - 1)}>
+          <Icon name="chevron-left" size={16} />
+        </button>
+        <span className="budg__stepname">{periodName}</span>
+        <button className="budg__stepbtn" aria-label={view === 'month' ? 'Next month' : 'Next year'} disabled={offset >= 0} onClick={() => setOffset((o) => Math.min(0, o + 1))}>
+          <Icon name="chevron-right" size={16} />
+        </button>
+        {offset !== 0 && <button className="budg__stepnow" onClick={() => setOffset(0)}>Back to now</button>}
+      </div>
+
+      <BudgetTracker
+        me={me} items={visible} view={view}
+        fromDate={ymd(pStart)} toDate={ymd(pEnd)} periodName={periodName} isCurrent={offset === 0}
+        onRemoveLine={(id) => void remove(id)}
+        onStarter={(l) => { setLabel(l); setBucket('expense'); setCad('monthly'); setErr(''); setTimeout(() => { amtRef.current?.focus(); amtRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 0); }}
+      />
 
       {flows && (
         <p className="budg__flows">
-          {periodName} so far: <strong className="budg__pos">{amt(flows.inAmt * 100)} in</strong>
+          Current-cy, {periodName}{offset === 0 ? ' so far' : ''}: <strong className="budg__pos">{amt(flows.inAmt * 100)} in</strong>
           {' · '}<strong>{amt(flows.outAmt * 100)} out</strong>
           {' · '}net {flows.inAmt - flows.outAmt < 0 ? '−' : '+'}{amt(Math.abs(flows.inAmt - flows.outAmt) * 100)}
           <em> — from your real statement</em>
         </p>
       )}
 
-      {expenses.length > 0 && (
+      {procure.length > 0 && (
         <div className="budg__group">
-          <h3 className="budg__h3">Expenses</h3>
-          {expensesRegular.map((i) => row(i, true))}
-          {expensesRegular.length > 0 && (
-            <p className="budg__total">Regular lines, this {view}: {amt(expensesPeriod)}</p>
-          )}
+          <h3 className="budg__h3">One-time &amp; to get</h3>
           {procure.map((i) => row(i, false))}
           {procure.length > 0 && (
             <p className="budg__total">
@@ -307,7 +326,7 @@ export default function BudgetCard() {
       <div className="budg__addform">
         <input className="budg__input" placeholder="What is it? e.g. Mortgage, or Acupuncture" value={label}
           onChange={(e) => setLabel(e.target.value)} />
-        <input className="budg__input budg__input--amt"
+        <input ref={amtRef} className="budg__input budg__input--amt"
           placeholder={bucket === 'gift' ? 'no $ needed' : bucket === 'need' ? '$ if known' : '$ amount'}
           inputMode="decimal"
           value={amount} onChange={(e) => setAmount(numericAmount(e.target.value))} />

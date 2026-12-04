@@ -1,0 +1,388 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Icon } from './Icon';
+import { numericAmount } from '../lib/ledgerApi';
+import {
+  BudgetItem, BudgetEntry, MetManner, Received, FitPost,
+  listEntries, addEntry, removeEntry, listUncountedReceived, listOpenOfferings, mannerOfMode,
+} from '../lib/budgetApi';
+import { envelopeKind, bestEnvelope } from '../lib/envelopes';
+import { loadMyHome } from '../lib/locationApi';
+import './BudgetTracker.css';
+
+/** THE TRACKER (founder 2026-12-04: "what is your budget for each month? What
+ *  do you need each month?… someone is gifting apples near you… it ticks that
+ *  off… instead of paying for the apples… you have $3 to spend elsewhere").
+ *
+ *  Built from an audit of YNAB, Monarch, Copilot, Simplifi, Goodbudget and
+ *  Rocket Money, translated to Lichen:
+ *  - LEFT TO SPEND leads (Copilot/Simplifi's "safe to spend"), with a per-day
+ *    pace for the rest of the month;
+ *  - every monthly expense line is an ENVELOPE with a progress bar
+ *    (Monarch/Goodbudget) — but the bar has THREE parts: spent, met by the
+ *    network (green), and what's left;
+ *  - MET BY THE NETWORK is the Lichen part: gifts, trades and loans count at
+ *    what they'd have cost at the store, and that sum is money freed up;
+ *  - COULD FILL YOUR PLAN: offerings near you that fit an envelope;
+ *  - RECEIVED — COUNT IT?: a completed exchange you received asks once which
+ *    envelope it filled (Rocket Money's "review new transactions").
+ *  Private, planning only — nothing here moves money. */
+export default function BudgetTracker({
+  me, items, view, fromDate, toDate, periodName, isCurrent, onRemoveLine, onStarter,
+}: {
+  me: string;
+  items: BudgetItem[];
+  view: 'month' | 'year';
+  fromDate: string;            // YYYY-MM-DD inclusive
+  toDate: string;              // YYYY-MM-DD exclusive
+  periodName: string;
+  isCurrent: boolean;
+  onRemoveLine: (id: string) => void;
+  onStarter: (label: string) => void;
+}) {
+  const navigate = useNavigate();
+  const [entries, setEntries] = useState<BudgetEntry[] | null>(null);
+  const [received, setReceived] = useState<Received[]>([]);
+  const [offerings, setOfferings] = useState<FitPost[]>([]);
+  const [open, setOpen] = useState<string | null>(null);
+  const [logging, setLogging] = useState(false);
+
+  const envelopes = useMemo(
+    () => items.filter((i) => i.bucket === 'expense' && i.cadence !== 'once' && !i.post_id),
+    [items],
+  );
+
+  const reload = async () => setEntries(await listEntries(me, fromDate, toDate));
+  useEffect(() => { void reload(); /* eslint-disable-line react-hooks/exhaustive-deps */ }, [me, fromDate, toDate]);
+  useEffect(() => {
+    if (!isCurrent) { setReceived([]); return; }
+    void listUncountedReceived(me).then(setReceived);
+  }, [me, isCurrent]);
+  useEffect(() => {
+    let live = true;
+    void loadMyHome().then((h) => listOpenOfferings(me, h.geo)).then((o) => { if (live) setOfferings(o); });
+    return () => { live = false; };
+  }, [me]);
+
+  const planOf = (i: BudgetItem) => {
+    const c = i.amount_cents ?? 0;
+    if (view === 'month') return i.cadence === 'monthly' ? c : c / 12;
+    return i.cadence === 'monthly' ? c * 12 : c;
+  };
+  const sumOf = (list: BudgetEntry[], kind: 'spent' | 'met') =>
+    list.filter((e) => e.kind === kind).reduce((s, e) => s + e.cents, 0);
+
+  const all = entries ?? [];
+  const planned = envelopes.reduce((s, i) => s + planOf(i), 0);
+  const spent = sumOf(all, 'spent');
+  const met = sumOf(all, 'met');
+  const left = planned - spent - met;
+
+  // Copilot's pace: what's left, spread over the days that remain.
+  const daysLeft = useMemo(() => {
+    if (!isCurrent || view !== 'month') return 0;
+    const now = new Date();
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    return end - now.getDate() + 1;
+  }, [isCurrent, view]);
+
+  // Offerings that fit at least one envelope, each tagged with its first fit.
+  const fits = useMemo(() => {
+    const out: { post: FitPost; env: BudgetItem }[] = [];
+    for (const p of offerings) {
+      const env = bestEnvelope(envelopes, p);
+      if (env) out.push({ post: p, env });
+      if (out.length >= 6) break;
+    }
+    return out;
+  }, [offerings, envelopes]);
+
+  const pct = (part: number, whole: number) => whole > 0 ? Math.max(0, Math.min(100, (part / whole) * 100)) : 0;
+
+  if (entries === null) return null;
+
+  if (!envelopes.length) {
+    return (
+      <div className="btrk btrk--empty">
+        <p className="btrk__lead">
+          <strong>Plan a month.</strong> Add what life asks of you each month — and
+          when the network gifts, trades or lends you something that fits, it
+          ticks off that line and frees the money you'd have spent.
+        </p>
+        <div className="btrk__starters">
+          {['Groceries', 'Gas', 'Household', 'Kids', 'Pets', 'Health & care', 'Utilities', 'Rent or mortgage'].map((s) => (
+            <button key={s} className="btrk__starter" onClick={() => onStarter(s)}>+ {s}</button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="btrk">
+      {/* LEFT TO SPEND — the one number that matters. */}
+      <div className="btrk__hero">
+        <p className="btrk__eyebrow">{left >= 0 ? 'Left to spend' : 'Over plan'} · {periodName}</p>
+        <p className={'btrk__big' + (left < 0 ? ' is-over' : '')}>{usd(Math.abs(left))}</p>
+        <div className="btrk__bar btrk__bar--hero" aria-hidden>
+          <span className="btrk__seg btrk__seg--spent" style={{ width: pct(spent, Math.max(planned, spent + met)) + '%' }} />
+          <span className="btrk__seg btrk__seg--met" style={{ width: pct(met, Math.max(planned, spent + met)) + '%' }} />
+        </div>
+        <p className="btrk__legend">
+          <span><i className="btrk__dot btrk__dot--spent" />Spent {usd(spent)}</span>
+          <span><i className="btrk__dot btrk__dot--met" />Met by the network {usd(met)}</span>
+          <span><i className="btrk__dot" />of {usd(planned)} planned</span>
+        </p>
+        {daysLeft > 0 && left > 0 && (
+          <p className="btrk__pace">About {usd(left / daysLeft)} a day for the {daysLeft} days left.</p>
+        )}
+        {met > 0 && (
+          <p className="btrk__freed">
+            <Icon name="gift" size={15} />
+            <span>
+              The network covered <strong>{usd(met)}</strong> you&rsquo;d planned to spend
+              {view === 'month' ? ' this month' : ' this year'} — money that&rsquo;s free for the rest of life.
+            </span>
+          </p>
+        )}
+        <button className="btrk__logbtn" onClick={() => setLogging((v) => !v)}>
+          {logging ? 'Close' : '+ Log something'}
+        </button>
+        {logging && (
+          <LogForm me={me} envelopes={envelopes} defaultItem={null}
+            onDone={() => { setLogging(false); void reload(); }} />
+        )}
+      </div>
+
+      {/* RECEIVED — COUNT IT? (Rocket Money's review step, for the gift economy). */}
+      {received.length > 0 && (
+        <div className="btrk__received">
+          <h3 className="btrk__h3">Received lately — count it toward your plan?</h3>
+          {received.map((r) => (
+            <CountReceived key={r.exchange_id} me={me} r={r} envelopes={envelopes}
+              onDone={() => { setReceived((cur) => cur.filter((x) => x.exchange_id !== r.exchange_id)); void reload(); }} />
+          ))}
+        </div>
+      )}
+
+      {/* THE ENVELOPES */}
+      <div className="btrk__envs">
+        <h3 className="btrk__h3">Each month</h3>
+        {envelopes.map((e) => {
+          const mine = all.filter((x) => x.budget_item_id === e.id);
+          const p = planOf(e), s = sumOf(mine, 'spent'), m = sumOf(mine, 'met');
+          const l = p - s - m;
+          const kind = envelopeKind(e.label);
+          const isOpen = open === e.id;
+          return (
+            <div key={e.id} className={'btrk__env' + (isOpen ? ' is-open' : '')}>
+              <button className="btrk__envhead" onClick={() => setOpen(isOpen ? null : e.id)} aria-expanded={isOpen}>
+                <span className="btrk__envicon"><Icon name={kind?.icon ?? 'dollar'} size={16} /></span>
+                <span className="btrk__envname">{e.label}</span>
+                <span className={'btrk__envleft' + (l < 0 ? ' is-over' : '')}>
+                  {l >= 0 ? `${usd(l)} left` : `${usd(-l)} over`}
+                </span>
+              </button>
+              <div className="btrk__bar" aria-hidden>
+                <span className="btrk__seg btrk__seg--spent" style={{ width: pct(s, Math.max(p, s + m)) + '%' }} />
+                <span className="btrk__seg btrk__seg--met" style={{ width: pct(m, Math.max(p, s + m)) + '%' }} />
+              </div>
+              <p className="btrk__envsub">
+                of {usd(p)}{e.cadence === 'yearly' && view === 'month' ? ' (a twelfth of the year)' : ''}
+                {m > 0 && <> · <span className="btrk__metword">{usd(m)} met by the network</span></>}
+                {s > 0 && <> · {usd(s)} spent</>}
+              </p>
+              {isOpen && (
+                <div className="btrk__envbody">
+                  {mine.length > 0 && (
+                    <ul className="btrk__entries">
+                      {mine.map((x) => <EntryRow key={x.id} x={x} onRemove={async () => { await removeEntry(x.id); void reload(); }} />)}
+                    </ul>
+                  )}
+                  <LogForm me={me} envelopes={envelopes} defaultItem={e.id} onDone={() => void reload()} />
+                  <div className="btrk__envacts">
+                    <button className="btrk__link"
+                      onClick={() => navigate(`/compose?area=marketplace&title=${encodeURIComponent('ISO: ' + (e.label ?? ''))}&body=${encodeURIComponent('In search of ' + (e.label ?? '').toLowerCase() + ' — gifts, trades or loans welcome.')}`)}>
+                      Ask the network for {e.label?.toLowerCase()} ›
+                    </button>
+                    <button className="btrk__link btrk__link--quiet" onClick={() => onRemoveLine(e.id)}>Remove this line</button>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+        {(() => {
+          const loose = all.filter((x) => !x.budget_item_id || !envelopes.some((e) => e.id === x.budget_item_id));
+          if (!loose.length) return null;
+          return (
+            <div className="btrk__env">
+              <div className="btrk__envhead btrk__envhead--static">
+                <span className="btrk__envicon"><Icon name="more-horizontal" size={16} /></span>
+                <span className="btrk__envname">Not on a line</span>
+              </div>
+              <ul className="btrk__entries">
+                {loose.map((x) => <EntryRow key={x.id} x={x} onRemove={async () => { await removeEntry(x.id); void reload(); }} />)}
+              </ul>
+            </div>
+          );
+        })()}
+      </div>
+
+      {/* COULD FILL YOUR PLAN — offerings near you that fit an envelope. */}
+      {fits.length > 0 && (
+        <div className="btrk__fits">
+          <h3 className="btrk__h3">Could fill your plan</h3>
+          <p className="btrk__fitlead">Gifts, trades and loans on Lichen that fit your lines{offerings.some((o) => o.miles != null) ? ', nearest first' : ''}. Ask for one on its page — once it&rsquo;s yours, count it here.</p>
+          <div className="btrk__fitgrid">
+            {fits.map(({ post, env }) => (
+              <Link key={post.id} to={`/posts/${post.id}`} className="btrk__fit">
+                {post.photo
+                  ? <img className="btrk__fitimg" src={post.photo} alt="" loading="lazy" />
+                  : <span className="btrk__fitimg btrk__fitimg--none"><Icon name={envelopeKind(env.label)?.icon ?? 'gift'} size={22} /></span>}
+                <span className="btrk__fittitle">{post.title}</span>
+                <span className="btrk__fitmeta">
+                  {modeWord(post.modes)}{post.miles != null ? ` · ${post.miles < 1 ? 'under a mile' : Math.round(post.miles) + ' mi'}` : ''}
+                </span>
+                <span className="btrk__fitfor">fits {env.label}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const MANNERS: { id: MetManner; label: string }[] = [
+  { id: 'gift', label: 'A gift' }, { id: 'trade', label: 'A trade' },
+  { id: 'lend', label: 'A loan' }, { id: 'currentcy', label: 'Current-cy' },
+];
+const MANNER_WORD: Record<MetManner, string> = { gift: 'gift', trade: 'trade', lend: 'loan', currentcy: 'paid in Current-cy', other: 'the network' };
+
+function EntryRow({ x, onRemove }: { x: BudgetEntry; onRemove: () => void }) {
+  return (
+    <li className="btrk__entry">
+      <span className={'btrk__entrykind' + (x.kind === 'met' ? ' is-met' : '')}>
+        {x.kind === 'met' ? `Met · ${MANNER_WORD[x.manner ?? 'other']}` : 'Spent'}
+      </span>
+      <span className="btrk__entrylabel">
+        {x.post_id ? <Link className="link-cue" to={`/posts/${x.post_id}`}>{x.label || 'from the network'}</Link> : (x.label || '—')}
+        <em> · {new Date(x.on_date + 'T00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</em>
+      </span>
+      <span className="btrk__entryamt">{usd(x.cents)}</span>
+      <button className="btrk__x" aria-label="Remove" onClick={onRemove}>×</button>
+    </li>
+  );
+}
+
+/** One form for both gestures: "I bought it" and "the network covered it". */
+function LogForm({ me, envelopes, defaultItem, onDone }: {
+  me: string; envelopes: BudgetItem[]; defaultItem: string | null; onDone: () => void;
+}) {
+  const [kind, setKind] = useState<'spent' | 'met'>('met');
+  const [manner, setManner] = useState<MetManner>('gift');
+  const [itemId, setItemId] = useState<string>(defaultItem ?? envelopes[0]?.id ?? '');
+  const [label, setLabel] = useState('');
+  const [amount, setAmount] = useState('');
+  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const save = async () => {
+    const n = Number(amount);
+    if (!amount || !Number.isFinite(n) || n <= 0) {
+      setErr(kind === 'met' ? 'What would it have cost at the store?' : 'How much did it cost?'); return;
+    }
+    setBusy(true); setErr('');
+    try {
+      await addEntry(me, { budgetItemId: itemId || null, kind, manner, label, cents: n * 100, onDate: date });
+      setLabel(''); setAmount(''); onDone();
+    } catch (e) { setErr((e as Error).message); }
+    setBusy(false);
+  };
+  return (
+    <div className="btrk__log">
+      <div className="btrk__seg2" role="tablist">
+        <button className={kind === 'met' ? 'is-on' : ''} onClick={() => setKind('met')}>The network covered it</button>
+        <button className={kind === 'spent' ? 'is-on' : ''} onClick={() => setKind('spent')}>I bought it</button>
+      </div>
+      {kind === 'met' && (
+        <div className="btrk__chips">
+          {MANNERS.map((m) => (
+            <button key={m.id} className={'btrk__chip' + (manner === m.id ? ' is-on' : '')} onClick={() => setManner(m.id)}>{m.label}</button>
+          ))}
+        </div>
+      )}
+      <div className="btrk__logrow">
+        <input className="btrk__in" placeholder={kind === 'met' ? 'What was it?' : 'What was it?'}
+          value={label} maxLength={160} onChange={(e) => setLabel(e.target.value)} />
+        <input className="btrk__in btrk__in--amt" inputMode="decimal"
+          placeholder={kind === 'met' ? '$ at the store' : '$ spent'}
+          value={amount} onChange={(e) => setAmount(numericAmount(e.target.value))} />
+      </div>
+      <div className="btrk__logrow">
+        {!defaultItem && envelopes.length > 0 && (
+          <select className="btrk__in btrk__sel" value={itemId} onChange={(e) => setItemId(e.target.value)} aria-label="Which line?">
+            {envelopes.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
+            <option value="">Not on a line</option>
+          </select>
+        )}
+        <input className="btrk__in btrk__in--date" type="date" value={date} aria-label="When?" onChange={(e) => setDate(e.target.value)} />
+        <button className="btn btn-primary btrk__save" disabled={busy} onClick={() => void save()}>{busy ? 'Saving…' : 'Log it'}</button>
+      </div>
+      {kind === 'met' && <p className="btrk__hint">Use what you&rsquo;d usually pay where you shop — that&rsquo;s the money it frees.</p>}
+      {err && <p className="btrk__err">{err}</p>}
+    </div>
+  );
+}
+
+function CountReceived({ me, r, envelopes, onDone }: { me: string; r: Received; envelopes: BudgetItem[]; onDone: () => void }) {
+  const guess = bestEnvelope(envelopes, { title: r.title })?.id ?? envelopes[0]?.id ?? '';
+  const start = r.listed_cents ?? (r.amount != null ? Math.round(r.amount * 100) : null);
+  const [itemId, setItemId] = useState(guess);
+  const [amount, setAmount] = useState(start ? String(start / 100) : '');
+  const [err, setErr] = useState('');
+  const manner = mannerOfMode(r.mode);
+  const count = async (skip: boolean) => {
+    const n = Number(amount);
+    if (!skip && (!amount || !Number.isFinite(n) || n <= 0)) { setErr('What would it have cost at the store?'); return; }
+    try {
+      await addEntry(me, {
+        budgetItemId: skip ? null : (itemId || null), kind: skip ? 'skip' : 'met', manner,
+        label: r.title + (r.from_name ? ` from ${r.from_name}` : ''), cents: skip ? 0 : n * 100,
+        onDate: r.completed_at.slice(0, 10), postId: r.post_id, exchangeId: r.exchange_id,
+      });
+      onDone();
+    } catch (e) { setErr((e as Error).message); }
+  };
+  return (
+    <div className="btrk__rec">
+      <p className="btrk__rectitle">
+        <Icon name={manner === 'gift' ? 'gift' : manner === 'trade' ? 'trade' : manner === 'lend' ? 'lend' : 'currentcy'} size={15} />
+        <span><strong>{r.title}</strong>{r.from_name ? ` from ${r.from_name}` : ''} · {MANNER_WORD[manner]}</span>
+      </p>
+      <div className="btrk__logrow">
+        <select className="btrk__in btrk__sel" value={itemId} onChange={(e) => setItemId(e.target.value)} aria-label="Which line did it fill?">
+          {envelopes.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
+          <option value="">Not on a line</option>
+        </select>
+        <input className="btrk__in btrk__in--amt" inputMode="decimal" placeholder="$ at the store"
+          value={amount} onChange={(e) => setAmount(numericAmount(e.target.value))} />
+        <button className="btn btn-primary btrk__save" onClick={() => void count(false)}>Count it</button>
+        <button className="btrk__link btrk__link--quiet" onClick={() => void count(true)}>Not a budget thing</button>
+      </div>
+      {err && <p className="btrk__err">{err}</p>}
+    </div>
+  );
+}
+
+function usd(cents: number): string {
+  const v = Math.round(cents) / 100;
+  return '$' + v.toLocaleString(undefined, { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+}
+function modeWord(modes: string[]): string {
+  if (modes.some((m) => ['gift', 'free', 'lichen'].includes(m))) return 'Gift';
+  if (modes.includes('trade')) return 'Trade';
+  if (modes.includes('lend')) return 'To borrow';
+  return 'Offering';
+}

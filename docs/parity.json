@@ -144,6 +144,12 @@
  "budgetApi:removeBudgetItem": {
   "tool": "budget_line"
  },
+ "budgetApi:addEntry": {
+  "tool": "budget_line"
+ },
+ "budgetApi:removeEntry": {
+  "gap": "1"
+ },
  "budgetApi:saveNeedOffer": {
   "gap": "3"
  },
