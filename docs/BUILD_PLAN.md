@@ -328,8 +328,8 @@ lists; the AI Partner reading what the member's AI switch allows.
 - [x] Translate
 - [x] Integrate
 - [x] Build
-- [ ] Verify
-- [ ] Hand over
+- [x] Verify
+- [x] Hand over
 
 **Audit notes:** (2026-12-04, builder shift — from working knowledge of each product)
 - **Libby** — a library card in your pocket: *Shelf* (loans · holds · tags) is the home screen, the catalogue is search. Loved: the **shelf as home** — what you're reading, what you're waiting for, one tap back in; a reader that remembers your place; holds/borrowing that feel like a real library. Bad: wait lists, clunky tags.
@@ -375,6 +375,18 @@ lists; the AI Partner reading what the member's AI switch allows.
 **Build order:** (a) `library_shelf` table + Want/In progress/Finished control on a Library piece's page + `my_shelf` AI tool; (b) Library home with the Shelf view; (c) Reader view; (d) lend a real copy (ExchangePanel on library posts with an exchange manner); (e) Made here · Found lens pair; (f) recommended-by-your-web shelf.
 
 **Status:** Audit, Translate, Integrate done 2026-12-04. Build done 2026-12-04: (a) My shelf — `library_shelf` table (owner-only), Want to / In progress / Finished on a Library piece's page, `my_shelf` AI tool; (b) Library home — AreaFeed + `topSlot` band (Library | My shelf toggle, Pick up where you left off), `/library?view=shelf`; (c) Reader view for 250+ word pieces; (d) lend a real copy — ExchangePanel on Library pieces with an exchange manner; (e) Made here · Found lenses. (f) recommended-by-your-web shelf DEFERRED to a later pass (needs the endorsement overlay wired into AreaFeed tiles first). Next: Verify (Library is admin-curtained — verify with a local gate bypass in the preview build, as Courses did).
+
+**READY FOR THE FOUNDER — 2026-12-04 (bell rung 02:20 Denver; opens to members 2026-12-06 ~02:20 Denver unless she says "hold").**
+What's new, in plain words:
+- **My shelf**: on any Library piece, tap Want to · In progress · Finished. Only you see it — no counts, the author never knows.
+- **Library home**: a Library | My shelf switch under the tools, and "Pick up where you left off" showing what you're in the middle of.
+- **Reader view**: longer pieces wear "Read in reader · ~N min" — a calm full-screen page in the serif type; × or Esc closes.
+- **Lend a real copy**: a Library piece offered as lend, gift, trade or sale opens the usual exchange flow, so a book or zine can be borrowed.
+- **Made here · Found**: two new lenses — what members made versus links to things elsewhere.
+- **AI**: your AI Partner can read your shelf and move a piece on it (`my_shelf`).
+Where to tap: Library (side menu) → My shelf; open any Library piece → the shelf pills and Read in reader.
+Not built yet: a "recommended by your web" shelf; starting a reading circle (an event) from a reading list; "read by" dates on the calendar from the shelf.
+Verified 2026-12-04 in the harness at 390 and 1280 (test piece seeded and removed): no overflow, shelf / reader / home band / shelf view all render.
 
 ## 3. Travel — route `/travel`
 
@@ -494,3 +506,4 @@ TaskRabbit, Wellfound.
 - 2026-12-04 — Courses build (g): `my_learning` + `course_learners` AI reads. Build step ticked. Direct `functions deploy` refused again (CLI needs --yes in agent mode) — the assistant-doctrine workflow redeploys assistant-feed on push. Next run: Verify in the harness (Courses is admin-curtained — verify needs an admin session or a temporary local gate bypass in the preview build).
 - 2026-12-04 — Courses Verify passed (harness, 390+1280, gate bypassed in a local build only; test rows removed); This week strip stops repeating a schedule that's all this week. Hand over: Ready bell rung. Curtain may lift after 2026-12-06 ~03:00 Denver if no hold. Next: Library audit.
 - 2026-12-04 — Library: Audit/Translate/Integrate notes; Build (a)–(e): My shelf + `my_shelf` tool (migration 20261204120000, applied live; anon refused), Library home shelf band + shelf view, reader view, lend a real copy, Made here · Found lenses. (f) deferred. Commits 2ab5c58f, a0398709, 7c4e7c60 + this. Next: Library Verify.
+- 2026-12-04 — Library Verify passed (harness 390+1280, gate bypassed in a local build only; test post removed). Hand over: Ready bell rung 02:20 Denver. Curtain may lift after 2026-12-06 ~02:20 Denver if no hold. Next: Travel audit.
