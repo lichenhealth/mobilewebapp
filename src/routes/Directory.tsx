@@ -107,10 +107,10 @@ export default function Directory() {
     if (!on) setMyVouched((s) => withKey(s, 'profile:' + id, false)); // unweave withdraws trust
     void setInWeb('profile', id, on, asSpace).catch(console.error);
   };
-  const toggleVouch = (id: string, on: boolean) => {
-    setMyVouched((s) => withKey(s, 'profile:' + id, on));
-    if (on) setMyWebSet((s) => withKey(s, 'profile:' + id, true)); // trusting auto-weaves
-    void setVouch('profile', id, on).catch(console.error);
+  const toggleVouch = (id: string, on: boolean, type: 'profile' | 'space' = 'profile') => {
+    setMyVouched((s) => withKey(s, `${type}:${id}`, on));
+    if (on) setMyWebSet((s) => withKey(s, `${type}:${id}`, true)); // trusting auto-weaves
+    void setVouch(type, id, on).catch(console.error);
   };
 
   useEffect(() => {
@@ -306,11 +306,8 @@ export default function Directory() {
                 sub={[m.headline, m.jurisdiction ? `tended within ${m.jurisdiction}` : null].filter(Boolean).join(' · ') || undefined}
                 avatarUrl={m.avatar_url}
                 kind="space"
-                recommended={myRecs.has(recommendKey('profile', m.id, undefined, asSpace))}
-                onRecommend={(on) => {
-                  setMyRecs((s) => withKey(s, recommendKey('profile', m.id, undefined, asSpace), on));
-                  void setRecommend('profile', m.id, on, undefined, asSpace).catch(console.error);
-                }}
+                trusted={asSpace ? false : myVouched.has('profile:' + m.id)}
+                onTrust={asSpace ? undefined : (on) => toggleVouch(m.id, on)}
                 weaveOn={myWebSet.has('profile:' + m.id)}
                 onWeave={(on) => toggleWeave(m.id, on)}
                 onOpen={() => navigate(`/members/${m.id}`)}
@@ -332,11 +329,8 @@ export default function Directory() {
                   sub={sp.description?.slice(0, 90) || undefined}
                   avatarUrl={sp.avatar_url}
                   kind="space"
-                  recommended={myRecs.has(recommendKey('space', sp.id, undefined, asSpace))}
-                  onRecommend={(on) => {
-                    setMyRecs((s) => withKey(s, recommendKey('space', sp.id, undefined, asSpace), on));
-                    void setRecommend('space', sp.id, on, undefined, asSpace).catch(console.error);
-                  }}
+                  trusted={asSpace ? false : myVouched.has('space:' + sp.id)}
+                  onTrust={asSpace ? undefined : (on) => toggleVouch(sp.id, on, 'space')}
                   weaveOn={myWebSet.has('space:' + sp.id)}
                   onWeave={(on) => {
                     setMyWebSet((s) => withKey(s, 'space:' + sp.id, on));

@@ -143,6 +143,7 @@ export default function Marketplace() {
   const [overlays, setOverlays] = useState<Record<string, MyceliumSignals>>({});
   const [activeChips, setActiveChips] = useState<Chip[]>(ALL_CHIPS);   // lenses default all-on
   const [showSearch, setShowSearch] = useState(false);
+  const [searchEndorse, setSearchEndorse] = useState(false);
   // Smart search takes over the results area while it has something to say
   // (a typed sentence, an active filter) — the normal grid/feed underneath
   // isn't "gone", just not what's showing; closing the search box returns to it.
@@ -403,7 +404,7 @@ export default function Marketplace() {
           row and the area feeds already speak. Search, post and the brain are
           the platform's three constant doors; they don't need naming on every
           screen. The lenses live on their own line below. */}
-      <ScrollHintRow className="mkt__actions mkt__actions--doors h-scroll" role="toolbar" ariaLabel="Marketplace tools" gutter>
+      <ScrollHintRow className={'mkt__actions mkt__actions--doors h-scroll' + (me && netOn ? ' mkt__actions--seamless' : '')} role="toolbar" ariaLabel="Marketplace tools" gutter>
         <button
           className={'mkt__action mkt__action--door' + (showSearch ? ' is-active' : '')}
           onClick={() => { setShowSearch((s) => !s); if (showSearch) setSearchActive(false); }}
@@ -431,6 +432,14 @@ export default function Marketplace() {
             that isn't its own type of post"). Entrusting lives INSIDE
             Compose's modes — the + is the one composing door. */}
       </ScrollHintRow>
+
+      {/* The network notes sit RIGHT under the circle that set them, the gray
+          line under the notes, then the gift/trade filters (founder
+          2026-12-04: "the text is directly below what you're working on"). */}
+      {me && netOn && (
+        <NetworkLensBar me={me} degree={netDegree} onDegree={setNetDegree} webSize={myPeople} what="offerings" className="netlens--mkt netlens--seam" hideSeg
+          onCustom={() => { setShowSearch(true); setSearchEndorse(true); }} />
+      )}
 
       {/* The lens band — ICON CIRCLES now, Home's and Maps' grammar (founder
           2026-10-23, superseding her stacked icon-over-word ask of the same
@@ -463,14 +472,11 @@ export default function Marketplace() {
         })}
       </div>
 
-      {me && netOn && (
-        <NetworkLensBar me={me} degree={netDegree} onDegree={setNetDegree} webSize={myPeople} what="offerings" className="netlens--mkt" hideSeg
-          onCustom={() => setShowSearch(true)} />
-      )}
 
       {showSearch && (
         <Suspense fallback={<p className="mkt__empty-sub">Loading search…</p>}>
           <SmartSearchCore
+            openEndorse={searchEndorse}
             embedded
             scopeIsSignal={false}
             scope={{ area: 'marketplace', memberId: member, spaceId: space }}

@@ -104,7 +104,9 @@ export default function MemberRow({
 
       {!hideActions && (
         <span className="member-row__acts">
-          {kind === 'person' && onTrust && (
+          {/* Trust is for who — people, stewarded members and spaces alike
+              (founder 2026-12-04); the thumb survives only for a legacy caller. */}
+          {onTrust && (
             <button
               className={'member-row__sig' + (trusted ? ' is-on' : '')}
               onClick={(e) => { e.stopPropagation(); onTrust(!trusted); }}
@@ -115,7 +117,7 @@ export default function MemberRow({
               <Icon name="shield-user" size={16} />
             </button>
           )}
-          {kind === 'space' && onRecommend && (
+          {!onTrust && onRecommend && (
             <button
               className={'member-row__sig' + (recommended ? ' is-on' : '')}
               onClick={(e) => { e.stopPropagation(); onRecommend(!recommended); }}

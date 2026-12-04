@@ -601,3 +601,10 @@
 .netlens.netlens--mkt { padding-inline: var(--s-5); margin: -16px 0 14px; align-items: flex-end; text-align: right; }
 /* Section feeds: the notes sit below the tools hairline with air (2026-12-04). */
 .netlens.netlens--area { padding-inline: var(--s-5); margin: 10px 0 16px; align-items: flex-end; text-align: right; }
+/* The network notes ride under the circle, the gray line under the notes
+   (founder 2026-12-04) — the tools row lends its hairline to them. */
+.mkt__actions--doors.h-scroll.mkt__actions--seamless { border-bottom: 0; padding-bottom: 0; }
+.netlens.netlens--seam {
+  margin: 6px 0 16px; padding-bottom: 10px;
+  border-bottom: 1px solid var(--bone-edge);
+}

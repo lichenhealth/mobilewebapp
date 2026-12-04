@@ -181,8 +181,8 @@ const assistantCache = new Map<string, AssistantAnswer>();
 
 export default function SmartSearchCore({
   scope, scopeLabel, onClearScope, scopeIsSignal = true, seed, embedded,
-  autoFocus = true, placeholder, assistantSection, onActiveChange, onResults,
-}: SmartSearchCoreProps) {
+  autoFocus = true, placeholder, assistantSection, onActiveChange, onResults, openEndorse = false,
+}: SmartSearchCoreProps & { openEndorse?: boolean }) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const me = user?.id ?? '';
@@ -227,8 +227,17 @@ export default function SmartSearchCore({
   const [mySpaces, setMySpaces] = useState<MySpace[]>([]);
   const [members, setMembers] = useState<MemberLite[]>([]);
   const [extras, setExtras] = useState<Extras>(EMPTY_EXTRAS);
-  const [panelOpen, setPanelOpen] = useState(false);
-  const [openSects, setOpenSects] = useState<Set<string>>(new Set());
+  // "Want to get more specific? Use search" (founder 2026-12-04) opens search
+  // straight at its endorsement sections, scrolled into view.
+  const [panelOpen, setPanelOpen] = useState(openEndorse);
+  const [openSects, setOpenSects] = useState<Set<string>>(() => new Set(openEndorse ? ['trust', 'rec'] : []));
+  const endorseRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!openEndorse) return;
+    setPanelOpen(true); setOpenSects((s) => new Set([...s, 'trust', 'rec']));
+    const t = window.setTimeout(() => endorseRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 120);
+    return () => window.clearTimeout(t);
+  }, [openEndorse]);
   const [topicQ, setTopicQ] = useState('');
   const [trustQ, setTrustQ] = useState('');
   const [recQ, setRecQ] = useState('');
@@ -833,6 +842,7 @@ export default function SmartSearchCore({
             </label>
           </CollapsibleSection>
 
+          <div ref={endorseRef} style={{ scrollMarginTop: 'calc(var(--top-h) + 12px)' }} />
           <CollapsibleSection
             title="Trusted by"
             active={!!criteria.trust.degree || !!criteria.trust.personId}

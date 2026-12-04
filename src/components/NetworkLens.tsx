@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MyceliumMark } from './MyceliumMark';
+import { Icon } from './Icon';
 import { loadPrompts, markPrompt, promptSeen } from '../lib/promptsApi';
 import './NetworkLens.css';
 
@@ -35,12 +36,22 @@ export function NetworkCircle({ on, onToggle, className = 'mkt__action mkt__acti
  *  its tools row beside the circle (founder 2026-12-04: search, + and AI on
  *  the left; trust filtering on the right). */
 export function NetworkSeg({ degree, onDegree }: { degree: NetworkDegree; onDegree: (d: NetworkDegree) => void }) {
-  const sides: [NetworkDegree, string][] = [['web', 'My web'], ['trusted', 'Trusted'], ['out', 'One step out']];
+  // THREE MARKS, NOT THREE WORDS (founder 2026-12-04: "mycelium and then the
+  // shield with a plus, and then the shield with a plus +1"): your web · your
+  // direct endorsements · endorsed by those you endorse. The words ride the
+  // platform tooltip and the line under the row.
+  const sides: [NetworkDegree, string][] = [['web', 'My web'], ['trusted', 'Your endorsements'], ['out', 'Endorsed by those you endorse']];
   return (
-    <div className="netlens__seg" role="radiogroup" aria-label="How far into your My-celium">
+    <div className="netlens__seg netlens__seg--marks" role="radiogroup" aria-label="How far into your My-celium">
       {sides.map(([d, word]) => (
-        <button key={d} role="radio" aria-checked={degree === d} className={'netlens__side' + (degree === d ? ' is-on' : '')}
-          onClick={() => onDegree(d)}>{word}</button>
+        <button key={d} role="radio" aria-checked={degree === d} aria-label={word} data-tip={word}
+          className={'netlens__side netlens__mark' + (degree === d ? ' is-on' : '')}
+          onClick={() => onDegree(d)}>
+          {d === 'web'
+            ? <span className="netlens__myc"><MyceliumMark size={26} label="" /></span>
+            : <Icon name="shield-plus" size={15} />}
+          {d === 'out' && <span className="netlens__plus1">+1</span>}
+        </button>
       ))}
     </div>
   );
@@ -65,24 +76,24 @@ export function NetworkLensBar({ me, degree, onDegree, webSize, what = 'offering
       {!hideSeg && <NetworkSeg degree={degree} onDegree={onDegree} />}
       <p className="netlens__line">
         {degree === 'web'
-          ? (firstLine ?? `${cap(what)} from people in your web.`)
+          ? (firstLine ?? `${cap(what)} from those in your network.`)
           : degree === 'trusted'
           ? (trustedLine ?? `${cap(what)} you endorse directly.`)
-          : (outLine ?? `${cap(what)} endorsed by people you endorse.`)}
+          : (outLine ?? `${cap(what)} endorsed by those you endorse.`)}
       </p>
       {teach && (
         <div className="netlens__teach" role="note">
           <p>
-            <strong>Your My-celium is your filter.</strong> Trusting or recommending is an endorsement. My web is everyone you've woven in; Trusted is what you endorse directly; One step out adds what the people you endorse endorse. Most of us can really know 5 to 8 people well —
+            <strong>Your My-celium is your filter.</strong> Trusting or recommending is an endorsement. The My-celium mark is everyone you've woven in; the shield with a plus is what you endorse directly; +1 adds what those you endorse endorse. Most of us can really know 5 to 8 people well —
             and through who they trust, a circle grows to about 150, where real collaboration still happens.
             Trusting or recommending someone on Lichen is what fills this view.
-            {onCustom && <> To see what one person or group vouches for, use search — try “recommended by Rick”.</>}
+            
           </p>
           <button className="netlens__ok" onClick={dismiss}>Got it</button>
         </div>
       )}
       {onCustom && (
-        <button className="netlens__grow link-cue" onClick={onCustom}>Someone specific? Search by who vouches ›</button>
+        <button className="netlens__grow link-cue" onClick={onCustom}>Want to get more specific? Use search ›</button>
       )}
       {typeof webSize === 'number' && webSize < 8 && (
         <button className="netlens__grow link-cue" onClick={() => navigate('/directory')}>

@@ -31,7 +31,7 @@ export const CONFIRM_TOOLS = [
   },
   {
     name: 'network_signal',
-    description: 'Trust, recommend, or weave into their web (My-celium) a member — or a community, group, organization or place — named as the member wrote it. Trust and recommend are visible signals to their network; weave is plain membership in their web. Proposes a confirm card unless they earlier chose Always allow for that act.',
+    description: 'Trust (endorse) or weave into their web (My-celium) a member, a stewarded member (a horse, a plant…), or a community, group, organization or place — named as the member wrote it. Trust is for WHO; recommend is only for things (a post, a service someone offers), so action=recommend on a person or space is taken as trust. Weave is plain membership in their web. Proposes a confirm card unless they earlier chose Always allow for that act.',
     input_schema: {
       type: 'object',
       properties: {
@@ -132,8 +132,9 @@ export async function runConfirmTool(
   }
 
   if (name === 'network_signal') {
-    const action = String(input.action);
-    if (!['trust', 'recommend', 'weave'].includes(action)) return { ok: false, error: 'action = trust, recommend or weave.' };
+    // Trust is for who (founder 2026-12-04): recommending a person or space IS trusting them now.
+    const action = String(input.action) === 'recommend' ? 'trust' : String(input.action);
+    if (!['trust', 'weave'].includes(action)) return { ok: false, error: 'action = trust or weave.' };
     const raw = String(input.name ?? '');
     if (!said.includes(raw.trim().replace(/^@/, '').toLowerCase())) return { ok: false, error: 'Use the name exactly as they wrote it.' };
     let target: { type: string; id: string; name: string } | null = null;
@@ -144,7 +145,7 @@ export async function runConfirmTool(
       if (typeof s === 'string') return { ok: false, error: `${p} ${s}` };
       target = { type: 'space', id: s.id, name: s.name };
     }
-    const verb = action === 'trust' ? 'Trust' : action === 'recommend' ? 'Recommend' : 'Weave into your web:';
+    const verb = action === 'trust' ? 'Trust' : 'Weave into your web:';
     return propose(action, { target_type: target.type, target_id: target.id }, `${verb} ${target.name}`);
   }
 

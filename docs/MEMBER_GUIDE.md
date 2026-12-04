@@ -94,11 +94,17 @@ section also lists in Marketplace. Sellers can share a private listing link
 with someone off Lichen, who can ask to buy and pay by card as a guest.
 The **My-celium filter** (the My-celium circle on the right of Marketplace and
 the Communities, Groups, Organizations and Places directories) narrows what you
-see in three layers (trusting and recommending are both endorsements): **My
-web** = from people and spaces in your web; **Trusted** = what you endorse
-directly; **One step out** adds what the people you endorse endorse. Off (the default each visit)
-shows everyone. For one specific person's picks, use search ("recommended by
-Rick"). On Maps, the Directions circle is the navigation arrow.
+see in three layers, shown as three marks: the **My-celium mark** = from those
+in your network; the **shield with a plus** = what you endorse directly; the
+**shield with a plus +1** = endorsed by those you endorse. Off (the default each
+visit) shows everyone. "Want to get more specific? Use search" opens search at
+its Trusted by / Recommended by filters.
+
+**Trust is for who, recommend is for what.** Members trust people, stewarded
+members (a therapy horse, a plant) and organizations, communities, groups and
+places. They recommend things: a post (an event, a product, a book, a stay) or
+one service someone offers. Both count as endorsements. There is no
+"recommend" on a person's or a space's page anymore — that's trust. On Maps, the Directions circle is the navigation arrow.
 
 **Events** — posts tied to a real calendar event. RSVP Going/Maybe/Can't.
 Hosts invite members, circles, emails and phone numbers; send a designed

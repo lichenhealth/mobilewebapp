@@ -94,6 +94,7 @@ export type IconName =
   | 'send'
   | 'settings'
   | 'shield-user'
+  | 'shield-plus'
   | 'smile'
   | 'rsvp'
   | 'sparkle'
@@ -552,6 +553,13 @@ const ICONS: Record<IconName, IconEntry> = {
     viewBox: '224.42 456.58 14 14',
     strokeWidth: 0.88,
     content: <><path d="M230.155 465.341C230.055 465.121 229.879 464.945 229.659 464.845L226.672 463.487C225.865 463.12 225.899 461.962 226.727 461.644L235.4 458.308C236.209 457.997 237.003 458.791 236.692 459.6L233.356 468.273C233.038 469.101 231.88 469.135 231.513 468.328L230.155 465.341Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/><path d="M230 465L233 462" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/></>,
+  },
+  // ENDORSE (founder 2026-12-04: "a shield with a plus in it") — trust and
+  // recommend together, the one mark for an endorsement.
+  'shield-plus': {
+    viewBox: '102 457 13 13',
+    strokeWidth: 0.81,
+    content: <><path d="M108.834 469.471C108.619 469.554 108.381 469.554 108.166 469.471C106.486 468.812 105.043 467.662 104.026 466.172C103.009 464.681 102.465 462.918 102.464 461.114V458.393C102.464 458.147 102.562 457.91 102.736 457.736C102.91 457.562 103.147 457.464 103.393 457.464H113.607C113.853 457.464 114.09 457.562 114.264 457.736C114.438 457.91 114.536 458.147 114.536 458.393V461.104C114.537 462.911 113.994 464.675 112.977 466.168C111.96 467.66 110.516 468.811 108.834 469.471Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/><path d="M108.5 460.4V465.2M106.1 462.8H110.9" stroke="currentColor" strokeLinecap="round"/></>,
   },
   'shield-user': {
     viewBox: '102 457 13 13',

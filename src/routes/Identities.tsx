@@ -527,10 +527,11 @@ export default function IdentityPage() {
                 sub={sp.description?.slice(0, 90) || undefined}
                 avatarUrl={sp.avatar_url}
                 kind="space"
-                recommended={myRecs.has(recommendKey('space', sp.id, undefined, asSpace))}
-                onRecommend={(on) => {
-                  setMyRecs((s) => withKey(s, recommendKey('space', sp.id, undefined, asSpace), on));
-                  void setRecommend('space', sp.id, on, undefined, asSpace).catch(console.error);
+                trusted={asSpace ? false : myVouched.has('space:' + sp.id)}
+                onTrust={asSpace ? undefined : (on) => {
+                  setMyVouched((s) => withKey(s, 'space:' + sp.id, on));
+                  if (on) setMyWebSet((s) => withKey(s, 'space:' + sp.id, true));
+                  void setVouch('space', sp.id, on).catch(console.error);
                 }}
                 weaveOn={myWebSet.has('space:' + sp.id)}
                 onWeave={(on) => {

@@ -25,3 +25,11 @@
 .netcircle svg * { vector-effect: non-scaling-stroke; stroke-width: 1.2px; }
 /* Air under the notes so they never touch the line or card below. */
 .netlens--right, .netlens.netlens--mkt { padding-bottom: 14px; }
+
+/* THREE MARKS (founder 2026-12-04): My-celium · shield-plus · shield-plus +1 */
+.netlens__seg--marks { gap: 2px; }
+.netlens__seg--marks .netlens__mark { display: inline-flex; align-items: center; justify-content: center; gap: 1px; min-width: 34px; height: 28px; padding: 0 8px; }
+.netlens__myc svg > circle { display: none; }
+.netlens__myc svg * { vector-effect: non-scaling-stroke; stroke-width: 1.2px; }
+.netlens__myc { display: inline-flex; width: 18px; height: 18px; align-items: center; justify-content: center; overflow: visible; }
+.netlens__plus1 { font-family: var(--font-mono); font-size: 9px; line-height: 1; margin-left: 1px; }

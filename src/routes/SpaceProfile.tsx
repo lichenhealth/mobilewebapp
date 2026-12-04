@@ -1092,8 +1092,6 @@ export default function SpaceProfile({ spaceId, forcePublic }: { spaceId?: strin
           note: 'Its doings flow into your feed. No trust implied.' },
         { key: 'trust', label: 'Trust', onLabel: 'You trust them', icon: 'shield-user', on: trusted, onToggle: toggleTrust,
           note: 'A private vouch — never counted, seen only through your own web.' },
-        { key: 'rec', label: 'Recommend', onLabel: 'You recommend them', icon: 'thumbs-up', on: recommended, onToggle: toggleRecommend,
-          note: 'People who trust you will see it.' },
       ]} />
       {/* MEMBERSHIP IS NOT A SIGNAL (founder 2026-12-01: "remove the
           individual… all that we want to do is show whether Pine Valley

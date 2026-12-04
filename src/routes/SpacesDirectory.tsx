@@ -214,9 +214,9 @@ export default function SpacesDirectory({ kind }: { kind: SpaceKind }) {
         <NetworkLensBar me={me} degree={netDegree} onDegree={setNetDegree}
           webSize={webPeople} what={copy.title.toLowerCase()} hideSeg className="netlens--right"
           onCustom={() => setSearchOpen(true)}
-          firstLine={`${copy.title} in your web.`}
+          firstLine={`${copy.title} in your network.`}
           trustedLine={`${copy.title} you endorse directly.`}
-          outLine={`${copy.title} endorsed by people you endorse.`} />
+          outLine={`${copy.title} endorsed by those you endorse.`} />
       )}
 
       {searchOpen && (

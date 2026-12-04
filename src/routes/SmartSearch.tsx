@@ -40,6 +40,7 @@ export default function SmartSearch() {
           scope={scope}
           onClearScope={() => navigate('/search', { replace: true })}
           assistantSection="search"
+          openEndorse={urlParams.get('endorse') === '1'}
           embedded
         />
       </Suspense>

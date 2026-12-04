@@ -301,7 +301,7 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
       {/* THE DOORS — Marketplace's grammar on every section (founder
           2026-12-04): search · + · Curate · AI on their own row, the AI
           always rightmost, a gray hairline under them. */}
-      <ScrollHintRow className="mkt__actions mkt__actions--doors h-scroll" role="toolbar" ariaLabel="Tools" gutter>
+      <ScrollHintRow className={'mkt__actions mkt__actions--doors h-scroll' + (me && !scoped && trust.on ? ' mkt__actions--seamless' : '')} role="toolbar" ariaLabel="Tools" gutter>
         <button
           className={'mkt__action mkt__action--door' + (showSearch ? ' is-active' : '')}
           aria-label="Search"
@@ -342,6 +342,13 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
           </div>
         )}
       </ScrollHintRow>
+
+      {/* Notes right under the circle, then the gray line, then the filters
+          (founder 2026-12-04). */}
+      {me && !scoped && trust.on && (
+        <NetworkLensBar me={me} degree={trust.degree} onDegree={trust.setDegree} webSize={trust.webSize}
+          what="posts" className="netlens--area netlens--seam" hideSeg onCustom={() => navigate(`/search?area=${area}&endorse=1`)} />
+      )}
 
       {/* THE FILTERS — small circles hugging the right, the word on hover,
           Marketplace's mode band (founder 2026-12-04: "have the filters in
@@ -405,10 +412,6 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
         </div>
       )}
 
-      {me && !scoped && trust.on && (
-        <NetworkLensBar me={me} degree={trust.degree} onDegree={trust.setDegree} webSize={trust.webSize}
-          what="posts" className="netlens--area" hideSeg onCustom={() => setShowSearch(true)} />
-      )}
 
       {showSearch && routeQ && (
         <p className="afeed__routeread">Reading: <strong>{describeTravelQuery(routeQ)}</strong></p>

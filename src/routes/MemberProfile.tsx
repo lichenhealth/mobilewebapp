@@ -359,15 +359,11 @@ export default function MemberProfile({ memberId, forcePublic }: { memberId?: st
           <ConnectMenu items={[
             { key: 'web', label: 'Add to My-celium', onLabel: 'In your My-celium', icon: 'web', on: inWeb, onToggle: toggleWeb,
               note: 'Their doings flow into your feed. No trust implied.' },
-            ...(isBeing ? [] : [{ key: 'trust', label: 'Trust', onLabel: 'You trust them', icon: 'shield-user' as const, on: trusted, onToggle: toggleTrust,
-              note: 'A private vouch — never counted, seen only through your own web.' }]),
-            { key: 'rec', label: 'Recommend', onLabel: 'You recommend them', icon: 'thumbs-up', on: myRecs.has('profile:' + id),
-              onToggle: () => {
-                const on = !myRecs.has('profile:' + id);
-                setMyRecs((st) => { const n = new Set(st); if (on) n.add('profile:' + id); else n.delete('profile:' + id); return n; });
-                void setRecommend('profile', id, on).catch(console.error);
-              },
-              note: 'For all they offer — people who trust you will see it.' },
+            // TRUST IS FOR WHO (founder 2026-12-04): people AND stewarded
+            // members — "you can trust Tango, the therapy horse". Recommend is
+            // for things (posts, a service someone offers), never a person.
+            { key: 'trust', label: 'Trust', onLabel: 'You trust them', icon: 'shield-user' as const, on: trusted, onToggle: toggleTrust,
+              note: 'A private vouch — never counted, seen only through your own web.' },
           ]} />
           {/* Trust and my-celium are PERSONAL edges — mycelium.truster_id and
               recommendations.recommender_id both reference a profile, so a
