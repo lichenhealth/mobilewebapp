@@ -199,7 +199,6 @@ export default function Directory() {
       <header className="dir__head">
         <span className="eyebrow">Directory · {members.length} {members.length === 1 ? 'member' : 'members'}{spaces.length > 0 ? ` · ${spaces.length} more` : ''}</span>
         <h1 className="dir__title" ref={setHeadEl}><span className="display-italic">Members</span></h1>
-        <p className="dir__sub">Everyone on Lichen — members, then the organizations, communities, groups and places they've grown.</p>
         {askFindable && findable !== null && (
           <ConsentBubble
             anchor={headEl}

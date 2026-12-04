@@ -898,10 +898,6 @@ export default function Saved() {
             above My Drive") — the top bar's section mark already names the
             room, and the title says the rest. */}
         <h1 className="myc__title">Your Drive</h1>
-        <p className="myc__sub">
-          What you&rsquo;ve saved and what you&rsquo;ve created — organized for
-          you to edit, develop and publish as desired.
-        </p>
       </header>
 
       {/* Doors bar: Search, + (item-or-folder), brain | hairline | the lit

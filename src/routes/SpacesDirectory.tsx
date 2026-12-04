@@ -197,10 +197,6 @@ export default function SpacesDirectory({ kind }: { kind: SpaceKind }) {
 
   return (
     <div className="sdir">
-      <header className="sdir__head">
-        <p className="eyebrow">{copy.title}</p>
-        <h1 className="sdir__title display-italic">{copy.lead}</h1>
-      </header>
 
       {/* DOORS LEFT, LENSES RIGHT — the platform's one toolbar grammar
           (founder 2026-08-15). The big search field is gone; search is a

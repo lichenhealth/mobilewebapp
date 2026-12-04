@@ -1,4 +1,5 @@
 import { useTrustLens } from '../lib/useTrustLens';
+import { NetworkCircle, NetworkLensBar, NetworkSeg } from '../components/NetworkLens';
 import { parseTravelQuery, isRouteQuery, matchesTravel, describeTravelQuery } from '../lib/travelRoute';
 import { trashPost } from '../lib/trashApi';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -204,7 +205,11 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
   }, [travelLenses, query]);
 
   const trust = useTrustLens(posts, me ?? null);
-  const showTrust = !!(travelLenses || trustLens);
+  // Every section feed carries the My-celium filter (founder 2026-12-04:
+  // "you can filter each area by mycelium"); trustLens/travelLenses stay
+  // accepted for callers but no longer gate it.
+  void trustLens;
+  const showTrust = true;
 
   const filtered = useMemo(() => {
     let list = posts;
@@ -272,7 +277,7 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
 
   return (
     <div className="mkt">
-      <header className="mkt__head">
+      {(scoped || identity) && <header className="mkt__head">
         {/* One implementation of the way back (founder 2026-08-15 made this a
             platform rule) — AreaFeed's bespoke version was its precedent. */}
         <ScopeBack sectionLabel={crumb} />
@@ -289,8 +294,7 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
             ? <>{possessive(memberName)} <span className="display-italic">{crumb}</span></>
             : <>{title} <span className="display-italic">{italic}</span></>}
         </h1>
-        {!scoped && <p className="mkt__sub">{sub}</p>}
-      </header>
+      </header>}
 
       {/* THE DOORS — Marketplace's grammar on every section (founder
           2026-12-04): search · + · Curate · AI on their own row, the AI
@@ -329,6 +333,12 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
         <div className="mkt__action mkt__action--door mkt__action--assistant">
           <AssistantDoor section={area} />
         </div>
+        {me && !scoped && (
+          <div className="netright">
+            {trust.on && <NetworkSeg degree={trust.degree} onDegree={trust.setDegree} />}
+            <NetworkCircle on={trust.on} onToggle={() => trust.setOn(!trust.on)} />
+          </div>
+        )}
       </ScrollHintRow>
 
       {/* THE FILTERS — small circles hugging the right, the word on hover,
@@ -392,17 +402,9 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
         </div>
       )}
 
-      {showTrust && me && !scoped && (
-        <ScrollHintRow className="mkt__trustlens h-scroll" role="group" ariaLabel={travelLenses ? "Who you'll travel with" : "Who you'll work with"} fade>
-          <button className={'mkt__trustlens-chip' + (!trust.on ? ' is-on' : '')} onClick={trust.clear}>Anyone</button>
-          {([
-            ['first', 'Trusted / Recommended (1st)', travelLenses ? 'The driver or host is someone you trust, or this is recommended by someone you trust' : 'The person posting is someone you trust, or this is recommended by someone you trust'],
-            ['second', 'Trusted / Recommended (2nd)', 'One hop out: trusted or recommended by someone trusted by someone you trust'],
-          ] as const).map(([v, l, title]) => {
-            const lit = trust.lenses.has(v);
-            return <button key={v} className={'mkt__trustlens-chip' + (lit ? ' is-on' : '')} onClick={() => trust.toggle(v)} title={title}>{l}{lit ? ' ✓' : ''}</button>;
-          })}
-        </ScrollHintRow>
+      {me && !scoped && trust.on && (
+        <NetworkLensBar me={me} degree={trust.degree} onDegree={trust.setDegree} webSize={trust.webSize}
+          what="posts" className="netlens--area" hideSeg onCustom={() => setShowSearch(true)} />
       )}
 
       {showSearch && routeQ && (
@@ -520,7 +522,7 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
             {posts.length === 0 || (postFilter && !posts.some(postFilter)) ? emptyHint
               : mediaLenses && media.length === 0 ? 'All lenses are off — tap one to see that kind of piece.'
               : travelLenses && travelKinds.length < 3 ? 'Nothing under that lens yet — turn the others back on to see the whole shelf.'
-              : showTrust && trust.on && !query.trim() ? 'Nothing from your web under that lens yet — tap Anyone to see everything.'
+              : showTrust && trust.on && !query.trim() ? 'Nothing here under that My-celium layer yet — turn the filter off to see everything.'
               : 'Try a different search or turn a lens back on.'}
           </p>
         </div>

@@ -220,14 +220,7 @@ export function IdentitiesDirectory() {
   return (
     <div className="dir idn">
       <header className="dir__head">
-        <span className="eyebrow idn__eyebrow"><Icon name="fingerprint" size={13} /> Identities</span>
         <h1 className="dir__title"><span className="display-italic">Identities</span></h1>
-        <p className="dir__sub">
-          Ways members name themselves — Firefighter, Teacher, Founder. An
-          identity isn&rsquo;t a community: nobody runs it, it never needs
-          tending, and it can hold any number of people. Naming one as yours
-          is how you join it. Don&rsquo;t see yours? Tap + to add it.
-        </p>
       </header>
       <IdentityHatNote />
 

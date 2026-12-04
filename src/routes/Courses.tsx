@@ -103,9 +103,6 @@ export default function Courses() {
           consistent"). */}
       <header className="myc__head">
         <h1 className="myc__title">Lichen <em className="display-italic">Courses.</em></h1>
-        <p className="myc__sub">
-          Trainings, workshops, apprenticeships — taught by people your web can vouch for.
-        </p>
       </header>
 
       {/* THE DOORS — Marketplace's grammar (founder 2026-12-04): icon

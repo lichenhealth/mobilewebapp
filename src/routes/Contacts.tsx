@@ -27,10 +27,6 @@ export default function Contacts() {
     <div className="myc contacts">
       <header className="myc__head">
         <h1 className="myc__title">Your contacts</h1>
-        <p className="myc__sub">
-          Everyone you know, on Lichen or off — gray until they join, peach once
-          they do. Invite them to events, send them posts, or share a list.
-        </p>
       </header>
       <div className="saved__bar">
         <button className={'mkt__action' + (showSearch ? ' is-active' : '')} aria-label="Search" data-tip="Search"
