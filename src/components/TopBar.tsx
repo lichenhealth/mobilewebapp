@@ -259,10 +259,13 @@ export default function TopBar({
   // The edge appears only once something has slid under it (founder
   // 2026-12-01: "if the person hasn't yet scrolled up, it doesn't show").
   // ⚠ The app's scroller is #root, not window.
+  // The calendar grid is the exception (founder 2026-12-04): scrolling there
+  // moves the calendar itself, nothing slides under the bar, so no edge.
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const root = document.getElementById('root');
-    const read = () => setScrolled(((root?.scrollTop ?? 0) || window.scrollY) > 2);
+    const onGrid = pathname === '/calendar' || pathname === '/calendar/';
+    const read = () => setScrolled(!onGrid && ((root?.scrollTop ?? 0) || window.scrollY) > 2);
     read();
     root?.addEventListener('scroll', read, { passive: true });
     window.addEventListener('scroll', read, { passive: true });
