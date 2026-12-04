@@ -84,6 +84,7 @@ collides.
 
 ## Active claims
 - Work agent (founder asked here) — My-celium's endorse shields: src/routes/Mycelium.tsx, src/components/NetworkLens.tsx/.css, Icon.tsx (one new icon) — 2026-12-04 Denver
+- Courses agent (founder asked here) — lesson materials (docs/slides/files inside course lessons, upload + create, learner read access): src/routes/CollectionPage.tsx/.css, src/lib/collectionsApi.ts, new src/lib/pptxImport.ts, supabase/migrations (new, RLS on chat_docs/drive_files for enrolled learners — founder approved), assistant-feed course tools — 2026-12-04 12:07 Denver
 
 
 
