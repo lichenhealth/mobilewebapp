@@ -170,6 +170,11 @@ export const LIFE_TOOLS = [
     input_schema: { type: 'object', properties: { query: { type: 'string' }, recipes: { type: 'boolean' }, to_share: { type: 'boolean' } } },
   },
   {
+    name: 'find_work',
+    description: 'Look through the Work room — help wanted and help offered (hourly jobs, projects, ongoing roles, apprenticeships, volunteering). query is their own words (a skill, a kind of work, a place, a person\'s name; may be empty for the newest); wanted=true keeps only help wanted (posts In search of help), offering=true keeps only people/places offering their work; kind = hourly|project|ongoing|apprenticeship|volunteer; remote=true keeps work that can be done remotely. Reads public work posts, never their own. Returns each match with title, who, kind, where, when, skills, manner/pay and a door. Nothing is applied for — offer to open the post (its I can help / Ask about it door opens a chat) or draft a message; if nothing matches, offer to draft a help-wanted or offering post with draft_post (areas work).',
+    input_schema: { type: 'object', properties: { query: { type: 'string' }, wanted: { type: 'boolean' }, offering: { type: 'boolean' }, kind: { type: 'string', enum: ['hourly', 'project', 'ongoing', 'apprenticeship', 'volunteer'] }, remote: { type: 'boolean' } } },
+  },
+  {
     name: 'rsvp',
     description: 'RSVP for them to an event by its exact title: going, maybe, can\'t (declined), or remove their RSVP. Only events they were invited to or that are open to everyone on Lichen. Hosts see the change.',
     input_schema: {
@@ -416,7 +421,7 @@ export const LIFE_TOOLS = [
 
 export const LIFE_TOOL_SECTION: Record<string, string> = {
   my_lists: 'calendar', change_task: 'calendar', budget_line: 'currentcy', subscriptions: 'currentcy', coupons: 'currentcy',
-  drive_folder: 'saved', drive_doc: 'saved', contacts: 'saved', save_or_hide_post: 'saved', my_shelf: 'library', find_travel: 'market', find_art: 'art', find_food: 'food', rsvp: 'events', set_candle: 'home', notification_settings: 'profile', my_event: 'events', add_calendar_event: 'calendar', delete_calendar_event: 'calendar', my_calendar_drafts: 'calendar', my_imported_calendar: 'calendar', invite_to_event: 'calendar', draft_message: 'chat', share_calendar: 'calendar', calendars_shared_with_me: 'calendar', remove_duplicate_messages: 'chat', set_clinical_home: 'profile', drive_time: 'maps', set_care_funding: 'concierge', revenue_streams: 'concierge',
+  drive_folder: 'saved', drive_doc: 'saved', contacts: 'saved', save_or_hide_post: 'saved', my_shelf: 'library', find_travel: 'market', find_art: 'art', find_food: 'food', find_work: 'work', rsvp: 'events', set_candle: 'home', notification_settings: 'profile', my_event: 'events', add_calendar_event: 'calendar', delete_calendar_event: 'calendar', my_calendar_drafts: 'calendar', my_imported_calendar: 'calendar', invite_to_event: 'calendar', draft_message: 'chat', share_calendar: 'calendar', calendars_shared_with_me: 'calendar', remove_duplicate_messages: 'chat', set_clinical_home: 'profile', drive_time: 'maps', set_care_funding: 'concierge', revenue_streams: 'concierge',
 };
 
 const enc = encodeURIComponent;
@@ -1090,6 +1095,51 @@ export async function runLifeTool(
         ].filter(Boolean).join(' · ');
       }),
       door: { label: 'Open Art', path: '/art' },
+    };
+  }
+
+  if (name === 'find_work') {
+    const q = String(input.query ?? '').trim().toLowerCase();
+    const words = q.split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
+    const rows = await (await sb(`posts?service_areas=cs.{work}&is_public=eq.true&author_id=neq.${me}&linked_event_id=is.null&select=id,title,body,details,author:profiles!posts_author_id_fkey(full_name),author_space:spaces!posts_author_space_id_fkey(name)&order=created_at.desc&limit=200`)).json();
+    const KIND: Record<string, string> = { hourly: 'Hourly', project: 'Project', ongoing: 'Ongoing', apprenticeship: 'Apprenticeship', volunteer: 'Volunteer' };
+    const WHERE: Record<string, string> = { remote: 'Remote', in_person: 'In person', either: 'Remote or in person' };
+    type WorkRow = { id: string; title: string | null; body: string | null; details: Record<string, unknown> | null; author?: { full_name?: string } | null; author_space?: { name?: string } | null };
+    const wantedOf = (d: Record<string, unknown>) => (Array.isArray(d.modes) && (d.modes as string[]).includes('iso')) || d.mode === 'iso';
+    const skillsOf = (d: Record<string, unknown>) => Array.isArray(d.workSkills) ? (d.workSkills as unknown[]).filter((x): x is string => typeof x === 'string') : [];
+    const list = (Array.isArray(rows) ? rows : []) as WorkRow[];
+    const hits = list.filter((p) => {
+      const d = p.details ?? {};
+      if (d.demo || d.aiExcluded) return false;
+      const wanted = wantedOf(d);
+      if (input.wanted === true && !wanted) return false;
+      if (input.offering === true && wanted) return false;
+      if (typeof input.kind === 'string' && input.kind && d.workKind !== input.kind) return false;
+      if (input.remote === true && !(d.workWhere === 'remote' || d.workWhere === 'either' || d.online === true)) return false;
+      if (!words.length) return true;
+      const hay = [p.title, p.body, ...skillsOf(d), typeof d.workWhen === 'string' ? d.workWhen : '', typeof d.location === 'string' ? d.location : '', p.author_space?.name, p.author?.full_name].filter((x) => typeof x === 'string').join(' ').toLowerCase();
+      return words.every((w) => hay.includes(w));
+    }).slice(0, 8);
+    if (!hits.length) return { ok: true, matches: [], note: 'Nothing in the Work room matches yet.', door: { label: 'Open Work', path: '/work' } };
+    return {
+      ok: true,
+      matches: hits.map((p) => {
+        const d = p.details ?? {};
+        const skills = skillsOf(d);
+        return [
+          wantedOf(d) ? 'HELP WANTED' : 'offering',
+          `"${p.title || (p.body ?? '').slice(0, 60)}"`,
+          `by ${p.author_space?.name ?? p.author?.full_name ?? 'a member'}`,
+          typeof d.workKind === 'string' ? KIND[d.workKind] ?? '' : '',
+          typeof d.workWhere === 'string' ? WHERE[d.workWhere] ?? '' : '',
+          typeof d.location === 'string' ? d.location : '',
+          typeof d.workWhen === 'string' ? d.workWhen : '',
+          skills.length ? `skills: ${skills.join(', ')}` : '',
+          typeof d.price === 'string' ? d.price : '',
+          `/posts/${p.id}`,
+        ].filter(Boolean).join(' · ');
+      }),
+      door: { label: 'Open Work', path: '/work' },
     };
   }
 

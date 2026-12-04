@@ -84,6 +84,7 @@ import Compose from './routes/Compose';
 import SmartSearch from './routes/SmartSearch';
 import Art from './routes/Art';
 import Food from './routes/Food';
+import Work from './routes/Work';
 import AreaFeed from './routes/AreaFeed';
 import Courses from './routes/Courses';
 import Library from './routes/Library';
@@ -299,11 +300,7 @@ export default function App() {
   // the friendly address stays in the bar — founder 2026-11-06).
   const SECTION_EL: Record<string, JSX.Element> = {
     work: (
-      <AreaFeed area="work" icon="briefcase" crumb="Work"
-              title="Lichen" italic="Work."
-              sub="Help wanted, help offered. Hourly, project-based, and apprenticeships."
-              addLabel="Post work" emptyHint="Be the first — offer your hands or ask for help."
-              browse browseStyle="rows" />
+      <Work />
     ),
     art: (
       !isAdmin

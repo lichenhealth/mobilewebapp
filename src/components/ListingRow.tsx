@@ -1,5 +1,6 @@
 import { Icon } from './Icon';
 import type { FeedPost } from '../lib/postsApi';
+import { readWork } from '../lib/work';
 import './ListingRow.css';
 
 /** Quiet relative recency — job boards live and die by freshness. */
@@ -31,6 +32,9 @@ export default function ListingRow({ post, offer, endorsed, onOpen, onHide }: {
   const by = post.author_space?.name || post.author?.full_name || 'Member';
   const loc = typeof post.details?.location === 'string' ? (post.details.location as string) : '';
   const demo = post.details?.demo === true;
+  // A work post's kind + where ride the by-line (Work build a — the job-card chips).
+  const work = readWork(post.details as Record<string, unknown>);
+  const workBits = work ? [work.kind, work.where].filter(Boolean).join(' · ') : '';
   return (
     <button className={'lrow' + (demo ? ' lrow--demo' : '')} onClick={onOpen}>
       {/* Half-out example bubble, same as feed cards (founder 2026-07-25). */}
@@ -54,7 +58,7 @@ export default function ListingRow({ post, offer, endorsed, onOpen, onHide }: {
       {photo && <span className="lrow__thumb"><img src={photo} alt="" loading="lazy" /></span>}
       <span className="lrow__main">
         <span className="lrow__title">{title}</span>
-        <span className="lrow__by">{by}{loc ? ` · ${loc}` : ''}</span>
+        <span className="lrow__by">{by}{loc ? ` · ${loc}` : ''}{workBits ? ` · ${workBits}` : ''}</span>
         {offer && <span className="lrow__offer">{offer}</span>}
       </span>
       <span className="lrow__side">

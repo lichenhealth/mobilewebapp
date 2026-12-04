@@ -124,6 +124,14 @@ offered as a gift, trade or sale has the same exchange door as Marketplace
 and an optional "pick up by" date. The AI Partner finds recipes by
 ingredient or food being shared now (find_food) and drafts recipe posts.
 
+**Work** — help wanted and help offered, as job-board rows with All · Help
+wanted · Offering tabs (help wanted = In search of). A work post can say its
+kind (Hourly, Project, Ongoing, Apprenticeship, Volunteer), where (Remote, In
+person), when or how long, and the skills; rows and the post page show them.
+Help wanted carries **I can help ›** and help offered **Ask about it ›** (each
+opens a chat with the post pinned); paid or traded help closes through the
+exchange door. The AI Partner finds work (find_work) and drafts work posts.
+
 **Inbox** — every conversation organized by who: People, Groups,
 Communities, Places, Organizations; medium filters for chat, email (Mail
 testers) and texts (not connected yet). Chat has photos/video/audio,

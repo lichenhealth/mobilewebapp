@@ -27,6 +27,7 @@ import LibraryReader from '../components/LibraryReader';
 import ExchangePanel from '../components/ExchangePanel';
 import RecipeIngredients, { readRecipe } from '../components/RecipeIngredients';
 import StayDates from '../components/StayDates';
+import { readWork, isHelpWanted } from '../lib/work';
 import GuestSharePanel from '../components/GuestSharePanel';
 import { loadRelatedPosts, railArea } from '../lib/relatedPosts';
 
@@ -202,6 +203,13 @@ export default function PostPage(props: { postId?: string } = {}) {
   const isFood = postAreas(p).includes('food') && !p.linked_event_id;
   const isFoodExchange = isFood && libModes.some((m) => LIB_MANNERS.includes(m));
   const recipe = isFood ? readRecipe(p.details) : null;
+  // THE WORK (builder shift 2026-12-04, Work build a — LinkedIn's chips,
+  // TaskRabbit's one tap to a helper): help wanted opens a conversation;
+  // help offered in an exchange manner closes through the exchange door.
+  const isWork = postAreas(p).includes('work') && !p.linked_event_id;
+  const helpWanted = isWork && isHelpWanted(p);
+  const isWorkExchange = isWork && !helpWanted && libModes.some((m) => LIB_MANNERS.includes(m));
+  const work = isWork ? readWork(p.details as Record<string, unknown>) : null;
 
   // The five fields Compose has written since 2026-07-28 with no reader.
   const d = (p.details ?? {}) as Record<string, unknown>;
@@ -269,7 +277,13 @@ export default function PostPage(props: { postId?: string } = {}) {
   const foodFacts: { icon: IconName; text: string }[] = isFood && pickupBy ? [
     { icon: 'calendar' as IconName, text: pickupGone ? 'Gone by now' : `Pick up by ${new Date(`${pickupBy}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}` },
   ] : [];
-  const factChips = isTravel ? tripFacts : isArt ? artFacts : foodFacts;
+  const workFacts: { icon: IconName; text: string }[] = work ? [
+    work.kind ? { icon: 'briefcase' as IconName, text: work.kind } : null,
+    work.where ? { icon: 'location' as IconName, text: work.where } : null,
+    work.when ? { icon: 'calendar' as IconName, text: work.when } : null,
+    ...work.skills.map((sk) => ({ icon: 'sparkle' as IconName, text: sk })),
+  ].filter((x): x is { icon: IconName; text: string } => !!x) : [];
+  const factChips = isTravel ? tripFacts : isArt ? artFacts : isWork ? workFacts : foodFacts;
   const condLines = (isMarket || isTravel)
     ? facts.filter((f) => !(isTravel && TRIP_LABELS.has(f.label))).map((f) => (f.label ? `${f.label}: ${f.value}` : f.value))
     : [];
@@ -380,12 +394,22 @@ export default function PostPage(props: { postId?: string } = {}) {
         </button>
       )}
 
+      {/* THE WORK'S DOOR (Work build a): a real conversation with whoever
+          posted it, the post pinned — never an applicant count. */}
+      {isWork && me && p.author_id !== me && (
+        <button className="postp__commission" onClick={async () => {
+          try { navigate(await chatPathForPost(p)); } catch (e) { console.error(e); }
+        }}>
+          <Icon name="chat" size={14} /> {helpWanted ? 'I can help' : 'Ask about it'} ›
+        </button>
+      )}
+
       {recipe && (
         <RecipeIngredients recipe={recipe} me={me ?? null}
           title={p.title?.trim() || (p.body ?? '').trim().split('\n')[0].slice(0, 60) || 'a recipe'} />
       )}
 
-      {(isMarket || isTravel || isLibLend || isArtExchange || (isFoodExchange && !pickupGone)) && me && (
+      {(isMarket || isTravel || isLibLend || isArtExchange || (isFoodExchange && !pickupGone) || isWorkExchange) && me && (
         <ExchangePanel post={p} me={me} />
       )}
 

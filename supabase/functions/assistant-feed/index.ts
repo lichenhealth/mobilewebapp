@@ -615,6 +615,10 @@ const POST_TOOLS = [
         recipe_serves: { type: 'string', description: 'Food recipe: how many it serves ("4").' },
         recipe_time: { type: 'string', description: 'Food recipe: total time ("45 min").' },
         pick_up_by: { type: 'string', description: 'Food they are sharing (with a manner like gift/trade): YYYY-MM-DD it must be picked up by — after that it reads "Gone by now".' },
+        work_kind: { type: 'string', enum: ['hourly', 'project', 'ongoing', 'apprenticeship', 'volunteer'], description: 'Work posts only (areas work): the kind of work. Help wanted is the iso mode.' },
+        work_where: { type: 'string', enum: ['remote', 'in_person', 'either'], description: 'Work posts: where the work happens.' },
+        work_when: { type: 'string', description: 'Work posts: when or how long, in their words ("Saturdays", "3 weeks").' },
+        work_skills: { type: 'array', items: { type: 'string' }, description: 'Work posts: the skills it needs or offers, as they named them.' },
       },
       required: ['title', 'body', 'modes'],
     },
@@ -3280,6 +3284,16 @@ Deno.serve(async (req) => {
         if (str(input.recipe_serves, 30)) draft.recipeServes = str(input.recipe_serves, 30);
         if (str(input.recipe_time, 40)) draft.recipeTime = str(input.recipe_time, 40);
         if (/^\d{4}-\d{2}-\d{2}$/.test(str(input.pick_up_by, 10))) draft.pickupBy = str(input.pick_up_by, 10);
+      }
+      // The work's shape (builder shift 2026-12-04, Work build c) in Compose's
+      // own snapshot keys.
+      if (areas.includes('work')) {
+        const str = (v: unknown, n = 80) => String(v ?? '').trim().slice(0, n);
+        if (['hourly', 'project', 'ongoing', 'apprenticeship', 'volunteer'].includes(str(input.work_kind))) draft.workKind = str(input.work_kind);
+        if (['remote', 'in_person', 'either'].includes(str(input.work_where))) draft.workWhere = str(input.work_where);
+        if (str(input.work_when)) draft.workWhen = str(input.work_when);
+        const skills = Array.isArray(input.work_skills) ? (input.work_skills as unknown[]).map((x) => str(x, 40)).filter(Boolean).slice(0, 12) : [];
+        if (skills.length) draft.workSkills = skills.join(', ');
       }
       // ONE DRAFT PER EVENT NAME (2026-11-09): an existing draft of theirs
       // with this title is UPDATED — only the fields this call actually
