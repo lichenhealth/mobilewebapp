@@ -652,6 +652,7 @@ export default function FeedCard({
           subjectName={handle}
           ownPost={ownVoice}
           ownCounts={ownCounts}
+          postId={postId}
           trusted={trusted}
           recommended={recommended}
           saved={saved}

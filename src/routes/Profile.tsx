@@ -1,3 +1,4 @@
+import { loadEndorsePublic, setEndorsePublic } from '../lib/myceliumApi';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
@@ -110,6 +111,31 @@ function formatWeeklyHours(ws: { weekday: number; start_min: number; end_min: nu
     i = j + 1;
   }
   return parts.join(' · ');
+}
+
+/** "Let people outside my web see what I endorse" (founder 2026-12-04). Off
+ *  by default: strangers see you only as one of "and N others". */
+function EndorsePublicSwitch({ me }: { me: string }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => { if (me) void loadEndorsePublic(me).then(setOn); }, [me]);
+  return (
+    <label className="prof__consent">
+      <input type="checkbox" checked={on} onChange={(e) => {
+        const next = e.target.checked; setOn(next);
+        void setEndorsePublic(me, next).catch(() => setOn(!next));
+      }} />
+      <span>
+        <strong>Let people outside my web see what I endorse</strong>
+        <em>
+          On, your name shows to anyone on Lichen beside the people and posts you
+          trust or recommend, and they can tap through to your page — a way to
+          meet people who share your interests. Off, people outside your web see
+          you only as one of &ldquo;and others.&rdquo; People in your web always
+          see your name.
+        </em>
+      </span>
+    </label>
+  );
 }
 
 export default function Profile() {
@@ -1243,6 +1269,8 @@ export default function Profile() {
             </em>
           </span>
         </label>
+
+        <EndorsePublicSwitch me={user?.id ?? ''} />
 
         <p className="prof__privacy-sub">What the assistant may read</p>
         <label className="prof__consent">

@@ -106,7 +106,13 @@ its Trusted by / Recommended by filters. On the My-celium page itself only the t
 members (a therapy horse, a plant) and organizations, communities, groups and
 places. They recommend things: a post (an event, a product, a book, a stay) or
 one service someone offers. Both count as endorsements. There is no
-"recommend" on a person's or a space's page anymore — that's trust. On Maps, the Directions circle is the navigation arrow.
+"recommend" on a person's or a space's page anymore — that's trust.
+
+Tapping the shield or thumb on a card shows who in the member's web trusts or
+recommends it, then anyone who chose to be visible (Profile → Privacy → "Let
+people outside my web see what I endorse", off by default; Lichen asks once,
+the first time they endorse something), then "and N others". On their own
+posts members see only the numbers, never names. On Maps, the Directions circle is the navigation arrow.
 
 **Events** — posts tied to a real calendar event. RSVP Going/Maybe/Can't.
 Hosts invite members, circles, emails and phone numbers; send a designed

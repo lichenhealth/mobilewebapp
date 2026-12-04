@@ -1,5 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../auth/AuthProvider';
+import { loadPostEndorsers, loadEndorsePublic, setEndorsePublic, type PostEndorsers, type PublicEndorser } from '../lib/myceliumApi';
+import { loadPrompts, promptSeen, markPrompt } from '../lib/promptsApi';
 import './EngagementFooter.css';
 
 export interface MyceliumMember {
@@ -58,8 +62,10 @@ export interface ActionAvailability {
 export function SignalChips({
   mycelium, subjectName,
   myTrust, onTrustAct, myRec, onRecAct,
-  openPanel, pinned, onPanel,
+  openPanel, pinned, onPanel, postId,
 }: {
+  /** The post — lets the pop add opted-in strangers and "and N others". */
+  postId?: string;
   mycelium?: MyceliumSignals;
   /** Who posted — e.g. "@galyn" or "@pine-valley-grange" — named in labels
    *  and on the trust act. */
@@ -93,6 +99,33 @@ export function SignalChips({
     const over = el.getBoundingClientRect().right - bound;
     if (over > 0) el.style.left = `-${Math.ceil(over)}px`;
   }, [openPanel]);
+  // YOUR WEB FIRST, THEN THOSE WHO OPTED IN, THEN "AND N OTHERS" (founder
+  // 2026-12-04, Facebook-comments style). Fetched when a pop opens.
+  const { user } = useAuth();
+  const me = user?.id ?? '';
+  const [extra, setExtra] = useState<PostEndorsers | null>(null);
+  const [askPublic, setAskPublic] = useState(false);
+  useEffect(() => {
+    if (!openPanel || !postId || !me) return;
+    let live = true;
+    void loadPostEndorsers(postId).then((v) => { if (live) setExtra(v); });
+    return () => { live = false; };
+  }, [openPanel, postId, me]);
+  // Asked ONCE, the first time someone endorses: open to meeting people?
+  const offerPublic = () => {
+    if (!me) return;
+    void (async () => {
+      await loadPrompts(me);
+      if (promptSeen('endorse-public')) return;
+      if (await loadEndorsePublic(me)) return;
+      setAskPublic(true);
+    })();
+  };
+  const answerPublic = (yes: boolean) => {
+    setAskPublic(false);
+    void markPrompt(me, 'endorse-public');
+    if (yes) void setEndorsePublic(me, true).catch(console.error);
+  };
   const trustedBy = mycelium?.trusted ?? [];
   const recommendedBy = mycelium?.recommended ?? [];
   const hasTrust = trustedBy.length > 0;
@@ -107,6 +140,44 @@ export function SignalChips({
     if (openPanel === which && pinned) onPanel(null, false);
     else onPanel(which, true);
   };
+  const strangers = (pub: PublicEndorser[] | undefined, known: MyceliumMember[]) => {
+    const knownH = new Set(known.map((m) => m.handle.replace(/^@/, '')));
+    return (pub ?? []).filter((x) => !(x.handle && knownH.has(x.handle)));
+  };
+  const othersLine = (total: number | undefined, shown: number, mine: boolean) => {
+    if (total === undefined) return null;
+    const n = total - shown - (mine ? 1 : 0);
+    return n > 0 ? <p className="sigchips__others">and {n} {n === 1 ? 'other' : 'others'}</p> : null;
+  };
+  const strangerList = (list: PublicEndorser[]) => (
+    <ul className="engage__members">
+      {list.map((m) => (
+        <li key={m.id} className="engage__member">
+          <Link className="engage__member-link" to={`/members/${m.id}`} onClick={(e) => e.stopPropagation()}>
+            <span className="engage__member-avatar" style={{ background: 'var(--ink-soft)' }}>
+              {m.avatar_url ? <img src={m.avatar_url} alt="" /> : (m.name ?? '?').charAt(0)}
+            </span>
+            <span className="engage__member-id">
+              <span className="engage__member-name link-cue">{m.name ?? 'A member'}</span>
+              {m.handle && <span className="engage__member-handle">@{m.handle}</span>}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+  const askCard = askPublic && (
+    <div className="sigchips__ask">
+      <p>Want people outside your web to see your name on things you endorse? It's a way to meet people who share your interests.</p>
+      <div>
+        <button type="button" className="sigchips__ask-yes" onClick={(e) => { e.stopPropagation(); answerPublic(true); }}>Yes, show my name</button>
+        <button type="button" className="sigchips__ask-no" onClick={(e) => { e.stopPropagation(); answerPublic(false); }}>Not now</button>
+      </div>
+      <p className="sigchips__ask-fine">Change it any time in Profile → Privacy.</p>
+    </div>
+  );
+  const trustStr = strangers(extra?.trust_public, trustedBy);
+  const recStr = strangers(extra?.rec_public, recommendedBy);
   const memberList = (list: MyceliumMember[]) => (
     <ul className="engage__members">
       {list.map((m) => (
@@ -158,6 +229,13 @@ export function SignalChips({
           ) : (
             <p className="sigchips__note">No one in your web has trusted {subject} yet.</p>
           )}
+          {trustStr.length > 0 && (
+            <>
+              <p className="engage__panel-label">Also trusting {subject}:</p>
+              {strangerList(trustStr)}
+            </>
+          )}
+          {othersLine(extra?.trust_total, trustedBy.length + trustStr.length, !!myTrust)}
           {onTrustAct && (
             <>
               {/* THE CONFIRM NAMES WHAT IS TRUSTED (founder 2026-10-26: "the
@@ -168,12 +246,13 @@ export function SignalChips({
               <button
                 type="button"
                 className={'sigchips__act' + (myTrust ? ' is-on' : '')}
-                onClick={(e) => { e.stopPropagation(); onTrustAct(); }}
+                onClick={(e) => { e.stopPropagation(); if (!myTrust) offerPublic(); onTrustAct(); }}
               >
                 {myTrust ? `You trust ${subject} ✓ — withdraw` : `Trust ${subject}`}
               </button>
             </>
           )}
+          {askCard}
         </span>
       )}
       {openPanel === 'recommend' && (
@@ -193,15 +272,23 @@ export function SignalChips({
           {!hasRec && (
             <p className="sigchips__note">No recommendations from your network yet.</p>
           )}
+          {recStr.length > 0 && (
+            <>
+              <p className="engage__panel-label">Also recommending this post:</p>
+              {strangerList(recStr)}
+            </>
+          )}
+          {othersLine(extra?.rec_total, postRecs.length + recStr.length, !!myRec)}
           {onRecAct && (
             <button
               type="button"
               className={'sigchips__act' + (myRec ? ' is-on' : '')}
-              onClick={(e) => { e.stopPropagation(); onRecAct(); }}
+              onClick={(e) => { e.stopPropagation(); if (!myRec) offerPublic(); onRecAct(); }}
             >
               {myRec ? 'You recommend this ✓ — withdraw' : 'Recommend this post'}
             </button>
           )}
+          {askCard}
         </span>
       )}
     </span>
@@ -225,6 +312,8 @@ interface Props {
   /** On your OWN post: how many trust you and how many recommended it —
    *  numbers only, never names (founder 2026-12-04). */
   ownCounts?: { trust: number; recommend: number } | null;
+  /** The post, for the signal pop's strangers + "and N others". */
+  postId?: string;
   trusted?: boolean;
   recommended?: boolean;
   saved?: boolean;
@@ -252,7 +341,7 @@ interface Props {
  *  (Recommend, Share, Save, Chat; Budget on the post's own page).
  *  Unavailable actions show lighter-gray and can't be tapped. */
 export default function EngagementFooter({
-  signals, subjectName, ownPost, ownCounts,
+  signals, subjectName, ownPost, ownCounts, postId,
   trusted, recommended, saved,
   availability,
   onTrust, onRecommend, onShare, onSave, onChat,
@@ -322,6 +411,7 @@ export default function EngagementFooter({
           <>
             <div className="engage__signals-slot">
               <SignalChips
+                postId={postId}
                 mycelium={signals}
                 subjectName={subjectName}
                 myTrust={myTrust}

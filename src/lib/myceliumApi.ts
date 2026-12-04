@@ -398,3 +398,27 @@ export async function webAuthorFilter(): Promise<(p: {
     return !!p.author_id && web.has('profile:' + p.author_id);
   };
 }
+
+// ── Strangers who opted in, and the "and N others" counts ─────────────────
+// (founder 2026-12-04: "let people outside my network see what I endorse").
+export type PublicEndorser = { id: string; name: string | null; handle: string | null; avatar_url: string | null };
+export type PostEndorsers = { trust_total: number; rec_total: number; trust_public: PublicEndorser[]; rec_public: PublicEndorser[] };
+const endorserCache = new Map<string, PostEndorsers>();
+export async function loadPostEndorsers(postId: string, fresh = false): Promise<PostEndorsers | null> {
+  if (!fresh && endorserCache.has(postId)) return endorserCache.get(postId)!;
+  const { data, error } = await supabase.rpc('post_endorsers', { p_post: postId });
+  if (error || !data) { if (error) console.warn('post_endorsers:', error.message); return null; }
+  const v = data as PostEndorsers;
+  endorserCache.set(postId, v);
+  return v;
+}
+
+/** The member's own "let people outside my web see what I endorse" switch. */
+export async function loadEndorsePublic(me: string): Promise<boolean> {
+  const { data } = await supabase.from('profiles').select('endorse_public').eq('id', me).maybeSingle();
+  return !!(data as { endorse_public?: boolean } | null)?.endorse_public;
+}
+export async function setEndorsePublic(me: string, on: boolean): Promise<void> {
+  const { error } = await supabase.from('profiles').update({ endorse_public: on }).eq('id', me);
+  if (error) throw error;
+}
