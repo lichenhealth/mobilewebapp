@@ -51,7 +51,7 @@ const EMPTY_NOUN: Record<string, string> = {
   art: 'art', food: 'food', travel: 'trips',
 };
 
-export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLabel, emptyHint, mediaLenses, travelLenses, collections, structuredKind, browse, browseStyle = 'tiles', topSlot, originLenses, postFilter }: {
+export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLabel, emptyHint, mediaLenses, travelLenses, collections, structuredKind, browse, browseStyle = 'tiles', topSlot, originLenses, postFilter, trustLens }: {
   area: ServiceArea;
   icon: IconName;
   crumb: string;
@@ -70,6 +70,8 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
   originLenses?: boolean;
   /** A section's own narrowing (Food build b — Recipes / To share tabs). */
   postFilter?: (p: FeedPost) => boolean;
+  /** The who-you'd-work-with safety lens without the travel lenses (Work). */
+  trustLens?: boolean;
   // Rides | Stays lenses for Travel (founder 2026-10-06) — same signal
   // grammar as the media lenses; untagged posts show while both are on.
   travelLenses?: boolean;
@@ -202,6 +204,7 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
   }, [travelLenses, query]);
 
   const trust = useTrustLens(posts, me ?? null);
+  const showTrust = !!(travelLenses || trustLens);
 
   const filtered = useMemo(() => {
     let list = posts;
@@ -232,9 +235,9 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
         || (p.author?.full_name ?? '').toLowerCase().includes(q)
         || (p.author_space?.name ?? '').toLowerCase().includes(q));
     }
-    if (travelLenses && trust.on) list = list.filter(trust.passes);
+    if (showTrust && trust.on) list = list.filter(trust.passes);
     return list;
-  }, [posts, media, travelLenses, travelKinds, query, originLenses, origins, routeQ, trust, postFilter]);
+  }, [posts, media, travelLenses, travelKinds, query, originLenses, origins, routeQ, trust, postFilter, showTrust]);
 
   const toggleMedium = (m: PostMedium) =>
     setMedia((cur) => (cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m]));
@@ -409,11 +412,11 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
         </div>
       )}
 
-      {travelLenses && me && !scoped && (
-        <ScrollHintRow className="mkt__trustlens h-scroll" role="group" ariaLabel="Who you'll travel with" fade>
+      {showTrust && me && !scoped && (
+        <ScrollHintRow className="mkt__trustlens h-scroll" role="group" ariaLabel={travelLenses ? "Who you'll travel with" : "Who you'll work with"} fade>
           <button className={'mkt__trustlens-chip' + (!trust.on ? ' is-on' : '')} onClick={trust.clear}>Anyone</button>
           {([
-            ['first', 'Trusted / Recommended (1st)', 'The driver or host is someone you trust, or this is recommended by someone you trust'],
+            ['first', 'Trusted / Recommended (1st)', travelLenses ? 'The driver or host is someone you trust, or this is recommended by someone you trust' : 'The person posting is someone you trust, or this is recommended by someone you trust'],
             ['second', 'Trusted / Recommended (2nd)', 'One hop out: trusted or recommended by someone trusted by someone you trust'],
           ] as const).map(([v, l, title]) => {
             const lit = trust.lenses.has(v);
@@ -537,6 +540,7 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
             {posts.length === 0 || (postFilter && !posts.some(postFilter)) ? emptyHint
               : mediaLenses && media.length === 0 ? 'All lenses are off — tap one to see that kind of piece.'
               : travelLenses && travelKinds.length < 3 ? 'Nothing under that lens yet — turn the others back on to see the whole shelf.'
+              : showTrust && trust.on && !query.trim() ? 'Nothing from your web under that lens yet — tap Anyone to see everything.'
               : 'Try a different search or turn a lens back on.'}
           </p>
         </div>

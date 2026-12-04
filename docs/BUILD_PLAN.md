@@ -374,7 +374,7 @@ lists; the AI Partner reading what the member's AI switch allows.
 
 **Build order:** (a) `library_shelf` table + Want/In progress/Finished control on a Library piece's page + `my_shelf` AI tool; (b) Library home with the Shelf view; (c) Reader view; (d) lend a real copy (ExchangePanel on library posts with an exchange manner); (e) Made here · Found lens pair; (f) recommended-by-your-web shelf.
 
-**Status:** Audit, Translate, Integrate done 2026-12-04. Build done 2026-12-04: (a) My shelf — `library_shelf` table (owner-only), Want to / In progress / Finished on a Library piece's page, `my_shelf` AI tool; (b) Library home — AreaFeed + `topSlot` band (Library | My shelf toggle, Pick up where you left off), `/library?view=shelf`; (c) Reader view for 250+ word pieces; (d) lend a real copy — ExchangePanel on Library pieces with an exchange manner; (e) Made here · Found lenses. (f) recommended-by-your-web shelf DEFERRED to a later pass (needs the endorsement overlay wired into AreaFeed tiles first). Next: Verify (Library is admin-curtained — verify with a local gate bypass in the preview build, as Courses did).
+**Status:** Audit, Translate, Integrate done 2026-12-04. Build done 2026-12-04: (a) My shelf — `library_shelf` table (owner-only), Want to / In progress / Finished on a Library piece's page, `my_shelf` AI tool; (b) Library home — AreaFeed + `topSlot` band (Library | My shelf toggle, Pick up where you left off), `/library?view=shelf`; (c) Reader view for 250+ word pieces; (d) lend a real copy — ExchangePanel on Library pieces with an exchange manner; (e) Made here · Found lenses. (f) recommended-by-your-web shelf DEFERRED to a later pass (needs the endorsement overlay wired into AreaFeed tiles first). Verify passed, Ready bell rung 2026-12-04 ~02:20 Denver (see Log).
 
 **READY FOR THE FOUNDER — 2026-12-04 (bell rung 02:20 Denver; opens to members 2026-12-06 ~02:20 Denver unless she says "hold").**
 What's new, in plain words:
@@ -646,7 +646,7 @@ TaskRabbit, Wellfound.
 - On someone else's post: **I can help ›** (help wanted) or **Ask about it ›** (help offered) opens a chat with the post pinned. Help offered as paid/trade/gift also has the exchange door.
 - AI Partner: "is anyone looking for help with fencing?" or "find remote work" (find_work); "post that I need help mending a fence two Saturdays" (draft_post carries kind/where/when/skills). Work is its own row in Profile → Privacy's AI switches now.
 
-**Not built yet (next steps):** a trust lens on /work, "add the shift to my calendar" after an accepted exchange, a Work map layer, apprenticeships paired with Courses, care-plan links.
+**Not built yet (next steps):** (trust lens on /work — BUILT 2026-12-04) "add the shift to my calendar" after an accepted exchange, a Work map layer, apprenticeships paired with Courses, care-plan links.
 
 ---
 
@@ -676,3 +676,4 @@ TaskRabbit, Wellfound.
 - 2026-12-04 — Art Build (a)–(d) (e0884856): Gallery | Makers + Makers view, exchange door on art, piece facts + Open to commissions + Commission door, find_art + draft_post art fields. Verify passed (harness 390+1280, gate bypassed in a local build only; TEST post removed). Hand over: Ready bell rung. Next: Food audit (Food is live to members — additive only).
 - 2026-12-04 — Food: Audit/Translate/Integrate (6c97fd34); Build (a)–(c) (3b5ae2e0): recipe block + Add to a shopping list, food to share with pick-up-by + exchange door, All | Recipes | To share, find_food + draft_post food fields, food in CONSENT_SECTIONS. Verify passed (harness 390+1280; TEST post + 2 test lists removed). Hand over: Ready bell rung (Food already live). Next: Work audit (Work is live to members — additive only).
 - 2026-12-04 — Work: Audit/Translate/Integrate (a184139a); Build (a)–(c) (10a76cfa): The work block (kind/where/when/skills) on Compose, rows and page chips, I can help / Ask about it + exchange doors, All | Help wanted | Offering, find_work + draft_post work fields, work in CONSENT_SECTIONS. Verify passed (harness 390+1280; TEST post removed). Hand over: Ready bell rung (Work already live). All six sections are now Ready; remaining work = curtain lifts (Courses/Library/Travel/Art after their 48h) and the written next steps.
+- 2026-12-04 — Work next step: trust lens on /work (AreaFeed `trustLens` prop reusing `useTrustLens`); harness 390+1280 clean (no work posts live yet, so the filter itself was proven on Travel). Library status line corrected. Curtain lifts for Courses/Library/Travel/Art not due until 2026-12-06.

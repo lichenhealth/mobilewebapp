@@ -40,7 +40,7 @@ export default function Work() {
       emptyHint={view === 'wanted' ? 'Nobody is asking for help right now — post what you need as In search of.'
         : view === 'offering' ? 'Nobody is offering help yet — offer your hands, your craft, your hours.'
         : 'Be the first — offer your hands or ask for help.'}
-      browse browseStyle="rows" postFilter={view === 'all' ? undefined : filter}
+      browse browseStyle="rows" trustLens postFilter={view === 'all' ? undefined : filter}
       topSlot={<div className="art__band">{toggle}</div>} />
   );
 }

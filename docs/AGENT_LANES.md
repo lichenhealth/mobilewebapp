@@ -34,7 +34,7 @@ other's way. Every agent reads it before starting and updates it as it works.
    A claim older than 6 hours is stale and anyone may remove it.
 
 ## Active claims
-- Builder shift — Work next step: trust lens on /work. Files: src/pages/Work.tsx, src/components/AreaFeed.tsx, docs/BUILD_PLAN.md, CLAUDE.md. 07:20 Denver.
+(None right now.)
 
 
 
