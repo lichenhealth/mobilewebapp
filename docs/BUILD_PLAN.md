@@ -324,20 +324,57 @@ member's own works differ from shared links; how listening and reading happen
 in Lichen (players, reading view) versus linking out; collections as reading
 lists; the AI Partner reading what the member's AI switch allows.
 
-- [ ] Audit
-- [ ] Translate
-- [ ] Integrate
+- [x] Audit
+- [x] Translate
+- [x] Integrate
 - [ ] Build
 - [ ] Verify
 - [ ] Hand over
 
-**Audit notes:**
+**Audit notes:** (2026-12-04, builder shift — from working knowledge of each product)
+- **Libby** — a library card in your pocket: *Shelf* (loans · holds · tags) is the home screen, the catalogue is search. Loved: the **shelf as home** — what you're reading, what you're waiting for, one tap back in; a reader that remembers your place; holds/borrowing that feel like a real library. Bad: wait lists, clunky tags.
+- **Spotify / Apple Podcasts** — *Your Library* with filter chips (Playlists · Podcasts · Albums · Downloaded) over one list, sort by recent; a persistent mini-player that follows you everywhere; "continue listening" with a progress sliver on each episode. Loved: chips over ONE library (no separate rooms per medium), resume-where-you-left-off. Bad: algorithmic feed noise, engagement metrics.
+- **Bandcamp** — the maker's page is the shelf; buy direct with "name your price", liner notes beside the player, a fan's collection is public by choice. Loved: support goes straight to the maker; pay-what-you-want. Bad: discovery is hard.
+- **Goodreads** — Want to read · Currently reading · Read; friends' activity; star ratings + reviews. Loved: the three-state shelf and "what my friends are reading". Bad: stars, review wars, reading challenges with counts.
+- **Readwise Reader / Pocket** — save anything to read later, a clean distraction-free reader view, highlights, tags, "continue reading" with % read. Loved: the reader view and the save-from-anywhere habit. Bad: becomes a guilt pile.
+- **Internet Archive** — preservation and free lending of physical-book scans; the item page carries every format. Loved: one item, many formats; free. Bad: dated UI.
+- **Are.na** — blocks connected into channels by reference; one block lives in many channels; calm, no likes. Loved: curation by reference, the calm. Bad: hard to start.
 
-**Design:**
+**Design:** (Translate — what Lichen keeps, changes, drops)
+- ONE Library, not rooms per medium: the existing Read · Look · Listen · Watch lenses stay (Spotify's chips over one list).
+- KEEP: AreaFeed for scoped arrivals (`?space=` / `?member=` / `?identity=`) and as the Feed view; collections as reading lists (Are.na channels — already by reference); external-resource links with their OG cards (`details.isResource`).
+- ADD — **My shelf** (Libby/Goodreads): every Library piece can sit on the member's private shelf as **Want to · In progress · Finished**. Private by construction (owner-only RLS), never a count, never shown to anyone, the author included. The shelf is the top of `/library` for a signed-in member: *Pick up where you left off* (in progress) then *Want to*.
+- ADD — **Library home** (`Library.tsx`, the Courses catalog pattern): section head, tools row (search · + Contribute · brain), a **Shelf | Library | Feed** word toggle; Library = reading lists (published path collections) + the newest pieces as tiles under the media lenses; Feed = today's AreaFeed.
+- ADD — **Reader view** on a Library piece's own page (Pocket): a "Read in reader" toggle that sets the body in the display serif at a ~66-character measure with generous leading; text pieces only.
+- ADD — **Lend a real copy** (Libby + Little Free Library): a Library piece whose modes include lend/gift/sale shows the ExchangePanel, so a physical book, zine or field guide is borrowed through the existing exchange flow.
+- ADD — **Made here vs found** (Bandcamp vs Pocket): a piece the member made carries no resource badge; a link to elsewhere keeps "External resource". A second lens pair **Made here · Found** narrows.
+- CHANGE: reviews/stars → recommend (the thumb) + trust on the author; "friends are reading" → only what your web RECOMMENDS (the endorsement overlay), never what they read (reading is private).
+- DROP: ratings, reading challenges, % read badges shown to others, any counts.
+- Grammar: 34px tool circles; lenses as text chips (AreaFeed's existing `.mkt__lens`); light-peach selection; PageHead/one back; rows stack actions under prose.
 
 **Integrations:**
+- **Drive & folders** — a shelf is not Drive (Drive = what you saved/created); "Add to folder" from a piece stays (built). Shelf rows open the piece; a finished piece can be filed into a folder (existing CollectPrompt).
+- **Collections** — reading lists are path collections published to the Library room (built); the Library home lists them.
+- **Marketplace & exchange** — lending/gifting a physical copy rides the exchange flow (build: ExchangePanel gate on library posts with an exchange manner). Paid digital works: Compose's Paid → Marketplace auto-add (built).
+- **Current-cy & Budget** — pay-what-you-want to a maker = Current-cy send / the exchange; the Budget bolt on a priced piece (built on the post page).
+- **My-celium / trust / recommend** — the "your web recommends" overlay on tiles (existing `loadEndorsements`); next step: a *Recommended by your web* shelf.
+- **Spaces** — a space's Library section shows space-authored + approved shares (`space_section_shares`, built); a community's reading list = a space-owned collection.
+- **Identities** — "Library for Veterans" via `?identity=` (built).
+- **Events** — a book circle: an event linked from a reading list (next step: "Start a reading circle" → Compose event prefilled).
+- **Calendar** — "Read by" a date = a task on the calendar (existing `add_task`); next step from the shelf.
+- **Inbox & chat** — share a piece into a chat (Chat → postref card, built).
+- **Contacts** — none.
+- **Maps** — a lendable physical copy could pin its pickup place; skip for now.
+- **Concierge** — a care-plan entry can link a resource (`kocLinkKind` → resource noun, built).
+- **AI Partner** — tools: `my_shelf` (read the shelf; set a piece's state by exact title), and the brief reads the shelf when the Library switch is on; `aiExcluded` pieces stay out (search already honours it).
+- **Search** — search_my_lichen covers posts; the shelf joins its Drive sweep (next step).
+- **Notifications** — none new (a lending request already bells via exchanges).
+- **Public website pages** — a member's Library door on their page (built).
+- **Compose & drafts** — pieces are posts (built); Compose's Library area keeps the external-link field.
 
-**Status:**
+**Build order:** (a) `library_shelf` table + Want/In progress/Finished control on a Library piece's page + `my_shelf` AI tool; (b) Library home with the Shelf view; (c) Reader view; (d) lend a real copy (ExchangePanel on library posts with an exchange manner); (e) Made here · Found lens pair; (f) recommended-by-your-web shelf.
+
+**Status:** Audit, Translate, Integrate done 2026-12-04. Next: Build (a).
 
 ## 3. Travel — route `/travel`
 
