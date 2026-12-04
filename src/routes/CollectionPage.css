@@ -453,6 +453,22 @@
 .colp__sessx:hover { color: var(--ink); }
 .colp__identoffer .colp__chip { border-style: dashed; }
 
+.colp__week {
+  display: flex; flex-direction: column; gap: var(--s-2);
+  background: var(--peach-tint); border: 1px solid var(--peach);
+  border-radius: 12px; padding: var(--s-3); margin-top: var(--s-2);
+}
+.colp__week-next {
+  display: flex; align-items: center; gap: var(--s-2); width: 100%;
+  background: none; border: 0; padding: 0; cursor: pointer; text-align: left;
+  color: var(--ink); font: inherit;
+}
+.colp__week-next:hover .colp__week-title { color: var(--peach-deep); }
+.colp__week-title { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; text-wrap: pretty; }
+.colp__week-kicker {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--peach-deep); flex-shrink: 0;
+}
 .colp__sched {
   display: flex; flex-direction: column; gap: var(--s-2);
   background: var(--card, #fff); border: 1px solid var(--bone-edge);

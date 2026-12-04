@@ -687,6 +687,46 @@ export default function CollectionPage() {
             )}
           </div>
         )}
+        {/* THIS WEEK (builder shift 2026-12-04, the Maven move from the
+            Courses audit): for an enrolled learner, the one next lesson and
+            any live session in the coming 7 days, in one small strip above
+            the full schedule. Private to the learner — no counts, no streaks. */}
+        {structured && !managing && enrolled && (() => {
+          const weekEnd = new Date(Date.now() + 6 * 86400000).toISOString().slice(0, 10);
+          const soon = (meta.details.sessions ?? [])
+            .map((s, i) => ({ s, i }))
+            .filter(({ s }) => s.date >= todayIso && s.date <= weekEnd);
+          const next = pct < 100 ? posts.find((p) => !done.has(p.id)) : undefined;
+          if (!next && soon.length === 0) return null;
+          const nextMin = next ? meta.details.lessonMin?.[next.id] ?? 0 : 0;
+          return (
+            <div className="colp__week">
+              <span className="colp__sched-h">This week</span>
+              {next && (
+                <button type="button" className="colp__week-next"
+                  onClick={() => (playerMode ? setSel(next.id) : navigate(postOpenPath(next)))}>
+                  <span className="colp__week-kicker">Up next</span>
+                  <span className="colp__week-title">{next.title || next.body.slice(0, 72)}</span>
+                  {nextMin > 0 && <span className="colp__syl-time">{minutesLabel(nextMin)}</span>}
+                  <Icon name="chevron-right" size={13} />
+                </button>
+              )}
+              {soon.map(({ s, i }) => (
+                <div key={i} className="colp__sched-row">
+                  <span className="colp__week-kicker">Live</span>
+                  <span className="colp__sched-when">{sessLabel(s)}</span>
+                  {s.title && <span className="colp__sched-title">{s.title}</span>}
+                  {me && (
+                    <button type="button" className="colp__sched-add" disabled={sessOnCal.has(i)}
+                      onClick={() => void addSessionToCal(i)}>
+                      {sessOnCal.has(i) ? 'On your calendar ✓' : 'Add to calendar ›'}
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          );
+        })()}
         {/* THE SCHEDULE (founder 2026-10-05): a Live/Mixed offering's real
             dates, each with its own Add-to-calendar — the care-plan shape:
             the viewer's private reminder, one deliberate tap, never pushed. */}
