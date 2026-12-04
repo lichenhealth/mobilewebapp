@@ -146,3 +146,31 @@ shows; a session is the same `events` row the calendar shows. Never a copy
 - **Test:** a disposable, un-enrolled user reads nothing; enrolled, they read.
 - **Parity:** `drive_doc` / `update_course` attach materials by exact title, owner-only.
 - **Audience lock:** ping Main before applying — it changes who can read existing courses, and the founder sees the before/after first.
+
+## 10. Someone else's content: ASK, don't deny (founder 2026-12-04)
+
+"If you wanna use someone's content in your course, that might be shared with
+you but isn't yours, instead of denying you the permission, it pings the person
+and asks if you can use it in your course." Supersedes §9's flat owner-only
+refusal for items the teacher can SEE but doesn't own:
+
+- **Own item** → attaches at once.
+- **Someone else's item you can see** (a doc/sheet/slides shared with you, a
+  file, a public post, a post whose author switched weaving off) → the attach
+  files a `course_item_requests` row (requester, collection, target type/id,
+  owner, status pending|approved|declined|withdrawn) and bells the owner:
+  "«Name» would like to use «item» in their course «Course»" with Allow / Not
+  now. Nothing is attached and nothing widens until the OWNER taps Allow (the
+  model never taps for them; no Always-allow in v1).
+- **Allowed** → the item is placed BY REFERENCE: the owner keeps it, edits flow
+  through, the lesson credits them ("by «Name»"), and enrolled learners read it
+  through `course_can_read_item()` — read-only, nothing else in Drive widens.
+- **Take it back** → the owner can withdraw any time (from the request, or a
+  list in their Drive/Profile); it steps out of the course and learners lose
+  access. The course shows an honest "no longer available" stub, never a hole.
+- **Items you can't see** are never offered — you can't ask for what you can't
+  find.
+- Posts already run on `enforce_weaveable`: a weaveable post keeps attaching as
+  today; a `noWeave` post routes into this same ask instead of a refusal.
+- Later, deliberately: attribution credit in Current-cy for used content
+  (parked with the economy design).
