@@ -35,7 +35,7 @@ other's way. Every agent reads it before starting and updates it as it works.
 
 ## Active claims
 
-(None right now.)
+- **Builder shift** — Courses Build (b) "Up next" card: src/pages/Courses.tsx, Courses.css, src/lib/collectionsApi.ts, docs/BUILD_PLAN.md · claimed 23:17 Denver 2026-12-03
 
 
 
