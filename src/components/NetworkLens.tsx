@@ -27,7 +27,7 @@ export function NetworkCircle({ on, onToggle, className = 'mkt__action mkt__acti
   );
 }
 
-export function NetworkLensBar({ me, degree, onDegree, webSize, what = 'offers', firstLine, outLine, className = '' }: {
+export function NetworkLensBar({ me, degree, onDegree, webSize, what = 'offerings', firstLine, outLine, className = '' }: {
   me: string; degree: NetworkDegree; onDegree: (d: NetworkDegree) => void;
   webSize?: number; what?: string; firstLine?: string; outLine?: string; className?: string;
 }) {

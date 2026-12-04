@@ -365,25 +365,19 @@ export default function Marketplace() {
   return (
     <div className="mkt">
       <ScopeBack sectionLabel="Marketplace" />
-      <header className="mkt__head">
-        {/* No glyph: the top bar already wears the store mark. */}
-        <p className="mkt__crumb">
-          <span>Marketplace</span>
-        </p>
-        <h1 className="mkt__title">
-          {identity
-            ? <><span className="display-italic">Marketplace</span> for {scopeName || '…'}</>
-            : scoped
-            ? <>{possessive(scopeName)} <span className="display-italic">Marketplace</span></>
-            : <>What members are <span className="display-italic">offering &amp; seeking.</span></>}
-        </h1>
-        {!scoped && (
-          <p className="mkt__sub">
-            Goods, services, and things people are looking for.
-            Trust the trader, not the platform.
-          </p>
-        )}
-      </header>
+      {/* The top bar already titles the screen "Marketplace" (founder
+          2026-12-04: "we don't need to say marketplace twice… get rid of the
+          bigger text"). A scoped view still names whose Marketplace it is,
+          since the top bar then wears the community's name. */}
+      {scoped && (
+        <header className="mkt__head">
+          <h1 className="mkt__title">
+            {identity
+              ? <><span className="display-italic">Marketplace</span> for {scopeName || '…'}</>
+              : <>{possessive(scopeName)} <span className="display-italic">Marketplace</span></>}
+          </h1>
+        </header>
+      )}
 
       {/* THE DOORS — icon-only (founder 2026-08-08), the same vocabulary Home's
           row and the area feeds already speak. Search, post and the brain are
@@ -445,7 +439,7 @@ export default function Marketplace() {
       </div>
 
       {me && netOn && (
-        <NetworkLensBar me={me} degree={netDegree} onDegree={setNetDegree} webSize={myPeople} what="offers" className="netlens--mkt" />
+        <NetworkLensBar me={me} degree={netDegree} onDegree={setNetDegree} webSize={myPeople} what="offerings" className="netlens--mkt" />
       )}
 
       {showSearch && (
