@@ -19,7 +19,7 @@ import { minToLabel } from '../lib/calendarApi';
 import { recurrenceLabel } from '../lib/recurrence';
 import { loadFeed, postAreas, type FeedPost } from '../lib/postsApi';
 import {
-  loadMappableSpaces, listMyAdminSpaces, setSpaceLocation, createSpaceWithLocation,
+  loadMappableSpaces, listMyAdminSpaces, listMyMemberSpaces, setSpaceLocation, createSpaceWithLocation,
   type MappableSpace, type SpaceKind,
 } from '../lib/spacesApi';
 import { loadMappableMembers, loadBizLocationPins, type MappableMember, type BizLocationPin } from '../lib/locationApi';
@@ -178,7 +178,10 @@ export default function MapView() {
   // picking layers narrows to just those, multi-select, and tapping Feed
   // clears back to all. The derived record keeps every downstream
   // visible-pin read unchanged.
-  const [layerSel, setLayerSel] = useState<Set<LayerKey>>(new Set());
+  const [layerSel, setLayerSel] = useState<Set<LayerKey>>(() => {
+    const want = (mapParams.get('layer') ?? '').split(',').filter((k): k is LayerKey => LAYERS.some((l) => l.key === k));
+    return new Set(want);
+  });
   const layers = useMemo(() => {
     const all = layerSel.size === 0;
     return Object.fromEntries(
@@ -206,6 +209,32 @@ export default function MapView() {
   dirRef.current = openDirections;
   const [, setParams] = useSearchParams();
   const tempPinRef = useRef<mapboxgl.Marker | null>(null);
+
+  // ── THE LIST UNDER THE MAP (founder 2026-12-04, the Maps + Places merge:
+  // "maps just becomes basically places" — one screen, two ways to look).
+  // Phones: a sheet riding the map's foot, peeking with the count, pulled up
+  // to the list. Desktop: list left, map right. Same results either way —
+  // the layer circles narrow both. ─────────────────────────────────────────
+  const [listOpen, setListOpen] = useState(() => mapParams.get('view') === 'list');
+  const [mineOnly, setMineOnly] = useState(() => mapParams.get('mine') === '1');
+  const [mySpaceIds, setMySpaceIds] = useState<Set<string>>(new Set());
+  const [sel, setSel] = useState<string | null>(null);
+  const selRef = useRef<(k: string) => void>(() => {});
+  const [view, setView] = useState<{ bounds: mapboxgl.LngLatBounds | null; center: [number, number] | null }>({ bounds: null, center: null });
+  const listRef = useRef<HTMLDivElement>(null);
+  const [wide, setWide] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const on = () => setWide(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  useEffect(() => {
+    if (!me) return;
+    let live = true;
+    void listMyMemberSpaces(me).then((ss) => { if (live) setMySpaceIds(new Set(ss.map((x) => x.id))); });
+    return () => { live = false; };
+  }, [me]);
 
   const reloadSpaces = useCallback(async () => {
     setSpacePins(await loadMappableSpaces());
@@ -280,6 +309,12 @@ export default function MapView() {
       'top-right',
     );
     mapRef.current = map;
+    const track = () => {
+      const c = map.getCenter();
+      setView({ bounds: map.getBounds(), center: [c.lng, c.lat] });
+    };
+    map.on('moveend', track);
+    map.on('load', track);
     return () => { map.remove(); mapRef.current = null; };
   }, []);
 
@@ -446,6 +481,7 @@ export default function MapView() {
       next.set(`con:${c.id}`, marker);
     });
 
+    next.forEach((m, k) => m.getElement().addEventListener('click', () => selRef.current(k)));
     markersRef.current = next;
 
     // A route on screen owns the camera — fitting every pin would zoom back
@@ -537,6 +573,47 @@ export default function MapView() {
     window.setTimeout(() => { if (!popup.isOpen()) tempPinRef.current?.togglePopup(); }, 950);
   }, []);
   useEffect(() => () => { tempPinRef.current?.remove(); }, []);
+
+  type ListRow = { key: string; label: string; sub: string; icon: IconName; lng: number; lat: number; open: string; mine: boolean };
+  const listRows = useMemo<ListRow[]>(() => {
+    const rows: ListRow[] = [];
+    visibleSpaces.forEach((x) => rows.push({ key: 'spc:' + x.id, label: x.name, sub: [KIND_LABEL[x.kind], x.location].filter(Boolean).join(' · '), icon: LAYER_ICON[KIND_LAYER[x.kind]], lng: x.lng!, lat: x.lat!, open: `/spaces/${x.id}`, mine: mySpaceIds.has(x.id) }));
+    visibleBiz.forEach((b) => rows.push({ key: 'biz:' + b.id, label: b.label || b.location, sub: b.owner_name ? `Goods & services · ${b.owner_name}` : 'Goods & services', icon: 'store', lng: b.lng, lat: b.lat, open: `/members/${b.profile_id}`, mine: b.profile_id === me }));
+    visibleEvents.forEach(({ post, lat, lng }) => rows.push({ key: 'evt:' + post.id, label: post.title || 'Event', sub: whenLabel(post) || 'Event', icon: 'rsvp', lng, lat, open: `/events/${post.id}`, mine: post.author_id === me }));
+    visibleTravel.forEach(({ post, lat, lng }) => rows.push({ key: 'trv:' + post.id, label: post.title || 'Travel', sub: 'Travel', icon: 'plane', lng, lat, open: `/posts/${post.id}`, mine: post.author_id === me }));
+    visiblePeople.forEach((m) => { if (m.lat != null && m.lng != null) rows.push({ key: 'usr:' + m.id, label: m.full_name ?? 'Member', sub: m.level !== 'exact' ? 'Member · approximate' : 'Member', icon: 'member-heart', lng: m.lng, lat: m.lat, open: `/members/${m.id}`, mine: m.id === me }); });
+    visibleContacts.forEach((c) => { if (c.lat != null && c.lng != null) rows.push({ key: 'con:' + c.id, label: c.name || c.address || 'Contact', sub: `In your contacts${onLichen(c) ? ' · on Lichen' : ''}`, icon: 'contacts', lng: c.lng, lat: c.lat, open: contactPath(c) ?? `/contacts?card=${c.id}`, mine: true }); });
+    const b = view.bounds;
+    const inView = b ? rows.filter((r) => b.contains([r.lng, r.lat])) : rows;
+    const pick = mineOnly ? inView.filter((r) => r.mine) : inView;
+    const c = view.center;
+    return c ? pick.sort((a, z) => metres(c, [a.lng, a.lat]) - metres(c, [z.lng, z.lat])) : pick;
+  }, [visibleSpaces, visibleBiz, visibleEvents, visibleTravel, visiblePeople, visibleContacts, view, mineOnly, mySpaceIds, me]);
+
+  // A pin tapped on the map lights its row; a row tapped lights its pin.
+  selRef.current = (k: string) => {
+    setSel(k);
+    if (!wide) setListOpen(false);
+    window.setTimeout(() => {
+      listRef.current?.querySelector(`[data-row="${CSS.escape(k)}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }, 60);
+  };
+  useEffect(() => {
+    markersRef.current.forEach((m, k) => m.getElement().classList.toggle('is-sel', k === sel));
+  }, [sel, listRows]);
+  // The map must re-measure when the list takes or gives back room.
+  useEffect(() => { const t = window.setTimeout(() => mapRef.current?.resize(), 220); return () => window.clearTimeout(t); }, [listOpen, wide]);
+  const pickRow = (r: ListRow) => {
+    setSel(r.key);
+    if (!wide) setListOpen(false);
+    flyTo(r.lng, r.lat, Math.max(13, mapRef.current?.getZoom() ?? 13), r.key);
+  };
+  const milesFrom = (r: ListRow) => {
+    if (!view.center) return '';
+    const mi = metres(view.center, [r.lng, r.lat]) / 1609.34;
+    return mi < 0.1 ? 'here' : mi < 10 ? `${mi.toFixed(1)} mi` : `${Math.round(mi)} mi`;
+  };
+  const anyMine = mySpaceIds.size > 0 || contactPins.length > 0;
 
   /** Lichen places the From/To boxes know by name. */
   const places = useMemo<PlaceHit[]>(() => [
@@ -653,6 +730,50 @@ export default function MapView() {
         />
       )}
 
+      <div className={'mapv__body' + (wide ? ' is-split' : '')}>
+      {!mapParams.get('route') && (
+        <div className={'mapv__list' + (listOpen ? ' is-open' : '')} ref={listRef}>
+          <button className="mapv__list-head" onClick={() => !wide && setListOpen((o) => !o)} aria-expanded={wide || listOpen}>
+            {!wide && <span className="mapv__list-grip" aria-hidden />}
+            <span className="mapv__list-count">
+              {listRows.length === 0 ? 'Nothing in this view' : `${listRows.length} in this view`}
+            </span>
+            {!wide && <span className="mapv__list-toggle">{listOpen ? 'Map' : 'List'}</span>}
+          </button>
+          {(wide || listOpen) && (
+            <>
+              {anyMine && (
+                <div className="mapv__list-scope" role="group" aria-label="Whose">
+                  <button className={!mineOnly ? 'is-on' : ''} aria-pressed={!mineOnly} onClick={() => setMineOnly(false)}>Everything</button>
+                  <button className={mineOnly ? 'is-on' : ''} aria-pressed={mineOnly} onClick={() => setMineOnly(true)}>Yours</button>
+                </div>
+              )}
+              <ul className="mapv__list-rows">
+                {listRows.map((r) => (
+                  <li key={r.key} data-row={r.key} className={sel === r.key ? 'is-sel' : ''}>
+                    <button className="mapv__list-pick" onClick={() => pickRow(r)}>
+                      <span className="mapv__list-icon"><Icon name={r.icon} size={14} /></span>
+                      <span className="mapv__list-words">
+                        <span className="mapv__list-name">{r.label}</span>
+                        <span className="mapv__list-sub">{r.sub}</span>
+                      </span>
+                      <span className="mapv__list-mi">{milesFrom(r)}</span>
+                    </button>
+                    <button className="mapv__list-go" onClick={() => navigate(r.open)} aria-label={`Open ${r.label}`} title="Open">
+                      <Icon name="chevron-right" size={14} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {listRows.length === 0 && (
+                <p className="mapv__list-empty">
+                  {mineOnly ? 'None of yours here — move the map, or show everything.' : 'Move or zoom out the map to see more — or add a place with the +.'}
+                </p>
+              )}
+            </>
+          )}
+        </div>
+      )}
       <div className="mapv__frame">
         <div ref={mapEl} className="mapv__map" />
         {mapParams.get('route') && (
@@ -675,6 +796,7 @@ export default function MapView() {
             <p>Nothing on the map yet — add a place with the + button, or pick a real address when you post an event.</p>
           </div>
         )}
+      </div>
       </div>
 
     </div>

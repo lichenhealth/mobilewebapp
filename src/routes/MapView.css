@@ -343,3 +343,95 @@
   font-family: var(--font-mono); font-size: 11px; font-weight: 600;
 }
 .mapv__stopdot.is-start { min-width: 14px; height: 14px; padding: 0; background: var(--peach); border-color: #fff; box-shadow: 0 0 0 2px var(--peach); }
+
+/* ── THE LIST UNDER THE MAP (founder 2026-12-04, the Maps + Places merge) ──
+   Phones: a sheet riding the map's foot — a peek bar with the count, pulled
+   up to a list over the map. Desktop: list left, map right. */
+.mapv__body { position: relative; flex: 1; min-height: 0; display: flex; }
+.mapv__body .mapv__frame { flex: 1; }
+.mapv__list {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 7;
+  display: flex; flex-direction: column;
+  background: var(--bone);
+  border-top: 1px solid var(--bone-edge);
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -6px 20px rgba(30, 36, 40, 0.10);
+  max-height: 62%;
+}
+.mapv__list.is-open { height: 62%; }
+.mapv__list-head {
+  position: relative; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-2);
+  padding: 16px var(--s-4) 10px;
+  background: transparent; border: 0; cursor: pointer; text-align: left;
+}
+.mapv__list-grip {
+  position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+  width: 36px; height: 4px; border-radius: 2px; background: var(--bone-edge);
+}
+.mapv__list-count { font-size: 13px; color: var(--ink-soft); }
+.mapv__list-toggle {
+  font-size: 12px; color: var(--peach-deep);
+  padding: 4px 12px; border-radius: var(--r-full);
+  background: var(--peach-tint); border: 1px solid var(--peach);
+}
+.mapv__list-scope { display: flex; gap: 6px; padding: 0 var(--s-4) 8px; flex-shrink: 0; }
+.mapv__list-scope button {
+  font-size: 12px; padding: 4px 12px; border-radius: var(--r-full);
+  background: var(--bone-warm); border: 1px solid var(--bone-edge); color: var(--ink-soft); cursor: pointer;
+}
+.mapv__list-scope button.is-on { background: var(--peach-tint); border-color: var(--peach); color: var(--peach-deep); }
+.mapv__list-rows {
+  list-style: none; margin: 0; padding: 0 var(--s-2) var(--s-3);
+  overflow-y: auto; overscroll-behavior: contain; flex: 1; min-height: 0;
+}
+.mapv__list-rows li { display: flex; align-items: center; border-radius: var(--r-sm); }
+.mapv__list-rows li.is-sel { background: var(--peach-tint); }
+.mapv__list-pick {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px;
+  padding: 9px 8px; background: transparent; border: 0; text-align: left; cursor: pointer;
+}
+.mapv__list-pick:hover { background: var(--bone-warm); border-radius: var(--r-sm); }
+.mapv__list-rows li.is-sel .mapv__list-pick:hover { background: transparent; }
+.mapv__list-icon {
+  flex-shrink: 0; width: 30px; height: 30px; border-radius: var(--r-full);
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--bone-warm); border: 1px solid var(--bone-edge); color: var(--ink-soft);
+}
+.mapv__list-rows li.is-sel .mapv__list-icon { border-color: var(--peach); color: var(--peach-deep); background: #fff; }
+.mapv__list-words { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mapv__list-name { font-size: 14px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mapv__list-sub { font-size: 12px; font-weight: 300; color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mapv__list-mi { flex-shrink: 0; font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); }
+.mapv__list-go {
+  flex-shrink: 0; width: 32px; height: 32px; margin-right: 2px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 0; border-radius: var(--r-full); color: var(--peach-deep); cursor: pointer;
+}
+.mapv__list-go:hover { background: var(--bone-warm); }
+.mapv__list-empty { margin: 4px var(--s-4) var(--s-4); font-size: 12px; font-weight: 300; color: var(--ink-muted); }
+/* The empty-map note sits above the peek bar, not under it. */
+.mapv__body:not(.is-split) .mapv__empty { bottom: 64px; }
+/* A selected pin stands up. */
+.mapv__pin.is-sel { outline: 3px solid var(--peach); outline-offset: 1px; z-index: 2; }
+
+@media (min-width: 1024px) {
+  .mapv__body.is-split .mapv__list {
+    position: relative; left: auto; right: auto; bottom: auto;
+    width: 340px; flex-shrink: 0; max-height: none; height: auto;
+    border-top: 0; border-right: 1px solid var(--bone-edge);
+    border-radius: 0; box-shadow: none;
+  }
+  .mapv__body.is-split .mapv__list-head { cursor: default; padding-top: 12px; }
+}
+/* Desktop's top bar is sticky (in the flow), so the phone's fixed-bar offset
+   doubled it into a 128px empty band above the tools. */
+@media (min-width: 1024px) {
+  .mapv { margin-top: 0; height: calc(100dvh - var(--top-h) - var(--safe-top)); }
+}
+/* Phones: the floating AI partner rides the bottom-right corner — rows keep
+   clear of it so the distance and the › never hide under it. */
+@media (max-width: 1023px) {
+  .mapv__list-rows { padding-right: 60px; padding-bottom: 72px; }
+  .mapv__list-head { padding-right: 72px; }
+}

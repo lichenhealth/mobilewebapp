@@ -124,6 +124,15 @@ function BookGate() {
 
 const GATE_EXEMPT = ['/login', '/signup', '/intro', '/invite/decline', '/reset-password', '/onboarding', '/membership', '/help', '/voice-check', '/privacy', '/terms', '/donate', '/e', '/b', '/p', '/d', '/handoff', '/book', '/about'];
 
+/** PLACES OPENS MAPS (founder 2026-12-04, the Maps + Places merge): one
+ *  screen, two ways to look — /places lands on Maps' list with the Places
+ *  layer lit, ?mine=1 keeping "Your places". */
+function PlacesToMaps() {
+  const { search } = useLocation();
+  const mine = new URLSearchParams(search).get('mine') === '1';
+  return <Navigate to={`/maps?view=list&layer=places${mine ? '&mine=1' : ''}`} replace />;
+}
+
 /** Client-side "/" for signed-out visitors → the static marketing homepage. */
 function GoWelcome() {
   useEffect(() => { window.location.replace('/welcome/'); }, []);
@@ -531,7 +540,7 @@ export default function App() {
 
           {/* Side-menu passages — placeholders */}
           <Route path="/organizations" element={<SpacesDirectory kind="organization" />} />
-          <Route path="/places"   element={<SpacesDirectory kind="place" />} />
+          <Route path="/places"   element={<PlacesToMaps />} />
           <Route path="/work"     element={SECTION_EL.work} />
           {/* ART + TRAVEL join the alpha curtain (founder 2026-10-26: "Let's
               have Travel, Art and Library have a coming soon sign for alpha
