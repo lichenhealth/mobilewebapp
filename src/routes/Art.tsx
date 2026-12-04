@@ -9,7 +9,7 @@ import { Icon, type IconName } from '../components/Icon';
 import Avatar from '../components/Avatar';
 import './Art.css';
 
-const MEDIUM_ICON: Record<string, IconName> = { read: 'book', look: 'image', listen: 'mic', watch: 'video' };
+const MEDIUM_ICON: Record<string, IconName> = { read: 'palette', look: 'image', listen: 'mic', watch: 'video' };
 
 type Maker = {
   key: string;               // 'member:<id>' | 'space:<id>'

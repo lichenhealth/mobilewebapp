@@ -473,9 +473,9 @@ Instagram's grid, Are.na.
 - [x] Audit
 - [x] Translate
 - [x] Integrate
-- [ ] Build
-- [ ] Verify
-- [ ] Hand over
+- [x] Build
+- [x] Verify
+- [x] Hand over
 
 **Audit notes:** (2026-12-04, builder shift — from working knowledge of each product)
 - **Behance** — the PROJECT is the unit (a cover tile → a long scroll of images + words), the artist's profile is a wall of project covers, "Appreciate" + follow. Loved: the maker's wall as a grid of covers; process (WIP) posts. Bad: appreciation counts as a leaderboard.
@@ -517,7 +517,17 @@ Instagram's grid, Are.na.
 
 **Build order:** (a) Art.tsx: Gallery | Makers toggle + the Makers view; (b) exchange door on art pieces; (c) Compose art facts + Open to commissions + fact chips + Commission door on the piece's page; (d) `find_art` + `draft_post` art fields.
 
-**Status:**
+**Status:** READY FOR THE FOUNDER (2026-12-04, Ready bell rung ~05:00 Denver). Curtain may lift after 2026-12-06 ~05:00 Denver if no hold.
+
+**Ready for the founder — what to test (/art):**
+- Under the tools: **Gallery | Makers**. Makers lists everyone who has shared art, each with up to four of their pieces; tap a name to walk through just their work.
+- Share art (+ → Art): a new **The piece** block — Medium, Size, Year (all optional) — and **Open to commissions**.
+- Open a piece: its medium/size/year show as small chips. If the maker is open to commissions you'll see **Commission «name» ›**, which opens a chat with them with the piece pinned.
+- A piece offered as gift, trade, sale, lend… shows **Ask for it** (the same exchange as Marketplace).
+- AI Partner: "find me a painting I could trade for" or "who takes commissions?" (find_art); "post my heron painting, oil on linen, open to commissions" (draft_post now carries the piece facts).
+
+**Not built yet (next steps):** a trust lens on /art; a "Book a commission consult" door from a maker's session types; art at an event; an open-studio map layer.
+**Your call:** whether Art opens on the photo-tile grid instead of the card stream (left as it is).
 
 ## 5. Food — route `/food`
 
@@ -591,3 +601,4 @@ TaskRabbit, Wellfound.
 - 2026-12-04 — Travel: Audit, Translate (Design) and Integrate notes written; build order set (a–e). Next: Travel build (a).
 - 2026-12-04 — Travel Build (a)–(e): route-aware search + find_travel (ebc3dde5); trip-fact chips + trip on your calendar (02c4b2c1); stay linked to a bookable area with real open nights + draft_post travel facts (02586176); trust lens via useTrustLens (a6ee886a). Verify passed (harness 390+1280, gate bypassed in a local build only; TEST rows removed); polish: Reading-line spacing, stay place chip. Hand over: Ready bell rung. Next: Art audit.
 - 2026-12-04 — Art: Audit, Translate (Design) and Integrate notes written; build order set (a–d).
+- 2026-12-04 — Art Build (a)–(d) (e0884856): Gallery | Makers + Makers view, exchange door on art, piece facts + Open to commissions + Commission door, find_art + draft_post art fields. Verify passed (harness 390+1280, gate bypassed in a local build only; TEST post removed). Hand over: Ready bell rung. Next: Food audit (Food is live to members — additive only).
