@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { Icon, IconName } from './Icon';
 import { useOwnPostCounts } from '../lib/ownPostCounts';
+import { useActing } from '../acting/ActingProvider';
 import EngagementFooter, { MyceliumSignals, ActionAvailability } from './EngagementFooter';
 import { LinkifiedText, CarePreview } from './CarePostCard';
 import { WeaveMark } from './WeaveMark';
@@ -131,6 +132,8 @@ export interface FeedCardProps {
   sharePath?: string;
   /** The post's id — lets your OWN post's footer show its endorsement counts. */
   postId?: string;
+  /** The space this post speaks for (null = personal). */
+  authorSpaceId?: string | null;
   /** Share-to-Claude lives inside the Share popover now, not a ⋯ row. */
   onShareToClaude?: () => void;
 }
@@ -182,6 +185,7 @@ export default function FeedCard({
   keepMenu,
   sharePath,
   postId,
+  authorSpaceId,
   onShareToClaude,
 }: FeedCardProps) {
   const navigate = useNavigate();
@@ -223,7 +227,15 @@ export default function FeedCard({
     if (!el) return;
     el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
   }
-  const ownCounts = useOwnPostCounts(postId, !!viewerIsAuthor);
+  // YOUR POST, IN THE VOICE YOU'RE WEARING (founder 2026-12-04): as yourself,
+  // your personal posts are yours; acting as Countryman Stables, its posts are
+  // yours — counts at the foot, never names. A space's post seen as yourself
+  // reads like anyone else's (who in your network trusts and recommends it).
+  const { actor } = useActing();
+  const ownVoice = authorSpaceId === undefined
+    ? !!viewerIsAuthor
+    : actor.type === 'space' ? authorSpaceId === actor.id : (!!viewerIsAuthor && !authorSpaceId);
+  const ownCounts = useOwnPostCounts(postId, ownVoice);
   const shareLink = sharePath ? `${window.location.origin}${sharePath}` : null;
   const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   async function copyShareLink() {
@@ -638,7 +650,7 @@ export default function FeedCard({
         <EngagementFooter
           signals={mycelium ?? {}}
           subjectName={handle}
-          ownPost={viewerIsAuthor}
+          ownPost={ownVoice}
           ownCounts={ownCounts}
           trusted={trusted}
           recommended={recommended}
