@@ -996,5 +996,8 @@
  },
  "notificationPrefsApi:loadNotificationSettings": {
   "exempt": "read-only RPC"
+ },
+ "libraryShelfApi:setShelfStatus": {
+  "tool": "my_shelf"
  }
 }

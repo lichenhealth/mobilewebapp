@@ -1,5 +1,5 @@
 import { trashPost } from '../lib/trashApi';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { webAuthorFilter, posterTrustKey, trustPostPoster } from '../lib/myceliumApi';
@@ -49,7 +49,7 @@ const EMPTY_NOUN: Record<string, string> = {
   art: 'art', food: 'food', travel: 'trips',
 };
 
-export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLabel, emptyHint, mediaLenses, travelLenses, collections, structuredKind, browse, browseStyle = 'tiles' }: {
+export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLabel, emptyHint, mediaLenses, travelLenses, collections, structuredKind, browse, browseStyle = 'tiles', topSlot }: {
   area: ServiceArea;
   icon: IconName;
   crumb: string;
@@ -60,6 +60,9 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
   emptyHint: string;
   /** Read/Look/Listen/Watch circles (Library, Courses) — derived per post. */
   mediaLenses?: boolean;
+  /** A section's own band under the tools row (Library's shelf toggle +
+   *  pick-up rail, builder shift 2026-12-04). */
+  topSlot?: ReactNode;
   // Rides | Stays lenses for Travel (founder 2026-10-06) — same signal
   // grammar as the media lenses; untagged posts show while both are on.
   travelLenses?: boolean;
@@ -365,6 +368,8 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
           )}
         </div>
       )}
+
+      {!scoped && topSlot}
 
       {/* Inline create for a course/collection — explains the shape, no browser prompt. */}
       {createOpen && structuredKind && (

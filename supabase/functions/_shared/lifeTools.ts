@@ -141,6 +141,19 @@ export const LIFE_TOOLS = [
     },
   },
   {
+    name: 'my_shelf',
+    description: 'Their private Library shelf (Want to · In progress · Finished — only they ever see it). action list = what is on it, newest first; set = put a Library piece on it in a state, by its exact title; remove = take it off. A piece is a post in the Library section they can see.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['list', 'set', 'remove'] },
+        post_title: { type: 'string', description: 'set/remove: the piece\'s exact title.' },
+        status: { type: 'string', enum: ['want', 'reading', 'done'], description: 'set: want = Want to, reading = In progress, done = Finished.' },
+      },
+      required: ['action'],
+    },
+  },
+  {
     name: 'rsvp',
     description: 'RSVP for them to an event by its exact title: going, maybe, can\'t (declined), or remove their RSVP. Only events they were invited to or that are open to everyone on Lichen. Hosts see the change.',
     input_schema: {
@@ -387,7 +400,7 @@ export const LIFE_TOOLS = [
 
 export const LIFE_TOOL_SECTION: Record<string, string> = {
   my_lists: 'calendar', change_task: 'calendar', budget_line: 'currentcy', subscriptions: 'currentcy', coupons: 'currentcy',
-  drive_folder: 'saved', drive_doc: 'saved', contacts: 'saved', save_or_hide_post: 'saved', rsvp: 'events', set_candle: 'home', notification_settings: 'profile', my_event: 'events', add_calendar_event: 'calendar', delete_calendar_event: 'calendar', my_calendar_drafts: 'calendar', my_imported_calendar: 'calendar', invite_to_event: 'calendar', draft_message: 'chat', share_calendar: 'calendar', calendars_shared_with_me: 'calendar', remove_duplicate_messages: 'chat', set_clinical_home: 'profile', drive_time: 'maps', set_care_funding: 'concierge', revenue_streams: 'concierge',
+  drive_folder: 'saved', drive_doc: 'saved', contacts: 'saved', save_or_hide_post: 'saved', my_shelf: 'library', rsvp: 'events', set_candle: 'home', notification_settings: 'profile', my_event: 'events', add_calendar_event: 'calendar', delete_calendar_event: 'calendar', my_calendar_drafts: 'calendar', my_imported_calendar: 'calendar', invite_to_event: 'calendar', draft_message: 'chat', share_calendar: 'calendar', calendars_shared_with_me: 'calendar', remove_duplicate_messages: 'chat', set_clinical_home: 'profile', drive_time: 'maps', set_care_funding: 'concierge', revenue_streams: 'concierge',
 };
 
 const enc = encodeURIComponent;
@@ -952,6 +965,41 @@ export async function runLifeTool(
     }
     await sb('saved_items', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ profile_id: me, target_type: 'post', target_id: post.id }) });
     return { ok: true, change: `saved "${post.title}" to their Drive` };
+  }
+
+  if (name === 'my_shelf') {
+    const LABEL: Record<string, string> = { want: 'Want to', reading: 'In progress', done: 'Finished' };
+    if (input.action === 'list') {
+      const rows = await (await sb(`library_shelf?profile_id=eq.${me}&select=post_id,status,updated_at&order=updated_at.desc&limit=60`)).json();
+      const list = (Array.isArray(rows) ? rows : []) as { post_id: string; status: string; updated_at: string }[];
+      if (!list.length) return { ok: true, shelf: [], note: 'Their shelf is empty.' };
+      const posts = await (await sb(`posts?id=in.(${list.map((r) => r.post_id).join(',')})&select=id,title,body,details`)).json();
+      const byId = new Map((Array.isArray(posts) ? posts : []).map((p: { id: string; title: string | null; body: string | null; details: Record<string, unknown> | null }) => [p.id, p]));
+      return {
+        ok: true,
+        shelf: list.flatMap((r) => {
+          const p = byId.get(r.post_id) as { id: string; title: string | null; body: string | null; details: Record<string, unknown> | null } | undefined;
+          if (!p) return [];
+          if (p.details?.aiExcluded) return [`(a piece its author keeps out of every assistant's reach) · ${LABEL[r.status]}`];
+          return [`"${p.title || (p.body ?? '').slice(0, 60)}" · ${LABEL[r.status]} · since ${r.updated_at.slice(0, 10)} · /posts/${p.id}`];
+        }),
+      };
+    }
+    const pt = String(input.post_title ?? '').trim();
+    if (!pt) return { ok: false, error: 'Name the piece by its exact title.' };
+    const libs = await (await sb(`posts?title=ilike.${enc(pt)}&service_areas=cs.{library}&or=(is_public.eq.true,author_id.eq.${me})&select=id,title&limit=3`)).json();
+    const cands = (Array.isArray(libs) ? libs : []) as { id: string; title: string }[];
+    if (!cands.length) return { ok: false, error: `No Library piece titled "${pt}" that they can see.` };
+    if (cands.length > 1) return { ok: false, error: `Several Library pieces are titled "${pt}" — use the shelf buttons on the piece itself.` };
+    const post = cands[0];
+    if (input.action === 'remove') {
+      await sb(`library_shelf?profile_id=eq.${me}&post_id=eq.${post.id}`, { method: 'DELETE' });
+      return { ok: true, change: `took "${post.title}" off their shelf` };
+    }
+    const status = ['want', 'reading', 'done'].includes(String(input.status)) ? String(input.status) : 'want';
+    const res = await sb('library_shelf?on_conflict=profile_id,post_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ profile_id: me, post_id: post.id, status, updated_at: new Date().toISOString() }) });
+    if (!res.ok) return { ok: false, error: 'The shelf didn\'t save that — try again.' };
+    return { ok: true, change: `put "${post.title}" on their shelf as ${LABEL[status]}`, door: { label: 'Open your shelf', path: '/library?view=shelf' } };
   }
 
   if (name === 'rsvp') {

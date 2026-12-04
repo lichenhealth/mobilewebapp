@@ -84,6 +84,7 @@ import Compose from './routes/Compose';
 import SmartSearch from './routes/SmartSearch';
 import AreaFeed from './routes/AreaFeed';
 import Courses from './routes/Courses';
+import Library from './routes/Library';
 import CourseStudio from './routes/CourseStudio';
 import BottomNav from './components/BottomNav';
 import GuideCompanion from './components/GuideCompanion';
@@ -343,11 +344,7 @@ export default function App() {
             ? <ComingSoon icon="book" title="Library." line="Essays, field guides, and zines on land, food, and care — being gathered and tended before the doors open. Check back soon." />
             : <>
               <AdminGateNote />
-              <AreaFeed area="library" icon="book" crumb="Library"
-                title="Lichen" italic="Library."
-                sub="Essays, field guides, and zines on land, food, and care."
-                addLabel="Contribute" emptyHint="Be the first — tap Contribute and share a piece worth keeping."
-                mediaLenses collections structuredKind="path" browse />
+              <Library />
             </>
     ),
     market: (

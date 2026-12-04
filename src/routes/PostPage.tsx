@@ -22,6 +22,7 @@ import {
 } from '../lib/myceliumApi';
 import './PostPage.css';
 import { loadSpaceNames } from '../lib/postsApi';
+import ShelfControl from '../components/ShelfControl';
 import ExchangePanel from '../components/ExchangePanel';
 import GuestSharePanel from '../components/GuestSharePanel';
 import { loadRelatedPosts, railArea } from '../lib/relatedPosts';
@@ -297,6 +298,14 @@ export default function PostPage(props: { postId?: string } = {}) {
             </>
           )}
         </p>
+      )}
+
+      {/* MY SHELF (builder shift 2026-12-04): a Library piece can sit on the
+          member's private shelf — Want to · In progress · Finished. */}
+      {me && postAreas(p).includes('library') && !p.linked_event_id && (
+        <ShelfControl postId={p.id} onChange={(s) => speak(
+          s ? `On your shelf ✓ — ${s === 'want' ? 'Want to' : s === 'reading' ? 'In progress' : 'Finished'}. Only you see it.` : 'Off your shelf.',
+          s ? { label: 'Open your shelf', path: '/library?view=shelf' } : undefined)} />
       )}
 
       {/* THE EXCHANGE (founder 2026-08-05). A marketplace listing finally has
