@@ -36,8 +36,13 @@ export async function uploadDriveFile(raw: File, kind: DriveFileKind): Promise<D
 }
 
 export async function listDriveFiles(): Promise<DriveFileRow[]> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return [];
+  // profile_id matters since 2026-12-05: RLS also returns files inside
+  // courses you're enrolled in — "my Drive" must stay mine.
   const { data } = await supabase.from('drive_files')
     .select('id, kind, path, title, created_at')
+    .eq('profile_id', user.id)
     .order('created_at', { ascending: false });
   return (data as DriveFileRow[] | null) ?? [];
 }

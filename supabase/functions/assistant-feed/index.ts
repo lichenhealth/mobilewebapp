@@ -514,7 +514,7 @@ const COURSE_TOOLS = [
   },
   {
     name: 'update_course',
-    description: 'Change one of their own courses, named by its EXACT name from my_courses. Only the fields you pass change. modules REPLACES the module list wholesale — modules keeping the same title keep their lessons, a dropped module\'s lessons fall back to the ungrouped list (say so if that happens). An empty sessions array clears the schedule. Publishing/unpublishing stays on the course page, not here.',
+    description: 'Change one of their own courses, named by its EXACT name from my_courses. Only the fields you pass change. modules REPLACES the module list wholesale — modules keeping the same title keep their lessons, a dropped module\'s lessons fall back to the ungrouped list (say so if that happens). An empty sessions array clears the schedule. Publishing/unpublishing stays on the course page, not here. attach_materials / remove_materials put their own Drive docs, presentations, spreadsheets and files under a lesson (or the course as a whole).',
     input_schema: {
       type: 'object',
       properties: {
@@ -530,6 +530,8 @@ const COURSE_TOOLS = [
         sessions: { type: 'array', items: { type: 'object', properties: { date: { type: 'string' }, time: { type: 'string' }, duration_min: { type: 'number' }, title: { type: 'string' } }, required: ['date'] } },
         audience: { type: 'object', properties: { kind: { type: 'string', enum: ['lichen', 'mycelium', 'identities'] }, identities: { type: 'array', items: { type: 'string' } } }, required: ['kind'] },
         lesson_minutes: { type: 'array', items: { type: 'object', properties: { lesson: { type: 'string', description: 'The lesson\'s EXACT title from my_courses.' }, minutes: { type: 'number', description: 'About how long it takes, 1–600. 0 clears the estimate.' } }, required: ['lesson', 'minutes'] }, description: 'Time estimates per lesson — shown as "~12 min" on the syllabus and summed on the course card. Only the lessons named change.' },
+        attach_materials: { type: 'array', items: { type: 'object', properties: { item: { type: 'string', description: 'The EXACT title of one of THEIR OWN Drive docs, spreadsheets, presentations or uploaded files (drive_doc list).' }, lesson: { type: 'string', description: 'The lesson\'s EXACT title from my_courses; empty = the course as a whole (Course materials).' } }, required: ['item'] }, description: 'Put their own Drive items under a lesson — one item, living in Drive and in the course at once; enrolled learners can open it read-only once the course is published. Make a new deck/doc with drive_doc first, then attach it here. Only their OWN items (someone else\'s content needs that person\'s yes — say so).' },
+        remove_materials: { type: 'array', items: { type: 'string' }, description: 'EXACT titles of materials to take off the course (the items stay in their Drive).' },
       },
       required: ['name'],
     },
@@ -1623,6 +1625,7 @@ Deno.serve(async (req) => {
       + '\n- As a LEARNER they can ask what\'s next or when the next class is: read my_learning (their enrolled courses, progress, the next lesson, live sessions soon). As a TEACHER they can ask who has joined: course_learners — names only, never anyone\'s progress.'
       + '\n- YOUR TOOLS AND THE COURSE BUILDER ARE THE SAME COURSE, not two systems: everything you set here — name, modules, sessions, audience — is already loaded when they open the Course Builder, and everything they change there you read back with my_courses. Say so when they ask how the two relate.'
       + '\n- When they describe a course in conversation ("Module 1 is X, module 2 is Y"), create it with those modules — that is exactly what the tool is for. Modules arrive as named, empty groups; the LESSONS (actual content) are added from the builder or Compose, and you say so.'
+      + '\n- LESSONS HOLD MATERIALS (2026-12-04): docs, presentations, spreadsheets, recordings, PDFs, photos. You co-create them: draft a script or deck with drive_doc (create kind slides/doc), then attach it under the lesson with update_course attach_materials (exact titles). "Put these notes under slide 1" = drive_doc update with edit_slides (append_notes) — including notes you read off a photo they shared. Only THEIR OWN Drive items attach; using someone else\'s needs that person\'s yes (that permission door is coming — say so, never attach it). Uploading a PowerPoint/Word file from their computer happens on the course page (Manage → Add material → Upload) and turns into a Lichen presentation/doc. Learners open materials read-only once the course is published.'
       + '\n- A new course is UNPUBLISHED. Publishing is their own deliberate act from the course page — never claim a course is live or visible to others.'
       + '\n- An identities audience takes names from Lichen\'s identity vocabulary; if a name is not in it, the tool refuses and they can suggest the identity (the Identities directory\'s Suggest button, or the builder\'s identity picker carries the same door).'
       + (isPlatformAdmin
@@ -3017,10 +3020,25 @@ Deno.serve(async (req) => {
       const counts = await (await sb(`collection_items?collection_id=in.(${list.map((c) => c.id).join(',')})&select=collection_id,target_id,target_type&order=position`)).json();
       const lessonCount = new Map<string, number>();
       const lessonIds = new Map<string, string[]>();
+      const matIds: { doc: string[]; file: string[] } = { doc: [], file: [] };
+      const matsByCol = new Map<string, string[]>();
       for (const it of (Array.isArray(counts) ? counts : []) as { collection_id: string; target_id: string; target_type: string }[]) {
-        lessonCount.set(it.collection_id, (lessonCount.get(it.collection_id) ?? 0) + 1);
-        if (it.target_type === 'post') lessonIds.set(it.collection_id, [...(lessonIds.get(it.collection_id) ?? []), it.target_id]);
+        if (it.target_type === 'post') {
+          lessonCount.set(it.collection_id, (lessonCount.get(it.collection_id) ?? 0) + 1);
+          lessonIds.set(it.collection_id, [...(lessonIds.get(it.collection_id) ?? []), it.target_id]);
+        } else if (it.target_type === 'doc' || it.target_type === 'file') {
+          matIds[it.target_type].push(it.target_id);
+          matsByCol.set(it.collection_id, [...(matsByCol.get(it.collection_id) ?? []), `${it.target_type}:${it.target_id}`]);
+        }
       }
+      // Lesson materials' titles, so "the slides under lesson 2" can be named.
+      const matTitle = new Map<string, string>();
+      const [md, mf] = await Promise.all([
+        matIds.doc.length ? sb(`chat_docs?id=in.(${matIds.doc.slice(0, 200).join(',')})&select=id,title,kind`).then((r) => r.json()) : Promise.resolve([]),
+        matIds.file.length ? sb(`drive_files?id=in.(${matIds.file.slice(0, 200).join(',')})&select=id,title,kind`).then((r) => r.json()) : Promise.resolve([]),
+      ]);
+      for (const d of (Array.isArray(md) ? md : []) as { id: string; title: string | null; kind: string }[]) matTitle.set(`doc:${d.id}`, `"${d.title ?? 'Untitled'}" (${d.kind === 'slides' ? 'presentation' : d.kind === 'sheet' ? 'spreadsheet' : 'doc'})`);
+      for (const f of (Array.isArray(mf) ? mf : []) as { id: string; title: string | null; kind: string }[]) matTitle.set(`file:${f.id}`, `"${f.title ?? 'A file'}" (${f.kind})`);
       // Lesson titles (+ any time estimate) so lesson_minutes can name them.
       const allIds = [...lessonIds.values()].flat().slice(0, 300);
       const titleOf = new Map<string, string>();
@@ -3048,8 +3066,15 @@ Deno.serve(async (req) => {
             + `${sess.length ? `; ${sess.length} session${sess.length === 1 ? '' : 's'} (first ${sess[0].date}${sess[0].time ? ' ' + sess[0].time : ''})` : ''}`
             + `${(lessonIds.get(c.id) ?? []).length ? `; lessons: ${(lessonIds.get(c.id) ?? []).slice(0, 40).map((id) => {
               const mins = Number((d as { lessonMin?: Record<string, number> }).lessonMin?.[id] ?? 0);
-              return `"${titleOf.get(id) ?? '(untitled)'}"${mins > 0 ? ` ~${mins} min` : ''}`;
-            }).join(' · ')}` : ''})`;
+              const mats = ((d as { materials?: Record<string, string[]> }).materials?.[id] ?? []).map((k) => matTitle.get(k)).filter(Boolean);
+              return `"${titleOf.get(id) ?? '(untitled)'}"${mins > 0 ? ` ~${mins} min` : ''}${mats.length ? ` [materials: ${mats.join(', ')}]` : ''}`;
+            }).join(' · ')}` : ''}`
+            + (() => {
+              const map = (d as { materials?: Record<string, string[]> }).materials ?? {};
+              const inLessons = new Set(Object.entries(map).filter(([k]) => k !== '_course').flatMap(([, v]) => v));
+              const course = (matsByCol.get(c.id) ?? []).filter((k) => !inLessons.has(k)).map((k) => matTitle.get(k)).filter(Boolean);
+              return course.length ? `; course materials: ${course.join(', ')}` : '';
+            })() + ')';
         }),
       };
     }
@@ -3144,6 +3169,61 @@ Deno.serve(async (req) => {
         changed.push('modules');
         if (dropped.length) moduleNote = `Dropped module${dropped.length === 1 ? '' : 's'} ${dropped.map((m) => `"${m.title}"`).join(', ')} held lessons — those lessons are now ungrouped in the builder, not deleted. Say so.`;
       }
+      // LESSON MATERIALS (founder 2026-12-04). Their OWN personal docs and
+      // uploaded files only — the service role skips enforce_folder_file, so
+      // ownership is checked here against the trigger's profile.
+      let matNote: string | undefined;
+      const addM = (Array.isArray(input.attach_materials) ? input.attach_materials : []) as { item?: unknown; lesson?: unknown }[];
+      const rmM = (Array.isArray(input.remove_materials) ? input.remove_materials : []).map((x) => String(x).trim()).filter(Boolean);
+      if (addM.length || rmM.length) {
+        const [docs, files] = await Promise.all([
+          sb(`chat_docs?created_by=eq.${profile_id}&chat_id=is.null&kind=neq.poll&select=id,title&limit=500`).then((r) => r.json()),
+          sb(`drive_files?profile_id=eq.${profile_id}&select=id,title&limit=500`).then((r) => r.json()),
+        ]);
+        const items = [
+          ...((Array.isArray(docs) ? docs : []) as { id: string; title: string | null }[]).map((d) => ({ key: `doc:${d.id}`, type: 'doc', id: d.id, title: (d.title ?? '').trim() })),
+          ...((Array.isArray(files) ? files : []) as { id: string; title: string | null }[]).map((f) => ({ key: `file:${f.id}`, type: 'file', id: f.id, title: (f.title ?? '').trim() })),
+        ];
+        const findItem = (t: string) => items.filter((x) => x.title.toLowerCase() === t.toLowerCase());
+        const lessonItems = await (await sb(`collection_items?collection_id=eq.${course.id}&target_type=eq.post&select=target_id`)).json();
+        const lids = ((Array.isArray(lessonItems) ? lessonItems : []) as { target_id: string }[]).map((x) => x.target_id);
+        const lps = lids.length ? await (await sb(`posts?id=in.(${lids.join(',')})&select=id,title,body`)).json() : [];
+        const lessonByTitle = new Map<string, string[]>();
+        for (const p of (Array.isArray(lps) ? lps : []) as { id: string; title: string | null; body: string | null }[]) {
+          const t = (p.title || (p.body ?? '').slice(0, 60)).trim().toLowerCase();
+          lessonByTitle.set(t, [...(lessonByTitle.get(t) ?? []), p.id]);
+        }
+        const map = { ...((details.materials ?? {}) as Record<string, string[]>) };
+        const strip = (k: string) => { for (const lk of Object.keys(map)) { map[lk] = map[lk].filter((x) => x !== k); if (!map[lk].length) delete map[lk]; } };
+        const problems: string[] = []; let added = 0; let removed = 0;
+        for (const a of addM.slice(0, 40)) {
+          const t = String(a?.item ?? '').trim();
+          const hit = findItem(t);
+          if (hit.length !== 1) { problems.push(hit.length ? `several of their Drive items are titled "${t}" — attach that one from the course page` : `no Drive item of theirs is titled "${t}" (drive_doc list shows exact titles)`); continue; }
+          const lt = String(a?.lesson ?? '').trim();
+          let lk = '_course';
+          if (lt) {
+            const lh = lessonByTitle.get(lt.toLowerCase()) ?? [];
+            if (lh.length !== 1) { problems.push(lh.length ? `several lessons are titled "${lt}"` : `no lesson titled "${lt}" — use exact titles from my_courses`); continue; }
+            lk = lh[0];
+          }
+          const it = hit[0];
+          const ins = await sb('collection_items', { method: 'POST', headers: { Prefer: 'return=minimal,resolution=ignore-duplicates' }, body: JSON.stringify({ collection_id: course.id, target_type: it.type, target_id: it.id, position: 1000 + added }) });
+          if (!ins.ok && ins.status !== 409) { problems.push(`"${t}" didn't attach`); continue; }
+          strip(it.key); map[lk] = [...(map[lk] ?? []), it.key]; added++;
+        }
+        for (const t of rmM.slice(0, 40)) {
+          const hit = findItem(t);
+          if (hit.length !== 1) { problems.push(`couldn't find exactly one material titled "${t}" to remove`); continue; }
+          await sb(`collection_items?collection_id=eq.${course.id}&target_type=eq.${hit[0].type}&target_id=eq.${hit[0].id}`, { method: 'DELETE' });
+          strip(hit[0].key); removed++;
+        }
+        if (Object.keys(map).length) details.materials = map; else delete details.materials;
+        if (added) changed.push(`attached ${added} material${added === 1 ? '' : 's'}`);
+        if (removed) changed.push(`took ${removed} material${removed === 1 ? '' : 's'} off (still in their Drive)`);
+        if (problems.length) matNote = problems.join('; ') + '.';
+        if (added && !course.is_public) matNote = [matNote, 'The course is unpublished, so learners can\'t open anything yet — publishing is their own act on the course page.'].filter(Boolean).join(' ');
+      }
       const patch: Record<string, unknown> = { details };
       if (input.new_name !== undefined) {
         const nn = String(input.new_name).trim().slice(0, 80);
@@ -3161,7 +3241,7 @@ Deno.serve(async (req) => {
       return {
         ok: true,
         change: `updated the course "${course.name}": ${changed.join(', ')}`,
-        note: [moduleNote, lessonNote].filter(Boolean).join(' ') || undefined,
+        note: [moduleNote, lessonNote, matNote].filter(Boolean).join(' ') || undefined,
       };
     }
 

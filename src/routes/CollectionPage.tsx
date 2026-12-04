@@ -39,6 +39,8 @@ import { startFolderDrag, endFolderDrag, folderDropProps, onFolderDrag } from '.
 import { DOC_KIND_ICON, DOC_KIND_LABEL, type ChatDocKind } from '../lib/chatDocsApi';
 import { signDriveFiles } from '../lib/driveFilesApi';
 import { useCollect } from '../collections/CollectPrompt';
+import LessonMaterials from '../components/LessonMaterials';
+import { COURSE_KEY } from '../lib/collectionsApi';
 import './CollectionPage.css';
 
 const LEVELS = ['Intro', 'Deepening', 'Advanced'];
@@ -326,6 +328,17 @@ export default function CollectionPage() {
     return () => mq.removeEventListener('change', on);
   }, []);
   const [sel, setSel] = useState<string | null>(null);
+  // A lesson's material open in the pane (null = the lesson itself).
+  const [selMat, setSelMat] = useState<FolderFile | null>(null);
+  const [selMatUrl, setSelMatUrl] = useState<string | null>(null);
+  useEffect(() => {
+    setSelMatUrl(null);
+    if (!selMat || selMat.type !== 'file' || !selMat.path) return;
+    let live = true;
+    void signDriveFiles([selMat.path]).then((m) => { if (live) setSelMatUrl(m[selMat.path!] ?? null); });
+    return () => { live = false; };
+  }, [selMat]);
+  const reloadFiles = useCallback(async () => { setFolderFiles(await loadCollectionFiles(id)); }, [id]);
   useEffect(() => {
     if (!structured || sel || posts.length === 0) return;
     setSel((firstUnfinished ?? posts[0]).id);
@@ -345,7 +358,7 @@ export default function CollectionPage() {
   function completeAndContinue() {
     if (!selPost) return;
     if (!done.has(selPost.id)) toggleLesson(selPost.id);
-    if (nextUnfinished) setSel(nextUnfinished.id);
+    if (nextUnfinished) { setSel(nextUnfinished.id); setSelMat(null); }
   }
 
   // ── SESSIONS + AUDIENCE (founder 2026-10-05: "integrate calendar into the
@@ -649,7 +662,7 @@ export default function CollectionPage() {
           <Icon name={meta.kind === 'course' ? 'book' : 'bookmark'} size={11} />
           <span>{kindWord(meta.kind)}</span>
           <em className={'colp__badge' + (meta.is_public ? ' is-public' : '')}>
-            {meta.is_public ? 'Published' : 'Private'}
+            {meta.is_public ? 'Published' : structured ? 'Draft' : 'Private'}
           </em>
         </p>
         {(trail.length > 0 || (ownFolder && subs.length > 0)) && (
@@ -1231,21 +1244,23 @@ export default function CollectionPage() {
             {meta.is_public ? (
               <>
                 <p className="colp__addhint">
-                  Published — anyone who can see it may open it. Making it private closes it again;
-                  any post that carries it stays up, pointing at a door that no longer opens.
+                  {structured
+                    ? <>Published — enrolled learners can open its lessons and materials. Back to draft closes it again: learners keep their place, but can&rsquo;t open anything until you publish again.</>
+                    : <>Published — anyone who can see it may open it. Making it private closes it again;
+                  any post that carries it stays up, pointing at a door that no longer opens.</>}
                 </p>
                 <button className="btn colp__btn" disabled={busy}
                   onClick={() => void act(async () => {
                     await updateCollection(id, { is_public: false });
                     setMeta((m) => (m ? { ...m, is_public: false } : m));
                   })}>
-                  Make private
+                  {structured ? 'Back to draft' : 'Make private'}
                 </button>
               </>
             ) : (
                 <div className="colp__confirm colp__publish">
                   <span className="colp__confirm-text">
-                    Where should it live? It becomes public, and you&rsquo;ll shape how it appears.
+                    {structured ? 'A draft until you publish — only you (and its stewards) see it. ' : ''}Where should it live? It becomes public, and you&rsquo;ll shape how it appears.
                   </span>
                   {([
                     { room: 'feed', label: 'Feed' },
@@ -1476,7 +1491,12 @@ export default function CollectionPage() {
             ))}
           </div>
         )}
-        {folderFiles.length > 0 && (
+        {structured && (
+          <LessonMaterials collectionId={id} details={meta.details} lessonKey={COURSE_KEY}
+            lessonTitle={meta.name} files={folderFiles} canEdit={managing}
+            heading="Course materials" onDetails={saveDetails} onFilesChanged={reloadFiles} />
+        )}
+        {!structured && folderFiles.length > 0 && (
           <div className="colp__files">
             <h3 className="colp__files-h">Files &amp; docs</h3>
             {folderFiles.map((f) => {
@@ -1564,7 +1584,7 @@ export default function CollectionPage() {
                       {/* In the player a row opens its lesson in the pane
                           beside the curriculum; phones walk to the page. */}
                       <button className="colp__sylopen"
-                        onClick={() => (playerMode ? setSel(p.id) : navigate(postOpenPath(p)))}>
+                        onClick={() => { if (playerMode) { setSel(p.id); setSelMat(null); } else navigate(postOpenPath(p)); }}>
                         <Icon name="chevron-right" size={13} />
                         <span className="colp__syl-n">{gi + 1}</span>
                         <span className="colp__syl-title">{p.title || p.body.slice(0, 72)}</span>
@@ -1629,6 +1649,17 @@ export default function CollectionPage() {
                       )}
                     </li>
                   );
+                }).flatMap((row, ri) => {
+                  const p = g.posts[ri];
+                  return [row, (
+                    <li key={p.id + ':m'} className="colp__sylmat">
+                      <LessonMaterials collectionId={id} details={meta.details} lessonKey={p.id}
+                        lessonTitle={p.title || p.body.slice(0, 60) || meta.name} files={folderFiles}
+                        canEdit={managing} onDetails={saveDetails} onFilesChanged={reloadFiles}
+                        onOpen={playerMode ? (f) => { setSel(p.id); setSelMat(f); } : undefined}
+                        selectedKey={playerMode && sel === p.id && selMat ? `${selMat.type}:${selMat.id}` : null} />
+                    </li>
+                  )];
                 })}
               </ol>
               {g.posts.some((p) => p.id === noteFor) && (
@@ -1692,13 +1723,34 @@ export default function CollectionPage() {
         {playerMode && selPost && (
           <aside className="colp__pane">
             <div className="colp__pane-head">
-              <span className="colp__pane-title">{selPost.title || selPost.body.slice(0, 72)}</span>
-              <button className="colp__pane-full" onClick={() => navigate(postOpenPath(selPost))}>
+              {selMat && (
+                <button className="colp__pane-back" onClick={() => setSelMat(null)}>← Lesson</button>
+              )}
+              <span className="colp__pane-title">{selMat ? selMat.title : (selPost.title || selPost.body.slice(0, 72))}</span>
+              <button className="colp__pane-full" onClick={() => {
+                if (selMat?.type === 'doc') navigate(`/docs/${selMat.id}`);
+                else if (selMat && selMatUrl) window.open(selMatUrl, '_blank', 'noopener');
+                else navigate(postOpenPath(selPost));
+              }}>
                 Full page ↗
               </button>
             </div>
-            <iframe key={selPost.id} className="colp__pane-frame"
-              title={selPost.title || 'Lesson'} src={embedPath(selPost)} />
+            {selMat ? (
+              selMat.type === 'doc' ? (
+                <iframe key={'d' + selMat.id} className="colp__pane-frame" title={selMat.title ?? 'Material'} src={`/docs/${selMat.id}?embed=1`} />
+              ) : selMat.kind === 'photo' && selMatUrl ? (
+                <img className="colp__pane-frame colp__pane-img" src={selMatUrl} alt={selMat.title ?? ''} />
+              ) : selMat.kind === 'video' && selMatUrl ? (
+                <video key={'v' + selMat.id} className="colp__pane-frame" src={selMatUrl} controls playsInline />
+              ) : selMat.kind === 'audio' && selMatUrl ? (
+                <audio key={'a' + selMat.id} className="colp__pane-audio" src={selMatUrl} controls />
+              ) : selMatUrl ? (
+                <iframe key={'f' + selMat.id} className="colp__pane-frame" title={selMat.title ?? 'Material'} src={selMatUrl} />
+              ) : <p className="colp__muted">Opening…</p>
+            ) : (
+              <iframe key={selPost.id} className="colp__pane-frame"
+                title={selPost.title || 'Lesson'} src={embedPath(selPost)} />
+            )}
             {me && (
               /* The one advance gesture the course platforms converge on. */
               <button className="btn btn-primary colp__pane-next"

@@ -373,7 +373,7 @@ export const LIFE_TOOLS = [
   },
   {
     name: 'drive_doc',
-    description: 'Their PERSONAL Drive files — Lichen\'s own Docs, Sheets and Slides (the same files Drive\'s + makes, private to them). op: list, read (one by exact title), create, update, add_to_folder (put the file in one of their Drive folders by exact folder name — created if missing). kind: doc (body = the words; light markdown works: # Heading, ## Subheading, **bold**, *italic*, - bullets, 1. numbered, - [ ] checklist, > quote) | sheet (rows = an array of rows, each an array of cell strings; the first row is usually headers; cells may hold real FORMULAS like =SUM(B2:B9), =AVERAGE(C:C), =B2*C2, =IF(D2>100,"over","ok"), =VLOOKUP(...), =SUMIF(...), cross-tab refs like =Expenses!B10 — prefer a formula over a number you computed yourself) | slides (slides = [{title, body, layout, notes}], body one point per line; layout one of title, bullets, text, two (uses body2 for the right column), section, quote, big; theme one of paper, ink, moss, peach, sky, clay, mono). Sheets can have several tabs: pass tab (a tab name) with rows/append_rows to write that tab (created if missing); read returns every tab. A sheet can also carry charts ([{type: column|bar|line|pie, range like "A1:B6" — first column labels, first row headers, title}]) and color rules ([{range, op: gt|lt|gte|lte|eq|neq|between|contains|empty|notempty|scale, value, value2, style: green|red|yellow|peach|bold}]) on create or update (they add to that tab). For a pivot-style summary write a new tab with one row per group and =SUMIFS/=COUNTIFS/=AVERAGEIFS/=MAXIFS/=MINIFS formulas over the source — it stays live. update by exact title: new_title, body (replaces), append_text, rows (replaces that tab), append_rows, slides (replaces), append_slides, theme. folder on create also files it. Use this to BUILD what they ask for — an expense sheet from their mail receipts, a plan, a deck — then hand the Open door. Read before updating; never invent figures — only what they said or what you read (their mail, their Lichen data).',
+    description: 'Their PERSONAL Drive files — Lichen\'s own Docs, Sheets and Slides (the same files Drive\'s + makes, private to them). op: list, read (one by exact title), create, update, add_to_folder (put the file in one of their Drive folders by exact folder name — created if missing). kind: doc (body = the words; light markdown works: # Heading, ## Subheading, **bold**, *italic*, - bullets, 1. numbered, - [ ] checklist, > quote) | sheet (rows = an array of rows, each an array of cell strings; the first row is usually headers; cells may hold real FORMULAS like =SUM(B2:B9), =AVERAGE(C:C), =B2*C2, =IF(D2>100,"over","ok"), =VLOOKUP(...), =SUMIF(...), cross-tab refs like =Expenses!B10 — prefer a formula over a number you computed yourself) | slides (slides = [{title, body, layout, notes}], body one point per line; layout one of title, bullets, text, two (uses body2 for the right column), section, quote, big; theme one of paper, ink, moss, peach, sky, clay, mono). Sheets can have several tabs: pass tab (a tab name) with rows/append_rows to write that tab (created if missing); read returns every tab. A sheet can also carry charts ([{type: column|bar|line|pie, range like "A1:B6" — first column labels, first row headers, title}]) and color rules ([{range, op: gt|lt|gte|lte|eq|neq|between|contains|empty|notempty|scale, value, value2, style: green|red|yellow|peach|bold}]) on create or update (they add to that tab). For a pivot-style summary write a new tab with one row per group and =SUMIFS/=COUNTIFS/=AVERAGEIFS/=MAXIFS/=MINIFS formulas over the source — it stays live. update by exact title: new_title, body (replaces), append_text, rows (replaces that tab), append_rows, slides (replaces), append_slides, edit_slides (change chosen slides by number — e.g. speaker notes under slide 1, including notes read off a photo they shared), theme. folder on create also files it. Use this to BUILD what they ask for — an expense sheet from their mail receipts, a plan, a deck — then hand the Open door. Read before updating; never invent figures — only what they said or what you read (their mail, their Lichen data).',
     input_schema: {
       type: 'object',
       properties: {
@@ -392,6 +392,7 @@ export const LIFE_TOOLS = [
         charts: { type: 'array', items: { type: 'object', properties: { type: { type: 'string', enum: ['column', 'bar', 'line', 'pie'] }, range: { type: 'string' }, title: { type: 'string' } } } },
         rules: { type: 'array', items: { type: 'object', properties: { range: { type: 'string' }, op: { type: 'string' }, value: { type: 'string' }, value2: { type: 'string' }, style: { type: 'string', enum: ['green', 'red', 'yellow', 'peach', 'bold'] } } } },
         append_slides: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, body: { type: 'string' }, body2: { type: 'string' }, layout: { type: 'string' }, notes: { type: 'string' } } } },
+        edit_slides: { type: 'array', description: 'Change SOME slides of a presentation in place, by slide number (1 = the first): title, body, notes (replace) or append_notes (adds under what is there — "put these notes under slide 1"). Only the fields you pass change; every other slide stays as it is. Read first.', items: { type: 'object', properties: { slide: { type: 'number' }, title: { type: 'string' }, body: { type: 'string' }, notes: { type: 'string' }, append_notes: { type: 'string' } }, required: ['slide'] } },
       },
       required: ['op'],
     },
@@ -972,9 +973,30 @@ export async function runLifeTool(
       if (cleanSlides(input.slides).length) { sl = cleanSlides(input.slides); did.push(`set ${sl.length} slides`); }
       const add = cleanSlides(input.append_slides);
       if (add.length) { sl = [...sl.filter((x) => x.title.trim() || x.body.trim()), ...add]; did.push(`added ${add.length} slide${add.length === 1 ? '' : 's'}`); }
+      // EDIT IN PLACE (2026-12-04, Courses: "put these notes under slide 1").
+      const edits = (Array.isArray(input.edit_slides) ? input.edit_slides : []) as { slide?: unknown; title?: unknown; body?: unknown; notes?: unknown; append_notes?: unknown }[];
+      const missed: number[] = []; let edited = 0;
+      if (edits.length) {
+        sl = sl.map((x) => ({ ...x }));
+        for (const e of edits.slice(0, 60)) {
+          const n = Math.round(Number(e?.slide));
+          if (!(n >= 1 && n <= sl.length)) { missed.push(n); continue; }
+          const t = sl[n - 1] as Record<string, unknown>;
+          if (e.title !== undefined) t.title = String(e.title).slice(0, 300);
+          if (e.body !== undefined) t.body = String(e.body).slice(0, 5000);
+          if (e.notes !== undefined) t.notes = String(e.notes).slice(0, 5000);
+          if (e.append_notes !== undefined && String(e.append_notes).trim()) {
+            const cur = String(t.notes ?? '').trim();
+            t.notes = (cur ? cur + '\n\n' : '') + String(e.append_notes).trim().slice(0, 5000);
+          }
+          edited++;
+        }
+        if (edited) did.push(`edited ${edited} slide${edited === 1 ? '' : 's'}`);
+        if (missed.length) did.push(`skipped slide number${missed.length === 1 ? '' : 's'} ${missed.join(', ')} (the deck has ${sl.length})`);
+      }
       const theme = THEMES.includes(String(input.theme)) ? String(input.theme) : null;
       if (theme) did.push(`switched the theme to ${theme}`);
-      if (input.slides || input.append_slides || theme) patch.data = { ...(d.data ?? {}), slides: sl.slice(0, 120), ...(theme ? { theme } : {}) };
+      if (input.slides || input.append_slides || theme || edited) patch.data = { ...(d.data ?? {}), slides: sl.slice(0, 120), ...(theme ? { theme } : {}) };
     }
     const filed = input.folder ? await toFolder(d.id, String(input.folder)) : null;
     if (!did.length && !filed) return { ok: false, error: 'Nothing to change — pass body/append_text, rows/append_rows (+tab), slides/append_slides/theme, new_title or folder.' };

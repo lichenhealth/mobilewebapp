@@ -21,6 +21,14 @@ export interface OfferingMeta {
    *  per lesson, keyed by lesson post id. The syllabus shows "~12 min" per
    *  row, a module its total, and the card "~2 hr". Absent = no estimate. */
   lessonMin?: Record<string, number>;
+  /** LESSON MATERIALS (founder 2026-12-04: "the lessons become repositories
+   *  for documents, recordings, etc."): which of the course's docs/files sit
+   *  under which lesson. Key = lesson post id (or '_course' for the course as
+   *  a whole), value = "doc:<id>" / "file:<id>". The items themselves are
+   *  collection_items rows of the course — enrolled learners read them
+   *  through the course arm (course_can_read_item). Anything not named here
+   *  shows as Course materials. */
+  materials?: Record<string, string[]>;
   /** The course's circle — a real Lichen GROUP (chat, events, find-a-time
    *  ride along for free). Set when the owner creates it. */
   circleId?: string;
@@ -671,4 +679,47 @@ export async function loadCourseLearners(collectionId: string): Promise<CourseLe
   const { data, error } = await supabase.rpc('course_learners', { p_collection: collectionId });
   if (error) { console.warn('course_learners:', error.message); return []; }
   return (data as CourseLearner[] | null) ?? [];
+}
+
+/* ── LESSON MATERIALS (founder 2026-12-04) ─────────────────────────────── */
+
+export const COURSE_KEY = '_course';
+export const materialKey = (f: { type: 'doc' | 'file'; id: string }) => `${f.type}:${f.id}`;
+
+/** The materials under one lesson, in the order they were attached. The
+ *  course-level shelf ('_course') also gathers anything no lesson names. */
+export function materialsFor(details: OfferingMeta, key: string, files: FolderFile[]): FolderFile[] {
+  const map = details.materials ?? {};
+  const byKey = new Map(files.map((f) => [materialKey(f), f]));
+  const out = (map[key] ?? []).map((k) => byKey.get(k)).filter((f): f is FolderFile => !!f);
+  if (key === COURSE_KEY) {
+    const named = new Set(Object.values(map).flat());
+    for (const f of files) if (!named.has(materialKey(f)) && !out.includes(f)) out.push(f);
+  }
+  return out;
+}
+
+/** Put one of your own docs/files under a lesson (adds it to the course if
+ *  it isn't already). Returns the new details to save. */
+export async function attachMaterial(
+  collectionId: string, details: OfferingMeta, key: string, f: { type: 'doc' | 'file'; id: string },
+): Promise<OfferingMeta> {
+  await addToCollection(collectionId, f.id, f.type);
+  const map = { ...(details.materials ?? {}) };
+  const k = materialKey(f);
+  for (const lk of Object.keys(map)) map[lk] = map[lk].filter((x) => x !== k);
+  map[key] = [...(map[key] ?? []), k];
+  for (const lk of Object.keys(map)) if (!map[lk].length) delete map[lk];
+  return { ...details, materials: map };
+}
+
+/** Take a material off the course (the item itself stays in your Drive). */
+export async function detachMaterial(
+  collectionId: string, details: OfferingMeta, f: { type: 'doc' | 'file'; id: string },
+): Promise<OfferingMeta> {
+  await removeFromCollection(collectionId, f.id, f.type);
+  const map = { ...(details.materials ?? {}) };
+  const k = materialKey(f);
+  for (const lk of Object.keys(map)) { map[lk] = map[lk].filter((x) => x !== k); if (!map[lk].length) delete map[lk]; }
+  return { ...details, materials: map };
 }

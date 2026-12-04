@@ -79,7 +79,7 @@ export default function CourseStudio() {
                 <button type="button" className="crs__srow-main" onClick={() => void toggle(c.id)} aria-expanded={open === c.id}>
                   <span className="crs__srow-title">{c.name}</span>
                   <span className="crs__srow-meta">
-                    <em className={'crs__srow-badge' + (c.is_public ? ' is-public' : '')}>{c.is_public ? 'Published' : 'Private'}</em>
+                    <em className={'crs__srow-badge' + (c.is_public ? ' is-public' : '')}>{c.is_public ? 'Published' : 'Draft'}</em>
                     {' '}{c.item_count} {c.item_count === 1 ? 'lesson' : 'lessons'}
                     {mins && <> · {mins}</>}
                     {c.space?.name && <> · {c.space.name}</>}

@@ -275,6 +275,14 @@
   border-bottom: 1px solid var(--bone-edge);
 }
 .colp__sylrow:last-child { border-bottom: 0; }
+/* A lesson's materials ride a row of their own right under it (2026-12-04);
+   the hairline moves below the shelf when the lesson holds any. */
+.colp__sylmat { list-style: none; }
+.colp__sylmat:empty { display: none; }
+.colp__sylrow:has(+ .colp__sylmat:not(:empty)) { border-bottom: 0; }
+.colp__sylmat:not(:empty) { border-bottom: 1px solid var(--bone-edge); padding-bottom: 4px; }
+.colp__sylmat:last-child { border-bottom: 0; }
+.colp__sylrow:nth-last-child(2):has(+ .colp__sylmat:empty) { border-bottom: 0; }
 .colp__sylrow .colp__tick { flex-shrink: 0; }
 .colp__tick--static { opacity: 0.45; }
 .colp__sylopen {
@@ -435,6 +443,12 @@
     border: 1px solid var(--bone-edge); border-radius: 10px; background: #fff;
   }
   .colp__pane-next { align-self: flex-end; }
+  .colp__pane-back {
+    background: none; border: none; padding: 0; cursor: pointer; flex-shrink: 0;
+    font: inherit; font-size: 13px; color: var(--peach-deep);
+  }
+  .colp__pane-img { object-fit: contain; background: var(--bone); }
+  .colp__pane-audio { width: 100%; }
 }
 
 /* ── SESSIONS + AUDIENCE (2026-10-05: the calendar inside the duration

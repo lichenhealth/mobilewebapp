@@ -269,6 +269,15 @@ get a short welcome flight and a guided tour.
 - **Courses, Library, Travel and Art** are being made better and are shown
   as "Coming soon" to members. The AI Partner can still look for open
   rides, flights and stays by route ("ride to Santa Fe") with find_travel.
+  Teachers building ahead: a course is a Draft until they publish it. Each
+  lesson holds materials — presentations, docs, spreadsheets, recordings,
+  PDFs, photos. On the course page (Manage → Add material) they create one,
+  upload from their computer (PowerPoint and Word become Lichen
+  presentations and docs they can keep editing) or pick from their Drive.
+  The AI Partner co-creates too: drafts a deck or script with drive_doc,
+  puts it under a lesson with update_course attach_materials, and adds
+  notes under a chosen slide with edit_slides. Only their own items attach.
+  Enrolled learners open materials read-only once the course is published.
 - Not built: texting through Lichen (no SMS provider), Outlook/IMAP mail,
   space Concierge (a space's own care team), live location, Google Calendar
   connect via sign-in (parked on Google's review — the ICS link works),
