@@ -63,6 +63,26 @@ const VKEY = 'lichen.voiceName';
 let voiceName = '';
 try { voiceName = localStorage.getItem(VKEY) ?? ''; } catch { /* */ }
 export function chosenVoiceName(): string { return voiceName; }
+
+// HOW FAST IT TALKS (founder 2026-12-04: "he talks really slow… the gaps
+// between sentences are about the same length as a gap between paragraphs
+// should be"). One per-device speed for every voice — the natural voices
+// play faster with their pitch kept, the device's voices take it as their
+// rate. Brisk (1.2×) is the default; Profile → Privacy changes it.
+const RKEY = 'lichen.voiceRate';
+export const VOICE_RATES: { rate: number; label: string }[] = [
+  { rate: 1, label: 'Relaxed' }, { rate: 1.2, label: 'Brisk' }, { rate: 1.35, label: 'Fast' }, { rate: 1.5, label: 'Faster' },
+];
+let voiceRate = 1.2;
+try { const r = Number(localStorage.getItem(RKEY)); if (r >= 0.8 && r <= 2) voiceRate = r; } catch { /* */ }
+export function chosenVoiceRate(): number { return voiceRate; }
+export function setVoiceRate(r: number) {
+  voiceRate = r;
+  try { localStorage.setItem(RKEY, String(r)); } catch { /* */ }
+  if (audioEl) { audioEl.defaultPlaybackRate = r; audioEl.playbackRate = r; }
+  emit();
+}
+export function useVoiceRate(): number { return useSyncExternalStore(subscribe, () => voiceRate, () => 1.2); }
 export function setVoiceName(n: string) {
   voiceName = n;
   try { if (n) localStorage.setItem(VKEY, n); else localStorage.removeItem(VKEY); } catch { /* */ }
@@ -188,13 +208,16 @@ export function speak(text: string): Promise<void> {
   // phone to hand the audio back. unlockSpeech() runs first, inside the tap.
   const synth = window.speechSynthesis;
   const wasBusy = synth.speaking || synth.pending || (!!audioEl && !audioEl.paused);
-  if (wasBusy) { try { synth.cancel(); } catch { /* */ } try { audioEl?.pause(); } catch { /* */ } }
+  if (wasBusy) { try { synth.cancel(); } catch { /* */ } try { audioEl?.pause(); } catch { /* */ } endCurrent?.(); }
   speaking = true; emit();
   const hushed = hushAllListening();
   lastSpoken = clean; spokeUntil = Infinity;
   const wait = hushed ? 700 : wasBusy ? 150 : 0;
   const start = wait ? new Promise<void>((r) => window.setTimeout(r, wait)) : Promise.resolve();
-  return start.then(() => readyToSpeak()).then(() => (my === token ? runChunks(chunksOf(clean), my) : 'ok')).then(() => {
+  // Ask for the audio now — it arrives while the phone frees its speakers.
+  const chunks = chunksOf(clean);
+  prefetchClips(chunks);
+  return start.then(() => readyToSpeak()).then(() => (my === token ? runChunks(chunks, my) : 'ok')).then(() => {
     if (my === token) { speaking = false; spokeUntil = Date.now(); emit(); }
   });
 }
@@ -235,12 +258,46 @@ function cloudVoice(): CloudVoice | null {
 let audioEl: HTMLAudioElement | null = null;
 function audio(): HTMLAudioElement | null {
   if (typeof Audio === 'undefined') return null;
-  if (!audioEl) { audioEl = new Audio(); audioEl.preload = 'auto'; }
+  if (!audioEl) {
+    audioEl = new Audio(); audioEl.preload = 'auto';
+    const a = audioEl as HTMLAudioElement & { webkitPreservesPitch?: boolean; mozPreservesPitch?: boolean };
+    a.preservesPitch = true; a.webkitPreservesPitch = true; a.mozPreservesPitch = true;
+    audioEl.defaultPlaybackRate = voiceRate;
+  }
   return audioEl;
 }
 // A silent WAV — played inside a tap so iOS lets this element play later.
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
-async function cloudClip(text: string, voice: CloudVoice): Promise<string | null> {
+// NO DEAD AIR (same day). Two things made the gaps: (1) a streamed reply
+// asked Deepgram for each sentence only once the sentence before had
+// finished playing — every gap was a whole round trip; now each sentence is
+// requested the moment it's written (prefetchClips) and waits ready. (2)
+// every clip carries its own silence at both ends; the clip is measured on
+// the device and played only from the first sound to the last, leaving a
+// short, even breath between sentences.
+interface Clip { url: string; start: number; end: number }
+const LEAD_S = 0.03;   // keep a hair before the first sound
+const TAIL_S = 0.16;   // and a short breath after the last — the sentence gap
+const clips = new Map<string, Promise<Clip | null>>();
+let decoder: OfflineAudioContext | null = null;
+async function soundSpan(buf: ArrayBuffer): Promise<{ start: number; end: number }> {
+  try {
+    const OAC = window.OfflineAudioContext || (window as unknown as { webkitOfflineAudioContext: typeof OfflineAudioContext }).webkitOfflineAudioContext;
+    if (!OAC) return { start: 0, end: Infinity };
+    decoder ??= new OAC(1, 1, 24000);
+    const audioBuf = await decoder.decodeAudioData(buf.slice(0));
+    const d = audioBuf.getChannelData(0);
+    let peak = 0;
+    for (let i = 0; i < d.length; i += 4) peak = Math.max(peak, Math.abs(d[i]));
+    const thr = Math.max(0.004, peak * 0.04);
+    let a = 0; while (a < d.length && Math.abs(d[a]) < thr) a++;
+    let b = d.length - 1; while (b > a && Math.abs(d[b]) < thr) b--;
+    if (b <= a) return { start: 0, end: Infinity };
+    const sr = audioBuf.sampleRate;
+    return { start: Math.max(0, a / sr - LEAD_S), end: Math.min(audioBuf.duration, b / sr + TAIL_S) };
+  } catch { return { start: 0, end: Infinity }; }
+}
+async function cloudClip(text: string, voice: CloudVoice): Promise<Clip | null> {
   const { data } = await supabase.auth.getSession();
   const tok = data.session?.access_token;
   if (!tok) return null;
@@ -251,35 +308,86 @@ async function cloudClip(text: string, voice: CloudVoice): Promise<string | null
       body: JSON.stringify({ text, voice }),
     });
     if (!r.ok || !(r.headers.get('content-type') ?? '').startsWith('audio')) { vlog('voice:cloud-fail', String(r.status)); return null; }
-    return URL.createObjectURL(await r.blob());
+    const blob = await r.blob();
+    const span = await soundSpan(await blob.arrayBuffer());
+    return { url: URL.createObjectURL(blob), ...span };
   } catch (e) { vlog('voice:cloud-fail', String(e)); return null; }
 }
+function clipFor(text: string, voice: CloudVoice): Promise<Clip | null> {
+  const k = voice + '|' + text;
+  let p = clips.get(k);
+  if (!p) { p = cloudClip(text, voice); clips.set(k, p); }
+  return p;
+}
+function takeClip(text: string, voice: CloudVoice): Promise<Clip | null> {
+  const p = clipFor(text, voice);
+  clips.delete(voice + '|' + text);
+  return p;
+}
+/** Start fetching these chunks' audio now, so they're ready when their turn comes. */
+function prefetchClips(chunks: string[]) {
+  const cv = cloudVoice();
+  if (cv) for (const c of chunks) void clipFor(c, cv);
+}
+function dropClips() {
+  for (const p of clips.values()) void p.then((c) => { if (c) URL.revokeObjectURL(c.url); });
+  clips.clear();
+}
+// What the playing reply does when it's stopped mid-clip (a tap, or the
+// person starting to talk) — without it the reply's promise never settled.
+let endCurrent: (() => void) | null = null;
 /** Plays chunks in the natural voice, fetching the next while one plays.
  *  'fallback' = the rest should go to the device voice. */
 function runCloud(chunks: string[], my: number, voice: CloudVoice): Promise<'ok' | 'refused' | { fallback: number }> {
   const el = audio();
   if (!el) return Promise.resolve({ fallback: 0 });
-  const clips: Promise<string | null>[] = [];
-  const clip = (i: number) => (clips[i] ??= cloudClip(chunks[i], voice));
+  prefetchClips(chunks);
   return new Promise((resolve) => {
+    let settled = false;
+    const finish = (r: 'ok' | 'refused' | { fallback: number }) => { if (settled) return; settled = true; if (endCurrent === stop) endCurrent = null; resolve(r); };
+    const stop = () => finish('ok');
+    endCurrent = stop;
     const next = async (i: number) => {
-      if (my !== token || i >= chunks.length) { resolve('ok'); return; }
-      const url = await clip(i);
-      if (i + 1 < chunks.length) void clip(i + 1);
-      if (my !== token) { if (url) URL.revokeObjectURL(url); resolve('ok'); return; }
-      if (!url) { cloudDownUntil = Date.now() + 10 * 60_000; resolve({ fallback: i }); return; }
+      if (my !== token || i >= chunks.length) { finish('ok'); return; }
+      const c = await takeClip(chunks[i], voice);
+      if (settled) { if (c) URL.revokeObjectURL(c.url); return; }
+      if (my !== token) { if (c) URL.revokeObjectURL(c.url); finish('ok'); return; }
+      if (!c) { cloudDownUntil = Date.now() + 10 * 60_000; finish({ fallback: i }); return; }
       let moved = false;
-      const go = () => { if (moved) return; moved = true; el.onended = el.onerror = null; URL.revokeObjectURL(url); void next(i + 1); };
+      let watch = 0;
+      const go = () => {
+        if (moved) return; moved = true; window.clearInterval(watch);
+        el.onended = el.onerror = null; URL.revokeObjectURL(c.url); void next(i + 1);
+      };
       el.onended = go;
       el.onerror = go;
-      el.src = url;
-      try { await el.play(); vlog('speak:started', 'cloud'); }
+      el.src = c.url;
+      el.defaultPlaybackRate = voiceRate;
+      el.playbackRate = voiceRate;
+      if (c.start > 0) {
+        await new Promise<void>((r) => {
+          if (el.readyState >= 1) { r(); return; }
+          const t = window.setTimeout(r, 800);
+          el.onloadedmetadata = () => { window.clearTimeout(t); r(); };
+        });
+        el.onloadedmetadata = null;
+        try { el.currentTime = c.start; } catch { /* */ }
+      }
+      try {
+        await el.play(); vlog('speak:started', 'cloud');
+        // Move on at the last sound, not at the end of the clip's silence.
+        if (Number.isFinite(c.end)) watch = window.setInterval(() => {
+          if (my !== token) { window.clearInterval(watch); return; }
+          if (el.currentTime >= c.end) { el.pause(); go(); }
+        }, 25);
+      }
       catch (e) {
-        moved = true; URL.revokeObjectURL(url);
+        moved = true; URL.revokeObjectURL(c.url);
+        if (settled) return;
         vlog('speak:error', 'cloud-play ' + String((e as Error)?.name ?? e));
         // A refused play is the tap rule, not the voice — let the device try.
-        if ((e as Error)?.name === 'NotAllowedError') { unlocked = false; sendVoiceLog('reply-not-spoken'); resolve('refused'); }
-        else resolve({ fallback: i });
+        if ((e as Error)?.name === 'NotAllowedError') { unlocked = false; sendVoiceLog('reply-not-spoken'); finish('refused'); }
+        else finish({ fallback: i });
       }
     };
     void next(0);
@@ -330,7 +438,9 @@ function runDevice(chunks: string[], my: number): Promise<'ok' | 'refused'> {
       u.onstart = () => { started = true; vlog('speak:started'); };
       const v = pickVoice();
       if (v) { u.voice = v; u.lang = v.lang; } else u.lang = navigator.language || 'en-US';
-      u.rate = 1;
+      // Device voices run a little slower than the natural ones at the same
+      // rate, so they get most of the speed-up, not all of it.
+      u.rate = Math.min(2, 1 + (voiceRate - 1) * 0.8);
       u.onend = go;
       u.onerror = (ev) => { vlog('speak:error', (ev as unknown as { error?: string })?.error); go(); };
       try { window.speechSynthesis.speak(u); check(Date.now()); } catch { done('refused'); }
@@ -365,16 +475,19 @@ function streamSay(s: VoiceStream, seg: string) {
     s.my = ++token;
     try { window.speechSynthesis.cancel(); } catch { /* */ }
     try { audioEl?.pause(); } catch { /* */ }
+    endCurrent?.();
     speaking = true; emit();
     hushAllListening();
     lastSpoken = ''; spokeUntil = Infinity;
   } else if (s.my !== token) { s.cut = true; return; }
   lastSpoken = (lastSpoken + ' ' + clean).trim();
   const my = s.my;
+  const chunks = chunksOf(clean);
+  prefetchClips(chunks);
   s.chain = s.chain.then(async () => {
     if (my !== token) { s.cut = true; return; }
     await readyToSpeak();
-    if (await runChunks(chunksOf(clean), my) === 'refused') s.cut = true;
+    if (await runChunks(chunks, my) === 'refused') s.cut = true;
   });
 }
 function streamSettle(s: VoiceStream) {
@@ -463,6 +576,8 @@ export function stopSpeaking() {
   if (vstream) vstream.cut = true;
   try { window.speechSynthesis?.cancel(); } catch { /* */ }
   try { audioEl?.pause(); } catch { /* */ }
+  dropClips();
+  endCurrent?.();
   if (speaking) { speaking = false; emit(); }
 }
 
@@ -499,7 +614,7 @@ export async function voiceReply(text: string) {
   }
   // Let the speakers fall silent before the mic opens — engines report the
   // end of speech a beat before the last of it leaves the speakers.
-  await new Promise((r) => setTimeout(r, 900));
+  await new Promise((r) => setTimeout(r, 450));
   if (on && canListen() && !speaking) window.dispatchEvent(new Event('lichen:voice-listen'));
 }
 

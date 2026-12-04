@@ -53,24 +53,30 @@ Deno.serve(async (req) => {
   if (!text) return json({ error: 'Nothing to say' }, 400);
   const voice = VOICES[body.voice ?? ''] ? body.voice! : 'orion';
 
+  // The limit check and Deepgram run side by side (founder 2026-12-04: the
+  // gaps between sentences) — waiting on one before the other added a
+  // database round trip to every sentence spoken.
   const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-  const used = await sb(`assistant_queries?profile_id=eq.${me}&context=eq.voice&created_at=gte.${since}&select=input_tokens`)
+  const usedP = sb(`assistant_queries?profile_id=eq.${me}&context=eq.voice&created_at=gte.${since}&select=input_tokens`)
     .then((r) => r.json()).then((rows: { input_tokens: number | null }[]) => rows.reduce((s, r) => s + (r.input_tokens ?? 0), 0))
     .catch(() => 0);
-  if (used + text.length > CAP) return json({ available: false, reason: 'capped' }, 429);
-
-  const r = await fetch(`https://api.deepgram.com/v1/speak?model=${VOICES[voice]}`, {
+  const speakP = fetch(`https://api.deepgram.com/v1/speak?model=${VOICES[voice]}`, {
     method: 'POST',
     headers: { Authorization: `Token ${DG}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ text }),
   }).catch(() => null);
+  const [used, r] = await Promise.all([usedP, speakP]);
+  if (used + text.length > CAP) { void r?.body?.cancel().catch(() => {}); return json({ available: false, reason: 'capped' }, 429); }
   if (!r || !r.ok) {
     console.error('speak failed', r?.status, await r?.text().catch(() => ''));
     return json({ available: false, reason: 'provider' }, 502);
   }
   const audio = await r.arrayBuffer();
-  await sb('assistant_queries', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({
+  // Logged after the sound is on its way, not before.
+  const log = sb('assistant_queries', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({
     profile_id: me, context: 'voice', model: `deepgram-${VOICES[voice]}`, input_tokens: text.length,
   }) }).catch(() => {});
+  const rt = (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime;
+  if (rt?.waitUntil) rt.waitUntil(log); else await log;
   return new Response(audio, { headers: { ...cors, 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' } });
 });

@@ -1,4 +1,4 @@
-import { CLOUD_VOICES, canListen, canSpeak, chosenVoiceName, devicePlatform, PLATFORM_LABEL, setDefaultVoice, setVoiceName, useDefaultVoiceName, setHandsFree, setVoiceOn, speak, useHandsFree, useVoiceMode, useVoices } from '../lib/voice';
+import { CLOUD_VOICES, VOICE_RATES, setVoiceRate, useVoiceRate, canListen, canSpeak, chosenVoiceName, devicePlatform, PLATFORM_LABEL, setDefaultVoice, setVoiceName, useDefaultVoiceName, setHandsFree, setVoiceOn, speak, useHandsFree, useVoiceMode, useVoices } from '../lib/voice';
 import { canWakeListen, ensureLocalSpeech, usesLocalSpeech } from '../lib/dictation';
 import {
   forgetLocalSpeech, localSpeechAgreed, localSpeechOnly, localSpeechSupported, setLocalSpeechOnly,
@@ -32,6 +32,7 @@ export default function VoiceSettings({ compact = false }: { compact?: boolean }
   const iosApp = iosCantListen();
   const voices = useVoices();
   const vname = chosenVoiceName();
+  const rate = useVoiceRate();
   const { isAdmin } = useAuth();
   const dflt = useDefaultVoiceName();
   const hasDflt = !!dflt && voices.some((v) => v.name === dflt);
@@ -60,6 +61,13 @@ export default function VoiceSettings({ compact = false }: { compact?: boolean }
             </select>
           </label>
           <button type="button" className="vset__link" onClick={() => void speak('Hi, this is how I sound.')}>Hear it</button>
+          <label className="vset__voicelab">
+            <strong>Speed</strong>
+            <select className="vset__select" value={String(rate)}
+              onChange={(e) => { setVoiceRate(Number(e.target.value)); void speak('Hi, this is how fast I talk.'); }}>
+              {VOICE_RATES.map((r) => <option key={r.rate} value={String(r.rate)}>{r.label}{r.rate === 1.2 ? ' (Lichen’s pace)' : ''}</option>)}
+            </select>
+          </label>
           {isAdmin && !compact && isDeviceName && vname !== dflt && (
             <button type="button" className="vset__link"
               onClick={() => void setDefaultVoice(vname).then(() => setDMsg(`Lichen will use ${vname} on ${plat} for everyone who has that voice and hasn’t picked their own.`)).catch((e) => setDMsg(e.message))}>

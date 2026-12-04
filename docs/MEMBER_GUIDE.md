@@ -68,6 +68,11 @@ again to stop. It hears anyone talking near the device while it's on. It also
 sees the photos on screen (the one you tapped first), and on a computer it can
 ask once per visit to see the tab itself — that picture is used for one reply
 and deleted.
+On a computer you don't have to wait for it to finish: start talking and it
+stops reading and listens (talking over it means "I've read it, here's my
+next step"). On phones, tap to stop it. Replies are read at a brisk pace by
+default; Profile → Privacy → Speed makes it slower or faster (Relaxed, Brisk,
+Fast, Faster).
 
 ## The sections
 

@@ -186,6 +186,17 @@ let browserLoop = false;
 let fails = 0;
 let quietUntil = 0;
 const keepMicWarm = () => isIosDevice() && isStandaloneApp();
+// TALKING OVER IT MEANS "I'VE READ IT" (founder 2026-12-04: "I don't need
+// the AI agent to finish reading everything back to me before I reply… if I
+// start talking, make it default that I've read what he said and I'm ready
+// to take action on it"). On a computer the microphone stays open while the
+// AI Partner speaks (the browser's echo cancelling takes out its own voice);
+// clear, sustained talking above a higher bar stops the reply and starts
+// listening, the half-second before included. Phones close the mic while it
+// speaks — an iPhone plays replies muted while a mic is held.
+const canBargeIn = () => !isIosDevice() && !/Android/i.test(navigator.userAgent);
+let barge = 0;
+let echo = 0;
 
 async function openMic(): Promise<boolean> {
   if (mic && mic.getAudioTracks().every((t) => t.readyState === 'live')) { mic.getAudioTracks().forEach((t) => { t.enabled = true; }); }
@@ -208,7 +219,8 @@ async function openMic(): Promise<boolean> {
   proc = ctx.createScriptProcessor(4096, 1, 1);
   const ratio = ctx.sampleRate / 16000;
   proc.onaudioprocess = (e) => {
-    if (state !== 'idle' || held || session || foregroundListening() || Date.now() < quietUntil) { loud = 0; return; }
+    const talkingOver = state === 'speaking' && canBargeIn();
+    if ((state !== 'idle' && !talkingOver) || held || session || foregroundListening() || Date.now() < quietUntil) { loud = 0; barge = 0; return; }
     const input = e.inputBuffer.getChannelData(0);
     let sum = 0;
     for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
@@ -217,6 +229,16 @@ async function openMic(): Promise<boolean> {
     const out = new Int16Array(n);
     for (let i = 0; i < n; i++) { const v = Math.max(-1, Math.min(1, input[Math.floor(i * ratio)])); out[i] = v < 0 ? v * 0x8000 : v * 0x7fff; }
     ring.push(out.buffer); if (ring.length > 8) ring.shift();
+    if (talkingOver) {
+      // A higher bar and about a third of a second of it, so a cough or the
+      // last of its own voice getting through doesn't cut it off.
+      // `echo` follows whatever of its own voice still reaches the mic, so
+      // only a voice clearly louder than that counts as the person.
+      const bar = Math.max(0.045, floor * 6, echo * 2.4);
+      if (rms > bar) { if (++barge >= 4) { barge = 0; vlog('convo:barge-in', { rms: +rms.toFixed(3), echo: +echo.toFixed(3) }); stopSpeaking(); set('idle'); openSession(); } }
+      else { barge = 0; echo = echo * 0.96 + rms * 0.04; }
+      return;
+    }
     // The room's own hum sets the floor; talking is well above it.
     const gate = Math.max(0.018, floor * 3.2);
     if (rms > gate) { if (++loud >= 2) openSession(); }
@@ -275,7 +297,7 @@ async function send(said: string) {
   set('thinking');
   last = { you: said, doors: [], convoId: null, at: Date.now() };
   emit();
-  quietMic();
+  if (!canBargeIn()) quietMic();
   let convo: string | undefined;
   try { const c = JSON.parse(localStorage.getItem(CONVO_KEY) || 'null'); if (c && Date.now() - c.at < GAP_MS) convo = c.id; } catch { /* */ }
   try {
@@ -294,6 +316,7 @@ async function send(said: string) {
       const doors = (reply.attachments ?? []).flatMap((a: { type?: string; path?: string; label?: string }) =>
         a?.type === 'app_link' && typeof a.path === 'string' && a.path.startsWith('/') ? [{ path: a.path, label: String(a.label ?? 'Open') }] : []);
       last = { ...(last as Exchange), partner: reply.body, doors };
+      echo = 0; barge = 0;
       set('speaking');
       await voiceReply(reply.body);
     } else {
@@ -304,7 +327,8 @@ async function send(said: string) {
     set('error', 'That didn’t send — ' + ((e as Error).message || 'try again'));
     await new Promise((r) => setTimeout(r, 2500));
   }
-  if (wanted) await resume();
+  // Talked over: that new turn is already being heard — don't reset to idle.
+  if (wanted && !session && state !== 'hearing' && state !== 'thinking') await resume();
 }
 
 interface ReplyRow { body: string; created_at: string; attachments: { type?: string; path?: string; label?: string }[] | null }
