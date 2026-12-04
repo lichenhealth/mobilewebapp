@@ -297,7 +297,7 @@ estimates + preview tag + card time line; (b) Up next card; (c) This week
 strip; (d) `details.noAI` promise + enforcement in assistant reads; (e)
 Woven card; (f) Provider Studio `/courses/teach`; (g) AI tools for all of it.
 
-**Status:** Audit, Translate, Integrate done 2026-12-04. Build in progress: (a) lesson estimates + card time line DONE (preview tag deferred — lessons are already readable by anyone who can read the course, so a tag would promise nothing; revisit if lessons ever gate on enrollment). NOTE for (d): `details.aiReadable` already exists as the course-level AI promise (2026-08-15 split) — (d) is about checking every assistant read path honours it, not a new field. (b) Up next card DONE (catalog top: next lesson + live session within 7 days). (c) This week strip DONE (course page, enrolled learners: next lesson + sessions in 7 days). Next: (d) check every assistant read path honours `details.aiReadable`.
+**Status:** Audit, Translate, Integrate done 2026-12-04. Build in progress: (a) lesson estimates + card time line DONE (preview tag deferred — lessons are already readable by anyone who can read the course, so a tag would promise nothing; revisit if lessons ever gate on enrollment). NOTE for (d): `details.aiReadable` already exists as the course-level AI promise (2026-08-15 split) — (d) is about checking every assistant read path honours it, not a new field. (b) Up next card DONE (catalog top: next lesson + live session within 7 days). (c) This week strip DONE (course page, enrolled learners: next lesson + sessions in 7 days). (d) DONE: search_my_lichen + the course briefing honour a closed course (my_courses reads the teacher's own titles only — left as is). Next: (e) Woven card.
 
 ## 2. Library — route `/library`
 
@@ -439,3 +439,4 @@ TaskRabbit, Wellfound.
 - 2026-12-04 — Courses build (a): lesson time estimates on syllabus/module/card + `update_course lesson_minutes`. assistant-feed deploy was refused from the unattended run; relies on the assistant-doctrine GitHub workflow redeploying on push.
 - 2026-12-04 — Courses build (b): Up next card on /courses (`loadUpNext`). Harness verify deferred to the Verify step (Courses is admin-curtained; the test account sees the curtain).
 - 2026-12-04 — Courses build (c): This week strip on the course page (`.colp__week`). Harness verify still deferred to the Verify step.
+- 2026-12-04 — Courses build (d): AI-closed courses enforced in search_my_lichen (`aiOpen`) and the course briefing. assistant-feed redeploys via the doctrine workflow on push.

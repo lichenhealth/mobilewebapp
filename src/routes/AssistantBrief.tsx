@@ -560,6 +560,9 @@ export default function AssistantBrief() {
             details: Record<string, unknown> | null; owner_id: string;
             owner: { full_name: string | null } | null } | null;
           if (c) {
+            // The teacher's AI promise (aiReadable / legacy protectedTeaching):
+            // a closed course shows the model its titles only, never lesson words.
+            const aiClosed = c.details?.aiReadable === false || !!c.details?.protectedTeaching;
             const doneIds = new Set(((prog as { post_id: string }[] | null) ?? []).map((r) => r.post_id));
             const byId = new Map(((lessonRows as {
               id: string; title: string | null; body: string;
@@ -573,11 +576,12 @@ export default function AssistantBrief() {
               you_lead_it: c.owner_id === me,
               modules: (c.details?.modules as { title: string }[] | undefined)?.map((m) => m.title),
               level: c.details?.level, format: c.details?.format, price: c.details?.price,
+              ai_promise: aiClosed ? 'The teacher keeps this course\'s material out of every assistant — you see lesson titles only. Never guess what a lesson says.' : undefined,
             };
             extras.the_outline = lessons.map((l, i) => ({
               n: i + 1,
               title: l.title || l.body.slice(0, 60),
-              about: l.details?.aiExcluded ? undefined : l.body.slice(0, 200),
+              about: aiClosed || l.details?.aiExcluded ? undefined : l.body.slice(0, 200),
               module: (l.details?.module as string | undefined),
               you_completed: doneIds.has(l.id),
             }));

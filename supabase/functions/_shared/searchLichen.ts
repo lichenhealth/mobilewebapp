@@ -41,6 +41,17 @@ export async function searchMyLichen(sb: SbFn, me: string, query: string, offSec
   const cut = (s: unknown, n = 160) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n) + '…' : t; };
 
   const jobs: Promise<void>[] = [];
+  // A post its author held out of AI (details.aiExcluded), or a lesson inside
+  // a course whose teacher closed it to AI (collections.details.aiReadable
+  // false, or the legacy protectedTeaching), never reaches the model.
+  const aiOpen = async (rows: Record<string, unknown>[]) => {
+    const open = rows.filter((p) => !(p.details as { aiExcluded?: boolean } | null)?.aiExcluded);
+    if (!open.length) return open;
+    const ci = arr<{ target_id: string; collection: { details: { aiReadable?: boolean; protectedTeaching?: boolean } | null } | null }>(
+      await get(`collection_items?target_type=eq.post&target_id=in.(${open.map((p) => p.id).join(',')})&select=target_id,collection:collections(details)`));
+    const closed = new Set(ci.filter((r) => r.collection?.details?.aiReadable === false || r.collection?.details?.protectedTeaching).map((r) => r.target_id));
+    return open.filter((p) => !closed.has(String(p.id)));
+  };
   // ---- calendar
   if (on('calendar')) {
     jobs.push((async () => {
@@ -83,7 +94,7 @@ export async function searchMyLichen(sb: SbFn, me: string, query: string, offSec
       for (const c of arr<Record<string, unknown>>(await get(`collections?owner_id=eq.${me}&${or(['name', 'description'])}&select=id,name,description&limit=6`)))
         hits.push({ source: 'Drive folder', title: String(c.name ?? ''), detail: cut(c.description), open: `/collections/${c.id}`, text: `${c.name} ${c.description}` });
       const saved = arr<{ target_id: string }>(await get(`saved_items?profile_id=eq.${me}&target_type=eq.post&select=target_id&limit=400`)).map((r) => r.target_id);
-      if (saved.length) for (const p of arr<Record<string, unknown>>(await get(`posts?id=in.(${saved.slice(0, 300).join(',')})&${or(['title', 'body'])}&select=id,title,body&limit=8`)))
+      if (saved.length) for (const p of await aiOpen(arr<Record<string, unknown>>(await get(`posts?id=in.(${saved.slice(0, 300).join(',')})&${or(['title', 'body'])}&select=id,title,body,details&limit=8`))))
         hits.push({ source: 'Saved post (Drive)', title: String(p.title || cut(p.body, 60)), detail: cut(p.body), open: `/posts/${p.id}`, text: `${p.title} ${p.body}` });
       // Contact cards + guest lists live under the same switch.
       for (const c of arr<Record<string, unknown>>(await get(`contacts?owner_id=eq.${me}&${or(['name', 'notes', 'address', 'website'])}&select=id,kind,name,address,website,phones,emails,notes&limit=10`)))
@@ -123,7 +134,7 @@ export async function searchMyLichen(sb: SbFn, me: string, query: string, offSec
       hits.push({ source: 'Lichen member', title: String(p.full_name ?? ''), detail: cut(p.headline), open: `/members/${p.id}`, text: `${p.full_name} ${p.headline}` });
     for (const l of arr<Record<string, unknown>>(await get(`profile_locations?show_on_maps=eq.true&${or(['label', 'location'])}&select=profile_id,label,location&limit=6`)))
       hits.push({ source: 'Goods & services location', title: String(l.label ?? ''), detail: cut(l.location), open: `/members/${l.profile_id}`, text: `${l.label} ${l.location}` });
-    if (on('market')) for (const p of arr<Record<string, unknown>>(await get(`posts?is_public=eq.true&${or(['title', 'body'])}&select=id,title,body,created_at&order=created_at.desc&limit=8`)))
+    if (on('market')) for (const p of await aiOpen(arr<Record<string, unknown>>(await get(`posts?is_public=eq.true&${or(['title', 'body'])}&select=id,title,body,details,created_at&order=created_at.desc&limit=8`))))
       hits.push({ source: 'Post on Lichen', title: String(p.title || cut(p.body, 60)), detail: cut(p.body), when: String(p.created_at ?? '').slice(0, 10), open: `/posts/${p.id}`, text: `${p.title} ${p.body}` });
   })());
 
