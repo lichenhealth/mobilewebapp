@@ -136,6 +136,7 @@ shows; a session is the same `events` row the calendar shows. Never a copy
 - **Zoom:** `zoom_unique` per session; link reaches attendees only.
 - Events recommends My Events lists sessions (graduation cap, next per course) — founder to decide.
 - Ping Events when `course_id` is live.
+- **Founder answers (2026-12-04, via Events):** NO per-RSVP pings on course sessions — the teacher gets ONE rolling summary tally per session ("24 going · 3 can't make it since you last looked"), opening the replies grouped Going / Maybe / Can't / No reply yet with names. Course sessions DO show in My Events + Calendar with a graduation-cap mark. Events builds the tally bell (replacing on_event_rsvp_notify for course events), the replies view, and My Events/Coming up once `course_id` lands.
 
 ## 9. Main agent's answers (2026-12-04) — binding for step 1–2
 
