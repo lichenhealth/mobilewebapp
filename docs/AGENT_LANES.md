@@ -94,6 +94,7 @@ collides.
    A claim older than 6 hours is stale and anyone may remove it.
 
 ## Active claims
+- Courses agent — per-material Downloadable (details.materialDownload): src/components/LessonMaterials.tsx/.css, src/routes/CollectionPage.tsx, src/lib/collectionsApi.ts, assistant-feed update_course hunk — 2026-12-04 Denver
 
 
 
