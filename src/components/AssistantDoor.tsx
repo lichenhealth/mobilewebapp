@@ -37,7 +37,7 @@ const AI_HINTS: Record<string, { line: string; tip: string }> = {
   calendar: { line: 'Or work with AI to manage your calendar and sessions.', tip: 'Work with AI — your calendar' },
   events: { line: 'Or work with AI to create and manage your events.', tip: 'Work with AI — Events' },
   concierge: { line: 'Or work with AI on your care.', tip: 'Work with AI — your care' },
-  currentcy: { line: 'Or work with AI on your Current-cy.', tip: 'Work with AI — Current-cy' },
+  currentcy: { line: 'Or work with AI on your Exchange.', tip: 'Work with AI — Exchange' },
   mycelium: { line: 'Or work with AI on your web.', tip: 'Work with AI — My-celium' },
   maps: { line: 'Or work with AI on Maps.', tip: 'Work with AI — Maps' },
   chat: { line: 'Or work with AI across your conversations.', tip: 'Work with AI — Chat' },

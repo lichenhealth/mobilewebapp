@@ -29,13 +29,13 @@ export default function Currentcy() {
           with no gray line") — centered title + centered explanation via the
           same .myc__head classes Drive wears, no sticky bar, no hairline. */}
       <header className="myc__head">
-        <h1 className="myc__title">Your Current-cy</h1>
+        <h1 className="myc__title">Exchange</h1>
         {/* Founder 2026-10-02: "reflect that it is a bank account, a
             budgeting tool and a brokerage for the exchange of goods and
             services in a new economy." */}
         <p className="myc__sub">
-          Your bank account, your budgeting tool, and your brokerage for the
-          exchange of goods and services in a new economy.
+          Where you hold your Current-cy, plan your budget, and settle what you
+          give, trade and receive.
         </p>
       </header>
       {/* The old ?loaded=1 banner is GONE (founder 2026-10-02: "This is

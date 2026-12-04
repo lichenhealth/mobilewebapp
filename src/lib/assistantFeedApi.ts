@@ -171,7 +171,7 @@ export const ASSISTANT_THREADS: AssistantThread[] = [
   // relevant assistant and it can notice inefficiencies or suggest areas
   // to make more current-cy to help the person, financially").
   {
-    id: 'currentcy', label: 'Current-cy', icon: 'currentcy',
+    id: 'currentcy', label: 'Exchange', icon: 'currentcy',
     blurb: 'Your wallet — a money coach for the gift-and-exchange economy.',
     emptyAsk: 'No Current has moved for you yet. Tell me what you offer — or what you need — and we’ll find your first exchange together.',
     welcome: 'Welcome back to Current-cy. Ask what moved, or where you could earn more.',
@@ -253,7 +253,7 @@ export const BRAIN_RAIL: BrainRailItem[] = [
   // Drive's brain door says section="saved" (Saved.tsx) — the rail matches it.
   { section: 'saved', icon: 'drive', label: 'Drive' },
   { section: 'maps', icon: 'maps', label: 'Maps' },
-  { section: 'currentcy', icon: 'currentcy', label: 'Current-cy', thread: 'currentcy' },
+  { section: 'currentcy', icon: 'currentcy', label: 'Exchange', thread: 'currentcy' },
 ];
 
 /** TOPIC ROWS (founder 2026-11-26: "have food become one of the brain rows

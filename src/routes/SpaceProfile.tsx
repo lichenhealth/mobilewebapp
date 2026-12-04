@@ -2633,7 +2633,7 @@ export default function SpaceProfile({ spaceId, forcePublic }: { spaceId?: strin
       )}
 
       {adminTools && (
-        <CollapsibleSection id="currentcy" title="Current-cy" open={openSections.has('currentcy')} onToggle={() => toggleSection('currentcy')}>
+        <CollapsibleSection id="currentcy" title="Exchange" open={openSections.has('currentcy')} onToggle={() => toggleSection('currentcy')}>
           <CurrentcyCard partyType="space" partyId={id} />
         </CollapsibleSection>
       )}

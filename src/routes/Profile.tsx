@@ -1521,7 +1521,7 @@ export default function Profile() {
         ))}
       </CollapsibleSection>
 
-      <CollapsibleSection id="currentcy" title="Current-cy" open={openSections.has('currentcy')} onToggle={() => toggleSection('currentcy')}>
+      <CollapsibleSection id="currentcy" title="Exchange" open={openSections.has('currentcy')} onToggle={() => toggleSection('currentcy')}>
         {/* The same money-in doors the wallet page wears (founder 2026-10-02,
             after refreshing Profile and not finding them) — one shared
             component, so the two surfaces can't drift. */}

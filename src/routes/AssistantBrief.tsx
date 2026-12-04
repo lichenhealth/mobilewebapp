@@ -187,7 +187,7 @@ export default function AssistantBrief() {
     // Every door that opens this screen names its way back (founder
     // 2026-09-13 audit): My-celium, a course's brain, search.
     mycelium: 'My-celium', courses: 'Courses', search: 'Search',
-    currentcy: 'Current-cy',
+    currentcy: 'Exchange',
   };
   const backName = BACK_NAMES[section];
   // ONE CLICK BACK (founder 2026-10-13: "when I click back to Marketplace,

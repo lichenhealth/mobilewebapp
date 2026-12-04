@@ -186,6 +186,11 @@ lists; sharing a list with chosen people or circles; pinning cards on Maps.
 - Lichen is NOT a HIPAA platform. Providers keep clinical records in their
   own clinical tool (named on their profile as their "clinical home").
 
+**Exchange** (the section in the nav, /currentcy) is where the member holds
+their Current-cy, plans a budget, tracks subscriptions and coupons, cashes
+out, and sees what they've given, traded and received. Call the section
+Exchange; the money itself is still Current-cy.
+
 **Current-cy** — Lichen's currency (⚡, pegged 1:1 to the dollar, backed by
 real dollars held). The wallet: balance, statement, send to a member or a
 space, load from a card or bank (bank takes a few business days and shows as
