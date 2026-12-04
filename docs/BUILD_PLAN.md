@@ -176,8 +176,8 @@ AI", donate-back scholarships (founder checking tax shape — don't build).
 - [x] Translate
 - [x] Integrate
 - [x] Build
-- [ ] Verify
-- [ ] Hand over
+- [x] Verify
+- [x] Hand over
 
 **Audit notes:** (2026-12-04, builder shift — web sources thin; mostly from
 working knowledge of each product)
@@ -298,6 +298,18 @@ strip; (d) `details.noAI` promise + enforcement in assistant reads; (e)
 Woven card; (f) Provider Studio `/courses/teach`; (g) AI tools for all of it.
 
 **Status:** Audit, Translate, Integrate done 2026-12-04. Build in progress: (a) lesson estimates + card time line DONE (preview tag deferred — lessons are already readable by anyone who can read the course, so a tag would promise nothing; revisit if lessons ever gate on enrollment). NOTE for (d): `details.aiReadable` already exists as the course-level AI promise (2026-08-15 split) — (d) is about checking every assistant read path honours it, not a new field. (b) Up next card DONE (catalog top: next lesson + live session within 7 days). (c) This week strip DONE (course page, enrolled learners: next lesson + sessions in 7 days). (d) DONE: search_my_lichen + the course briefing honour a closed course (my_courses reads the teacher's own titles only — left as is). (e) Woven card DONE (course page, all lessons ticked; saving into the course folder deferred). (f) Provider Studio DONE (`/courses/teach`, `course_learners` RPC). (g) AI tools DONE (`my_learning`, `course_learners`). **Build complete** — suggested pace per module deferred (needs a design pass; not in the a–g order's required pieces). Next: Verify.
+
+**READY FOR THE FOUNDER — 2026-12-04 (bell rung; opens to members 2026-12-06 ~03:00 Denver unless she says "hold").**
+What's new, in plain words:
+- **Up next** at the top of Courses: the one next lesson across your courses, and any live class this week.
+- **Time estimates**: each lesson can say "~12 min"; modules and courses add them up. Teachers set them in a course's Admin view.
+- **This week** on a course page: your next lesson and this week's live class, with Add to calendar.
+- **Woven**: finish every lesson and a quiet closing card appears — the course, the teacher, the day — with Share it if you want to.
+- **Yours** (`/courses/teach`): a teacher's courses in one place, who has joined each one (names, a Message door), Open and Manage.
+- **AI**: a course a teacher closes to AI now stays out of search and briefings; your AI Partner can tell you what's next in your courses (`my_learning`) and a teacher who has joined (`course_learners`).
+Where to tap: Courses (side menu) → the Up next card; a course → This week; the **Yours** circle → your teaching.
+Not built yet: a suggested pace per module; a "make this session an event" button; office hours from a booking type; saving the Woven card into the course folder; bells to learners when a session is added.
+Verified 2026-12-04 in the harness at 390 and 1280 (test course seeded and removed): no overflow, Up next / This week / Woven / Yours all render.
 
 ## 2. Library — route `/library`
 
@@ -443,3 +455,4 @@ TaskRabbit, Wellfound.
 - 2026-12-04 — Courses build (e): Woven closing card on the course page.
 - 2026-12-04 — Courses build (f): Provider Studio `/courses/teach` + `course_learners` RPC (migration 20261204090000, applied live).
 - 2026-12-04 — Courses build (g): `my_learning` + `course_learners` AI reads. Build step ticked. Direct `functions deploy` refused again (CLI needs --yes in agent mode) — the assistant-doctrine workflow redeploys assistant-feed on push. Next run: Verify in the harness (Courses is admin-curtained — verify needs an admin session or a temporary local gate bypass in the preview build).
+- 2026-12-04 — Courses Verify passed (harness, 390+1280, gate bypassed in a local build only; test rows removed); This week strip stops repeating a schedule that's all this week. Hand over: Ready bell rung. Curtain may lift after 2026-12-06 ~03:00 Denver if no hold. Next: Library audit.

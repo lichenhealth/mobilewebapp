@@ -720,7 +720,10 @@ export default function CollectionPage() {
           const weekEnd = new Date(Date.now() + 6 * 86400000).toISOString().slice(0, 10);
           const soon = (meta.details.sessions ?? [])
             .map((s, i) => ({ s, i }))
-            .filter(({ s }) => s.date >= todayIso && s.date <= weekEnd);
+            .filter(({ s }) => s.date >= todayIso && s.date <= weekEnd)
+            // When this week IS the whole upcoming schedule, the schedule
+            // card right below already says it — don't say it twice.
+            .filter((_, __, arr) => arr.length < (meta.details.sessions ?? []).filter((s) => s.date >= todayIso).length);
           const next = pct < 100 ? posts.find((p) => !done.has(p.id)) : undefined;
           if (!next && soon.length === 0) return null;
           const nextMin = next ? meta.details.lessonMin?.[next.id] ?? 0 : 0;
