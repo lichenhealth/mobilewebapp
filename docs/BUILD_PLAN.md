@@ -539,18 +539,47 @@ the founder.
 Best in class to study: NYT Cooking, Paprika, Instacart, Too Good To Go,
 Olio (food sharing), local CSA sites.
 
-- [ ] Audit
-- [ ] Translate
-- [ ] Integrate
+- [x] Audit
+- [x] Translate
+- [x] Integrate
 - [ ] Build
 - [ ] Verify
 - [ ] Hand over
 
-**Audit notes:**
+**Audit notes:** (2026-12-04, builder shift — from working knowledge of each product)
+- **NYT Cooking** — the recipe page is the unit: photo, yield + total time up top, an INGREDIENTS list beside numbered STEPS, cook's notes from readers, "Save to recipe box". Loved: ingredients you can tick off and push to a grocery list; the calm two-column page. Bad: paywall, star ratings.
+- **Paprika** — a personal recipe manager: clip from any site, scale servings, a pantry, meal planner calendar, grocery list grouped by aisle that merges duplicates. Loved: recipe → grocery list in one tap; cook mode keeps the screen awake. Bad: private silo, no community.
+- **Instacart** — shop by store, a cart, item substitutions, "buy it again". Loved: the shopping list as the bridge between a recipe and a store. Bad: delivery economics, no relationship to the grower.
+- **Too Good To Go** — surplus "magic bags": a pickup WINDOW (today 5–6pm), a place, a price, gone when gone. Loved: the time window and the urgency of surplus. Bad: anonymous, transactional.
+- **Olio** — neighbours give away surplus food: photo, "pick up by", where, request → chat → collect; volunteers rescue from shops. Loved: free, local, chat to arrange; the listing disappears when collected. Bad: flaky pickups, karma counts.
+- **Local CSA sites (Harvie, Local Line)** — a farm's weekly share: what's in the box this week, a season subscription, pickup site + day. Loved: knowing your farmer and what's coming this week. Bad: clunky sign-up, no swaps.
 
-**Design:**
+**Design:** (Translate — what Lichen keeps, changes, drops) — Food is LIVE to members: every change is additive.
+- KEEP: Food as an AreaFeed room with the Read/Look/Listen/Watch lenses; recipes as posts; the Food brain + checklist tasks (built 2026-11-26).
+- ADD — **A recipe has a shape** (NYT Cooking/Paprika): Compose's Food area gains an optional **Recipe** block — Serves · Time · Ingredients (one per line) → `details.recipe = {serves, time, ingredients[]}`. The post's page shows the ingredients as a list under the card with **Add to a shopping list ›** — one tap makes a checklist task (`reminders.items`, the standing TaskPage at `/tasks/:id`) named "Shopping: «recipe»" for tomorrow; no new machinery.
+- ADD — **Food to share** (Olio/Too Good To Go/CSA): a food post offered in an exchange manner (gift/trade/sale/paid/sliding) shows the ExchangePanel on its page (the Art/Library precedent), and Compose's Food area gains **Pick up by** (`details.pickupBy`, a date) shown as a chip ("Pick up by Fri, Dec 5"); past that date the chip reads "Gone by now".
+- ADD — **A Food band under the tools** (Library/Art toggle grammar): **All | Recipes | To share** word tabs (`/food?view=recipes|share`) — Recipes = posts carrying `details.recipe`; To share = posts in an exchange manner whose pick-up date hasn't passed. New screen `Food.tsx` wrapping AreaFeed via `topSlot`; scoped arrivals untouched.
+- CHANGE: star ratings → trust/recommend from your web; reader notes → the post's own chat door.
+- DROP: paywalls, karma counts, delivery logistics.
 
 **Integrations:**
+- **Calendar / tasks** — a recipe's ingredients become a dated checklist task on the calendar (build); a meal plan is just tasks/events (built).
+- **Marketplace & exchange** — shared food closes through ExchangePanel; paid auto-lists in Marketplace (build the door).
+- **Current-cy & Budget** — pay in Current-cy through the exchange; Budget bolt on the post page (built).
+- **Coupons** — the Food brain already checks coupons for missing items (built).
+- **Drive & folders** — a kept recipe is a Drive doc; a cookbook = a folder (built — Thanksgiving precedent).
+- **Events** — a potluck is an Event (built); "bring a dish" sign-ups are a next step.
+- **Inbox & chat** — ask the cook / arrange pickup via the post's chat door (built).
+- **My-celium / trust / recommend** — overlay on cards (built); a trust lens on /food is a next step (useTrustLens exists).
+- **Spaces** — a farm/CSA space posts its weekly share as itself (built); a CSA subscription is a next step.
+- **Identities** — food for an identity via `?identity=` (built); lineage `rootedIn` for traditional recipes (built).
+- **Maps** — a farm stand's place pin (built via spaces); a "food to share near me" layer is a next step.
+- **Contacts** — save a grower as a card (built).
+- **Concierge** — a care-plan entry can link a recipe (kocLinkKind next step).
+- **AI Partner** — `find_food` (recipes by ingredient/words; food to share now) + `draft_post` food fields (recipe, serves, time, pick_up_by) — build. The Food brain + foodRule (built).
+- **Search / notifications / public pages / Compose & drafts** — posts are searched (built); exchange bells (built); a member's Food door (built); the new Compose fields ride drafts (build).
+
+**Build order:** (a) Compose Recipe block + Pick up by; post page ingredients list + Add to a shopping list + pickup chip + exchange door; (b) Food.tsx band All | Recipes | To share; (c) `find_food` + `draft_post` food fields.
 
 **Status:**
 
