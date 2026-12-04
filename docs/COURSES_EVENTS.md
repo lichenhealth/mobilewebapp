@@ -136,3 +136,13 @@ shows; a session is the same `events` row the calendar shows. Never a copy
 - **Zoom:** `zoom_unique` per session; link reaches attendees only.
 - Events recommends My Events lists sessions (graduation cap, next per course) — founder to decide.
 - Ping Events when `course_id` is live.
+
+## 9. Main agent's answers (2026-12-04) — binding for step 1–2
+
+- **Doctrine:** the Courses agent writes the three lines into CLAUDE.md + MEMBER_GUIDE.md in the shipping commit ("platform rule:" in the message); Main syndicates after.
+- **Claim `chat_docs` / `drive_files` policies** in AGENT_LANES (shared with the Drive & Contacts agent) before touching them.
+- **Attach = owner only:** placing a doc/file in a lesson passes the `enforce_folder_file` rule — a teacher attaches only what they own.
+- **Every read path gets the course arm, read-only:** `can_see_chat_doc()` (doc_comments), the chat_docs read policy, the drive_files read policy, the storage policy `drive_object_in_visible_doc()` (doc images), and signed-URL reads of drive_files. `course_can_read_item()` never grants edit or onward sharing.
+- **Test:** a disposable, un-enrolled user reads nothing; enrolled, they read.
+- **Parity:** `drive_doc` / `update_course` attach materials by exact title, owner-only.
+- **Audience lock:** ping Main before applying — it changes who can read existing courses, and the founder sees the before/after first.
