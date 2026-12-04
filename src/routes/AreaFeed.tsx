@@ -1,3 +1,4 @@
+import { useTrustLens } from '../lib/useTrustLens';
 import { parseTravelQuery, isRouteQuery, matchesTravel, describeTravelQuery } from '../lib/travelRoute';
 import { trashPost } from '../lib/trashApi';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -198,6 +199,8 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
     return isRouteQuery(t) ? t : null;
   }, [travelLenses, query]);
 
+  const trust = useTrustLens(posts, me ?? null);
+
   const filtered = useMemo(() => {
     let list = posts;
     if (mediaLenses) list = list.filter((p) => media.includes(postMedium(p)));
@@ -226,8 +229,9 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
         || (p.author?.full_name ?? '').toLowerCase().includes(q)
         || (p.author_space?.name ?? '').toLowerCase().includes(q));
     }
+    if (travelLenses && trust.on) list = list.filter(trust.passes);
     return list;
-  }, [posts, media, travelLenses, travelKinds, query, originLenses, origins, routeQ]);
+  }, [posts, media, travelLenses, travelKinds, query, originLenses, origins, routeQ, trust]);
 
   const toggleMedium = (m: PostMedium) =>
     setMedia((cur) => (cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m]));
@@ -400,6 +404,19 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
             </button>
           )}
         </div>
+      )}
+
+      {travelLenses && me && !scoped && (
+        <ScrollHintRow className="mkt__trustlens h-scroll" role="group" ariaLabel="Who you'll travel with" fade>
+          <button className={'mkt__trustlens-chip' + (!trust.on ? ' is-on' : '')} onClick={trust.clear}>Anyone</button>
+          {([
+            ['first', 'Trusted / Recommended (1st)', 'The driver or host is someone you trust, or this is recommended by someone you trust'],
+            ['second', 'Trusted / Recommended (2nd)', 'One hop out: trusted or recommended by someone trusted by someone you trust'],
+          ] as const).map(([v, l, title]) => {
+            const lit = trust.lenses.has(v);
+            return <button key={v} className={'mkt__trustlens-chip' + (lit ? ' is-on' : '')} onClick={() => trust.toggle(v)} title={title}>{l}{lit ? ' ✓' : ''}</button>;
+          })}
+        </ScrollHintRow>
       )}
 
       {showSearch && routeQ && (
