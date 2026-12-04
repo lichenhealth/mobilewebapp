@@ -427,10 +427,16 @@ export async function openVoiceStream(id: string): Promise<void> {
 /** iPhones only let speech start from a tap — call this inside one (voice
  *  switch, send, "tap here, then talk") and later replies can speak. */
 let unlocked = false;
-// Any tap anywhere unlocks speech while voice mode is on, so a reply that
-// arrives later (a typed send, a "Hey Brain" send) can be read aloud.
+// Any tap anywhere unlocks speech — NOT gated on voice mode being on
+// already (founder's dev queue, 2026-12-04: a reply didn't speak and
+// "Read aloud" afterward made no sound either). "Read aloud" works whether
+// voice mode is on or off, and the very tap that switches voice mode ON
+// fires this listener BEFORE that state updates — so gating on `on` left
+// both the toggle-on tap and every Read-aloud tap unable to unlock. The
+// call is free to make on any tap: unlockSpeech() already no-ops unless a
+// real user gesture is active, and does nothing once already unlocked.
 if (typeof window !== 'undefined') {
-  const g = () => { if (on) unlockSpeech(); };
+  const g = () => { unlockSpeech(); };
   for (const ev of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(ev, g, { capture: true, passive: true });
 }
 export function unlockSpeech() {
