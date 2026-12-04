@@ -34,7 +34,7 @@ other's way. Every agent reads it before starting and updates it as it works.
    A claim older than 6 hours is stale and anyone may remove it.
 
 ## Active claims
-- Builder shift — Travel build (a–c): src/pages/AreaFeed*, src/lib/travel*, src/pages/PostPage*, supabase/functions/_shared/lifeTools.ts, docs/parity.json, docs/BUILD_PLAN.md — 03:17 Denver 2026-12-04
+(None right now.)
 
 
 

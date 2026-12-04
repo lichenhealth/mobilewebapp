@@ -239,6 +239,7 @@ export default function PostPage(props: { postId?: string } = {}) {
   const tripFacts: { icon: IconName; text: string }[] = isTravel ? [
     d.travelKind === 'ride' ? { icon: 'car' as IconName, text: 'Ride' } : d.travelKind === 'flight' ? { icon: 'plane' as IconName, text: 'Flight' } : d.travelKind === 'stay' ? { icon: 'home' as IconName, text: 'Stay' } : null,
     route.length ? { icon: 'location' as IconName, text: route.join(' → ') } : null,
+    !route.length && typeof d.location === 'string' && d.location && !/^https?:/i.test(d.location) ? { icon: 'location' as IconName, text: d.location } : null,
     typeof d.vehicle === 'string' && d.vehicle ? { icon: (d.vehicle === 'Plane' || d.vehicle === 'Helicopter' ? 'plane' : 'car') as IconName, text: d.vehicle } : null,
     typeof d.seats === 'number' ? { icon: 'user-multiple' as IconName, text: `${d.seats} ${d.seats === 1 ? 'seat' : 'seats'}` } : null,
     typeof d.sleeps === 'number' ? { icon: 'home' as IconName, text: `Sleeps ${d.sleeps}` } : null,

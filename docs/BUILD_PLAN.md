@@ -404,9 +404,9 @@ place categories on place spaces (needs her call — note, don't build).
 - [x] Audit
 - [x] Translate
 - [x] Integrate
-- [ ] Build
-- [ ] Verify
-- [ ] Hand over
+- [x] Build
+- [x] Verify
+- [x] Hand over
 
 **Audit notes:** (2026-12-04, builder shift — from working knowledge of each product)
 - **Airbnb** — search bar first (Where · When · Who), a map beside a photo-led list at desktop, the listing page = photo mosaic → host → what's offered → a sticky date/price card → reviews → map. Loved: the **calendar that only lets you pick open nights**, the sticky booking card, "Superhost" as a trust shorthand. Bad: fees revealed late, star-review inflation.
@@ -450,7 +450,18 @@ place categories on place spaces (needs her call — note, don't build).
 
 **Build order:** (a) route search on /travel + `find_travel` AI tool; (b) trip facts as icon chips on the post page; (c) Add to calendar on an accepted ride/stay; (d) a stay linked to a bookable resource (Compose picker + "See open dates" door + `draft_post` field); (e) trust lens on /travel.
 
-**Status:** Audit, Translate, Integrate done 2026-12-04. Next: Build (a).
+**Status:** READY FOR THE FOUNDER (2026-12-04, Ready bell rung ~03:50 Denver). Curtain may lift after 2026-12-06 ~03:50 Denver if no hold.
+
+**Ready for the founder — what to test (/travel):**
+- Tap the search circle on /travel and type a trip the way you'd say it — "ride to Santa Fe", "from Denver to Taos", "stay in Taos". A line under the box says how Lichen read it ("Rides to Santa Fe"); plain words still search as before.
+- Under the tools: **Anyone · Trusted / Recommended (1st) · (2nd)** — narrow Travel to people your web vouches for (same as Marketplace).
+- Open a ride or stay: its facts (Ride/Stay, route or place, vehicle, seats, sleeps, dates) show as small icon chips.
+- Post a STAY (+ → Travel → Stay / place): if you have a bookable area (Profile → Bookable areas & things, or a space you steward), **Bookable dates from** links it. The stay's page then shows **Open dates** — taken nights crossed out; guests ask for (or book) dates through that area's own approval setting.
+- Once an exchange on a ride/stay is accepted, both of you see **Add the trip to my calendar** (or an outside calendar).
+- AI Partner: "find me a ride to Santa Fe" (find_travel) and "post a stay at my cabin, sleeps 4, bookable from my Cabin" (draft_post now takes travel facts).
+
+**Not built yet (next steps):** rides to an event (an event page listing travel headed to its place); a Concierge "ride" noun for care-plan links; route results flying the map; a guest requesting dates was checked only through the existing booking RPC (the harness has one account).
+**Your call:** place categories on place SPACES (noted, not built).
 
 ## 4. Art — route `/art`
 
@@ -544,3 +555,4 @@ TaskRabbit, Wellfound.
 - 2026-12-04 — Library: Audit/Translate/Integrate notes; Build (a)–(e): My shelf + `my_shelf` tool (migration 20261204120000, applied live; anon refused), Library home shelf band + shelf view, reader view, lend a real copy, Made here · Found lenses. (f) deferred. Commits 2ab5c58f, a0398709, 7c4e7c60 + this. Next: Library Verify.
 - 2026-12-04 — Library Verify passed (harness 390+1280, gate bypassed in a local build only; test post removed). Hand over: Ready bell rung 02:20 Denver. Curtain may lift after 2026-12-06 ~02:20 Denver if no hold. Next: Travel audit.
 - 2026-12-04 — Travel: Audit, Translate (Design) and Integrate notes written; build order set (a–e). Next: Travel build (a).
+- 2026-12-04 — Travel Build (a)–(e): route-aware search + find_travel (ebc3dde5); trip-fact chips + trip on your calendar (02c4b2c1); stay linked to a bookable area with real open nights + draft_post travel facts (02586176); trust lens via useTrustLens (a6ee886a). Verify passed (harness 390+1280, gate bypassed in a local build only; TEST rows removed); polish: Reading-line spacing, stay place chip. Hand over: Ready bell rung. Next: Art audit.

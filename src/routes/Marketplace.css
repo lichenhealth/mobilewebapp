@@ -594,5 +594,5 @@
 .mkt__lensrow .mkt__action-letters { font-size: 8.5px; }
 
 /* Route-aware travel search's read-back line (builder shift 2026-12-04). */
-.afeed__routeread { margin: -4px 0 var(--s-3); font-size: 13px; color: var(--ink-muted); }
+.afeed__routeread { margin: var(--s-2) 0 var(--s-3); font-size: 13px; color: var(--ink-muted); }
 .afeed__routeread strong { color: var(--peach-deep); font-weight: 500; }
