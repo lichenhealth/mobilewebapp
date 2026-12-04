@@ -94,6 +94,7 @@ collides.
    A claim older than 6 hours is stale and anyone may remove it.
 
 ## Active claims
+- Courses agent — course files honor "no downloads" (in-page viewer, no raw tabs): src/components/LessonMaterials.tsx/.css, src/routes/CollectionPage.tsx/.css — 2026-12-04 Denver
 - AI Partner agent — voice: faster speech, no gaps between sentences, talking over the AI Partner stops it (barge-in): src/lib/voice.ts, src/lib/conversationMode.ts (small hunks, Main agent's file), supabase/functions/speech-voice/index.ts — 2026-12-04 Denver
 
 
