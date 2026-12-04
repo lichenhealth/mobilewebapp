@@ -602,9 +602,9 @@ TaskRabbit, Wellfound.
 - [x] Audit
 - [x] Translate
 - [x] Integrate
-- [ ] Build
-- [ ] Verify
-- [ ] Hand over
+- [x] Build
+- [x] Verify
+- [x] Hand over
 
 **Audit notes:** (2026-12-04, builder shift — from working knowledge of each product)
 - **LinkedIn Jobs** — a row list (title, org, place, posted-ago) beside a detail pane; chips for workplace type (On-site · Hybrid · Remote) and job type (Full-time · Contract…); "Easy Apply". Loved: the at-a-glance chips and the remote filter. Bad: applicant counts, endless recruiter noise, ghosting.
@@ -637,7 +637,16 @@ TaskRabbit, Wellfound.
 
 **Build order:** (a) Compose The work block + row by-line + page fact chips + I can help / Ask / exchange doors; (b) Work.tsx band All | Help wanted | Offering; (c) `find_work` + `draft_post` work fields + work in CONSENT_SECTIONS.
 
-**Status:**
+**Status:** READY FOR THE FOUNDER (2026-12-04, Ready bell rung ~06:45 Denver). Work was never curtained, so it is already live — no 48-hour wait applies.
+
+**Ready for the founder — what to test (/work):**
+- Under the tools: **All · Help wanted · Offering** (help wanted = posts marked In search of / ISO).
+- Post work (+ → Work): a new **The work** block — Kind (Hourly, Project, Ongoing, Apprenticeship, Volunteer), Where (Remote, In person, Remote or in person), When or how long, Skills.
+- Rows show the kind and where under each title; a post's page shows them as chips.
+- On someone else's post: **I can help ›** (help wanted) or **Ask about it ›** (help offered) opens a chat with the post pinned. Help offered as paid/trade/gift also has the exchange door.
+- AI Partner: "is anyone looking for help with fencing?" or "find remote work" (find_work); "post that I need help mending a fence two Saturdays" (draft_post carries kind/where/when/skills). Work is its own row in Profile → Privacy's AI switches now.
+
+**Not built yet (next steps):** a trust lens on /work, "add the shift to my calendar" after an accepted exchange, a Work map layer, apprenticeships paired with Courses, care-plan links.
 
 ---
 
@@ -666,3 +675,4 @@ TaskRabbit, Wellfound.
 - 2026-12-04 — Art: Audit, Translate (Design) and Integrate notes written; build order set (a–d).
 - 2026-12-04 — Art Build (a)–(d) (e0884856): Gallery | Makers + Makers view, exchange door on art, piece facts + Open to commissions + Commission door, find_art + draft_post art fields. Verify passed (harness 390+1280, gate bypassed in a local build only; TEST post removed). Hand over: Ready bell rung. Next: Food audit (Food is live to members — additive only).
 - 2026-12-04 — Food: Audit/Translate/Integrate (6c97fd34); Build (a)–(c) (3b5ae2e0): recipe block + Add to a shopping list, food to share with pick-up-by + exchange door, All | Recipes | To share, find_food + draft_post food fields, food in CONSENT_SECTIONS. Verify passed (harness 390+1280; TEST post + 2 test lists removed). Hand over: Ready bell rung (Food already live). Next: Work audit (Work is live to members — additive only).
+- 2026-12-04 — Work: Audit/Translate/Integrate (a184139a); Build (a)–(c) (10a76cfa): The work block (kind/where/when/skills) on Compose, rows and page chips, I can help / Ask about it + exchange doors, All | Help wanted | Offering, find_work + draft_post work fields, work in CONSENT_SECTIONS. Verify passed (harness 390+1280; TEST post removed). Hand over: Ready bell rung (Work already live). All six sections are now Ready; remaining work = curtain lifts (Courses/Library/Travel/Art after their 48h) and the written next steps.

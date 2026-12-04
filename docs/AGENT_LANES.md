@@ -34,7 +34,7 @@ other's way. Every agent reads it before starting and updates it as it works.
    A claim older than 6 hours is stale and anyone may remove it.
 
 ## Active claims
-- Builder shift — Work section (/work): src/pages/Work* , src/components/ListingRow*, AreaFeed.tsx, Compose.tsx (Work fields), _shared/lifeTools.ts, docs/BUILD_PLAN.md, CLAUDE.md — 2026-12-04 06:17 Denver
+(None right now.)
 
 
 
