@@ -94,6 +94,7 @@ collides.
    A claim older than 6 hours is stale and anyone may remove it.
 
 ## Active claims
+- Main agent — conversation mode (the mic above the floating AI Partner; talk from any screen): src/components/BrainCompanion.tsx/.css, new src/lib/conversationMode.ts, src/lib/cloudSpeech.ts (small option), src/lib/assistantFeedApi.ts (one param), assistant-feed screen-context fold only (not the course tools) — 2026-12-04 Denver
 - Courses agent (founder asked here) — lesson materials (docs/slides/files inside course lessons, upload + create, learner read access): src/routes/CollectionPage.tsx/.css, src/lib/collectionsApi.ts, new src/lib/pptxImport.ts, supabase/migrations (new, RLS on chat_docs/drive_files for enrolled learners — founder approved), assistant-feed course tools — 2026-12-04 12:07 Denver
 
 
