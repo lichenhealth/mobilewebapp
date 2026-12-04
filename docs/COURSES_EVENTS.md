@@ -223,3 +223,20 @@ authorization, SECURITY DEFINER anon RPCs):
   price) — founder hasn't chosen now vs later.
 - Build as pass 3, after materials (1) and use permissions (2); guest seats on
   session events reuse `event_guests` so events' mail/reminders/Zoom just work.
+
+## 13. Guest permits — one shared counter (founder decision, via Main 2026-12-04)
+
+A guest with no account gets **3 free permits per utility** (courses, events,
+bookings, listing purchases), counted by the guest's email or phone. Permits
+cover RECEIVING only — creating anything is membership from the first use.
+During alpha the counter counts but never blocks; the guest sees it ("your 2nd
+of 3 free courses — join to keep going").
+
+For Courses:
+- A non-member taking a course gets a **learner pass** — an email-link sign-in
+  that sees only the courses they were enrolled into plus those courses'
+  shared materials; no browsing, posting or creating.
+- Each new course enrollment uses one course permit.
+- **No courses-only counter.** Main builds ONE shared counter as a platform
+  rule; the learner pass calls it. Courses pings Main before pass 3 starts so
+  the two don't collide in the lane.
