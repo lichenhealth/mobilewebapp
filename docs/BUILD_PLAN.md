@@ -543,8 +543,8 @@ Olio (food sharing), local CSA sites.
 - [x] Translate
 - [x] Integrate
 - [x] Build
-- [ ] Verify
-- [ ] Hand over
+- [x] Verify
+- [x] Hand over
 
 **Audit notes:** (2026-12-04, builder shift — from working knowledge of each product)
 - **NYT Cooking** — the recipe page is the unit: photo, yield + total time up top, an INGREDIENTS list beside numbered STEPS, cook's notes from readers, "Save to recipe box". Loved: ingredients you can tick off and push to a grocery list; the calm two-column page. Bad: paywall, star ratings.
@@ -581,7 +581,16 @@ Olio (food sharing), local CSA sites.
 
 **Build order:** (a) Compose Recipe block + Pick up by; post page ingredients list + Add to a shopping list + pickup chip + exchange door; (b) Food.tsx band All | Recipes | To share; (c) `find_food` + `draft_post` food fields.
 
-**Status:**
+**Status:** READY FOR THE FOUNDER (2026-12-04, Ready bell rung ~05:50 Denver). Food was never curtained, so it is already live to members — no 48-hour wait applies.
+
+**Ready for the founder — what to test (/food):**
+- Under the tools: **All · Recipes · To share**.
+- Share food (+ → Food): a new **The recipe** block — Serves, Time, Ingredients (one per line). Once you pick a manner (gift, trade…) a **Pick up by** date appears too.
+- Open a recipe: its ingredients sit under the card with **Add to a shopping list ›** — one tap puts a checklist on tomorrow's calendar (Open the list › goes straight to it).
+- Food offered as a gift/trade/sale shows **Ask for it** (the same exchange as Marketplace) and a "Pick up by Sat, Dec 12" chip; after that date it reads "Gone by now" and the door closes.
+- AI Partner: "find me a recipe with squash" or "is anyone sharing food right now?" (find_food); "post my soup recipe — serves 4, squash, onion, stock" (draft_post now carries the recipe). Food is also its own row in Profile → Privacy's AI switches now.
+
+**Not built yet (next steps):** scaling servings, a trust lens on /food, potluck "bring a dish" sign-ups on events, a "food to share near me" map layer, CSA subscriptions.
 
 ## 6. Work — route `/work`
 
@@ -631,3 +640,4 @@ TaskRabbit, Wellfound.
 - 2026-12-04 — Travel Build (a)–(e): route-aware search + find_travel (ebc3dde5); trip-fact chips + trip on your calendar (02c4b2c1); stay linked to a bookable area with real open nights + draft_post travel facts (02586176); trust lens via useTrustLens (a6ee886a). Verify passed (harness 390+1280, gate bypassed in a local build only; TEST rows removed); polish: Reading-line spacing, stay place chip. Hand over: Ready bell rung. Next: Art audit.
 - 2026-12-04 — Art: Audit, Translate (Design) and Integrate notes written; build order set (a–d).
 - 2026-12-04 — Art Build (a)–(d) (e0884856): Gallery | Makers + Makers view, exchange door on art, piece facts + Open to commissions + Commission door, find_art + draft_post art fields. Verify passed (harness 390+1280, gate bypassed in a local build only; TEST post removed). Hand over: Ready bell rung. Next: Food audit (Food is live to members — additive only).
+- 2026-12-04 — Food: Audit/Translate/Integrate (6c97fd34); Build (a)–(c) (3b5ae2e0): recipe block + Add to a shopping list, food to share with pick-up-by + exchange door, All | Recipes | To share, find_food + draft_post food fields, food in CONSENT_SECTIONS. Verify passed (harness 390+1280; TEST post + 2 test lists removed). Hand over: Ready bell rung (Food already live). Next: Work audit (Work is live to members — additive only).
