@@ -111,6 +111,12 @@ export function startCloudListening(opts: {
   onError?: (code: string) => void;
   onInterim?: (rough: string) => void;
   onSound?: (on: boolean) => void;
+  /** CONVERSATION MODE (2026-12-04): a microphone the caller already holds
+   *  (its listening gate). The session uses it and leaves it open. */
+  stream?: MediaStream;
+  /** The sound just before the gate opened (16kHz, 16-bit), sent first so
+   *  the opening word isn't lost while the connection opens. */
+  preroll?: ArrayBuffer[];
 }): CloudSession {
   let ended = false;
   let stopping = false;
@@ -118,7 +124,9 @@ export function startCloudListening(opts: {
   let stream: MediaStream | null = null;
   let ctx: AudioContext | null = null;
   let proc: ScriptProcessorNode | null = null;
-  const queue: ArrayBuffer[] = [];
+  const queue: ArrayBuffer[] = [...(opts.preroll ?? [])];
+  const borrowed = !!opts.stream;
+  const letGo = (m: MediaStream | null) => { if (!borrowed) releaseMic(m); };
   const finals: string[] = [];
   let rough = '';
   let lastSpeech = Date.now();
@@ -131,7 +139,7 @@ export function startCloudListening(opts: {
   const cleanup = () => {
     window.clearInterval(timer);
     try { proc?.disconnect(); } catch { /* */ }
-    releaseMic(stream); stream = null;
+    letGo(stream); stream = null;
     releasedAt = Date.now();
     void ctx?.close().catch(() => {}).finally(() => { releasedAt = Date.now(); setAudioSession('auto'); });
     if (!ctx) setAudioSession('auto');
@@ -158,9 +166,9 @@ export function startCloudListening(opts: {
     ctx = new AC();
     void ctx.resume().catch(() => {});
   } catch { /* fail below */ }
-  const reused = takeWarm();
+  const reused = opts.stream ?? takeWarm();
   (reused ? Promise.resolve(reused) : navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })).then((s) => {
-    if (ended) { releaseMic(s); return; }
+    if (ended) { letGo(s); return; }
     stream = s;
     if (!ctx) { fail('start'); return; }
     vlog('cloud:mic-on', { rate: ctx.sampleRate });
@@ -182,7 +190,7 @@ export function startCloudListening(opts: {
         out[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
       }
       if (ws && ws.readyState === 1) ws.send(out.buffer);
-      else if (queue.length < 40) queue.push(out.buffer);
+      else if (queue.length < 60) queue.push(out.buffer);
     };
     src.connect(proc);
     proc.connect(ctx.destination);
@@ -259,7 +267,7 @@ export function startCloudListening(opts: {
       if (ended || stopping) return;
       stopping = true;
       try { proc?.disconnect(); } catch { /* */ }
-      releaseMic(stream); stream = null;
+      letGo(stream); stream = null;
       // Ask Deepgram for its last words, then close.
       try { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'CloseStream' })); else end(); } catch { end(); }
       window.setTimeout(() => end(), 1500);

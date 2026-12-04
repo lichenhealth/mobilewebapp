@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { aiOffEverywhere } from '../lib/assistantConsentApi';
 import { Icon } from './Icon';
+import {
+  clearExchange, convoLive, holdConversationMode, noteScreen, restoreConversationMode,
+  startConversationMode, stopConversationMode, useConvoExchange, useConvoNote, useConvoState, useConvoWanted,
+} from '../lib/conversationMode';
 import './BrainCompanion.css';
 
 /** THE FLOATING AI PARTNER — THE ONE WAY IN (founder 2026-12-03: "Do we need
@@ -49,7 +53,28 @@ function briefFor(pathname: string): string {
 
 export default function BrainCompanion() {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  // CONVERSATION MODE (founder 2026-12-04): the mic above the brain.
+  const cState = useConvoState();
+  const cNote = useConvoNote();
+  const cWanted = useConvoWanted();
+  const ex = useConvoExchange();
+  const [bubble, setBubble] = useState(false);
+  useEffect(() => { noteScreen(pathname + search); }, [pathname, search]);
+  useEffect(() => { restoreConversationMode(); }, []);
+  // A brain screen has its own voice; a hidden tab shouldn't listen.
+  useEffect(() => {
+    const f = () => holdConversationMode(pathname.startsWith('/assistant') || document.visibilityState !== 'visible');
+    f();
+    document.addEventListener('visibilitychange', f);
+    return () => document.removeEventListener('visibilitychange', f);
+  }, [pathname]);
+  useEffect(() => { if (ex) setBubble(true); }, [ex]);
+  useEffect(() => {
+    if (!ex?.partner || cState === 'speaking' || cState === 'thinking') return;
+    const t = window.setTimeout(() => setBubble(false), 25_000);
+    return () => window.clearTimeout(t);
+  }, [ex, cState]);
   // ALWAYS ORANGE unless AI is off for everything (founder 2026-12-03).
   const [allOff, setAllOff] = useState(aiOffEverywhere());
   useEffect(() => {
@@ -64,7 +89,44 @@ export default function BrainCompanion() {
   // in the lower right — the circle rides above it (founder 2026-12-03).
   const chatThread = /^\/chat\/[^/]+$/.test(pathname);
   const deskChat = pathname === '/chat' || pathname.startsWith('/concierge');
+  const live = cWanted && convoLive();
+  const micTip = !cWanted ? 'Talk to your AI Partner from anywhere'
+    : cState === 'hearing' ? 'Listening…' : cState === 'thinking' ? 'Thinking…' : cState === 'speaking' ? 'Speaking — tap to stop listening'
+    : cState === 'paused' ? (live ? 'Paused here — it listens again when you leave this screen' : 'Tap to start listening')
+    : cState === 'error' ? cNote : 'Listening for you — tap to stop';
+  const pos = (chatThread ? ' brainc__dock--high' : '') + (deskChat ? ' brainc__dock--deskchat' : '');
   return (
+    <div className={'brainc__dock' + pos}>
+      {bubble && ex && (
+        <div className="brainc__say" role="status" aria-live="polite">
+          <button type="button" className="brainc__say-x" aria-label="Close" onClick={() => { setBubble(false); clearExchange(); }}>×</button>
+          <p className="brainc__say-you">{ex.you}</p>
+          {ex.partner
+            ? <p className="brainc__say-them">{ex.partner.length > 420 ? ex.partner.slice(0, 420).trimEnd() + '…' : ex.partner}</p>
+            : <p className="brainc__say-wait"><span /><span /><span /></p>}
+          {(ex.doors.length > 0 || ex.convoId) && (
+            <div className="brainc__say-doors">
+              {ex.doors.slice(0, 2).map((d) => (
+                <button key={d.path} type="button" className="brainc__say-door" onClick={() => { navigate(d.path); }}>{d.label} ›</button>
+              ))}
+              {ex.convoId && (
+                <button type="button" className="brainc__say-link" onClick={() => navigate(`/assistant/feed?thread=general&convo=${ex.convoId}`)}>Open the conversation ›</button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+      {cState === 'error' && cNote && !bubble && <p className="brainc__note">{cNote}</p>}
+      <button type="button"
+        className={'brainc__mic is-' + (cWanted ? cState : 'off') + (live ? ' is-live' : '')}
+        aria-pressed={cWanted} aria-label={micTip} title={micTip}
+        onClick={() => {
+          if (cWanted && live) stopConversationMode();
+          else void startConversationMode();
+        }}>
+        <Icon name="mic" size={18} />
+        {cWanted && cState === 'hearing' && <span className="brainc__mic-ring" aria-hidden />}
+      </button>
     <button type="button" className={'brainc__fab' + (chatThread ? ' brainc__fab--high' : '') + (deskChat ? ' brainc__fab--deskchat' : '') + (allOff ? ' is-off' : '')}
       onClick={() => navigate(briefFor(pathname))}
       aria-label={allOff ? 'Open your AI Partner — AI is off everywhere' : 'Open your AI Partner here'}
@@ -74,5 +136,6 @@ export default function BrainCompanion() {
           folds of the brain in the lower right"). */}
       <Icon name="brain" size={58} />
     </button>
+    </div>
   );
 }

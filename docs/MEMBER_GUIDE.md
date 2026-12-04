@@ -59,6 +59,13 @@ tab on a lit circle walks into that section. The floating AI Partner (bottom
 right) opens the AI landed on whatever screen the member is on; the "AI"
 switch at the top left of a section turns AI on or off for that section.
 
+Conversation mode: the small mic above the floating AI Partner. Tap it once
+and you can just talk from any screen — the AI Partner listens, sees what's
+on your screen (the page, what you last tapped, what's open), answers out
+loud in a little bubble, and keeps listening while you move around. It only
+connects to the speech service while someone is actually talking. Tap the mic
+again to stop. It hears anyone talking near the device while it's on.
+
 ## The sections
 
 **Home** — the feed (the "river"). Circles under the tools row are filters:

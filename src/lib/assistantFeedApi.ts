@@ -45,6 +45,9 @@ export type FeedAttachment =
   /** The page the member was on when they wrote from the companion panel
    *  (never rendered). */
   | { type: 'page_ctx'; path: string; title: string }
+  /** CONVERSATION MODE (2026-12-04): what the member is looking at when
+   *  they speak from anywhere — never rendered. */
+  | { type: 'screen_ctx'; screen: ScreenCtx }
   | { type: 'doc_ctx'; doc_id: string; title: string; voice?: boolean }
   | { type: 'mailref'; account_id: string; account: string; thread_id: string; subject: string; from: string }
   /** GOOGLE DRIVE → LICHEN (2026-11-15): files the brain picked; the card's
@@ -76,6 +79,15 @@ export type FeedAttachment =
    *  Claude-authored note carrying the manual-mode state — minted only by
    *  the post_assistant_handoff RPC, dressed as a baton pass in the feed. */
   | { type: 'handoff' };
+
+/** What's on the member's screen when they speak in conversation mode —
+ *  read in their own browser, never stored beyond the message it rides. */
+export interface ScreenCtx {
+  path: string; title: string;
+  trail: { path: string; title: string; ago_s: number }[];
+  last_tap?: { label: string; area?: string; ago_s: number };
+  dialogs?: string[]; headings?: string[]; visible?: string; selection?: string;
+}
 
 export interface FeedPostRow {
   id: string;
@@ -451,6 +463,8 @@ export async function postToAssistantFeed(
   /** A doc asked about from the doc itself (founder 2026-11-26); voice =
    *  the reply will be read aloud. The server reads the doc, never the client. */
   docCtx?: { doc_id: string; title: string; voice?: boolean },
+  /** Conversation mode: what's on their screen as they speak. */
+  screen?: ScreenCtx,
 ): Promise<FeedPostRow> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error('Not signed in');
@@ -474,6 +488,7 @@ export async function postToAssistantFeed(
       : []),
     ...(mailRef ? [{ type: 'mailref', ...mailRef, subject: mailRef.subject.slice(0, 200), from: mailRef.from.slice(0, 200) } as const] : []),
     ...(page ? [{ type: 'page_ctx', path: page.path, title: page.title } as const] : []),
+    ...(screen ? [{ type: 'screen_ctx', screen } as const] : []),
     ...(docCtx ? [{ type: 'doc_ctx', doc_id: docCtx.doc_id, title: docCtx.title.slice(0, 160), voice: !!docCtx.voice } as const] : []),
   ];
   const { data, error } = await supabase.from('assistant_feed_posts').insert({

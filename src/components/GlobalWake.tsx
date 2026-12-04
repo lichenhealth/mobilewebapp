@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { postToAssistantFeed } from '../lib/assistantFeedApi';
+import { useConvoWanted } from '../lib/conversationMode';
 import { applyHandsFreeCommand, canListen, handsFreeCommand, setVoiceOn, speak, startWakeWord, topWakeHandler, useWakeWanted } from '../lib/voice';
 
 /** "HEY BRAIN" (founder 2026-11-26; since 2026-11-30 it belongs to
@@ -16,9 +17,11 @@ export default function GlobalWake() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const wanted = useWakeWanted();
+  // Conversation mode already listens for everything — one ear at a time.
+  const convo = useConvoWanted();
   const navRef = useRef(navigate); navRef.current = navigate;
   useEffect(() => {
-    if (!user || !wanted || !canListen()) return;
+    if (!user || !wanted || convo || !canListen()) return;
     const w = startWakeWord((said) => {
       const h = topWakeHandler();
       if (h) { h(said); return; }
@@ -31,6 +34,6 @@ export default function GlobalWake() {
       }).catch(() => {});
     });
     return () => w.stop();
-  }, [user, wanted]);
+  }, [user, wanted, convo]);
   return null;
 }

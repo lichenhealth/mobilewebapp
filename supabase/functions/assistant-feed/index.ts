@@ -972,6 +972,30 @@ Deno.serve(async (req) => {
     briefContext += `\n\n[They wrote this from the brain panel that follows them around Lichen. Right now they're on the page ${JSON.stringify(String(pageAtt.title ?? '').slice(0, 160))} (${String(pageAtt.path).slice(0, 300)}). "This", "here" and "it" usually mean what's on that page. They may ask about it, or about anything else in their life on Lichen — and asking from one page doesn't limit what you can do: use any of your tools (a shopping list, the calendar, a doc, mail) wherever the work lives.]`;
   }
 
+  // CONVERSATION MODE (founder 2026-12-04: "speak to my AI partner without
+  // keeping the AI partner box open… tracking where you are on the app and not
+  // necessarily assuming that that is what you're speaking about… almost like
+  // follow your eyes"): spoken from the mic above the floating partner,
+  // anywhere in the app, carrying what was on their screen as they spoke.
+  const scrAtt = (Array.isArray(trigger?.attachments) ? trigger.attachments : [])
+    .find((a: { type?: string; screen?: unknown }) => a?.type === 'screen_ctx' && a.screen && typeof a.screen === 'object') as
+    { screen: { path?: string; title?: string; trail?: { path?: string; title?: string; ago_s?: number }[]; last_tap?: { label?: string; area?: string; ago_s?: number }; dialogs?: string[]; headings?: string[]; visible?: string; selection?: string } } | undefined;
+  if (scrAtt) {
+    const sc = scrAtt.screen;
+    const t = (v: unknown, n: number) => String(v ?? '').replace(/\s+/g, ' ').slice(0, n);
+    const lines: string[] = [];
+    lines.push(`On screen now: ${JSON.stringify(t(sc.title, 120))} (${t(sc.path, 300)}).`);
+    const trail = (Array.isArray(sc.trail) ? sc.trail : []).slice(1, 6)
+      .map((x) => `${JSON.stringify(t(x.title, 80))} (${t(x.path, 160)}, ${Math.round(Number(x.ago_s) || 0)}s ago)`);
+    if (trail.length) lines.push(`Before that: ${trail.join(' ← ')}.`);
+    if (Array.isArray(sc.dialogs) && sc.dialogs.length) lines.push(`Open on top: ${sc.dialogs.slice(0, 3).map((d) => JSON.stringify(t(d, 80))).join(', ')}.`);
+    if (sc.last_tap?.label) lines.push(`The last thing they tapped (${Math.round(Number(sc.last_tap.ago_s) || 0)}s ago): ${JSON.stringify(t(sc.last_tap.label, 100))}${sc.last_tap.area ? ` in ${JSON.stringify(t(sc.last_tap.area, 80))}` : ''}.`);
+    if (sc.selection) lines.push(`Text they have selected: ${JSON.stringify(t(sc.selection, 300))}.`);
+    if (Array.isArray(sc.headings) && sc.headings.length) lines.push(`Headings in view: ${sc.headings.slice(0, 8).map((h) => JSON.stringify(t(h, 80))).join(', ')}.`);
+    if (sc.visible) lines.push(`Words in view: ${JSON.stringify(t(sc.visible, 1200))}.`);
+    briefContext += `\n\n[CONVERSATION MODE — they SPOKE this from anywhere in Lichen, without opening you; you're following along like someone beside them, watching where their eyes go. ${lines.join(' ')} Use the screen like following their eyes: when their words fit what's in front of them ("make the background darker gray" while an invitation's design is open), that's what they mean — act on it with your tools. When their words don't fit the screen, the screen is only background — never assume they're talking about it. If you truly can't tell what "this" or "it" means, ask one short question. VOICE: your reply is READ ALOUD and shown in a small bubble while they keep using the app — answer in one to three short spoken sentences, the result first. No lists, headings, links or symbols; when there's somewhere to go, hand a door (send_app_door) and say so in a few words.]`;
+  }
+
   // A DOC ATTACHED FROM THE DOC ITSELF (founder 2026-11-26: "i want to be
   // able to ask claude a question, like, how much butter do I add again? And
   // have it scan the recipe and reply"): the doc_ctx card names a doc; we
