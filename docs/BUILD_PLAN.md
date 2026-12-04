@@ -172,20 +172,132 @@ Things CLAUDE.md already says are not built: lesson authoring by the AI,
 a teacher's "Provider Studio", cohort scheduling, course-level "never read by
 AI", donate-back scholarships (founder checking tax shape — don't build).
 
-- [ ] Audit
-- [ ] Translate
-- [ ] Integrate
+- [x] Audit
+- [x] Translate
+- [x] Integrate
 - [ ] Build
 - [ ] Verify
 - [ ] Hand over
 
-**Audit notes:**
+**Audit notes:** (2026-12-04, builder shift — web sources thin; mostly from
+working knowledge of each product)
+- **Canvas** — the course home is a *Modules* list (ordered units, each item
+  with a type icon and a completion tick) beside a left course nav (Home ·
+  Announcements · Modules · Assignments · Discussions · Grades · People). The
+  move people love: the **To-Do / Coming up** sidebar that merges every
+  course's due items into one dated list, and module *prerequisites* that
+  unlock the next unit. Bad: dense, institutional, grades everywhere.
+- **Kajabi** — the *product* is the unit (course + community + coaching in one
+  offer). Player: dark lesson pane, category sidebar with ticks, "Complete &
+  Continue". Loved: one place to sell, deliver and message; drip release by
+  day. Bad: creator-centric, the learner side is generic.
+- **Teachable** — curriculum page with sections → lectures, a preview badge on
+  free lectures (try before enrolling), the "Complete and continue" bar,
+  per-lecture comments. Loved: the free-preview lecture. Bad: comments are a
+  ghost town; no live layer.
+- **Maven** — the cohort IS the product: a dated schedule of live sessions
+  (Zoom generated per event, recordings posted after), projects, a cohort
+  community, an instructor. Loved: the calendar-first week view ("this week:
+  Tue live, Thu office hours, project due Sun") and learning *with peers*.
+  Bad: gated teaching, expensive.
+- **Thinkific** — drip schedules, quizzes, certificates, "communities" tied to
+  a course; bundles. Loved: completion certificate as a closing ritual. Bad:
+  bolt-on feel between course and community.
+- **Coursera** — syllabus by week with time estimates per item ("12 min
+  video · 20 min reading"), deadlines that reset kindly if you fall behind,
+  peer-reviewed assignments. Loved: the time estimate and the *gentle reset*.
+- **Duolingo** — the path: one clear next step, small wins, streaks. Loved:
+  you never wonder what to do next. Bad (for Lichen): streak guilt, XP
+  leaderboards, push nagging — gamification Lichen's doctrine rejects.
+- **Khan Academy** — mastery per skill rather than seat time; a course map you
+  can see whole; free. Loved: "you can see the whole mountain".
 
-**Design:**
+**Design:** (Translate — what Lichen keeps, changes, drops)
+- KEEP the existing pieces (catalog, Continue weaving, syllabus-with-ticks,
+  desktop player, Complete and continue, sessions → calendar, notes, cohorts
+  as groups). The audit says the gaps are: (1) **one clear next step** across
+  all my courses, (2) **a week view for live/mixed courses** (Maven), (3)
+  **time estimates per lesson** (Coursera), (4) **free preview lessons**
+  (Teachable), (5) **gentle pacing** — an optional suggested pace per module
+  that never punishes (Coursera's reset, minus deadlines), (6) **a
+  completion moment** — a "woven" closing card the learner can share by their
+  own choice (Thinkific's certificate, minus the credential claim), (7) **a
+  teacher's view** of their own courses in one place (the "Provider Studio"),
+  (8) **course-level "never read by AI"** as a standing promise to learners.
+- DROP: grades, leaderboards, streaks, points, public completion counts,
+  learner counts on cards (the no-counts doctrine). Progress stays private to
+  the learner; the teacher sees who is enrolled in their own course, never a
+  ranking.
+- CHANGE: "certificate" → **"Woven"** card — the course, the teacher's name,
+  the date; no score. Reviews → **recommend** (the existing thumb) and
+  trust on the teacher. Price → the exchange manners already in
+  OfferingMeta (gift/Current-cy/dollars/sliding/trade).
+- SCREENS:
+  1. **/courses (catalog)** — add an *Up next* card at the top of Continue
+     weaving: the single next lesson across enrolled courses, plus the next
+     live session if it's within 7 days. Cards gain a time line ("6 lessons ·
+     ~2 hr") computed from lesson estimates. Reuses Courses.tsx.
+  2. **Course page** — syllabus rows show `~N min` and a *Preview* tag on
+     free-preview lessons (non-enrolled visitors can open those); a live/mixed
+     course shows a **This week** strip above the syllabus (sessions +
+     modules paced to this week). On finishing the last lesson, the *Woven*
+     card. Reuses CollectionPage + `.colp__sched`.
+  3. **Course Builder backstage** — per-lesson estimate + preview tick in the
+     Lessons section; a *Suggested pace* select per module (none / week N);
+     a **Privacy** box "Never read by any AI assistant" (`details.noAI`)
+     shown to learners as a standing line on the course page.
+  4. **/courses/teach (Provider Studio)** — the teacher's courses as rows:
+     published/private, lessons, cohorts, next session, enrolled people
+     (names, never a count badge on public surfaces), drafts; doors to manage
+     each. Reached from the catalog's Teach circle.
+- Design grammar: 34px tool circles, light-peach selection, link-cue on
+  inline links, PageHead back on /courses/teach, FitSelect for the pace
+  select, rows stack actions under prose.
 
 **Integrations:**
+- **Calendar** — built: sessions → learner's calendar. Next: *This week*
+  strip reads the same `details.sessions`; Provider Studio lists next session.
+- **Events** — a live session can open an event with its own Zoom room
+  (`events.zoom_unique`, provider-gated). Next step, not this build: "Make
+  this session an event" button carrying date/title into Compose's event flow
+  (`?area=events&title=&date=`), so RSVPs + Zoom ride existing machinery.
+- **Bookings** — office hours = a booking type the teacher links from the
+  course (`details.officeHoursType`). Written next step.
+- **Marketplace / exchange** — paid courses already list via the door post;
+  paid enrollment through the exchange flow is a later money build (founder's
+  tap territory for prices).
+- **Current-cy / Budget** — a priced course can be added to the learner's
+  Budget like a listing (the existing bolt action on the door post). No change.
+- **Drive** — built: enrolling makes a course folder; notes link there. The
+  *Woven* card saves into that folder too.
+- **Contacts / Inbox** — the course's cohort group chat is the discussion
+  room (built). Provider Studio's enrolled list has a Message door per person.
+- **My-celium / trust / recommend** — catalog cards light when your network
+  recommends the course or trusts the teacher (existing endorsement overlay —
+  wire `loadEndorsements` on cards: next step).
+- **Spaces** — space-owned courses + cohorts as groups (built); audience
+  `space` (built).
+- **Identities** — audience identities (built); the identity page's Courses
+  door (built, curtained).
+- **Maps** — in-person sessions with a place could pin; skip for now.
+- **Concierge** — a care-plan entry can link a course (`kocLinkKind` → course
+  noun, built); "prescribed this course" already reads.
+- **AI Partner** — extend `update_course` with lesson estimates, preview,
+  pace and `no_ai`; add `my_course_progress` (read: where am I, what's next)
+  for the learner. `details.noAI` must make every assistant read path skip
+  that course's lessons (my_courses, brief gather, search_my_lichen).
+- **Search** — course cards already searchable; no change.
+- **Notifications** — a bell to enrolled learners when a new session is added
+  (next step; uses `notify` via a SECURITY DEFINER door, never client notify).
+- **Public website pages** — a member's Courses door on their page (built).
+- **Compose / drafts** — lessons are posts authored in Compose (built).
 
-**Status:**
+**Build order for the Build step** (each a small commit): (a) lesson
+estimates + preview tag + card time line; (b) Up next card; (c) This week
+strip; (d) `details.noAI` promise + enforcement in assistant reads; (e)
+Woven card; (f) Provider Studio `/courses/teach`; (g) AI tools for all of it.
+
+**Status:** Audit, Translate, Integrate done 2026-12-04. Build next.
 
 ## 2. Library — route `/library`
 
@@ -323,3 +435,4 @@ TaskRabbit, Wellfound.
 (One line per run: date, what was done, commits.)
 
 - 2026-12-03 — plan written; the Builder shift scheduled.
+- 2026-12-04 — Courses: Audit, Translate (Design) and Integrate notes written; build order set (a–g).
