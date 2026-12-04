@@ -1,3 +1,4 @@
+import { isIosDevice, isStandaloneApp } from './topWindow';
 import { supabase } from './supabase';
 import { vlog, cut } from './voiceLog';
 
@@ -62,6 +63,42 @@ export async function readyToSpeak(): Promise<void> {
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
 }
 
+// KEEP THE MIC READY IN THE HOME SCREEN APP (founder 2026-12-04, trying it:
+// the iPhone Home Screen app can't remember "Allow", so every fresh
+// microphone opening asked again). There, a finished session PARKS its
+// microphone — muted, not closed — for a few minutes, and the next session
+// reuses it without a new question. The known risk: while the mic is held,
+// iPhones may play replies quieter. Everywhere else the mic closes as before.
+const WARM_MS = 3 * 60_000;
+let warm: MediaStream | null = null;
+let warmTimer = 0;
+const keepWarm = () => isIosDevice() && isStandaloneApp();
+function dropWarm() {
+  window.clearTimeout(warmTimer);
+  warm?.getTracks().forEach((t) => t.stop());
+  warm = null;
+}
+function takeWarm(): MediaStream | null {
+  const w = warm;
+  window.clearTimeout(warmTimer);
+  warm = null;
+  if (!w) return null;
+  const tracks = w.getAudioTracks();
+  if (!tracks.length || tracks.some((t) => t.readyState !== 'live')) { w.getTracks().forEach((t) => t.stop()); return null; }
+  tracks.forEach((t) => { t.enabled = true; });
+  vlog('cloud:mic-reused');
+  return w;
+}
+function releaseMic(s: MediaStream | null) {
+  if (!s) return;
+  if (!keepWarm()) { s.getTracks().forEach((t) => t.stop()); return; }
+  if (warm && warm !== s) dropWarm();
+  s.getTracks().forEach((t) => { t.enabled = false; });
+  warm = s;
+  window.clearTimeout(warmTimer);
+  warmTimer = window.setTimeout(() => { vlog('cloud:mic-closed'); dropWarm(); }, WARM_MS);
+}
+
 const SILENCE_STOP_MS = 60_000;   // a mic left open with nobody talking stops itself
 const MAX_SESSION_MS = 15 * 60_000;
 
@@ -94,7 +131,7 @@ export function startCloudListening(opts: {
   const cleanup = () => {
     window.clearInterval(timer);
     try { proc?.disconnect(); } catch { /* */ }
-    stream?.getTracks().forEach((t) => t.stop());
+    releaseMic(stream); stream = null;
     releasedAt = Date.now();
     void ctx?.close().catch(() => {}).finally(() => { releasedAt = Date.now(); setAudioSession('auto'); });
     if (!ctx) setAudioSession('auto');
@@ -121,8 +158,9 @@ export function startCloudListening(opts: {
     ctx = new AC();
     void ctx.resume().catch(() => {});
   } catch { /* fail below */ }
-  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then((s) => {
-    if (ended) { s.getTracks().forEach((t) => t.stop()); return; }
+  const reused = takeWarm();
+  (reused ? Promise.resolve(reused) : navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })).then((s) => {
+    if (ended) { releaseMic(s); return; }
     stream = s;
     if (!ctx) { fail('start'); return; }
     vlog('cloud:mic-on', { rate: ctx.sampleRate });
@@ -221,7 +259,7 @@ export function startCloudListening(opts: {
       if (ended || stopping) return;
       stopping = true;
       try { proc?.disconnect(); } catch { /* */ }
-      stream?.getTracks().forEach((t) => t.stop());
+      releaseMic(stream); stream = null;
       // Ask Deepgram for its last words, then close.
       try { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'CloseStream' })); else end(); } catch { end(); }
       window.setTimeout(() => end(), 1500);
