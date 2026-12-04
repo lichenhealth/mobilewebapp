@@ -1,0 +1,8 @@
+/* Recommend… for what? (founder 2026-12-04) — a checklist inside the pop. */
+.recfor { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--bone-edge); white-space: normal; }
+.recfor__q { margin: 0 0 6px; font-size: 12px; font-weight: 500; color: var(--ink); }
+.recfor__list { max-height: 210px; overflow-y: auto; overscroll-behavior: contain; }
+.recfor__row { display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; font-size: 12.5px; line-height: 1.35; color: var(--ink-soft); cursor: pointer; }
+.recfor__row input { margin-top: 2px; accent-color: var(--peach-deep); flex-shrink: 0; }
+.recfor__row--all { color: var(--ink); font-weight: 500; }
+.recfor__more { margin-top: 4px; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; color: var(--peach-deep); cursor: pointer; }

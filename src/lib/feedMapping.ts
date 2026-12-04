@@ -230,6 +230,8 @@ export function postToCard(
     // Whose voice the post speaks in — a space's id, or null for a personal
     // post — so the footer knows when it's YOUR post (founder 2026-12-04).
     authorSpaceId: p.author_space_id ?? null,
+    authorId: p.author_id,
+    authorName: name,
     // Personal posts show the author's photo when they have one; space-authored
     // posts keep the monogram until spaces get their own images.
     // A space's post wears the space's own logo (founder 2026-12-02) — it

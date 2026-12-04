@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
 import { Link } from 'react-router-dom';
+import RecommendFor from './RecommendFor';
 import { useAuth } from '../auth/AuthProvider';
 import { loadPostEndorsers, loadEndorsePublic, setEndorsePublic, type PostEndorsers, type PublicEndorser } from '../lib/myceliumApi';
 import { loadPrompts, promptSeen, markPrompt } from '../lib/promptsApi';
@@ -62,8 +63,10 @@ export interface ActionAvailability {
 export function SignalChips({
   mycelium, subjectName,
   myTrust, onTrustAct, myRec, onRecAct,
-  openPanel, pinned, onPanel, postId,
+  openPanel, pinned, onPanel, postId, poster, posterName,
 }: {
+  poster?: { type: 'profile' | 'space'; id: string };
+  posterName?: string;
   /** The post — lets the pop add opted-in strangers and "and N others". */
   postId?: string;
   mycelium?: MyceliumSignals;
@@ -288,6 +291,9 @@ export function SignalChips({
               {myRec ? 'You recommend this ✓ — withdraw' : 'Recommend this post'}
             </button>
           )}
+          {onRecAct && poster && me && poster.id !== me && (
+            <RecommendFor me={me} poster={poster} posterName={posterName || subject} exceptPost={postId} />
+          )}
           {askCard}
         </span>
       )}
@@ -314,6 +320,9 @@ interface Props {
   ownCounts?: { trust: number; recommend: number } | null;
   /** The post, for the signal pop's strangers + "and N others". */
   postId?: string;
+  /** Who posted — for "Recommend «them» for…". */
+  poster?: { type: 'profile' | 'space'; id: string };
+  posterName?: string;
   trusted?: boolean;
   recommended?: boolean;
   saved?: boolean;
@@ -341,7 +350,7 @@ interface Props {
  *  (Recommend, Share, Save, Chat; Budget on the post's own page).
  *  Unavailable actions show lighter-gray and can't be tapped. */
 export default function EngagementFooter({
-  signals, subjectName, ownPost, ownCounts, postId,
+  signals, subjectName, ownPost, ownCounts, postId, poster, posterName,
   trusted, recommended, saved,
   availability,
   onTrust, onRecommend, onShare, onSave, onChat,
@@ -387,9 +396,16 @@ export default function EngagementFooter({
     setMyRec(next);
     onRecommend?.(next);
   };
+  // The labeled Recommend opens the same pop as the thumb (founder
+  // 2026-12-04, "Recommend… for what?"): the post's own recommend button sits
+  // at its top and the poster's offerings checklist under it. Where there's no
+  // signal pop (no signals passed), it toggles as before.
   const handleRec = (e: React.MouseEvent) => {
     e.stopPropagation();
-    actRec();
+    if (signals === undefined) { actRec(); return; }
+    if (!can.recommend) return;
+    if (panel === 'recommend' && panelPinned) onPanel(null, false);
+    else onPanel('recommend', true);
   };
   const handleSave = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -412,6 +428,8 @@ export default function EngagementFooter({
             <div className="engage__signals-slot">
               <SignalChips
                 postId={postId}
+                poster={poster}
+                posterName={posterName}
                 mycelium={signals}
                 subjectName={subjectName}
                 myTrust={myTrust}

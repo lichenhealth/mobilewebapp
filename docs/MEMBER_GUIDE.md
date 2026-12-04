@@ -112,7 +112,10 @@ Tapping the shield or thumb on a card shows who in the member's web trusts or
 recommends it, then anyone who chose to be visible (Profile → Privacy → "Let
 people outside my web see what I endorse", off by default; Lichen asks once,
 the first time they endorse something), then "and N others". On their own
-posts members see only the numbers, never names. On Maps, the Directions circle is the navigation arrow.
+posts members see only the numbers, never names. Recommending from a card also
+offers "Recommend «them» for…": a checklist of what that person or space offers
+(All of it, or specific services/listings), so a recommendation always says what
+it's for. On Maps, the Directions circle is the navigation arrow.
 
 **Events** — posts tied to a real calendar event. RSVP Going/Maybe/Can't.
 Hosts invite members, circles, emails and phone numbers; send a designed

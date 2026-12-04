@@ -134,6 +134,9 @@ export interface FeedCardProps {
   postId?: string;
   /** The space this post speaks for (null = personal). */
   authorSpaceId?: string | null;
+  /** The writer's profile id and the poster's display name (for Recommend… for what?). */
+  authorId?: string;
+  authorName?: string;
   /** Share-to-Claude lives inside the Share popover now, not a ⋯ row. */
   onShareToClaude?: () => void;
 }
@@ -186,6 +189,8 @@ export default function FeedCard({
   sharePath,
   postId,
   authorSpaceId,
+  authorId,
+  authorName,
   onShareToClaude,
 }: FeedCardProps) {
   const navigate = useNavigate();
@@ -653,6 +658,8 @@ export default function FeedCard({
           ownPost={ownVoice}
           ownCounts={ownCounts}
           postId={postId}
+          poster={authorSpaceId ? { type: 'space', id: authorSpaceId } : authorId ? { type: 'profile', id: authorId } : undefined}
+          posterName={authorName}
           trusted={trusted}
           recommended={recommended}
           saved={saved}
