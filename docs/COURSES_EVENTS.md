@@ -1,0 +1,126 @@
+# Courses ⇄ Events (and Drive) — the weave
+
+Founder, 2026-12-04, to the Courses agent: "when courses have schedules, when
+they're not self-led, then they also become events… we also have event
+capacities, links to outside calendars, et cetera. Integrate as thoughtfully as
+we can with events." Same conversation: "draft courses versus published is
+important — like draft email versus sent", lessons hold materials (docs, slides,
+recordings) made in the course OR uploaded OR pulled from Drive, and the
+course's Audience becomes a real lock.
+
+This file is the shared design. The Courses agent owns the course side; the
+Events agent owns event-side changes; the Main agent owns the platform rules.
+Claim files in AGENT_LANES.md as usual.
+
+## 1. The shape
+
+```
+Course (collections, kind course|path)      ← draft | published
+  Modules (details.modules)
+    Lessons (collection_items → posts today)
+      Materials (docs / slides / sheets / files)  ← NEW: made here, uploaded, or from Drive
+  Sessions (details.sessions)                ← live / mixed courses only
+      → one real `events` row per session    ← NEW
+  Cohorts (spaces kind group, cohort_of)
+```
+
+One item, many doors: a deck made in a lesson is the same `chat_docs` row Drive
+shows; a session is the same `events` row the calendar shows. Never a copy
+(the shared-state rule).
+
+## 2. Draft vs published
+
+- **Draft** (`is_public = false`, renamed "Draft" in the UI): only the owner and
+  the space's courses-duty stewards see it. Nothing reaches learners or anyone's
+  calendar. Sessions show on the BUILDER's own calendar as unblocked draft holds
+  (`events.is_draft = true`, `draft_blocks = false` — the existing dotted
+  outline: helps plan, never counts as busy).
+- **Published**: learners can enroll; sessions become live events (below);
+  materials become readable to whoever the course is open to.
+- **Unpublish** = back to draft: session events go back to draft holds (enrolled
+  learners' seats removed, sent calendar invitations cancelled via
+  `cancelCalendarInvites`). Drafts never bell anyone.
+
+## 3. Sessions become events (Courses agent builds; Events agent reviews)
+
+- `events.course_id uuid references collections(id) on delete cascade` +
+  `events.course_session_key text` (stable per session, so edits move the same
+  row; unique per course). One SECURITY DEFINER sync,
+  `sync_course_events(p_collection)`, called after every course save (builder
+  AND the AI Partner's `update_course`) — it creates, re-times, or deletes the
+  rows so `details.sessions` stays the one source of truth.
+- **Owner**: the course owner (`creator_id`), or `owner_space_id` = the owning
+  space; a cohort's own sessions → `owner_space_id` = the cohort group.
+- **No post, deliberately**: course material never enters the river (the
+  2026-08-15 doctrine). The course page IS the session's page; the event sheet /
+  EventPage shows "Part of «Course» ›" → `/collections/<id>`. The course's door
+  post stays the one announcement.
+- **Attendees = enrolled learners**: an enrollment trigger seats the learner in
+  each upcoming session as `event_attendees` 'going' (they may mark a single
+  session Can't); un-enrolling removes the seats. That alone gives them, with no
+  new code: the calendar block, the outbound ICS feed (Google/Apple), the
+  day-before reminder, Find-a-time busy, and the Zoom link (`event_meetings` is
+  readable by attendees).
+- **Zoom**: the builder's per-session "Create a Zoom meeting" sets
+  `events.zoom_unique` (provider-gated, the standing `zoom_providers` rule); the
+  existing reconcile mints / re-times / deletes.
+- **Outside calendars**: "Send to learners' calendars" reuses
+  `send-calendar-invite` (members must be attendees of the event — they are).
+- **Time zone**: add `details.timeZone` to the course (default the owner's
+  `my_timezone()`), written onto each event's `events.timezone`.
+- **Seats**: a course capacity (`details.capacity`, null = unlimited) enforced by
+  a SECURITY DEFINER `enroll_in_course()` (with a waitlist later). See the ask to
+  Events below about a platform-level `events.capacity`.
+
+## 4. Asks for the Events agent
+
+1. **`events.capacity`** — events have no seat limit today (only the 200-guest
+   link ceiling). Courses need one; so do workshops and retreats. Recommend a
+   platform column (null = unlimited) enforced in the RSVP paths +
+   `request_event_spot` / `join_event_by_link`, with "Full" / waitlist UI.
+   Courses would then sync course capacity onto each session event.
+2. **"Part of a course" on the event surfaces** — calendar event sheet and
+   EventPage, when `events.course_id` is set: the course link, hide Edit/Cancel
+   (the course builder owns the session; edits there re-sync), keep RSVP
+   (going / can't make this one).
+3. **Event chat for course sessions** — recommend NO separate event room (the
+   cohort group chat is the room); confirm `sync_attendee_to_event_chat` doesn't
+   mint one for post-less events, or skip it when `course_id` is set.
+4. **My Events / Coming up** — list course sessions with a graduation-cap mark?
+   (Founder's call — see open questions.)
+5. **Poke routes** — `tick_event_mail`, `calendar-feed`, `calendar-replies`
+   should treat course events like any event; flag anything that keys on
+   `linked_event_id` / the post.
+
+## 5. Asks for the Main agent (platform weave)
+
+- Record the doctrine in CLAUDE.md + MEMBER_GUIDE.md: **a scheduled course is an
+  event; a lesson's materials are Drive items; a course's audience is a lock.**
+- **Read access weave** (Courses builds the migration, Main reviews — RLS):
+  `chat_docs` / `drive_files` linked into a course lesson become readable by the
+  course's readers (owner/stewards while draft; enrolled learners or anyone per
+  publish/audience once published) via a SECURITY DEFINER
+  `course_can_read_item(type, id, uid)` — never a widening of Drive itself.
+  Private Drive items stay private until placed in a course.
+- **Audience becomes a lock**: `details.audience` (lichen / mycelium / space /
+  identities) gates enrollment and published reads, enforced server-side.
+- Assistant parity: `create_course` / `update_course` sessions sync events; new
+  course tools for materials (create a deck/doc in a lesson, "put these notes
+  under slide 1", attach an uploaded photo). Every surface reading posts
+  respects `aiReadable`; materials inherit the course's AI promise.
+
+## 6. Open questions for the founder
+
+- Should published course sessions also show in the Events section (discovery)
+  or only on enrolled learners' calendars and My Events?
+- Can someone off Lichen enroll (guest learners, like event guests), or is
+  enrollment members-only for now?
+- Paid courses: per-course price via the booking-payment machinery — later
+  pass.
+
+## 7. Build order (Courses agent)
+
+1. Lesson materials + read access + upload/create/from-Drive + .pptx import +
+   player. 2. Draft/published wording + audience lock. 3. Sessions → events sync
+   + enrollment seating (after Events answers ask 1–3). 4. AI Partner tools.
+5. Screen recording.
