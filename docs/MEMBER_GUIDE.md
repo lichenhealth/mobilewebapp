@@ -293,7 +293,9 @@ get a short welcome flight and a guided tour.
   The AI Partner co-creates too: drafts a deck or script with drive_doc,
   puts it under a lesson with update_course attach_materials, and adds
   notes under a chosen slide with edit_slides. Only their own items attach.
-  Enrolled learners open materials read-only once the course is published.
+  Enrolled learners open materials read-only once the course is published —
+  no Share button, nothing to remove, and when the course's Privacy has
+  Downloadable off, no copy, print or download either (only the teacher can).
 - Not built: texting through Lichen (no SMS provider), Outlook/IMAP mail,
   space Concierge (a space's own care team), live location, Google Calendar
   connect via sign-in (parked on Google's review — the ICS link works),

@@ -21,7 +21,7 @@ import DocComments, { useDocComments } from '../components/office/DocComments';
 import DocSharePanel from '../components/office/DocSharePanel';
 import DocVoice from '../components/office/DocVoice';
 import DocReader from '../components/office/DocReader';
-import { unshareDoc, listDocShares } from '../lib/chatDocsApi';
+import { unshareDoc, listDocShares, docCourseHold } from '../lib/chatDocsApi';
 import { cellMark, firstName, peerColor, type Anchor, type Goto, type Peer } from '../components/office/collab';
 import './ChatDocs.css';
 
@@ -55,6 +55,8 @@ export default function ChatDocPage() {
   const [voiceOpen, setVoiceOpen] = useState(() => new URLSearchParams(window.location.search).get('claude') === '1');
   const [myLevel, setMyLevel] = useState<'owner' | 'edit' | 'view' | 'link' | null>(null);
   const [shareCount, setShareCount] = useState(0);
+  // Course material: a learner reads it, never shares, removes or takes it.
+  const [course, setCourse] = useState<{ inCourse: boolean; noTake: boolean }>({ inCourse: false, noTake: false });
   type Patch = { title?: string; body?: string | null; data?: ChatDocRow['data'] };
   const pending = useRef<Patch | null>(null);
   const docRef = useRef<string | null>(null);
@@ -101,6 +103,7 @@ export default function ChatDocPage() {
           setMyLevel('owner');
           void listDocShares(d.id).then((r) => { if (active) setShareCount(r.length); });
         } else {
+          void docCourseHold(d.id).then((h) => { if (active) setCourse(h); });
           const { data: sh } = await supabase.from('chat_doc_shares').select('level').eq('doc_id', d.id).eq('profile_id', me).maybeSingle();
           if (!active) return;
           setMyLevel(((sh as { level: 'view' | 'edit' } | null)?.level) ?? 'link');
@@ -246,7 +249,15 @@ export default function ChatDocPage() {
       ? (doc.link_access === 'anyone' ? 'Anyone with the link can view'
         : doc.link_access === 'lichen' ? `Anyone on Lichen with the link${shareCount ? ` · shared with ${shareCount}` : ''}`
         : shareCount ? `Shared with ${shareCount} ${shareCount === 1 ? 'person' : 'people'}` : 'Private — only you')
+      : (myLevel === 'link' && course.inCourse) ? `From a course by ${ownerName} · read only`
       : `Shared by ${ownerName} · ${myLevel === 'edit' ? 'you can edit' : 'view only'}`;
+  // Someone holding a real share row (or the owner) — a course learner or a
+  // link reader holds none, so they get no Share door and nothing to remove.
+  const sharedToMe = myLevel === 'view' || myLevel === 'edit';
+  const showShare = personal && (isOwner || sharedToMe);
+  // The course says its material stays on Lichen: only its creator copies,
+  // prints or downloads it.
+  const mayTake = isOwner || !personal || !course.noTake;
   const saveWith = (patch: Patch) => queue(patch);
   const dataNow = (over: Partial<NonNullable<ChatDocRow['data']>>) => ({ ...(doc.data ?? {}), ...over });
   const onTitle = (v: string) => {
@@ -280,7 +291,7 @@ export default function ChatDocPage() {
   const statusWord = status === 'saving' ? 'Saving…' : status === 'dirty' ? 'Unsaved changes…' : status === 'error' ? 'Couldn’t save' : 'All changes saved';
 
   return (
-    <div className={'cdocp' + (doc.kind !== 'poll' ? ' cdocp--office' : '')}>
+    <div className={'cdocp' + (doc.kind !== 'poll' ? ' cdocp--office' : '') + (mayTake ? '' : ' cdocp--notake')}>
       <PageHead onBack={() => { void flush(); navigate(doc.chat_id ? `/chat/${doc.chat_id}` : '/drive'); }} />
       <div className="cdocp__head">
         <span className="cdocp__kind"><Icon name={DOC_KIND_ICON[doc.kind]} size={14} /> {DOC_KIND_LABEL[doc.kind]}</span>
@@ -313,12 +324,13 @@ export default function ChatDocPage() {
               <button className="cdocp__filebtn" onClick={() => setFileMenu((v) => !v)} aria-expanded={fileMenu}>File ▾</button>
               {fileMenu && (
                 <div className="sheet__menu cdocp__filemenu" onMouseLeave={() => setFileMenu(false)}>
-                  <button onClick={() => void makeCopy()}>Make a copy</button>
-                  {personal && <button onClick={() => { setFileMenu(false); setShareOpen(true); }}>Share…</button>}
+                  {mayTake && <button onClick={() => void makeCopy()}>Make a copy</button>}
+                  {showShare && <button onClick={() => { setFileMenu(false); setShareOpen(true); }}>Share…</button>}
                   {isOwner && <button onClick={() => { setFileMenu(false); openPicker(doc.id, 'doc'); }}>Add to a folder…</button>}
-                  <button onClick={() => { setFileMenu(false); window.print(); }}>Print / save as PDF</button>
+                  {mayTake && <button onClick={() => { setFileMenu(false); window.print(); }}>Print / save as PDF</button>}
+                  {!mayTake && <p className="cdocp__filenote">This course keeps its material on Lichen — no copies or downloads.</p>}
                   {(!personal || isOwner) && <button className="is-danger" onClick={() => { setFileMenu(false); setConfirmDel(true); }}>{doc.chat_id ? 'Delete…' : 'Move to trash…'}</button>}
-                  {personal && !isOwner && myLevel !== 'link' && <button onClick={async () => { setFileMenu(false); await unshareDoc(doc.id, me); navigate('/drive'); }}>Remove it from my Drive</button>}
+                  {personal && !isOwner && sharedToMe && <button onClick={async () => { setFileMenu(false); await unshareDoc(doc.id, me); navigate('/drive'); }}>Remove it from my Drive</button>}
                 </div>
               )}
             </div>
@@ -334,7 +346,7 @@ export default function ChatDocPage() {
                   <span className="cdocp__peerword">{peers.length === 1 ? `${firstName(peers[0].name)} is here` : `${peers.length} others here`}</span>
                 </span>
               )}
-              {personal && (
+              {showShare && (
                 <button className="cdocp__cbtn cdocp__sharebtn" onClick={() => setShareOpen(true)}>Share</button>
               )}
               <button className={'cdocp__cbtn' + (voiceOpen ? ' is-on' : '')} onClick={() => setVoiceOpen((v) => !v)} aria-label="Claude — ask about this, or have it read to you">

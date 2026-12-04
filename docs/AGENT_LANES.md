@@ -95,7 +95,6 @@ collides.
 
 ## Active claims
 - AI Partner agent — voice: faster speech, no gaps between sentences, talking over the AI Partner stops it (barge-in): src/lib/voice.ts, src/lib/conversationMode.ts (small hunks, Main agent's file), supabase/functions/speech-voice/index.ts — 2026-12-04 Denver
-- Drive & Contacts agent — course docs read-only for learners (hide Share/Remove; no copy/download/print when the course forbids downloads): src/routes/ChatDocPage.tsx, small hunk in src/lib/chatDocsApi.ts — 2026-12-04 Denver
 
 
 

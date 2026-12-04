@@ -182,6 +182,22 @@ export async function listDocShares(docId: string): Promise<DocShare[]> {
     .map((r) => ({ profile_id: r.profile_id, level: r.level, name: r.profiles?.full_name ?? 'Member', avatar_url: r.profiles?.avatar_url ?? null }));
 }
 
+/** Is this doc material inside a course the viewer can read, and does any such
+ *  course keep its material from being taken away (Privacy → Downloadable off,
+ *  or the legacy protectedTeaching)? Read through RLS — a learner sees the
+ *  published course they're enrolled in. */
+export async function docCourseHold(docId: string): Promise<{ inCourse: boolean; noTake: boolean }> {
+  const { data } = await supabase.from('collection_items')
+    .select('collections!inner(kind, details)')
+    .eq('target_type', 'doc').eq('target_id', docId);
+  const rows = ((data ?? []) as unknown as { collections: { kind: string; details: Record<string, unknown> | null } | null }[])
+    .map((r) => r.collections).filter((c): c is { kind: string; details: Record<string, unknown> | null } => !!c && (c.kind === 'course' || c.kind === 'path'));
+  return {
+    inCourse: rows.length > 0,
+    noTake: rows.some((c) => c.details?.downloadable === false || !!c.details?.protectedTeaching),
+  };
+}
+
 /** Share with a member (or change their level). They get a bell. */
 export async function shareDoc(docId: string, profileId: string, level: ShareLevel): Promise<void> {
   const { data: existing } = await supabase.from('chat_doc_shares').select('profile_id').eq('doc_id', docId).eq('profile_id', profileId).maybeSingle();
