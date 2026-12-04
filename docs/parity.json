@@ -1036,5 +1036,8 @@
  "collectionsApi:confirmCoursePayment": {
   "gap": "3",
   "why": "confirming a payment enrolls someone — a confirm-card act for the teacher"
+ },
+ "collectionsApi:listPendingCoursePayments": {
+  "exempt": "read-only RPC (the teacher's own waiting list)"
  }
 }
