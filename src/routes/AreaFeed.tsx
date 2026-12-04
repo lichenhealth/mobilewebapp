@@ -52,7 +52,7 @@ const EMPTY_NOUN: Record<string, string> = {
   art: 'art', food: 'food', travel: 'trips',
 };
 
-export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLabel, emptyHint, mediaLenses, travelLenses, collections, structuredKind, browse, browseStyle = 'tiles', topSlot, originLenses, postFilter, trustLens }: {
+export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLabel, emptyHint, mediaLenses, travelLenses, collections, structuredKind, browse, browseStyle = 'tiles', topSlot, originLenses, postFilter, trustLens, extraLenses }: {
   area: ServiceArea;
   icon: IconName;
   crumb: string;
@@ -66,6 +66,8 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
   /** A section's own band under the tools row (Library's shelf toggle +
    *  pick-up rail, builder shift 2026-12-04). */
   topSlot?: ReactNode;
+  /** A section's own filter circles, riding the right-hugging lens row (Work's pay bubbles). */
+  extraLenses?: ReactNode;
   /** Made here · Found (Library build e): a member's own work vs a link to
    *  something hosted elsewhere (`details.isResource`). */
   originLenses?: boolean;
@@ -345,8 +347,9 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
           Marketplace's mode band (founder 2026-12-04: "have the filters in
           Marketplace with the orange circles… do that for travel, courses,
           etc"). All lit by default; tap one off to narrow. */}
-      {(mediaLenses || originLenses || travelLenses) && (
+      {(mediaLenses || originLenses || travelLenses || extraLenses) && (
         <div className="mkt__lensrow" role="toolbar" aria-label="Filters">
+          {extraLenses}
           {mediaLenses && MEDIA_LENSES.map((m) => {
             const on = media.includes(m.medium);
             return (

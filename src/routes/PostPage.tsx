@@ -27,7 +27,7 @@ import LibraryReader from '../components/LibraryReader';
 import ExchangePanel from '../components/ExchangePanel';
 import RecipeIngredients, { readRecipe } from '../components/RecipeIngredients';
 import StayDates from '../components/StayDates';
-import { readWork, isHelpWanted } from '../lib/work';
+import { readWork, isHelpWanted, workPayOf, WORK_PAY } from '../lib/work';
 import GuestSharePanel from '../components/GuestSharePanel';
 import { loadRelatedPosts, railArea } from '../lib/relatedPosts';
 
@@ -283,6 +283,12 @@ export default function PostPage(props: { postId?: string } = {}) {
     work.when ? { icon: 'calendar' as IconName, text: work.when } : null,
     ...work.skills.map((sk) => ({ icon: 'sparkle' as IconName, text: sk })),
   ].filter((x): x is { icon: IconName; text: string } => !!x) : [];
+  // How it's paid leads the work's chips (founder 2026-12-04, the pay bubbles).
+  if (isWork) {
+    const pay = workPayOf(p.details as Record<string, unknown>);
+    workFacts.unshift(...WORK_PAY.filter((w) => pay.includes(w.v) && !(w.v === 'hourly' && work?.kind === 'Hourly'))
+      .map((w) => ({ icon: w.icon as IconName, text: w.label })));
+  }
   const factChips = isTravel ? tripFacts : isArt ? artFacts : isWork ? workFacts : foodFacts;
   const condLines = (isMarket || isTravel)
     ? facts.filter((f) => !(isTravel && TRIP_LABELS.has(f.label))).map((f) => (f.label ? `${f.label}: ${f.value}` : f.value))

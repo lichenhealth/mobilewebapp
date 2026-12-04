@@ -171,8 +171,8 @@ export const LIFE_TOOLS = [
   },
   {
     name: 'find_work',
-    description: 'Look through the Work room — help wanted and help offered (hourly jobs, projects, ongoing roles, apprenticeships, volunteering). query is their own words (a skill, a kind of work, a place, a person\'s name; may be empty for the newest); wanted=true keeps only help wanted (posts In search of help), offering=true keeps only people/places offering their work; kind = hourly|project|ongoing|apprenticeship|volunteer; remote=true keeps work that can be done remotely. Reads public work posts, never their own. Returns each match with title, who, kind, where, when, skills, manner/pay and a door. Nothing is applied for — offer to open the post (its I can help / Ask about it door opens a chat) or draft a message; if nothing matches, offer to draft a help-wanted or offering post with draft_post (areas work).',
-    input_schema: { type: 'object', properties: { query: { type: 'string' }, wanted: { type: 'boolean' }, offering: { type: 'boolean' }, kind: { type: 'string', enum: ['hourly', 'project', 'ongoing', 'apprenticeship', 'volunteer'] }, remote: { type: 'boolean' } } },
+    description: 'Look through the Work room — help wanted and help offered (hourly jobs, projects, ongoing roles, apprenticeships, volunteering). query is their own words (a skill, a kind of work, a place, a person\'s name; may be empty for the newest); wanted=true keeps only help wanted (posts In search of help), offering=true keeps only people/places offering their work; kind = hourly|project|ongoing|apprenticeship|volunteer; remote=true keeps work that can be done remotely; pay = gift|salary|hourly|trade keeps work paid that way (Gifted = offered freely, e.g. free piano lessons). Reads public work posts, never their own. Returns each match with title, who, kind, where, when, skills, manner/pay and a door. Nothing is applied for — offer to open the post (its I can help / Ask about it door opens a chat) or draft a message; if nothing matches, offer to draft a help-wanted or offering post with draft_post (areas work).',
+    input_schema: { type: 'object', properties: { query: { type: 'string' }, wanted: { type: 'boolean' }, offering: { type: 'boolean' }, kind: { type: 'string', enum: ['hourly', 'project', 'ongoing', 'apprenticeship', 'volunteer'] }, remote: { type: 'boolean' }, pay: { type: 'string', enum: ['gift', 'salary', 'hourly', 'trade'] } } },
   },
   {
     name: 'rsvp',
@@ -1121,6 +1121,16 @@ export async function runLifeTool(
     type WorkRow = { id: string; title: string | null; body: string | null; details: Record<string, unknown> | null; author?: { full_name?: string } | null; author_space?: { name?: string } | null };
     const wantedOf = (d: Record<string, unknown>) => (Array.isArray(d.modes) && (d.modes as string[]).includes('iso')) || d.mode === 'iso';
     const skillsOf = (d: Record<string, unknown>) => Array.isArray(d.workSkills) ? (d.workSkills as unknown[]).filter((x): x is string => typeof x === 'string') : [];
+    // How it's paid (founder 2026-12-04) — the client's workPayOf, mirrored.
+    const PAY: Record<string, string> = { gift: 'Gifted', salary: 'Salaried', hourly: 'Hourly', trade: 'Trade' };
+    const payOf = (d: Record<string, unknown>) => {
+      const out = new Set<string>(Array.isArray(d.workPay) ? (d.workPay as unknown[]).filter((x): x is string => typeof x === 'string' && x in PAY) : []);
+      const m = Array.isArray(d.modes) ? d.modes as unknown[] : [];
+      if (m.includes('gift') || m.includes('free') || d.mode === 'gift' || d.mode === 'free') out.add('gift');
+      if (m.includes('trade') || d.mode === 'trade') out.add('trade');
+      if (d.workKind === 'hourly') out.add('hourly');
+      return [...out];
+    };
     const list = (Array.isArray(rows) ? rows : []) as WorkRow[];
     const hits = list.filter((p) => {
       const d = p.details ?? {};
@@ -1129,6 +1139,7 @@ export async function runLifeTool(
       if (input.wanted === true && !wanted) return false;
       if (input.offering === true && wanted) return false;
       if (typeof input.kind === 'string' && input.kind && d.workKind !== input.kind) return false;
+      if (typeof input.pay === 'string' && input.pay && !payOf(d).includes(input.pay)) return false;
       if (input.remote === true && !(d.workWhere === 'remote' || d.workWhere === 'either' || d.online === true)) return false;
       if (!words.length) return true;
       const hay = [p.title, p.body, ...skillsOf(d), typeof d.workWhen === 'string' ? d.workWhen : '', typeof d.location === 'string' ? d.location : '', p.author_space?.name, p.author?.full_name].filter((x) => typeof x === 'string').join(' ').toLowerCase();
@@ -1149,6 +1160,7 @@ export async function runLifeTool(
           typeof d.location === 'string' ? d.location : '',
           typeof d.workWhen === 'string' ? d.workWhen : '',
           skills.length ? `skills: ${skills.join(', ')}` : '',
+          payOf(d).length ? `paid: ${payOf(d).map((x) => PAY[x]).join(', ')}` : '',
           typeof d.price === 'string' ? d.price : '',
           `/posts/${p.id}`,
         ].filter(Boolean).join(' · ');

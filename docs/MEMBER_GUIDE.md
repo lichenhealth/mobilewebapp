@@ -138,6 +138,9 @@ person), when or how long, and the skills; rows and the post page show them.
 Help wanted carries **I can help ›** and help offered **Ask about it ›** (each
 opens a chat with the post pinned); paid or traded help closes through the
 exchange door. The AI Partner finds work (find_work) and drafts work posts.
+Above those tabs, four small circles filter by how the work is paid: Gifted
+(offered freely), Salaried, Hourly and Trade — all on by default, tap one off
+to narrow. A work post says how it's paid in Compose ("How it's paid").
 
 **Inbox** — every conversation organized by who — icon circles (Feed = everyone, then People, Groups,
 Communities, Places, Organizations; pick several); medium filters for chat, email (Mail

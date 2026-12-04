@@ -48,7 +48,7 @@ import { todayISO } from '../lib/conciergeApi';
 import { useTopBackFor } from '../lib/topBack';
 import './Compose.css';
 import ProofreadBar from '../components/ProofreadBar';
-import { WORK_KINDS, WORK_WHERE } from '../lib/work';
+import { WORK_KINDS, WORK_WHERE, WORK_PAY } from '../lib/work';
 import { listLineages, nominateLineage, readRootedIn, type Lineage, type RootedIn } from '../lib/lineageApi';
 
 
@@ -324,6 +324,8 @@ export default function Compose() {
   const [workWhere, setWorkWhere] = useState('');
   const [workWhen, setWorkWhen] = useState('');
   const [workSkills, setWorkSkills] = useState('');
+  // How it's paid (founder 2026-12-04, Work's pay bubbles) — multi.
+  const [workPay, setWorkPay] = useState<string[]>([]);
   const [myResources, setMyResources] = useState<{ id: string; name: string; space?: { name: string } | null }[] | null>(null);
   useEffect(() => {
     if (!tagsOpen || allCats !== null) return;
@@ -843,7 +845,7 @@ export default function Compose() {
       travelKind, routeFrom, routeTo, vehicle, seats, sleeps, stayResource,
       artMedium, artSize, artYear, artCommissions,
       recipeServes, recipeTime, recipeIngr, pickupBy,
-      workKind, workWhere, workWhen, workSkills,
+      workKind, workWhere, workWhen, workSkills, workPay,
       evRange, evAllDay, evStartMin, evEndMin, bookingUrl,
       sliding, slideLow, slideHigh, unitSel, unitQty, unitText,
       inkind, inkindKind, price, location, online, inPerson, meetingUrl, locGeo,
@@ -957,6 +959,7 @@ export default function Compose() {
       if (d.artCommissions === true) setArtCommissions(true);
       s(d.recipeServes, setRecipeServes); s(d.recipeTime, setRecipeTime); s(d.recipeIngr, setRecipeIngr); s(d.pickupBy, setPickupBy);
       s(d.workKind, setWorkKind); s(d.workWhere, setWorkWhere); s(d.workWhen, setWorkWhen); s(d.workSkills, setWorkSkills);
+      if (Array.isArray(d.workPay)) setWorkPay((d.workPay as unknown[]).filter((x): x is string => typeof x === 'string'));
       s(d.evRange, setEvRange); s(d.evAllDay, setEvAllDay);
       s(d.evStartMin, setEvStartMin); s(d.evEndMin, setEvEndMin); s(d.bookingUrl, setBookingUrl);
       s(d.sliding, setSliding); s(d.slideLow, setSlideLow); s(d.slideHigh, setSlideHigh);
@@ -1116,6 +1119,7 @@ export default function Compose() {
       if (typeof d.workWhere === 'string') setWorkWhere(d.workWhere);
       if (typeof d.workWhen === 'string') setWorkWhen(d.workWhen);
       if (Array.isArray(d.workSkills)) setWorkSkills((d.workSkills as unknown[]).filter((x) => typeof x === 'string').join(', '));
+      if (Array.isArray(d.workPay)) setWorkPay((d.workPay as unknown[]).filter((x): x is string => typeof x === 'string'));
       if (typeof d.meetingUrl === 'string' && d.meetingUrl) { setMeetingUrl(d.meetingUrl); setOnline(true); }
       if (typeof d.online === 'boolean') setOnline(d.online);
       if (typeof d.inPerson === 'boolean') setInPerson(d.inPerson);
@@ -1609,6 +1613,8 @@ export default function Compose() {
             if (workWhen.trim()) details.workWhen = workWhen.trim().slice(0, 80);
             const skills = workSkills.split(',').map((t) => t.trim()).filter(Boolean).slice(0, 12);
             if (skills.length) details.workSkills = skills;
+            const pay = workPay.filter((x) => WORK_PAY.some((w) => w.v === x));
+            if (pay.length) details.workPay = pay;
           }
           if (modes.has('trade') && tradeFor.trim()) {
             const tags = tradeFor.split(',').map((t) => t.trim()).filter(Boolean);
@@ -3041,6 +3047,17 @@ export default function Compose() {
                 <button key={k.v} type="button" className={'cmp__chip' + (workKind === k.v ? ' is-on' : '')}
                   aria-pressed={workKind === k.v} onClick={() => setWorkKind(workKind === k.v ? '' : k.v)}>{k.label}</button>
               ))}
+            </div>
+            <div className="cmp__chips" role="group" aria-label="How it's paid">
+              {WORK_PAY.map((w) => {
+                const on = workPay.includes(w.v);
+                return (
+                  <button key={w.v} type="button" className={'cmp__chip' + (on ? ' is-on' : '')} aria-pressed={on}
+                    onClick={() => setWorkPay((cur) => on ? cur.filter((x) => x !== w.v) : [...cur, w.v])}>
+                    <Icon name={w.icon} size={13} /> {w.label}
+                  </button>
+                );
+              })}
             </div>
             <div className="cmp__chips" role="group" aria-label="Where the work happens">
               {WORK_WHERE.map((k) => (

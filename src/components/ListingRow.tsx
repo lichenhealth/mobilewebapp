@@ -1,6 +1,6 @@
 import { Icon } from './Icon';
 import type { FeedPost } from '../lib/postsApi';
-import { readWork } from '../lib/work';
+import { readWork, workPayOf, WORK_PAY } from '../lib/work';
 import './ListingRow.css';
 
 /** Quiet relative recency — job boards live and die by freshness. */
@@ -35,6 +35,8 @@ export default function ListingRow({ post, offer, endorsed, onOpen, onHide }: {
   // A work post's kind + where ride the by-line (Work build a — the job-card chips).
   const work = readWork(post.details as Record<string, unknown>);
   const workBits = work ? [work.kind, work.where].filter(Boolean).join(' · ') : '';
+  // How it's paid wears its marks (founder 2026-12-04, Work's pay bubbles).
+  const pay = (post.service_areas ?? []).includes('work') ? workPayOf(post.details as Record<string, unknown>) : [];
   return (
     <button className={'lrow' + (demo ? ' lrow--demo' : '')} onClick={onOpen}>
       {/* Half-out example bubble, same as feed cards (founder 2026-07-25). */}
@@ -60,6 +62,13 @@ export default function ListingRow({ post, offer, endorsed, onOpen, onHide }: {
         <span className="lrow__title">{title}</span>
         <span className="lrow__by">{by}{loc ? ` · ${loc}` : ''}{workBits ? ` · ${workBits}` : ''}</span>
         {offer && <span className="lrow__offer">{offer}</span>}
+        {pay.length > 0 && (
+          <span className="lrow__pay">
+            {WORK_PAY.filter((w) => pay.includes(w.v)).map((w) => (
+              <span key={w.v} className="lrow__paybit"><Icon name={w.icon} size={12} />{w.label}</span>
+            ))}
+          </span>
+        )}
       </span>
       <span className="lrow__side">
         {endorsed && (

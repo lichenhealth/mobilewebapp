@@ -619,6 +619,7 @@ const POST_TOOLS = [
         work_where: { type: 'string', enum: ['remote', 'in_person', 'either'], description: 'Work posts: where the work happens.' },
         work_when: { type: 'string', description: 'Work posts: when or how long, in their words ("Saturdays", "3 weeks").' },
         work_skills: { type: 'array', items: { type: 'string' }, description: 'Work posts: the skills it needs or offers, as they named them.' },
+        work_pay: { type: 'array', items: { type: 'string', enum: ['gift', 'salary', 'hourly', 'trade'] }, description: 'Work posts: how it is paid, as they said it — Gifted (offered freely), Salaried, Hourly, Trade.' },
       },
       required: ['title', 'body', 'modes'],
     },
@@ -3294,6 +3295,8 @@ Deno.serve(async (req) => {
         if (str(input.work_when)) draft.workWhen = str(input.work_when);
         const skills = Array.isArray(input.work_skills) ? (input.work_skills as unknown[]).map((x) => str(x, 40)).filter(Boolean).slice(0, 12) : [];
         if (skills.length) draft.workSkills = skills.join(', ');
+        const pay = Array.isArray(input.work_pay) ? (input.work_pay as unknown[]).map((x) => str(x, 10)).filter((x) => ['gift', 'salary', 'hourly', 'trade'].includes(x)) : [];
+        if (pay.length) draft.workPay = pay;
       }
       // ONE DRAFT PER EVENT NAME (2026-11-09): an existing draft of theirs
       // with this title is UPDATED — only the fields this call actually
