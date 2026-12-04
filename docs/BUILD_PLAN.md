@@ -470,18 +470,52 @@ Images, sound, words and crafts from members' own hands.
 Best in class to study: Behance, Artsy, Saatchi Art, Etsy, Bandcamp,
 Instagram's grid, Are.na.
 
-- [ ] Audit
-- [ ] Translate
-- [ ] Integrate
+- [x] Audit
+- [x] Translate
+- [x] Integrate
 - [ ] Build
 - [ ] Verify
 - [ ] Hand over
 
-**Audit notes:**
+**Audit notes:** (2026-12-04, builder shift — from working knowledge of each product)
+- **Behance** — the PROJECT is the unit (a cover tile → a long scroll of images + words), the artist's profile is a wall of project covers, "Appreciate" + follow. Loved: the maker's wall as a grid of covers; process (WIP) posts. Bad: appreciation counts as a leaderboard.
+- **Artsy** — gallery-grade: artwork page = big image, artist, medium, size, year, price or "Price on request" + **Inquire**. Loved: the plain facts block (medium · size · year) and the Inquire door. Bad: art as luxury commodity.
+- **Saatchi Art** — "View in a room", commission an artist, free returns. Loved: **Commission** as a first-class door on the artist; filters by medium/size/price. Bad: checkout-heavy.
+- **Etsy** — handmade shops; listing photos + variations; "made to order"; reviews. Loved: made-to-order / custom requests opening a conversation. Bad: fee pressure, review economy.
+- **Bandcamp** — the artist page is the hub (releases grid); **name your price** (pay at least / pay more); fans' collections show what they've supported; Bandcamp Friday. Loved: pay-what-you-want and supporting the maker directly; the fan collection as taste. Bad: little discovery.
+- **Instagram grid** — a maker's three-across square grid as their portfolio; tap → the post. Loved: the grid as an at-a-glance body of work. Bad: algorithm, likes as status.
+- **Are.na** — channels: blocks (images, links, text) collected into channels by many people; connections show where a block also lives. Loved: curation by reference, slow and non-metric; no likes. Bad: sparse for makers selling work.
 
-**Design:**
+**Design:** (Translate — what Lichen keeps, changes, drops)
+- KEEP: Art as an AreaFeed room with the Read/Look/Listen/Watch lenses; a piece is a post; folders/collections as Are.na-style channels (by reference, weaveable consent); trust + recommend as the only appreciation.
+- ADD — **Makers** (Behance's wall + Instagram's grid + Bandcamp's artist hub): `/art?view=makers` — everyone who has shared art in view, each a row with their name and up to 4 square thumbnails of their pieces, opening that maker's scoped room `/art?member=<id>` (or `?space=`). A **Gallery | Makers** word toggle under the tools (Library's toggle grammar), new screen `Art.tsx` wrapping AreaFeed via `topSlot`.
+- ADD — **An original can change hands** (Artsy's Inquire, Etsy, Saatchi): a piece offered in an exchange manner (gift/trade/sale/paid/sliding/lend/rent) shows the ExchangePanel on its page (the Library lend precedent). Paid already auto-lists in Marketplace.
+- ADD — **Open to commissions** (Saatchi/Etsy made-to-order): Compose's Art area gains "Open to commissions" (`details.commissions`); the piece's page shows **Commission «first» ›** opening a chat with the piece pinned (chatPathForPost). `draft_post` takes `open_to_commissions`.
+- ADD — **The piece's facts** (Artsy): Compose's Art area gains optional Medium · Size · Year (`details.artMedium/artSize/artYear`), shown as fact chips on the piece's page (the trip-facts chip grammar).
+- CHANGE: appreciation counts → trust/recommend from your web; Bandcamp's name-your-price → the existing sliding-scale manner (no new money machinery).
+- DROP: likes, follower counts, "trending", view-in-room.
+- Gallery-tiles as the default view: her call per section (CLAUDE.md) — noted, not flipped.
 
 **Integrations:**
+- **Marketplace & exchange** — an original for sale/trade/gift closes through ExchangePanel; paid auto-lists in Marketplace (built) — build the art door.
+- **Inbox & chat** — Commission opens the maker's chat with the piece pinned (chatPathForPost) — build.
+- **Current-cy & Budget** — pay in Current-cy through the exchange; the Budget bolt on the post page (built).
+- **Drive & folders** — save a piece; an exhibition = a published folder of art (built — collections).
+- **Events** — an opening/exhibition is an Event (built); "art at this event" listing is a next step.
+- **Calendar / Bookings** — a maker's commission consult as a booking type (next step: a "Book a commission consult" door when the maker has a public session type).
+- **My-celium / trust / recommend** — the overlay on cards (built); a trust lens on /art (next step — useTrustLens exists).
+- **Spaces** — a studio/gallery space shares art as itself; Makers lists spaces too — build.
+- **Identities** — art for/by an identity via `?identity=` (built); lineage `rootedIn` (built).
+- **Maps** — a studio's place pin (built via spaces); next step: an "open studio" layer.
+- **Contacts** — save a maker as a card from their page (built generally).
+- **Concierge** — a care-plan entry may link an art class/piece (kocLinkKind next step).
+- **AI Partner** — `find_art` (read public art by words/medium/available/commissions open) + `draft_post` gains art facts + commissions — build.
+- **Search** — search_my_lichen covers posts (built).
+- **Notifications** — exchange bells (built).
+- **Public website pages** — a member's Art door + scoped room (built).
+- **Compose & drafts** — the Art fields (medium/size/year/commissions) — build.
+
+**Build order:** (a) Art.tsx: Gallery | Makers toggle + the Makers view; (b) exchange door on art pieces; (c) Compose art facts + Open to commissions + fact chips + Commission door on the piece's page; (d) `find_art` + `draft_post` art fields.
 
 **Status:**
 
@@ -556,3 +590,4 @@ TaskRabbit, Wellfound.
 - 2026-12-04 — Library Verify passed (harness 390+1280, gate bypassed in a local build only; test post removed). Hand over: Ready bell rung 02:20 Denver. Curtain may lift after 2026-12-06 ~02:20 Denver if no hold. Next: Travel audit.
 - 2026-12-04 — Travel: Audit, Translate (Design) and Integrate notes written; build order set (a–e). Next: Travel build (a).
 - 2026-12-04 — Travel Build (a)–(e): route-aware search + find_travel (ebc3dde5); trip-fact chips + trip on your calendar (02c4b2c1); stay linked to a bookable area with real open nights + draft_post travel facts (02586176); trust lens via useTrustLens (a6ee886a). Verify passed (harness 390+1280, gate bypassed in a local build only; TEST rows removed); polish: Reading-line spacing, stay place chip. Hand over: Ready bell rung. Next: Art audit.
+- 2026-12-04 — Art: Audit, Translate (Design) and Integrate notes written; build order set (a–d).
