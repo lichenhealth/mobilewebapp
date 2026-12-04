@@ -44,3 +44,9 @@
   background: var(--bone-warm); border: 1px solid var(--bone-edge);
   border-radius: var(--r-md); padding: 6px 10px;
 }
+
+/* The trip on your calendar (builder shift 2026-12-04, Travel build c). */
+.xch__trip { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--bone-edge); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+.xch__trip-done { margin: 0; font-size: 14px; color: var(--ink-soft); }
+.xch__trip-other { background: none; border: 0; padding: 0; color: var(--peach-deep); font: inherit; font-size: 13px; cursor: pointer; }
+.xch__trip .addcal { flex-basis: 100%; }

@@ -7,6 +7,8 @@ import {
   approveAsGuardian, isClaimed, myExchangeForPost, takeItLabel, nextStep,
   type Exchange,
 } from '../lib/exchangeApi';
+import TripToCalendar from './TripToCalendar';
+import { postAreas } from '../lib/postsApi';
 import './ExchangePanel.css';
 
 const FULFILMENT: { id: string; label: string }[] = [
@@ -163,6 +165,9 @@ export default function ExchangePanel({ post, me }: { post: FeedPost; me: string
             onClick={() => void run(() => cancelExchange(x.id))}>Call it off</button>
         )}
       </div>
+      {(x.status === 'accepted' || x.status === 'completed') && postAreas(post).includes('travel') && (
+        <TripToCalendar post={post} me={me} />
+      )}
       {msg && <p className="xch__msg">{msg}</p>}
     </div>
   );

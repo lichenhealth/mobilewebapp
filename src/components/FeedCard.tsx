@@ -96,6 +96,10 @@ export interface FeedCardProps {
    *  — condition, availability, how it changes hands. Passed by the post's
    *  own page; stream cards stay calm. */
   conditions?: string[];
+  /** TRIP FACTS AS ICONS (builder shift 2026-12-04, Travel build b — Hipcamp's
+   *  facts row): a travel post's kind, route, vehicle, seats, sleeps and dates
+   *  as small chips. Passed only by PostPage, like conditions. */
+  tripFacts?: { icon: IconName; text: string }[];
   /** Open the author's profile (member or space) — avatar/handle become links. */
   onAuthor?: () => void;
   /** The author entity is in the viewer's web (mycelium membership). */
@@ -161,6 +165,7 @@ export default function FeedCard({
   onOpen,
   expanded,
   conditions,
+  tripFacts,
   onAuthor,
   inWeb,
   onWeave,
@@ -490,6 +495,13 @@ export default function FeedCard({
       {/* THE TERMS LEAD (founder 2026-10-23): how it changes hands, right
           under the mode line, before the words — no gray eyebrow label, the
           values say it themselves. */}
+      {tripFacts && tripFacts.length > 0 && (
+        <ul className="feed-card__trip" aria-label="Trip facts">
+          {tripFacts.map((f) => (
+            <li className="feed-card__tripchip" key={f.text}><Icon name={f.icon} size={13} /> {f.text}</li>
+          ))}
+        </ul>
+      )}
       {conditions && conditions.length > 0 && (
         <div className="feed-card__conds">
           {conditions.map((c) => <p className="feed-card__cond" key={c}>{c}</p>)}

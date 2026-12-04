@@ -2,7 +2,7 @@ import { trashPost } from '../lib/trashApi';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { PageHead } from '../components/PageHead';
-import { Icon } from '../components/Icon';
+import { Icon, type IconName } from '../components/Icon';
 import SiteHeader from '../components/SiteHeader';
 import FeedCard from '../components/FeedCard';
 import type { MyceliumSignals } from '../components/EngagementFooter';
@@ -228,8 +228,23 @@ export default function PostPage(props: { postId?: string } = {}) {
   // sale, gift, lend, etc should always sit before description, in case they
   // change someone's interest"): the facts fold into the card as plain
   // lines, between the mode line and the words.
+  // TRIP FACTS AS ICONS (builder shift 2026-12-04, Travel build b): on a
+  // travel post the physical facts ride as chips; the other terms stay lines.
+  const TRIP_LABELS = new Set(['Kind', 'Route', 'Vehicle', 'Seats', 'Sleeps', 'Available']);
+  const shortDay = (iso: string) => {
+    const t = new Date(`${iso}T12:00:00`);
+    return Number.isNaN(t.getTime()) ? iso : t.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  };
+  const tripFacts: { icon: IconName; text: string }[] = isTravel ? [
+    d.travelKind === 'ride' ? { icon: 'car' as IconName, text: 'Ride' } : d.travelKind === 'flight' ? { icon: 'plane' as IconName, text: 'Flight' } : d.travelKind === 'stay' ? { icon: 'home' as IconName, text: 'Stay' } : null,
+    route.length ? { icon: 'location' as IconName, text: route.join(' → ') } : null,
+    typeof d.vehicle === 'string' && d.vehicle ? { icon: (d.vehicle === 'Plane' || d.vehicle === 'Helicopter' ? 'plane' : 'car') as IconName, text: d.vehicle } : null,
+    typeof d.seats === 'number' ? { icon: 'user-multiple' as IconName, text: `${d.seats} ${d.seats === 1 ? 'seat' : 'seats'}` } : null,
+    typeof d.sleeps === 'number' ? { icon: 'home' as IconName, text: `Sleeps ${d.sleeps}` } : null,
+    when.length ? { icon: 'calendar' as IconName, text: when.map(shortDay).join(' – ') } : null,
+  ].filter((x): x is { icon: IconName; text: string } => !!x) : [];
   const condLines = (isMarket || isTravel)
-    ? facts.map((f) => (f.label ? `${f.label}: ${f.value}` : f.value))
+    ? facts.filter((f) => !(isTravel && TRIP_LABELS.has(f.label))).map((f) => (f.label ? `${f.label}: ${f.value}` : f.value))
     : [];
 
   return (
@@ -252,6 +267,7 @@ export default function PostPage(props: { postId?: string } = {}) {
         {...weaveProps(p, myWebSet, me || undefined)}
         expanded
         conditions={condLines.length > 0 ? condLines : undefined}
+        tripFacts={tripFacts.length > 0 ? tripFacts : undefined}
         trusted={myMyc.has(posterTrustKey(p))}
         recommended={recommended}
         mycelium={overlay}
