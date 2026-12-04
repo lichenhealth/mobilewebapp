@@ -83,7 +83,7 @@ collides.
    A claim older than 6 hours is stale and anyone may remove it.
 
 ## Active claims
-(None right now.)
+- Work agent (founder asked here) — My-celium's endorse shields: src/routes/Mycelium.tsx, src/components/NetworkLens.tsx/.css, Icon.tsx (one new icon) — 2026-12-04 Denver
 
 
 
