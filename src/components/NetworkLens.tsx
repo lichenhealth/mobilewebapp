@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Icon } from './Icon';
+import { MyceliumMark } from './MyceliumMark';
 import { loadPrompts, markPrompt, promptSeen } from '../lib/promptsApi';
 import './NetworkLens.css';
 
@@ -12,7 +12,10 @@ import './NetworkLens.css';
  *  out" (2nd). It replaces the old Anyone / Trusted / Recommended (1st)/(2nd)
  *  word chips; Search keeps the fine-grained controls. */
 
-export type NetworkDegree = 'web' | 'out';
+/** Three layers (founder 2026-12-04, second pass): everyone in my web ·
+ *  those I trust · those trusted by the people I trust. The circle wears the
+ *  My-celium mark — the filter IS your mycelium. */
+export type NetworkDegree = 'web' | 'trusted' | 'out';
 
 const TOPIC = 'network-lens';
 
@@ -21,8 +24,8 @@ export function NetworkCircle({ on, onToggle, className = 'mkt__action mkt__acti
 }) {
   return (
     <button className={className + (on ? ' is-active is-on' : '')} onClick={onToggle}
-      aria-pressed={on} aria-label="Your network" data-tip={on ? 'Your network — on' : 'Your network'}>
-      <span className={circleClass}><Icon name="network" size={size} /></span>
+      aria-pressed={on} aria-label="Filter by your My-celium" data-tip={on ? 'My-celium filter — on' : 'Filter by your My-celium'}>
+      <span className={circleClass + ' netcircle'}><MyceliumMark size={size + 18} label="" /></span>
     </button>
   );
 }
@@ -31,19 +34,20 @@ export function NetworkCircle({ on, onToggle, className = 'mkt__action mkt__acti
  *  its tools row beside the circle (founder 2026-12-04: search, + and AI on
  *  the left; trust filtering on the right). */
 export function NetworkSeg({ degree, onDegree }: { degree: NetworkDegree; onDegree: (d: NetworkDegree) => void }) {
+  const sides: [NetworkDegree, string][] = [['web', 'My web'], ['trusted', 'Trusted'], ['out', 'One step out']];
   return (
-    <div className="netlens__seg" role="radiogroup" aria-label="How far into your network">
-      <button role="radio" aria-checked={degree === 'web'} className={'netlens__side' + (degree === 'web' ? ' is-on' : '')}
-        onClick={() => onDegree('web')}>My web</button>
-      <button role="radio" aria-checked={degree === 'out'} className={'netlens__side' + (degree === 'out' ? ' is-on' : '')}
-        onClick={() => onDegree('out')}>One step out</button>
+    <div className="netlens__seg" role="radiogroup" aria-label="How far into your My-celium">
+      {sides.map(([d, word]) => (
+        <button key={d} role="radio" aria-checked={degree === d} className={'netlens__side' + (degree === d ? ' is-on' : '')}
+          onClick={() => onDegree(d)}>{word}</button>
+      ))}
     </div>
   );
 }
 
-export function NetworkLensBar({ me, degree, onDegree, webSize, what = 'offerings', firstLine, outLine, className = '', hideSeg = false, onCustom }: {
+export function NetworkLensBar({ me, degree, onDegree, webSize, what = 'offerings', firstLine, trustedLine, outLine, className = '', hideSeg = false, onCustom }: {
   me: string; degree: NetworkDegree; onDegree: (d: NetworkDegree) => void;
-  webSize?: number; what?: string; firstLine?: string; outLine?: string; className?: string;
+  webSize?: number; what?: string; firstLine?: string; trustedLine?: string; outLine?: string; className?: string;
   hideSeg?: boolean; onCustom?: () => void;
 }) {
   const navigate = useNavigate();
@@ -60,13 +64,15 @@ export function NetworkLensBar({ me, degree, onDegree, webSize, what = 'offering
       {!hideSeg && <NetworkSeg degree={degree} onDegree={onDegree} />}
       <p className="netlens__line">
         {degree === 'web'
-          ? (firstLine ?? `Only ${what} from people you trust or recommend — or that they recommend.`)
+          ? (firstLine ?? `Only ${what} from people in your web — or that someone in your web recommends.`)
+          : degree === 'trusted'
+          ? (trustedLine ?? `Only ${what} from people you trust — or that they recommend.`)
           : (outLine ?? `Adds ${what} from the people THEY trust, one step out from you.`)}
       </p>
       {teach && (
         <div className="netlens__teach" role="note">
           <p>
-            <strong>Your network is your filter.</strong> Most of us can really know 5 to 8 people well —
+            <strong>Your My-celium is your filter.</strong> My web is everyone you've woven in; Trusted is the people you vouch for; One step out adds who they trust. Most of us can really know 5 to 8 people well —
             and through who they trust, a circle grows to about 150, where real collaboration still happens.
             Trusting or recommending someone on Lichen is what fills this view.
             {onCustom && <> To see what one person or group vouches for, use search — try “recommended by Rick”.</>}

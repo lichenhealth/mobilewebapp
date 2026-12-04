@@ -18,3 +18,10 @@
 .netright .netlens__side { padding: 4px 10px; font-size: 12.5px; }
 .netlens--right { align-items: flex-end; text-align: right; }
 .netlens .netlens__teach { text-align: left; }
+/* The circle wears the My-celium mark (2026-12-04): the mark's own ring is
+   hidden so the tool circle's border is the only ring — never a circle in a
+   circle. */
+.netcircle svg > circle { display: none; }
+.netcircle svg * { vector-effect: non-scaling-stroke; stroke-width: 1.2px; }
+/* Air under the notes so they never touch the line or card below. */
+.netlens--right, .netlens.netlens--mkt { padding-bottom: 14px; }

@@ -571,7 +571,7 @@ export default function MapView() {
             onClick={() => (dirInit ? setDirInit(null) : openDirections([HERE, null]))}
             aria-label="Directions" data-tip="Directions"
           >
-            <Icon name="car" size={16} />
+            <Icon name="navigate" size={16} />
           </button>
           <div className="mapv__add-wrap">
             <button

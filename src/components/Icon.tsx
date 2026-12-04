@@ -102,7 +102,8 @@ export type IconName =
   | 'user-multiple'
   | 'video'
   | 'web'
-  | 'network';
+  | 'network'
+  | 'navigate';
 
 interface IconEntry {
   viewBox: string;
@@ -616,6 +617,13 @@ const ICONS: Record<IconName, IconEntry> = {
   // HOW YOU'RE CONNECTED (founder 2026-12-01): three joined nodes — the
   // connection menu's mark on member and space pages. Neutral on purpose:
   // the shield means trust alone, user-multiple is My-celium itself.
+  // Directions (founder 2026-12-04): the navigation arrow — simple enough for
+  // a small circle; the car belongs to rides & travel.
+  'navigate': {
+    viewBox: '0 0 24 24',
+    strokeWidth: 1.5,
+    content: <path d="M21 3 3 10.4l8.2 2.4L13.6 21Z" stroke="currentColor" strokeLinejoin="round"/>,
+  },
   'network': {
     viewBox: '0 0 24 24',
     strokeWidth: 1.4,

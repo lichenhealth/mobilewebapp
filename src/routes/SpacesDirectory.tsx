@@ -81,6 +81,7 @@ export default function SpacesDirectory({ kind }: { kind: SpaceKind }) {
   // or One step out (adds what people THEY trust recommend).
   const [netOn, setNetOn] = useState(false);
   const [netDegree, setNetDegree] = useState<NetworkDegree>('web');
+  const [trustedSpaces, setTrustedSpaces] = useState<Set<string>>(new Set());
   const [webPeople, setWebPeople] = useState<number | undefined>(undefined);
   const [web, setWeb] = useState<Set<string>>(new Set());
   const [recDegree, setRecDegree] = useState<Map<string, 'mine' | 'second'>>(new Map());
@@ -142,6 +143,7 @@ export default function SpacesDirectory({ kind }: { kind: SpaceKind }) {
       const [{ web: myWeb }, tw] = await Promise.all([loadMyWeb(), loadTrustWeb(me)]);
       if (!live) return;
       setWeb(myWeb);
+      setTrustedSpaces(new Set([...tw.myVouched].filter((k) => k.startsWith('space:'))));
       setWebPeople([...myWeb].filter((k) => k.startsWith('profile:')).length);
       const { data } = await supabase.from('recommendations')
         .select('recommender_id, target_id')
@@ -176,18 +178,22 @@ export default function SpacesDirectory({ kind }: { kind: SpaceKind }) {
     // Yours = the ones you're actually in; All = every one of the kind.
     if (scope === 'mine') out = out.filter((r) => mine.has(r.id));
     if (netOn) {
-      out = out.filter((r) => (
-        web.has('space:' + r.id)
-        || recDegree.get(r.id) === 'mine'
-        || (netDegree === 'out' && recDegree.get(r.id) === 'second')
-      ));
+      // Three layers (2026-12-04): My web = woven in or recommended by someone
+      // you trust; Trusted = you trust it or someone you trust recommends it;
+      // One step out = adds recommendations from the people they trust.
+      out = out.filter((r) => {
+        const trusted = trustedSpaces.has('space:' + r.id) || recDegree.get(r.id) === 'mine';
+        if (netDegree === 'trusted') return trusted;
+        if (netDegree === 'out') return trusted || recDegree.get(r.id) === 'second';
+        return trusted || web.has('space:' + r.id);
+      });
     }
     if (!n) return out;
     return out.filter((r) =>
       r.name.toLowerCase().includes(n)
       || (r.description ?? '').toLowerCase().includes(n)
       || (r.parent?.name ?? '').toLowerCase().includes(n));
-  }, [rows, q, scope, mine, netOn, netDegree, web, recDegree]);
+  }, [rows, q, scope, mine, netOn, netDegree, web, recDegree, trustedSpaces]);
 
   return (
     <div className="sdir">
@@ -231,6 +237,7 @@ export default function SpacesDirectory({ kind }: { kind: SpaceKind }) {
           webSize={webPeople} what={copy.title.toLowerCase()} hideSeg className="netlens--right"
           onCustom={() => setSearchOpen(true)}
           firstLine={`Only ${copy.title.toLowerCase()} you've woven into your web, or that someone you trust recommends.`}
+          trustedLine={`Only ${copy.title.toLowerCase()} you trust, or that someone you trust recommends.`}
           outLine={`Adds ${copy.title.toLowerCase()} recommended by the people they trust — one step out from you.`} />
       )}
 
@@ -314,7 +321,7 @@ export default function SpacesDirectory({ kind }: { kind: SpaceKind }) {
           {q.trim()
             ? <>Nothing matches &ldquo;{q.trim()}&rdquo;.</>
             : netOn
-              ? <>Nothing here is vouched for by your {netDegree === 'web' ? 'web' : 'web or one step out'} yet. Turn Your network off to see every one.</>
+              ? <>Nothing here is vouched for {netDegree === 'out' ? 'by your web or one step out' : netDegree === 'trusted' ? 'by people you trust' : 'by your web'} yet. Turn the My-celium filter off to see every one.</>
               : scope === 'mine'
                 ? <>
                     You&rsquo;re not in any {copy.title.toLowerCase()} yet.{' '}

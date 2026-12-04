@@ -177,7 +177,7 @@ export default function Marketplace() {
   const [netOn, setNetOn] = useState(false);
   const [netDegree, setNetDegree] = useState<NetworkDegree>('web');
   const trustLenses = useMemo<Set<TrustLens>>(
-    () => netOn ? new Set([netDegree === 'web' ? 'first' : 'second']) : new Set(),
+    () => netOn ? new Set([netDegree === 'out' ? 'second' : 'first']) : new Set(),
     [netOn, netDegree]);
   const [myPeople, setMyPeople] = useState<number | undefined>(undefined);
   const [web, setWeb] = useState<TrustWeb | null>(null);
@@ -323,16 +323,26 @@ export default function Marketplace() {
         return wantedCats.some((c) => hay.includes(c.name.toLowerCase()));
       });
     }
-    if (trustLenses.size > 0) {
+    if (netOn) {
+      // THREE LAYERS (founder 2026-12-04): My web = the seller is woven into
+      // your web or someone in your web recommends it; Trusted = you trust the
+      // seller or someone you trust recommends it; One step out = adds those
+      // trusted by (or recommendations from) the people you trust.
       list = list.filter((p) => {
         if (p.author_id === me) return true;
-        if (trustLenses.has('first') && (sellerPaths.get(p.id)?.degree === 'mine' || recPaths.get(p.id)?.degree === 'mine')) return true;
-        if (trustLenses.has('second') && (sellerPaths.get(p.id) || recPaths.get(p.id))) return true;
-        return false;
+        const sp = sellerPaths.get(p.id), rp = recPaths.get(p.id);
+        const trustedSpace = !!p.author_space_id && !!web?.myVouched.has('space:' + p.author_space_id);
+        const trusted = sp?.degree === 'mine' || rp?.degree === 'mine' || trustedSpace;
+        if (netDegree === 'trusted') return trusted;
+        if (netDegree === 'out') return trusted || !!sp || !!rp;
+        const authorKey = p.author_space_id ? 'space:' + p.author_space_id : 'profile:' + p.author_id;
+        return trusted || myWebSet.has(authorKey)
+          || (postRecommenders.get(p.id) ?? []).some((rid) => myWebSet.has('profile:' + rid));
       });
     }
+
     return list;
-  }, [posts, activeChips, trustLenses, sellerPaths, recPaths, me, catFilter, allCats]);
+  }, [posts, activeChips, netOn, netDegree, sellerPaths, recPaths, me, catFilter, allCats, web, myWebSet, postRecommenders]);
 
   const toggleChip = (c: Chip) =>
     setActiveChips((cur) => (cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c]));
@@ -502,7 +512,7 @@ export default function Marketplace() {
             {posts.length === 0
               ? 'Be the first — tap List and offer something to the network.'
               : trustLenses.size > 0
-              ? (netDegree === 'web' ? 'Nobody in your web is offering this yet — try One step out, or turn Your network off to see everyone.' : 'Nobody one step out is offering this yet — turn Your network off to see everyone, or weave more people in.')
+              ? (netDegree === 'out' ? 'Nobody one step out is offering this yet — turn the My-celium filter off to see everyone, or weave more people in.' : netDegree === 'trusted' ? 'Nobody you trust is offering this yet — try One step out, or turn the My-celium filter off to see everyone.' : 'Nobody in your web is offering this yet — try One step out, or turn the My-celium filter off to see everyone.')
               : 'Try clearing a filter or searching differently.'}
           </p>
         </div>
