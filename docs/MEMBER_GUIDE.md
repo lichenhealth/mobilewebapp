@@ -95,10 +95,10 @@ with someone off Lichen, who can ask to buy and pay by card as a guest.
 The **My-celium filter** (the My-celium circle on the right of Marketplace and
 the Communities, Groups, Organizations and Places directories) narrows what you
 see in three layers, shown as three marks: the **My-celium mark** = from those
-in your network; the **shield with a plus** = what you endorse directly; the
-**shield with a plus +1** = endorsed by those you endorse. Off (the default each
+in your network; the **shield with a thumbs-up** = what you endorse directly; the
+**shield with a thumbs-up +1** = endorsed by those you endorse. Off (the default each
 visit) shows everyone. "Want to get more specific? Use search" opens search at
-its Trusted by / Recommended by filters.
+its Trusted by / Recommended by filters. On the My-celium page itself only the two shields show, at the right of the tools row: neither lit = your whole web, the shield narrows to what you endorse, +1 widens to what those you endorse endorse.
 
 **Trust is for who, recommend is for what.** Members trust people, stewarded
 members (a therapy horse, a plant) and organizations, communities, groups and

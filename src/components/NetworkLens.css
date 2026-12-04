@@ -33,3 +33,8 @@
 .netlens__myc svg * { vector-effect: non-scaling-stroke; stroke-width: 1.2px; }
 .netlens__myc { display: inline-flex; width: 18px; height: 18px; align-items: center; justify-content: center; overflow: visible; }
 .netlens__plus1 { font-family: var(--font-mono); font-size: 9px; line-height: 1; margin-left: 1px; }
+
+/* My-celium's two endorsement marks hug the right of its tools row. */
+.netreach { display: inline-flex; gap: 4px; margin-left: auto; align-self: center; }
+.netreach__btn .mkt__action-circle { gap: 1px; }
+.netreach__btn .netlens__plus1 { font-size: 8px; margin-left: 0; }

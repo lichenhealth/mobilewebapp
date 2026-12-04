@@ -95,6 +95,7 @@ export type IconName =
   | 'settings'
   | 'shield-user'
   | 'shield-plus'
+  | 'shield-thumb'
   | 'smile'
   | 'rsvp'
   | 'sparkle'
@@ -560,6 +561,13 @@ const ICONS: Record<IconName, IconEntry> = {
     viewBox: '102 457 13 13',
     strokeWidth: 0.81,
     content: <><path d="M108.834 469.471C108.619 469.554 108.381 469.554 108.166 469.471C106.486 468.812 105.043 467.662 104.026 466.172C103.009 464.681 102.465 462.918 102.464 461.114V458.393C102.464 458.147 102.562 457.91 102.736 457.736C102.91 457.562 103.147 457.464 103.393 457.464H113.607C113.853 457.464 114.09 457.562 114.264 457.736C114.438 457.91 114.536 458.147 114.536 458.393V461.104C114.537 462.911 113.994 464.675 112.977 466.168C111.96 467.66 110.516 468.811 108.834 469.471Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/><path d="M108.5 460.4V465.2M106.1 462.8H110.9" stroke="currentColor" strokeLinecap="round"/></>,
+  },
+  // THE ENDORSE MARK (founder 2026-12-04: "the shield with the thumbs up in
+  // it") — trust (the shield) and recommend (the thumb) as one endorsement.
+  'shield-thumb': {
+    viewBox: '102 457 13 13',
+    strokeWidth: 0.81,
+    content: <><path d="M108.834 469.471C108.619 469.554 108.381 469.554 108.166 469.471C106.486 468.812 105.043 467.662 104.026 466.172C103.009 464.681 102.465 462.918 102.464 461.114V458.393C102.464 458.147 102.562 457.91 102.736 457.736C102.91 457.562 103.147 457.464 103.393 457.464H113.607C113.853 457.464 114.09 457.562 114.264 457.736C114.438 457.91 114.536 458.147 114.536 458.393V461.104C114.537 462.911 113.994 464.675 112.977 466.168C111.96 467.66 110.516 468.811 108.834 469.471Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/><path d="M105.5 462.5H106.7V465.5H105.5Z" stroke="currentColor" strokeLinejoin="round"/><path d="M106.7 462.5L108.1 460.1C108.4 459.6 109.2 459.8 109.1 460.4L108.85 461.9H110.7C111.2 461.9 111.55 462.35 111.45 462.8L111 464.95C110.92 465.3 110.6 465.5 110.25 465.5H106.7Z" stroke="currentColor" strokeLinejoin="round"/></>,
   },
   'shield-user': {
     viewBox: '102 457 13 13',

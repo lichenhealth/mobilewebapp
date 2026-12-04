@@ -49,7 +49,7 @@ export function NetworkSeg({ degree, onDegree }: { degree: NetworkDegree; onDegr
           onClick={() => onDegree(d)}>
           {d === 'web'
             ? <span className="netlens__myc"><MyceliumMark size={26} label="" /></span>
-            : <Icon name="shield-plus" size={15} />}
+            : <Icon name="shield-thumb" size={15} />}
           {d === 'out' && <span className="netlens__plus1">+1</span>}
         </button>
       ))}
@@ -84,7 +84,7 @@ export function NetworkLensBar({ me, degree, onDegree, webSize, what = 'offering
       {teach && (
         <div className="netlens__teach" role="note">
           <p>
-            <strong>Your My-celium is your filter.</strong> Trusting or recommending is an endorsement. The My-celium mark is everyone you've woven in; the shield with a plus is what you endorse directly; +1 adds what those you endorse endorse. Most of us can really know 5 to 8 people well —
+            <strong>Your My-celium is your filter.</strong> Trusting or recommending is an endorsement. The My-celium mark is everyone you've woven in; the shield with a thumb is what you endorse directly; +1 adds what those you endorse endorse. Most of us can really know 5 to 8 people well —
             and through who they trust, a circle grows to about 150, where real collaboration still happens.
             Trusting or recommending someone on Lichen is what fills this view.
             
@@ -100,6 +100,35 @@ export function NetworkLensBar({ me, degree, onDegree, webSize, what = 'offering
           {webSize === 0 ? 'Your web is empty so far.' : `Your web has ${webSize} ${webSize === 1 ? 'person' : 'people'}.`} Grow it ›
         </button>
       )}
+    </div>
+  );
+}
+
+/** MY-CELIUM'S OWN REACH (founder 2026-12-04: "when you're in the mycelium, we
+ *  don't need to have the mycelium on the right… the shield with the thumbs
+ *  up in it, and the shield with the thumbs up in it +1… that's how you can
+ *  expand your mycelium view or constrict"). The page already IS your web, so
+ *  no My-celium mark — just the two endorsement marks, neither lit = your
+ *  whole web. Shield = narrow to what you endorse directly; +1 = widen to
+ *  what those you endorse endorse. Tap a lit one to go back to your web. */
+export function EndorseReach({ degree, onDegree }: { degree: NetworkDegree; onDegree: (d: NetworkDegree) => void }) {
+  const sides: [NetworkDegree, string][] = [['trusted', 'Only what you endorse'], ['out', 'Widen: endorsed by those you endorse']];
+  return (
+    <div className="netreach" role="group" aria-label="Narrow or widen your My-celium">
+      {sides.map(([d, word]) => {
+        const on = degree === d;
+        return (
+          <button key={d} aria-pressed={on} aria-label={word}
+            data-tip={on ? word + ' — tap again for your whole web' : word}
+            className={'mkt__action netreach__btn' + (on ? ' is-active' : '') + ' tip-right tip-wrap'}
+            onClick={() => onDegree(on ? 'web' : d)}>
+            <span className="mkt__action-circle">
+              <Icon name="shield-thumb" size={d === 'out' ? 17 : 20} />
+              {d === 'out' && <span className="netlens__plus1">+1</span>}
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 }

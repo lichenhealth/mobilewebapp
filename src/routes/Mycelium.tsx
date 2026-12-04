@@ -20,6 +20,9 @@ import { useActing } from '../acting/ActingProvider';
 import IconRow, { IconRowItem } from '../components/IconRow';
 import { FEED_LENSES } from './Home';
 import AssistantDoor from '../components/AssistantDoor';
+import { EndorseReach, type NetworkDegree } from '../components/NetworkLens';
+import { loadEndorseState, endorsedByMe, endorsedOneOut, postKeys, EMPTY_ENDORSE, type EndorseState } from '../lib/endorse';
+import './Marketplace.css';
 import './Mycelium.css';
 import { loadSpaceNames } from '../lib/postsApi';
 
@@ -92,6 +95,10 @@ export default function Mycelium() {
   const [myRecs, setMyRecs] = useState<Set<string>>(new Set());
   const [mySaves, setMySaves] = useState<Set<string>>(new Set());
   const [overlays, setOverlays] = useState<Record<string, MyceliumSignals>>({});
+  // Narrow (only what you endorse) or widen (+1 — what those you endorse
+  // endorse) the web; 'web' = the whole web, the default every visit.
+  const [reach, setReach] = useState<NetworkDegree>('web');
+  const [endorse, setEndorse] = useState<EndorseState>(EMPTY_ENDORSE);
 
   useEffect(() => {
     // ⚠ Wait for the hat (the acting-as rule): loading before the persisted
@@ -107,16 +114,32 @@ export default function Mycelium() {
     })();
   }, [asSpace, actingReady]);
 
+  useEffect(() => {
+    if (!user || reach === 'web' || !posts.length) return;
+    let live = true;
+    const targets = posts.flatMap((p) => [
+      { type: 'post' as const, id: p.id },
+      p.author_space_id ? { type: 'space' as const, id: p.author_space_id } : { type: 'profile' as const, id: p.author_id },
+    ]);
+    void loadEndorseState(user.id, targets).then((st) => { if (live) setEndorse(st); });
+    return () => { live = false; };
+  }, [user, reach, posts]);
+
   // The feed: real posts from entities in your mycelium.
   const items = useMemo<Item[]>(() => {
     return posts
       // Authors in your WEB (person or the space they posted as — membership,
       // vouched or not) — and always your own posts, so what you share to your
       // mycelium shows in your own web.
-      .filter((p) =>
-        myWeb.has(posterTrustKey(p))
-        || (p.author_space_id != null && myWeb.has('space:' + p.author_space_id))
-        || p.author_id === user?.id)
+      .filter((p) => {
+        if (p.author_id === user?.id) return true;
+        const inWeb = myWeb.has(posterTrustKey(p))
+          || (p.author_space_id != null && myWeb.has('space:' + p.author_space_id));
+        if (reach === 'web') return inWeb;
+        const keys = postKeys(p);
+        if (reach === 'trusted') return endorsedByMe(endorse, keys);
+        return inWeb || endorsedByMe(endorse, keys) || endorsedOneOut(endorse, keys);
+      })
       .map((p) => ({
         key: p.id,
         actionable: p.content_type === 'actionable',
@@ -143,7 +166,7 @@ export default function Mycelium() {
           onAuthor: () => navigate(p.author_space_id ? `/spaces/${p.author_space_id}` : `/members/${p.author_id}`),
         },
       }));
-  }, [posts, myWeb, myMyc, myRecs, mySaves, overlays, user, promptSaved, openPicker]);
+  }, [posts, myWeb, myMyc, myRecs, mySaves, overlays, user, promptSaved, openPicker, reach, endorse]);
 
   const visible = useMemo(
     () => items.filter((it) =>
@@ -166,7 +189,10 @@ export default function Mycelium() {
         ariaLabel="Tools"
         // THE CIRCLE RULE (founder 2026-11-26, circling Home's brain): the
         // shared door — one press turns AI on/off, the › tab walks in.
-        trailing={<AssistantDoor section="mycelium" />}
+        trailing={<>
+          <AssistantDoor section="mycelium" />
+          {user && <EndorseReach degree={reach} onDegree={setReach} />}
+        </>}
         items={MYC_TOOLS.map((it) => {
           // The + follows the lit lenses, Home's 2026-10-15 rule: Feed = plain
           // social compose, lit lenses = actionable with those areas preloaded.
