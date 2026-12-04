@@ -599,18 +599,43 @@ Job-board rows today (ListingRow). Not curtained, same care as Food.
 Best in class to study: LinkedIn Jobs, Upwork, Idealist (nonprofit jobs),
 TaskRabbit, Wellfound.
 
-- [ ] Audit
-- [ ] Translate
-- [ ] Integrate
+- [x] Audit
+- [x] Translate
+- [x] Integrate
 - [ ] Build
 - [ ] Verify
 - [ ] Hand over
 
-**Audit notes:**
+**Audit notes:** (2026-12-04, builder shift — from working knowledge of each product)
+- **LinkedIn Jobs** — a row list (title, org, place, posted-ago) beside a detail pane; chips for workplace type (On-site · Hybrid · Remote) and job type (Full-time · Contract…); "Easy Apply". Loved: the at-a-glance chips and the remote filter. Bad: applicant counts, endless recruiter noise, ghosting.
+- **Upwork** — two sides of one market (clients post projects, freelancers offer services); a project card names hourly vs fixed, budget, length ("1–3 months"), skills chips. Loved: hourly vs fixed made explicit; skills as chips. Bad: fees, bidding races, ratings that rule everything.
+- **Idealist** — nonprofit jobs, volunteer roles and internships in one place, filterable by kind; mission-first copy. Loved: volunteer and paid work side by side, cause over company. Bad: thin profiles, stale listings.
+- **TaskRabbit** — small local tasks (assembly, moving, yard work): a task, an hourly rate, the Tasker's skills, pick a time. Loved: one-tap "book" for a local helper by the hour. Bad: platform-set pricing, star ratings.
+- **Wellfound** — startup roles with salary + equity shown up front, remote-first. Loved: pay is always visible — no "competitive salary". Bad: scale-up hustle culture.
 
-**Design:**
+**Design:** (Translate) — Work is LIVE to members: every change is additive.
+- KEEP: the AreaFeed room with job-board rows (ListingRow), pay in the price grammar, the exchange manners, ISO = help wanted.
+- ADD — **The work** (LinkedIn/Upwork chips): Compose's Work area gains an optional block — **Kind** (Hourly · Project · Ongoing · Apprenticeship · Volunteer) and **Where** (Remote · In person · Either) as chips, **When / how long** ("Saturdays", "3 weeks") and **Skills** (comma-separated) → `details.workKind`, `details.workWhere`, `details.workWhen`, `details.workSkills[]`. Rows show the kind + where on their by-line; the post's page shows them as fact chips (the trip-chip grammar).
+- ADD — **The work's doors**: help wanted (ISO) → **I can help ›** (opens the author's chat with the post pinned — chatPathForPost, the Commission precedent); help offered in an exchange manner → the ExchangePanel (pay in dollars or Current-cy, trade, gift), plus **Ask about it ›** for questions.
+- ADD — **A Work band** (the Food/Art toggle grammar): **All | Help wanted | Offering** word tabs (`/work?view=wanted|offering`) — wanted = ISO posts, offering = the rest. New screen `Work.tsx` wrapping AreaFeed via `topSlot` + `postFilter`; scoped arrivals untouched.
+- CHANGE: applicant counts → none (the no-counts doctrine); ratings → trust/recommend from your web; "Easy Apply" → a real conversation.
+- DROP: bidding, fees, salary ranges as a ranking signal.
 
 **Integrations:**
+- **Inbox & chat** — I can help / Ask about it open the author's chat with the post pinned (build).
+- **Marketplace & exchange, Current-cy & Budget** — paid help closes through ExchangePanel; paid work auto-lists in Marketplace; Budget bolt on the page (build the exchange door; rest built).
+- **Calendar / Bookings** — a provider's session types already book by the hour (built); "add the shift to my calendar" after an accepted exchange is a next step (TripToCalendar pattern).
+- **Spaces** — an organization posts help wanted as itself (built); a space's Work door scopes the room (built).
+- **Identities** — work for an identity via `?identity=` (built).
+- **My-celium / trust / recommend** — the shield on rows + card overlays (built); a trust lens on /work is a next step (useTrustLens exists).
+- **Contacts** — save an employer as a card (built).
+- **Maps** — in-person work with a place pins via geo (built for posts with geo); a Work map layer is a next step.
+- **Concierge** — a care plan may link a Work post ("job search support") — next step.
+- **Courses** — apprenticeships pair with courses — next step.
+- **AI Partner** — `find_work` (help wanted / offered by words, skill, kind, remote) + `draft_post` work fields (build).
+- **Search / notifications / public pages / Compose & drafts** — posts are searched; the ISO matcher bells matching offers in Marketplace (Work posts that also list in Marketplace); a member's Work door; the new Compose fields ride drafts (build).
+
+**Build order:** (a) Compose The work block + row by-line + page fact chips + I can help / Ask / exchange doors; (b) Work.tsx band All | Help wanted | Offering; (c) `find_work` + `draft_post` work fields + work in CONSENT_SECTIONS.
 
 **Status:**
 
