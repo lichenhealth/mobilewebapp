@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { aiOffEverywhere } from '../lib/assistantConsentApi';
 import { Icon } from './Icon';
 import {
-  clearExchange, convoLive, holdConversationMode, noteScreen, restoreConversationMode,
+  convoLive, holdConversationMode, noteScreen, restoreConversationMode,
   startConversationMode, stopConversationMode, useConvoExchange, useConvoNote, useConvoState, useConvoWanted,
 } from '../lib/conversationMode';
 import './BrainCompanion.css';
@@ -21,6 +21,14 @@ import './BrainCompanion.css';
  *  brief's rail moves to any other section. */
 
 // Screens with no brain switch of their own, by address.
+const QUIET_KEY = 'lichen.convoMode.quiet';
+function storedConvo(): string | null {
+  try {
+    const c = JSON.parse(localStorage.getItem('lichen.convoMode.convo') || 'null');
+    return c && typeof c.id === 'string' && Date.now() - c.at < 6 * 3600_000 ? c.id : null;
+  } catch { return null; }
+}
+
 const BY_PATH: [RegExp, string][] = [
   [/^\/(drive|saved|organize|docs|trash|contacts)/, 'saved'],
   [/^\/(calendar|bookings|book|tasks)/, 'calendar'],
@@ -60,6 +68,11 @@ export default function BrainCompanion() {
   const cWanted = useConvoWanted();
   const ex = useConvoExchange();
   const [bubble, setBubble] = useState(false);
+  // TRANSCRIPT OFF ONCE YOU × IT (founder 2026-12-04: "once you X out of that
+  // blurb, it should decide that you don't want to see the transcript. You
+  // just want the ability to speak to it… if you click on the brain, it'll
+  // take you into the conversation"). Remembered on this device.
+  const [quiet, setQuiet] = useState(() => { try { return localStorage.getItem(QUIET_KEY) === '1'; } catch { return false; } });
   useEffect(() => { noteScreen(pathname + search); }, [pathname, search]);
   useEffect(() => { restoreConversationMode(); }, []);
   // A brain screen has its own voice; a hidden tab shouldn't listen.
@@ -69,7 +82,7 @@ export default function BrainCompanion() {
     document.addEventListener('visibilitychange', f);
     return () => document.removeEventListener('visibilitychange', f);
   }, [pathname]);
-  useEffect(() => { if (ex) setBubble(true); }, [ex]);
+  useEffect(() => { if (ex && !quiet) setBubble(true); }, [ex, quiet]);
   useEffect(() => {
     if (!ex?.partner || cState === 'speaking' || cState === 'thinking') return;
     const t = window.setTimeout(() => setBubble(false), 25_000);
@@ -94,12 +107,19 @@ export default function BrainCompanion() {
     : cState === 'hearing' ? 'Listening…' : cState === 'thinking' ? 'Thinking…' : cState === 'speaking' ? 'Speaking — tap to stop listening'
     : cState === 'paused' ? (live ? 'Paused here — it listens again when you leave this screen' : 'Tap to start listening')
     : cState === 'error' ? cNote : 'Listening for you — tap to stop';
+  // While conversation mode runs, the brain opens the running conversation,
+  // at its newest words, like reopening any conversation.
+  const runningConvo = cWanted ? (ex?.convoId ?? storedConvo()) : null;
+  const talking = cWanted && quiet && (cState === 'thinking' || cState === 'speaking');
   const pos = (chatThread ? ' brainc__dock--high' : '') + (deskChat ? ' brainc__dock--deskchat' : '');
   return (
     <div className={'brainc__dock' + pos}>
       {bubble && ex && (
         <div className="brainc__say" role="status" aria-live="polite">
-          <button type="button" className="brainc__say-x" aria-label="Close" onClick={() => { setBubble(false); clearExchange(); }}>×</button>
+          <button type="button" className="brainc__say-x" aria-label="Close" title="Hide what's said — keep talking" onClick={() => {
+            setBubble(false); setQuiet(true);
+            try { localStorage.setItem(QUIET_KEY, '1'); } catch { /* */ }
+          }}>×</button>
           <p className="brainc__say-you">{ex.you}</p>
           {ex.partner
             ? <p className="brainc__say-them">{ex.partner.length > 420 ? ex.partner.slice(0, 420).trimEnd() + '…' : ex.partner}</p>
@@ -127,10 +147,10 @@ export default function BrainCompanion() {
         <Icon name="mic" size={18} />
         {cWanted && cState === 'hearing' && <span className="brainc__mic-ring" aria-hidden />}
       </button>
-    <button type="button" className={'brainc__fab' + (chatThread ? ' brainc__fab--high' : '') + (deskChat ? ' brainc__fab--deskchat' : '') + (allOff ? ' is-off' : '')}
-      onClick={() => navigate(briefFor(pathname))}
-      aria-label={allOff ? 'Open your AI Partner — AI is off everywhere' : 'Open your AI Partner here'}
-      title={allOff ? 'AI is off everywhere — open your AI Partner to turn it on' : 'Your AI Partner — opens on this section'}>
+    <button type="button" className={'brainc__fab' + (chatThread ? ' brainc__fab--high' : '') + (deskChat ? ' brainc__fab--deskchat' : '') + (allOff ? ' is-off' : '') + (talking ? ' is-talking is-' + cState : '')}
+      onClick={() => navigate(runningConvo ? `/assistant/feed?thread=general&convo=${runningConvo}` : briefFor(pathname))}
+      aria-label={allOff ? 'Open your AI Partner — AI is off everywhere' : runningConvo ? 'Open the conversation you are having' : 'Open your AI Partner here'}
+      title={allOff ? 'AI is off everywhere — open your AI Partner to turn it on' : runningConvo ? 'Open the conversation — see everything said so far' : 'Your AI Partner — opens on this section'}>
       {/* THE BRAIN ITSELF IS THE DOOR (founder 2026-12-03: "instead of having
           the AI brain have a circle on the outline, just have the actual
           folds of the brain in the lower right"). */}

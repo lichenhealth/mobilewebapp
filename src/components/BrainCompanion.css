@@ -150,3 +150,9 @@
 
 /* While Lichen takes a picture of the screen, the bubble steps out of it. */
 body.brainc-snapping .brainc__say, body.brainc-snapping .brainc__note { visibility: hidden; }
+
+/* Transcript hidden (the × was pressed): the brain itself shows it's talking. */
+.brainc__fab.is-talking { animation: brainc-breathe 1.6s ease-in-out infinite; }
+.brainc__fab.is-talking.is-speaking { color: var(--peach); }
+@keyframes brainc-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .brainc__fab.is-talking { animation: none; } }
