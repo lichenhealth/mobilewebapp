@@ -1,4 +1,4 @@
-import { canListen, canSpeak, chosenVoiceName, devicePlatform, PLATFORM_LABEL, setDefaultVoice, setVoiceName, useDefaultVoiceName, setHandsFree, setVoiceOn, speak, useHandsFree, useVoiceMode, useVoices } from '../lib/voice';
+import { CLOUD_VOICES, canListen, canSpeak, chosenVoiceName, devicePlatform, PLATFORM_LABEL, setDefaultVoice, setVoiceName, useDefaultVoiceName, setHandsFree, setVoiceOn, speak, useHandsFree, useVoiceMode, useVoices } from '../lib/voice';
 import { canWakeListen, ensureLocalSpeech, usesLocalSpeech } from '../lib/dictation';
 import {
   forgetLocalSpeech, localSpeechAgreed, localSpeechOnly, localSpeechSupported, setLocalSpeechOnly,
@@ -35,6 +35,7 @@ export default function VoiceSettings({ compact = false }: { compact?: boolean }
   const { isAdmin } = useAuth();
   const dflt = useDefaultVoiceName();
   const hasDflt = !!dflt && voices.some((v) => v.name === dflt);
+  const isDeviceName = !!vname && vname !== 'device' && !vname.startsWith('lichen:');
   const [dMsg, setDMsg] = useState('');
   const plat = PLATFORM_LABEL[devicePlatform()];
   const sample = (name: string) => { setVoiceName(name); void speak('Hi, this is how I sound.'); };
@@ -47,30 +48,32 @@ export default function VoiceSettings({ compact = false }: { compact?: boolean }
           <span><strong>Voice mode</strong> — tap to talk, then say “send” or tap the arrow; your AI Partner reads its replies aloud.</span>
         </label>
       )}
-      {voices.length > 1 && (
+      {(
         <div className="vset__voice">
           <label className="vset__voicelab">
             <strong>Voice</strong>
             <select className="vset__select" value={vname}
               onChange={(e) => { setDMsg(''); sample(e.target.value); }}>
-              <option value="">{hasDflt ? `Lichen’s voice (${dflt})` : 'This device’s usual voice'}</option>
-              {voices.map((v) => <option key={v.voiceURI} value={v.name}>{v.name}</option>)}
+              {CLOUD_VOICES.map((c) => <option key={c.id} value={c.key}>{c.label}</option>)}
+              <option value="device">{hasDflt ? `This device’s voice (${dflt})` : 'This device’s usual voice'}</option>
+              {voices.length > 1 && voices.map((v) => <option key={v.voiceURI} value={v.name}>{v.name}</option>)}
             </select>
           </label>
           <button type="button" className="vset__link" onClick={() => void speak('Hi, this is how I sound.')}>Hear it</button>
-          {isAdmin && !compact && vname && vname !== dflt && (
+          {isAdmin && !compact && isDeviceName && vname !== dflt && (
             <button type="button" className="vset__link"
               onClick={() => void setDefaultVoice(vname).then(() => setDMsg(`Lichen will use ${vname} on ${plat} for everyone who has that voice and hasn’t picked their own.`)).catch((e) => setDMsg(e.message))}>
               Make this Lichen’s voice on {plat}
             </button>
           )}
-          {isAdmin && !compact && dflt && (
+          {isAdmin && !compact && dflt && !vname.startsWith('lichen:') && vname !== '' && (
             <button type="button" className="vset__link"
               onClick={() => void setDefaultVoice(null).then(() => setDMsg(`${plat} goes back to each device’s usual voice.`)).catch((e) => setDMsg(e.message))}>
               Clear Lichen’s {plat} voice
             </button>
           )}
           {dMsg && <p className="vset__fine" style={{ flexBasis: '100%', margin: 0 }}>{dMsg}</p>}
+          {!compact && <p className="vset__fine" style={{ flexBasis: '100%', margin: 0 }}>Orion and Thalia are natural voices: each reply’s words are sent to Deepgram to be read aloud, and nothing is kept. This device’s own voices work offline, and take over if a natural voice can’t play.</p>}
         </div>
       )}
       <label className={'vset__row' + (wake ? '' : ' is-off')}>

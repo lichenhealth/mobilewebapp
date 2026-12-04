@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { supabase } from './supabase';
+import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase';
 import { canDictate, foregroundListening, hushAllListening, startDictation, type DictationSession } from './dictation';
 
 /** VOICE MODE (founder 2026-11-26: "give the brain the ability to speak, so
@@ -187,8 +187,8 @@ export function speak(text: string): Promise<void> {
   // session, speech plays muted — after hushing the listeners, wait for the
   // phone to hand the audio back. unlockSpeech() runs first, inside the tap.
   const synth = window.speechSynthesis;
-  const wasBusy = synth.speaking || synth.pending;
-  if (wasBusy) { try { synth.cancel(); } catch { /* */ } }
+  const wasBusy = synth.speaking || synth.pending || (!!audioEl && !audioEl.paused);
+  if (wasBusy) { try { synth.cancel(); } catch { /* */ } try { audioEl?.pause(); } catch { /* */ } }
   speaking = true; emit();
   const hushed = hushAllListening();
   lastSpoken = clean; spokeUntil = Infinity;
@@ -211,9 +211,89 @@ function chunksOf(clean: string): string[] {
   return chunks;
 }
 
+// LICHEN'S NATURAL VOICES (founder 2026-12-03: "change the voice to be more
+// realistic… I really like Orion… female 1 and male 5"): Deepgram's Aura-2
+// voices, made by the speech-voice edge fn (the key never leaves the
+// server, nothing is kept). ORION is the default; THALIA the other choice;
+// the device's own voices stay as a free option — and the fallback whenever
+// the natural voice can't play (offline, the daily cap, the service down).
+// Stored in the same per-device setting: '' / 'lichen:orion' = Orion,
+// 'lichen:thalia' = Thalia, 'device' = this device's usual voice, anything
+// else = a device voice by name.
+export type CloudVoice = 'orion' | 'thalia';
+export const CLOUD_VOICES: { id: CloudVoice; key: string; label: string }[] = [
+  { id: 'orion', key: '', label: 'Orion — natural, male (Lichen’s voice)' },
+  { id: 'thalia', key: 'lichen:thalia', label: 'Thalia — natural, female' },
+];
+let cloudDownUntil = 0;
+function cloudVoice(): CloudVoice | null {
+  if (Date.now() < cloudDownUntil) return null;
+  if (voiceName === 'lichen:thalia') return 'thalia';
+  if (voiceName === '' || voiceName === 'lichen:orion') return 'orion';
+  return null;
+}
+let audioEl: HTMLAudioElement | null = null;
+function audio(): HTMLAudioElement | null {
+  if (typeof Audio === 'undefined') return null;
+  if (!audioEl) { audioEl = new Audio(); audioEl.preload = 'auto'; }
+  return audioEl;
+}
+// A silent WAV — played inside a tap so iOS lets this element play later.
+const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+async function cloudClip(text: string, voice: CloudVoice): Promise<string | null> {
+  const { data } = await supabase.auth.getSession();
+  const tok = data.session?.access_token;
+  if (!tok) return null;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/speech-voice`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, voice }),
+    });
+    if (!r.ok || !(r.headers.get('content-type') ?? '').startsWith('audio')) { vlog('voice:cloud-fail', String(r.status)); return null; }
+    return URL.createObjectURL(await r.blob());
+  } catch (e) { vlog('voice:cloud-fail', String(e)); return null; }
+}
+/** Plays chunks in the natural voice, fetching the next while one plays.
+ *  'fallback' = the rest should go to the device voice. */
+function runCloud(chunks: string[], my: number, voice: CloudVoice): Promise<'ok' | 'refused' | { fallback: number }> {
+  const el = audio();
+  if (!el) return Promise.resolve({ fallback: 0 });
+  const clips: Promise<string | null>[] = [];
+  const clip = (i: number) => (clips[i] ??= cloudClip(chunks[i], voice));
+  return new Promise((resolve) => {
+    const next = async (i: number) => {
+      if (my !== token || i >= chunks.length) { resolve('ok'); return; }
+      const url = await clip(i);
+      if (i + 1 < chunks.length) void clip(i + 1);
+      if (my !== token) { if (url) URL.revokeObjectURL(url); resolve('ok'); return; }
+      if (!url) { cloudDownUntil = Date.now() + 10 * 60_000; resolve({ fallback: i }); return; }
+      let moved = false;
+      const go = () => { if (moved) return; moved = true; el.onended = el.onerror = null; URL.revokeObjectURL(url); void next(i + 1); };
+      el.onended = go;
+      el.onerror = go;
+      el.src = url;
+      try { await el.play(); vlog('speak:started', 'cloud'); }
+      catch (e) {
+        moved = true; URL.revokeObjectURL(url);
+        vlog('speak:error', 'cloud-play ' + String((e as Error)?.name ?? e));
+        // A refused play is the tap rule, not the voice — let the device try.
+        if ((e as Error)?.name === 'NotAllowedError') { unlocked = false; sendVoiceLog('reply-not-spoken'); resolve('refused'); }
+        else resolve({ fallback: i });
+      }
+    };
+    void next(0);
+  });
+}
+
 /** Plays chunks in order without cancelling what came before (so streamed
  *  sentences queue). Resolves 'refused' when the engine never started. */
 function runChunks(chunks: string[], my: number): Promise<'ok' | 'refused'> {
+  const cv = cloudVoice();
+  if (!cv) return runDevice(chunks, my);
+  return runCloud(chunks, my, cv).then((r) => (typeof r === 'string' ? r : runDevice(chunks.slice(r.fallback), my)));
+}
+function runDevice(chunks: string[], my: number): Promise<'ok' | 'refused'> {
   return new Promise((resolve) => {
     // A WATCHDOG (founder 2026-11-27: on iPhone Safari "it never stopped
     // having speaking be on"): iOS silently refuses speech no tap started,
@@ -284,6 +364,7 @@ function streamSay(s: VoiceStream, seg: string) {
     s.started = true;
     s.my = ++token;
     try { window.speechSynthesis.cancel(); } catch { /* */ }
+    try { audioEl?.pause(); } catch { /* */ }
     speaking = true; emit();
     hushAllListening();
     lastSpoken = ''; spokeUntil = Infinity;
@@ -321,7 +402,7 @@ function streamEnd(s: VoiceStream) {
 function streamReset(s: VoiceStream) {
   if (s.reset) return;
   s.reset = true; s.cut = true;
-  if (s.started && s.my === token) { token++; try { window.speechSynthesis.cancel(); } catch { /* */ } speaking = false; emit(); }
+  if (s.started && s.my === token) { token++; try { window.speechSynthesis.cancel(); } catch { /* */ } try { audioEl?.pause(); } catch { /* */ } speaking = false; emit(); }
 }
 export function closeVoiceStream() {
   if (!vstream) return;
@@ -367,12 +448,15 @@ export function unlockSpeech() {
     window.speechSynthesis.speak(u);
     unlocked = true;
   } catch { /* */ }
+  const el = audio();
+  if (el) { try { el.src = SILENT; void el.play().catch(() => { /* */ }); } catch { /* */ } }
 }
 
 export function stopSpeaking() {
   token++;
   if (vstream) vstream.cut = true;
   try { window.speechSynthesis?.cancel(); } catch { /* */ }
+  try { audioEl?.pause(); } catch { /* */ }
   if (speaking) { speaking = false; emit(); }
 }
 

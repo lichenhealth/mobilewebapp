@@ -2,8 +2,8 @@ import { createClient } from '@supabase/supabase-js';
 
 // Public connection details. The publishable key is safe to ship in the
 // client — your Row-Level Security policies are what protect the data.
-const SUPABASE_URL = 'https://mjqnaevertyzgjlpwynr.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_pw5ENFOu9gJSXmULI3BW1A_hcUs-xO6';
+export const SUPABASE_URL = 'https://mjqnaevertyzgjlpwynr.supabase.co';
+export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_pw5ENFOu9gJSXmULI3BW1A_hcUs-xO6';
 
 /** The one place the auth storage key is written down. supabase-js derives it
  *  from the project ref; we need it by name to tell "signed out" apart from
