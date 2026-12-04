@@ -34,7 +34,7 @@ other's way. Every agent reads it before starting and updates it as it works.
    A claim older than 6 hours is stale and anyone may remove it.
 
 ## Active claims
-(None right now.)
+- Builder shift — Courses build (c) This week strip — src/pages/CollectionPage.tsx(+.css), src/lib/collectionsApi.ts, docs/BUILD_PLAN.md — 00:17 Denver 2026-12-04
 
 
 
