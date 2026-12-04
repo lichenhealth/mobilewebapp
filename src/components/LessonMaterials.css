@@ -45,3 +45,12 @@
 .lmat__ask { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--peach); border-radius: 10px; background: var(--peach-tint); }
 .lmat__ask-btns { display: flex; gap: 8px; align-items: center; }
 .lmat__conds { display: flex; flex-direction: column; gap: 2px; }
+.lmat__dl { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-muted); flex-shrink: 0; cursor: pointer; white-space: nowrap; }
+.lmat__dl input { margin: 0; accent-color: var(--peach-deep); }
+@media (max-width: 1023px) {
+  .lmat__row:has(.lmat__dl) { flex-wrap: wrap; row-gap: 2px; }
+  .lmat__row:has(.lmat__dl) .lmat__title { flex-basis: calc(100% - 40px); }
+  .lmat__row:has(.lmat__dl) .lmat__kind { display: none; }
+  .lmat__row:has(.lmat__dl) .lmat__dl { margin-left: 34px; }
+  .lmat__row:has(.lmat__dl) .lmat__x { margin-left: auto; }
+}

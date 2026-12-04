@@ -20,6 +20,10 @@ export interface OfferingMeta {
   /** USE PERMISSIONS (founder 2026-12-04): someone else's item placed in
    *  this course with their yes — keyed 'doc:<id>'. Written server-side by
    *  _grant_item_use / revoke_item_use; gone = they took it back. */
+  /** PER-PIECE DOWNLOADS (founder 2026-12-04: "maybe you can download one
+   *  PDF but not a different one"): 'doc:<id>'/'file:<id>' → the teacher's
+   *  choice for that item. No entry = the course-wide default. */
+  materialDownload?: Record<string, boolean>;
   credits?: Record<string, { by: string; profile?: string; cite?: boolean; gone?: boolean }>;
   /** Canvas-style modules: named groups of lesson post ids, in order.
    *  Lessons not named in any module render under the default group. */
@@ -312,6 +316,25 @@ export async function loadUpNext(enrolled: EnrolledCourse[]): Promise<UpNext> {
     minutes: courseMinutes(pick.meta.details, [nextId]),
   };
   return out;
+}
+
+/** The course-wide download default (Privacy's switch; legacy protectedTeaching closes it). */
+export function courseDownloadDefault(d: OfferingMeta | null | undefined): boolean {
+  const x = (d ?? {}) as OfferingMeta & { protectedTeaching?: boolean };
+  return x.downloadable !== false && !x.protectedTeaching;
+}
+/** May learners download THIS piece? Its own entry first, else the course default.
+ *  docCourseHold (chatDocsApi) reads the same rule for docs. */
+export function itemDownloadable(d: OfferingMeta | null | undefined, key: string): boolean {
+  const per = d?.materialDownload?.[key];
+  return typeof per === 'boolean' ? per : courseDownloadDefault(d);
+}
+/** Set one piece's choice; equal to the course default clears the entry so
+ *  the course switch keeps meaning "default". Returns the new details. */
+export function withItemDownload(d: OfferingMeta, key: string, on: boolean): OfferingMeta {
+  const map = { ...(d.materialDownload ?? {}) };
+  if (on === courseDownloadDefault(d)) delete map[key]; else map[key] = on;
+  return { ...d, materialDownload: map };
 }
 
 /** The course's charge in cents, or null when free (the SQL twin is

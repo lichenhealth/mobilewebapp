@@ -40,7 +40,7 @@ import { DOC_KIND_ICON, DOC_KIND_LABEL, type ChatDocKind } from '../lib/chatDocs
 import { signDriveFiles } from '../lib/driveFilesApi';
 import { useCollect } from '../collections/CollectPrompt';
 import LessonMaterials, { FileMedia, NO_TAKE_NOTE } from '../components/LessonMaterials';
-import { COURSE_KEY, coursePriceCents, dollarsLabel, myCoursePayment, startCourseCheckout, payCourseWithCurrentcy } from '../lib/collectionsApi';
+import { COURSE_KEY, itemDownloadable, coursePriceCents, dollarsLabel, myCoursePayment, startCourseCheckout, payCourseWithCurrentcy } from '../lib/collectionsApi';
 import { Bolt } from '../components/CurrentcyCard';
 import { myBalance, numericAmount } from '../lib/ledgerApi';
 import { listUseRequestsForCollection, type UseRequest } from '../lib/itemUseApi';
@@ -616,8 +616,9 @@ export default function CollectionPage() {
   // What the header says about the three promises — named plainly, so a
   // student reads exactly which door is shut rather than one blanket word.
   const pr = promises(meta.details);
-  // No downloads, for everyone but the course's own makers.
-  const noTake = !pr.downloadable && !canEdit;
+  // No downloads, piece by piece (the piece's own choice, else the course
+  // default) — for everyone but the course's own makers.
+  const noTakeFor = (f: FolderFile | null) => !!f && f.type === 'file' && !canEdit && !itemDownloadable(meta.details, `${f.type}:${f.id}`);
   const closed = [
     !pr.shareable && 'Sharing',
     !pr.downloadable && 'Downloads',
@@ -1193,7 +1194,7 @@ export default function CollectionPage() {
             open={openSects.has('privacy')} onToggle={() => toggleSect('privacy')}>
             {([
               { key: 'shareable',    label: 'Shareable',  hint: 'Others may weave these pieces into their own collections.' },
-              { key: 'downloadable', label: 'Downloadable', hint: 'Recordings and files can be saved; when off, every recording is watermarked with the viewer\u2019s name.' },
+              { key: 'downloadable', label: 'Downloadable', hint: 'Recordings and files can be saved; when off, every recording is watermarked with the viewer\u2019s name. This is the default for every piece \u2014 under each lesson, a piece\u2019s own Downloadable box can say otherwise.' },
               { key: 'aiReadable',   label: 'AI enabled', hint: 'Assistants may read this material when helping a member.' },
             ] as const).map(({ key, label, hint }) => (
               <label className="colp__promise" key={key}>
@@ -1597,7 +1598,7 @@ export default function CollectionPage() {
         {structured && (
           <LessonMaterials collectionId={id} details={meta.details} lessonKey={COURSE_KEY}
             lessonTitle={meta.name} files={folderFiles} canEdit={managing}
-            heading="Course materials" onDetails={saveDetails} onFilesChanged={reloadFiles} noTake={noTake}
+            heading="Course materials" onDetails={saveDetails} onFilesChanged={reloadFiles} maker={canEdit}
             requests={useReqs} onServerChange={afterServerChange} />
         )}
         {!structured && folderFiles.length > 0 && (
@@ -1759,7 +1760,7 @@ export default function CollectionPage() {
                     <li key={p.id + ':m'} className="colp__sylmat">
                       <LessonMaterials collectionId={id} details={meta.details} lessonKey={p.id}
                         lessonTitle={p.title || p.body.slice(0, 60) || meta.name} files={folderFiles}
-                        canEdit={managing} onDetails={saveDetails} onFilesChanged={reloadFiles} noTake={noTake}
+                        canEdit={managing} onDetails={saveDetails} onFilesChanged={reloadFiles} maker={canEdit}
                         requests={useReqs} onServerChange={afterServerChange}
                         onOpen={playerMode ? (f) => { setSel(p.id); setSelMat(f); } : undefined}
                         selectedKey={playerMode && sel === p.id && selMat ? `${selMat.type}:${selMat.id}` : null} />
@@ -1832,7 +1833,7 @@ export default function CollectionPage() {
                 <button className="colp__pane-back" onClick={() => setSelMat(null)}>← Lesson</button>
               )}
               <span className="colp__pane-title">{selMat ? selMat.title : (selPost.title || selPost.body.slice(0, 72))}</span>
-              {!(noTake && selMat?.type === 'file') && <button className="colp__pane-full" onClick={() => {
+              {!noTakeFor(selMat) && <button className="colp__pane-full" onClick={() => {
                 if (selMat?.type === 'doc') navigate(`/docs/${selMat.id}`);
                 else if (selMat && selMatUrl) window.open(selMatUrl, '_blank', 'noopener');
                 else navigate(postOpenPath(selPost));
@@ -1844,13 +1845,13 @@ export default function CollectionPage() {
               selMat.type === 'doc' ? (
                 <iframe key={'d' + selMat.id} className="colp__pane-frame" title={selMat.title ?? 'Material'} src={`/docs/${selMat.id}?embed=1`} />
               ) : selMatUrl ? (
-                <div className="colp__pane-media"><FileMedia file={selMat} url={selMatUrl} noTake={noTake} className="colp__pane-mediael" /></div>
+                <div className="colp__pane-media"><FileMedia file={selMat} url={selMatUrl} noTake={noTakeFor(selMat)} className="colp__pane-mediael" /></div>
               ) : <p className="colp__muted">Opening…</p>
             ) : (
               <iframe key={selPost.id} className="colp__pane-frame"
                 title={selPost.title || 'Lesson'} src={embedPath(selPost)} />
             )}
-            {noTake && selMat?.type === 'file' && <p className="colp__pane-note">{NO_TAKE_NOTE}</p>}
+            {noTakeFor(selMat) && <p className="colp__pane-note">{NO_TAKE_NOTE}</p>}
             {me && (
               /* The one advance gesture the course platforms converge on. */
               <button className="btn btn-primary colp__pane-next"

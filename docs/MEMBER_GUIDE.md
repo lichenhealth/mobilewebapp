@@ -303,6 +303,10 @@ get a short welcome flight and a guided tour.
   Downloadable off, no copy, print or download either (only the teacher can);
   photos, recordings and PDFs then open inside the page, with a line saying
   the teacher asks they not be downloaded — a courtesy, not a lock.
+  Teachers can also choose per piece: in Manage view each material has a
+  Downloadable box (one PDF downloadable, another not); the course's Privacy
+  switch is only the default. The AI Partner can set it too
+  (update_course material_downloadable).
   PAID COURSES: a teacher sets "Charge to enroll" in Cost & access ($1–$5,000;
   or say "charge $45" and update_course sets it). Learners pay by card through
   Lichen, or from their own Current-cy, and paying is what enrolls them; the

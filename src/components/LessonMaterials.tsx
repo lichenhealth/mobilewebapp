@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent as RMouseEvent } from 'rea
 import { useNavigate } from 'react-router-dom';
 import { Icon, type IconName } from './Icon';
 import {
-  attachMaterial, detachMaterial, materialsFor, type FolderFile, type OfferingMeta,
+  attachMaterial, detachMaterial, itemDownloadable, materialsFor, withItemDownload, type FolderFile, type OfferingMeta,
 } from '../lib/collectionsApi';
 import {
   createPersonalDoc, listMyPersonalDocs, DOC_KIND_ICON, DOC_KIND_LABEL, type ChatDocKind, type ChatDocRow,
@@ -25,7 +25,7 @@ import './LessonMaterials.css';
  *  once. Learners open what's here read-only. Attaching is your OWN items
  *  only (enforce_folder_file); asking to use someone else's is the next pass. */
 export default function LessonMaterials({
-  collectionId, details, lessonKey, lessonTitle, files, canEdit, heading, onDetails, onFilesChanged, onOpen, selectedKey, noTake,
+  collectionId, details, lessonKey, lessonTitle, files, canEdit, heading, onDetails, onFilesChanged, onOpen, selectedKey, maker,
   requests = [], onServerChange,
 }: {
   collectionId: string;
@@ -40,9 +40,9 @@ export default function LessonMaterials({
   /** In the player, a material opens in the pane beside the curriculum. */
   onOpen?: (f: FolderFile) => void;
   selectedKey?: string | null;
-  /** The course asks for no downloads and this viewer isn't its creator:
-   *  files open IN the page, never as a raw tab. */
-  noTake?: boolean;
+  /** The viewer makes this course — downloads are always theirs. For anyone
+   *  else, a piece the teacher keeps from downloads opens IN the page. */
+  maker?: boolean;
   /** My asks to use other people's items in this course (itemUseApi). */
   requests?: UseRequest[];
   /** The server changed the course (an ask was granted at once) — re-read it. */
@@ -55,6 +55,9 @@ export default function LessonMaterials({
   const [busy, setBusy] = useState('');
   const [note, setNote] = useState('');
   const [viewing, setViewing] = useState<FolderFile | null>(null);
+  // The box flips at once; the save lands a beat later.
+  const [dlLocal, setDlLocal] = useState<Record<string, boolean>>({});
+  const noTakeFor = (f: FolderFile) => !maker && !itemDownloadable(details, `${f.type}:${f.id}`);
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function attach(f: { type: 'doc' | 'file'; id: string }) {
@@ -110,7 +113,7 @@ export default function LessonMaterials({
     if (f.title == null) return;
     if (onOpen) { onOpen(f); return; }
     if (f.type === 'doc') { navigate(`/docs/${f.id}`); return; }
-    if (noTake) { setViewing(f); return; }
+    if (noTakeFor(f)) { setViewing(f); return; }
     const u = f.path ? (await signDriveFiles([f.path]))[f.path] : null;
     if (u) window.open(u, '_blank', 'noopener');
   }
@@ -159,6 +162,20 @@ export default function LessonMaterials({
               )}
             </span>
             <span className="lmat__kind">{readable ? kindWord(f) : 'Only its owner can open it'}</span>
+            {canEdit && readable && (
+              <label className="lmat__dl" onClick={(e) => e.stopPropagation()}
+                title="Can learners download, copy or print this piece? Your course’s Privacy switch is the default.">
+                <input type="checkbox" checked={dlLocal[k] ?? itemDownloadable(details, k)}
+                  onChange={(e) => {
+                    const on = e.target.checked;
+                    setDlLocal((m) => ({ ...m, [k]: on }));
+                    void onDetails(withItemDownload(details, k, on)).catch((err) => {
+                      console.error(err); setDlLocal((m) => { const n = { ...m }; delete n[k]; return n; });
+                    });
+                  }} />
+                Downloadable
+              </label>
+            )}
             {canEdit && (
               <button type="button" className="lmat__x" aria-label="Take it off this lesson"
                 onClick={(e) => {

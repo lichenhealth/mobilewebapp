@@ -534,6 +534,7 @@ const COURSE_TOOLS = [
         lesson_minutes: { type: 'array', items: { type: 'object', properties: { lesson: { type: 'string', description: 'The lesson\'s EXACT title from my_courses.' }, minutes: { type: 'number', description: 'About how long it takes, 1–600. 0 clears the estimate.' } }, required: ['lesson', 'minutes'] }, description: 'Time estimates per lesson — shown as "~12 min" on the syllabus and summed on the course card. Only the lessons named change.' },
         attach_materials: { type: 'array', items: { type: 'object', properties: { item: { type: 'string', description: 'The EXACT title of one of THEIR OWN Drive docs, spreadsheets, presentations or uploaded files (drive_doc list).' }, lesson: { type: 'string', description: 'The lesson\'s EXACT title from my_courses; empty = the course as a whole (Course materials).' } }, required: ['item'] }, description: 'Put their own Drive items under a lesson — one item, living in Drive and in the course at once; enrolled learners can open it read-only once the course is published. Make a new deck/doc with drive_doc first, then attach it here. Only their OWN items. Someone else\'s content needs that person\'s yes: the teacher asks from the lesson\'s Add material → From your Drive → Shared with you, which sends the owner a chat message to answer (Yes / Yes, with conditions / Not this time) — say so.' },
         remove_materials: { type: 'array', items: { type: 'string' }, description: 'EXACT titles of materials to take off the course (the items stay in their Drive).' },
+        material_downloadable: { type: 'array', items: { type: 'object', properties: { item: { type: 'string', description: 'The EXACT title of a material already in this course (my_courses).' }, downloadable: { type: 'boolean' } }, required: ['item', 'downloadable'] }, description: 'Per-piece downloads: let learners download, copy or print one material but not another. Each piece follows the course\'s Privacy default unless set here.' },
       },
       required: ['name'],
     },
@@ -3267,6 +3268,38 @@ Deno.serve(async (req) => {
         if (removed) changed.push(`took ${removed} material${removed === 1 ? '' : 's'} off (still in their Drive)`);
         if (problems.length) matNote = problems.join('; ') + '.';
         if (added && !course.is_public) matNote = [matNote, 'The course is unpublished, so learners can\'t open anything yet — publishing is their own act on the course page.'].filter(Boolean).join(' ');
+      }
+      // PER-PIECE DOWNLOADS (founder 2026-12-04): one material downloadable,
+      // another not. Matched by exact title among THIS course's materials; an
+      // entry equal to the course default is cleared (the switch stays "default").
+      const dlM = (Array.isArray(input.material_downloadable) ? input.material_downloadable : []) as { item?: unknown; downloadable?: unknown }[];
+      if (dlM.length) {
+        const ci = await (await sb(`collection_items?collection_id=eq.${course.id}&target_type=in.(doc,file)&select=target_type,target_id`)).json();
+        const rows = (Array.isArray(ci) ? ci : []) as { target_type: string; target_id: string }[];
+        const dIds = rows.filter((x) => x.target_type === 'doc').map((x) => x.target_id);
+        const fIds = rows.filter((x) => x.target_type === 'file').map((x) => x.target_id);
+        const [dd, ff] = await Promise.all([
+          dIds.length ? sb(`chat_docs?id=in.(${dIds.join(',')})&select=id,title`).then((r) => r.json()) : Promise.resolve([]),
+          fIds.length ? sb(`drive_files?id=in.(${fIds.join(',')})&select=id,title`).then((r) => r.json()) : Promise.resolve([]),
+        ]);
+        const mats = [
+          ...((Array.isArray(dd) ? dd : []) as { id: string; title: string | null }[]).map((x) => ({ key: `doc:${x.id}`, title: (x.title ?? '').trim() })),
+          ...((Array.isArray(ff) ? ff : []) as { id: string; title: string | null }[]).map((x) => ({ key: `file:${x.id}`, title: (x.title ?? '').trim() })),
+        ];
+        const dflt = (details as { downloadable?: unknown }).downloadable !== false && !(details as { protectedTeaching?: unknown }).protectedTeaching;
+        const dl = { ...((details.materialDownload ?? {}) as Record<string, boolean>) };
+        const miss: string[] = []; let n = 0;
+        for (const e of dlM.slice(0, 40)) {
+          const t = String(e?.item ?? '').trim();
+          const hit = mats.filter((m) => m.title.toLowerCase() === t.toLowerCase());
+          if (hit.length !== 1) { miss.push(t); continue; }
+          const on = e?.downloadable === true;
+          if (on === dflt) delete dl[hit[0].key]; else dl[hit[0].key] = on;
+          n++;
+        }
+        if (Object.keys(dl).length) details.materialDownload = dl; else delete details.materialDownload;
+        if (n) changed.push(`downloads set on ${n} material${n === 1 ? '' : 's'}`);
+        if (miss.length) matNote = [matNote, `Couldn't find exactly one material titled ${miss.map((m) => `"${m}"`).join(', ')} in this course (my_courses lists them).`].filter(Boolean).join(' ');
       }
       const patch: Record<string, unknown> = { details };
       if (input.new_name !== undefined) {
