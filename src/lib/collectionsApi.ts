@@ -649,3 +649,26 @@ export async function courseFolder(collectionId: string): Promise<{ id: string; 
     .maybeSingle();
   return (data as { id: string; name: string } | null) ?? null;
 }
+
+/** PROVIDER STUDIO (builder shift 2026-12-04, Courses build f): every course
+ *  or ordered collection I made — published and private, personal and
+ *  space-owned — newest first. */
+export async function listMyTaughtCourses(): Promise<CollectionRow[]> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return [];
+  const rows = await queryCollections((sel) =>
+    supabase.from('collections').select(sel)
+      .eq('owner_id', user.id).in('kind', ['course', 'path'])
+      .order('created_at', { ascending: false }));
+  return rows.map(shape);
+}
+
+/** Who is enrolled in a course I teach — names only, never their progress
+ *  (that stays private to each learner). SECURITY DEFINER `course_learners`
+ *  checks I'm the owner or a courses-duty steward of its space. */
+export interface CourseLearner { profile_id: string; full_name: string | null; enrolled_at: string }
+export async function loadCourseLearners(collectionId: string): Promise<CourseLearner[]> {
+  const { data, error } = await supabase.rpc('course_learners', { p_collection: collectionId });
+  if (error) { console.warn('course_learners:', error.message); return []; }
+  return (data as CourseLearner[] | null) ?? [];
+}

@@ -120,6 +120,12 @@ export default function Courses() {
             <em>Teach</em>
           </button>
         )}
+        {me && (
+          <button className="crs__door" aria-label="Your teaching" onClick={() => navigate('/courses/teach')}>
+            <span className="crs__door-circle"><Icon name="queue" size={14} /></span>
+            <em>Yours</em>
+          </button>
+        )}
         <span className="crs__door crs__door--ai">
           <AssistantDoor section="courses" size={36} />
           <em>AI</em>

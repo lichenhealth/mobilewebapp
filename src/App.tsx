@@ -84,6 +84,7 @@ import Compose from './routes/Compose';
 import SmartSearch from './routes/SmartSearch';
 import AreaFeed from './routes/AreaFeed';
 import Courses from './routes/Courses';
+import CourseStudio from './routes/CourseStudio';
 import BottomNav from './components/BottomNav';
 import GuideCompanion from './components/GuideCompanion';
 import BrainCompanion from './components/BrainCompanion';
@@ -562,6 +563,9 @@ export default function App() {
           <Route path="/food/:param/:slug" element={<VanityRoute area="food" />} />
           <Route path="/travel/:param" element={<VanityRoute area="travel" scoped={SECTION_EL.travel} />} />
           <Route path="/travel/:param/:slug" element={<VanityRoute area="travel" />} />
+          <Route path="/courses/teach" element={!isAdmin
+            ? <ComingSoon icon="graduation-cap" title="Courses." line="Trainings, workshops and apprenticeships are being tended before they open — taught by people your web can vouch for. Check back soon." />
+            : <><AdminGateNote /><CourseStudio /></>} />
           <Route path="/courses/:param" element={<VanityRoute area="courses" scoped={SECTION_EL.courses} />} />
           <Route path="/courses/:param/:slug" element={<VanityRoute area="courses" />} />
           <Route path="/library/:param" element={<VanityRoute area="library" scoped={SECTION_EL.library} />} />

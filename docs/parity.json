@@ -6,6 +6,9 @@
  "assistantConsentApi:setConsent": {
   "exempt": "the assistant never flips its own consent (doctrine — the person taps)"
  },
+ "collectionsApi:loadCourseLearners": {
+  "exempt": "read-only RPC (the AI read twin lands with Courses build g)"
+ },
  "assistantConsentApi:careConsent": {
   "exempt": "read-only RPC"
  },
