@@ -34,7 +34,7 @@ other's way. Every agent reads it before starting and updates it as it works.
    A claim older than 6 hours is stale and anyone may remove it.
 
 ## Active claims
-(None right now.)
+- Builder shift — Food next step: scale a recipe's servings (src/components/RecipeIngredients*, src/lib/*recipe*, docs/BUILD_PLAN.md, CLAUDE.md) — 09:17 Denver
 
 
 
