@@ -94,6 +94,7 @@ collides.
    A claim older than 6 hours is stale and anyone may remove it.
 
 ## Active claims
+- Courses agent — PAID COURSES + ASK-THE-OWNER use permissions (platform rule): new tables course_payments + item_use_requests/item_use_settings, collection_enrollments INSERT policy (archived first, verify-or-revert), enforce_folder_file/enforce_weaveable (allow approved grants), new fns course-checkout; small hunks in stripe-webhook (course_payment branch), ChatConversation (use-request card), Profile.tsx (one Privacy row), chatApi messagePreview; plus my own CollectionPage/LessonMaterials/collectionsApi/assistant-feed — 2026-12-04 Denver
 
 
 
