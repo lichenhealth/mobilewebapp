@@ -83,3 +83,12 @@
   background: none; border: 0; padding: 0; cursor: pointer;
   font: inherit; color: var(--ink);
 }
+
+/* Art build c: the maker's Commission door (a whole pill — it reads as openable). */
+.postp__commission {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
+  margin: var(--s-2) 0; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+  background: var(--peach-tint); border: 1px solid var(--peach); color: var(--peach-deep);
+  font: inherit; font-size: 14px; font-weight: 500;
+}
+.postp__commission:hover { background: var(--peach); color: #fff; }

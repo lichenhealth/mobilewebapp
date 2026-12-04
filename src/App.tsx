@@ -82,6 +82,7 @@ import VoiceCheck from './routes/VoiceCheck';
 import Membership from './routes/Membership';
 import Compose from './routes/Compose';
 import SmartSearch from './routes/SmartSearch';
+import Art from './routes/Art';
 import AreaFeed from './routes/AreaFeed';
 import Courses from './routes/Courses';
 import Library from './routes/Library';
@@ -308,10 +309,7 @@ export default function App() {
             ? <ComingSoon icon="palette" title="Art." line="Images, sound, words, and crafts from members' own hands — the gallery is being tended before it opens. Check back soon." />
             : <>
               <AdminGateNote />
-              <AreaFeed area="art" icon="palette" crumb="Art"
-                title="Lichen" italic="Art."
-                sub="What members make — images, sound, words, and crafts."
-                addLabel="Share art" emptyHint="Be the first — share something you made." mediaLenses />
+              <Art />
             </>
     ),
     food: (

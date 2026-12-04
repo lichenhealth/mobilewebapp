@@ -305,6 +305,12 @@ export default function Compose() {
   // A stay's linked bookable room (builder shift 2026-12-04, Travel build d)
   // — its booking page then shows only open nights.
   const [stayResource, setStayResource] = useState('');
+  // A piece's facts + Open to commissions (builder shift 2026-12-04, Art
+  // build c — Artsy's medium · size · year, Saatchi's commission door).
+  const [artMedium, setArtMedium] = useState('');
+  const [artSize, setArtSize] = useState('');
+  const [artYear, setArtYear] = useState('');
+  const [artCommissions, setArtCommissions] = useState(false);
   const [myResources, setMyResources] = useState<{ id: string; name: string; space?: { name: string } | null }[] | null>(null);
   useEffect(() => {
     if (!tagsOpen || allCats !== null) return;
@@ -822,6 +828,7 @@ export default function Compose() {
       condition: [...condition], availFrom, availTo, fulfillment: [...fulfillment],
       deliverRadius, paymentPlan, currentcyOnly, catTags, inviteDesign, invSendAt, evTz, evZoom, evHold, evShare, evPoll, pollOpts, pollDeadline, pollWaitAll, pollAuto, pollRules,
       travelKind, routeFrom, routeTo, vehicle, seats, sleeps, stayResource,
+      artMedium, artSize, artYear, artCommissions,
       evRange, evAllDay, evStartMin, evEndMin, bookingUrl,
       sliding, slideLow, slideHigh, unitSel, unitQty, unitText,
       inkind, inkindKind, price, location, online, inPerson, meetingUrl, locGeo,
@@ -931,6 +938,8 @@ export default function Compose() {
       if (Array.isArray(d.catTags)) setCatTags(d.catTags);
       s(d.travelKind, setTravelKind); s(d.routeFrom, setRouteFrom); s(d.routeTo, setRouteTo);
       s(d.vehicle, setVehicle); s(d.seats, setSeats); s(d.sleeps, setSleeps); s(d.stayResource, setStayResource);
+      s(d.artMedium, setArtMedium); s(d.artSize, setArtSize); s(d.artYear, setArtYear);
+      if (d.artCommissions === true) setArtCommissions(true);
       s(d.evRange, setEvRange); s(d.evAllDay, setEvAllDay);
       s(d.evStartMin, setEvStartMin); s(d.evEndMin, setEvEndMin); s(d.bookingUrl, setBookingUrl);
       s(d.sliding, setSliding); s(d.slideLow, setSlideLow); s(d.slideHigh, setSlideHigh);
@@ -1075,6 +1084,10 @@ export default function Compose() {
       if (d.seats != null) setSeats(String(d.seats));
       if (d.sleeps != null) setSleeps(String(d.sleeps));
       if (typeof d.resourceId === 'string') setStayResource(d.resourceId);
+      if (typeof d.artMedium === 'string') setArtMedium(d.artMedium);
+      if (typeof d.artSize === 'string') setArtSize(d.artSize);
+      if (typeof d.artYear === 'string') setArtYear(d.artYear);
+      if (d.commissions === true) setArtCommissions(true);
       if (typeof d.meetingUrl === 'string' && d.meetingUrl) { setMeetingUrl(d.meetingUrl); setOnline(true); }
       if (typeof d.online === 'boolean') setOnline(d.online);
       if (typeof d.inPerson === 'boolean') setInPerson(d.inPerson);
@@ -1238,6 +1251,7 @@ export default function Compose() {
   const isCourse = areas.has('courses');
   const isTravel = areas.has('travel');
   const isLibrary = areas.has('library');
+  const isArt = areas.has('art');
   // Default a fresh course/library story to Everyone + the spaces you ADMIN
   // (founder: "when Melanie posts a course it goes to her own profile, the
   // Communities and Groups she runs, and the whole network"). Chips stay
@@ -1541,6 +1555,12 @@ export default function Compose() {
             const nSleeps = Number(sleeps);
             if (travelKind === 'stay' && Number.isFinite(nSleeps) && nSleeps > 0) details.sleeps = nSleeps;
             if (travelKind === 'stay' && stayResource) details.resourceId = stayResource;
+          }
+          if (isArt) {
+            if (artMedium.trim()) details.artMedium = artMedium.trim();
+            if (artSize.trim()) details.artSize = artSize.trim();
+            if (artYear.trim()) details.artYear = artYear.trim();
+            if (artCommissions) details.commissions = true;
           }
           if (modes.has('trade') && tradeFor.trim()) {
             const tags = tradeFor.split(',').map((t) => t.trim()).filter(Boolean);
@@ -2940,6 +2960,27 @@ export default function Compose() {
                 <input className="cmp__input" type="date" value={availTo} onChange={(e) => setAvailTo(e.target.value)} aria-label="Available until" />
               </div>
             </>)}
+          </>)}
+
+          {isArt && !isEvent && (<>
+            {/* THE PIECE (builder shift 2026-12-04, Art build c): the facts a
+                gallery card carries, all optional, and the maker's door for
+                made-to-order work. */}
+            <label className="cmp__label">The piece <span className="cmp__label-soft">(optional — what a gallery card would say)</span></label>
+            <div className="cmp__row">
+              <input className="cmp__input" value={artMedium} onChange={(e) => setArtMedium(e.target.value)}
+                placeholder="Medium (e.g. oil on linen, song, hand-thrown clay)" aria-label="Medium" />
+            </div>
+            <div className="cmp__row">
+              <input className="cmp__input" value={artSize} onChange={(e) => setArtSize(e.target.value)}
+                placeholder="Size or length (e.g. 18 × 24 in, 4 min)" aria-label="Size" />
+              <input className="cmp__input" value={artYear} onChange={(e) => setArtYear(e.target.value)}
+                placeholder="Year" aria-label="Year" inputMode="numeric" style={{ maxWidth: 96 }} />
+            </div>
+            <label className="cmp__evrow">
+              <input type="checkbox" checked={artCommissions} onChange={(e) => setArtCommissions(e.target.checked)} />
+              <span>Open to commissions — people can ask you to make something like this</span>
+            </label>
           </>)}
 
           {/* Listing details (Figma 286-4961) — the physical facts. Shown for

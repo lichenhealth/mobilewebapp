@@ -607,6 +607,10 @@ const POST_TOOLS = [
         avail_from: { type: 'string', description: 'YYYY-MM-DD the ride/stay is available from (a ride: the day it leaves).' },
         avail_to: { type: 'string', description: 'YYYY-MM-DD it is available until.' },
         bookable_area: { type: 'string', description: 'Stay only: the EXACT name of one of their own bookable areas (or one in a space they steward) — the stay then shows real open nights from its calendar.' },
+        art_medium: { type: 'string', description: 'Art posts only (areas art): the medium, their words ("oil on linen", "song", "hand-thrown clay").' },
+        art_size: { type: 'string', description: 'Art: size or length, their words ("18 × 24 in", "4 min").' },
+        art_year: { type: 'string', description: 'Art: the year it was made.' },
+        open_to_commissions: { type: 'boolean', description: 'Art: true when they are open to being asked to make something like this — the piece then shows a Commission door to their chat.' },
       },
       required: ['title', 'body', 'modes'],
     },
@@ -3253,6 +3257,15 @@ Deno.serve(async (req) => {
           if (hits.length !== 1) return { ok: false, error: hits.length ? `Several of their bookable areas are named "${areaName}" — ask which.` : `None of their bookable areas is named "${areaName}". Leave bookable_area out, or ask for the exact name.` };
           draft.stayResource = hits[0].id;
         }
+      }
+      // The piece's facts (builder shift 2026-12-04, Art build d) in Compose's
+      // own snapshot keys.
+      if (areas.includes('art')) {
+        const str = (v: unknown, n = 80) => String(v ?? '').trim().slice(0, n);
+        if (str(input.art_medium)) draft.artMedium = str(input.art_medium);
+        if (str(input.art_size)) draft.artSize = str(input.art_size);
+        if (str(input.art_year, 12)) draft.artYear = str(input.art_year, 12);
+        if (input.open_to_commissions === true) draft.artCommissions = true;
       }
       // ONE DRAFT PER EVENT NAME (2026-11-09): an existing draft of theirs
       // with this title is UPDATED — only the fields this call actually

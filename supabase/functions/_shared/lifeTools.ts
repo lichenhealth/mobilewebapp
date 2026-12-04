@@ -160,6 +160,11 @@ export const LIFE_TOOLS = [
     input_schema: { type: 'object', properties: { query: { type: 'string' }, date: { type: 'string' } }, required: ['query'] },
   },
   {
+    name: 'find_art',
+    description: 'Look through the Art room for pieces members made — images, sound, words, crafts. query is their own words (a medium, a subject, a maker\'s name; may be empty to browse the newest); available=true keeps only pieces offered in an exchange manner (for sale, trade, gift, lend…); commissions=true keeps only makers open to commissions. Reads public art posts, never their own. Returns each match with title, maker, medium/size/year, manner/price, whether the maker takes commissions, and a door. Nothing is bought — offer to open the piece (its exchange door) or message the maker.',
+    input_schema: { type: 'object', properties: { query: { type: 'string' }, available: { type: 'boolean' }, commissions: { type: 'boolean' } } },
+  },
+  {
     name: 'rsvp',
     description: 'RSVP for them to an event by its exact title: going, maybe, can\'t (declined), or remove their RSVP. Only events they were invited to or that are open to everyone on Lichen. Hosts see the change.',
     input_schema: {
@@ -406,7 +411,7 @@ export const LIFE_TOOLS = [
 
 export const LIFE_TOOL_SECTION: Record<string, string> = {
   my_lists: 'calendar', change_task: 'calendar', budget_line: 'currentcy', subscriptions: 'currentcy', coupons: 'currentcy',
-  drive_folder: 'saved', drive_doc: 'saved', contacts: 'saved', save_or_hide_post: 'saved', my_shelf: 'library', find_travel: 'market', rsvp: 'events', set_candle: 'home', notification_settings: 'profile', my_event: 'events', add_calendar_event: 'calendar', delete_calendar_event: 'calendar', my_calendar_drafts: 'calendar', my_imported_calendar: 'calendar', invite_to_event: 'calendar', draft_message: 'chat', share_calendar: 'calendar', calendars_shared_with_me: 'calendar', remove_duplicate_messages: 'chat', set_clinical_home: 'profile', drive_time: 'maps', set_care_funding: 'concierge', revenue_streams: 'concierge',
+  drive_folder: 'saved', drive_doc: 'saved', contacts: 'saved', save_or_hide_post: 'saved', my_shelf: 'library', find_travel: 'market', find_art: 'art', rsvp: 'events', set_candle: 'home', notification_settings: 'profile', my_event: 'events', add_calendar_event: 'calendar', delete_calendar_event: 'calendar', my_calendar_drafts: 'calendar', my_imported_calendar: 'calendar', invite_to_event: 'calendar', draft_message: 'chat', share_calendar: 'calendar', calendars_shared_with_me: 'calendar', remove_duplicate_messages: 'chat', set_clinical_home: 'profile', drive_time: 'maps', set_care_funding: 'concierge', revenue_streams: 'concierge',
 };
 
 const enc = encodeURIComponent;
@@ -1044,6 +1049,42 @@ export async function runLifeTool(
         ].filter(Boolean).join(' · ');
       }),
       door: { label: 'Open Travel', path: '/travel' },
+    };
+  }
+
+  if (name === 'find_art') {
+    const q = String(input.query ?? '').trim().toLowerCase();
+    const words = q.split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
+    const rows = await (await sb(`posts?service_areas=cs.{art}&is_public=eq.true&author_id=neq.${me}&linked_event_id=is.null&select=id,title,body,details,author:profiles!posts_author_id_fkey(full_name),author_space:spaces!posts_author_space_id_fkey(name)&order=created_at.desc&limit=200`)).json();
+    const MANNERS = ['gift', 'free', 'trade', 'lend', 'borrow', 'rent', 'sale', 'paid', 'sliding'];
+    type ArtRow = { id: string; title: string | null; body: string | null; details: Record<string, unknown> | null; author?: { full_name?: string } | null; author_space?: { name?: string } | null };
+    const list = (Array.isArray(rows) ? rows : []) as ArtRow[];
+    const hits = list.filter((p) => {
+      const d = p.details ?? {};
+      if (d.demo || d.aiExcluded) return false;
+      const modes = Array.isArray(d.modes) ? d.modes as string[] : [];
+      if (input.available === true && !modes.some((m) => MANNERS.includes(m))) return false;
+      if (input.commissions === true && d.commissions !== true) return false;
+      if (!words.length) return true;
+      const hay = [p.title, p.body, d.artMedium, d.artSize, p.author_space?.name, p.author?.full_name].filter((x) => typeof x === 'string').join(' ').toLowerCase();
+      return words.every((w) => hay.includes(w));
+    }).slice(0, 8);
+    if (!hits.length) return { ok: true, matches: [], note: 'Nothing in the Art room matches yet.', door: { label: 'Open Art', path: '/art' } };
+    return {
+      ok: true,
+      matches: hits.map((p) => {
+        const d = p.details ?? {};
+        const modes = Array.isArray(d.modes) ? (d.modes as string[]).filter((m) => MANNERS.includes(m)).join('/') : '';
+        return [
+          `"${p.title || (p.body ?? '').slice(0, 60)}"`,
+          `by ${p.author_space?.name ?? p.author?.full_name ?? 'a member'}`,
+          [d.artMedium, d.artSize, d.artYear].filter((x) => typeof x === 'string' && x).join(', '),
+          modes, typeof d.price === 'string' ? d.price : '',
+          d.commissions === true ? 'open to commissions' : '',
+          `/posts/${p.id}`,
+        ].filter(Boolean).join(' · ');
+      }),
+      door: { label: 'Open Art', path: '/art' },
     };
   }
 

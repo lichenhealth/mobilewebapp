@@ -190,6 +190,11 @@ export default function PostPage(props: { postId?: string } = {}) {
   const libModes = Array.isArray((p.details as { modes?: unknown })?.modes) ? (p.details as { modes: string[] }).modes : [];
   const isLibLend = postAreas(p).includes('library') && !p.linked_event_id
     && libModes.some((m) => LIB_MANNERS.includes(m));
+  // AN ORIGINAL CAN CHANGE HANDS (builder shift 2026-12-04, Art build b —
+  // Artsy's Inquire, Etsy, Saatchi): an Art piece offered in an exchange
+  // manner closes through the same exchange door.
+  const isArt = postAreas(p).includes('art') && !p.linked_event_id;
+  const isArtExchange = isArt && libModes.some((m) => LIB_MANNERS.includes(m));
 
   // The five fields Compose has written since 2026-07-28 with no reader.
   const d = (p.details ?? {}) as Record<string, unknown>;
@@ -245,6 +250,14 @@ export default function PostPage(props: { postId?: string } = {}) {
     typeof d.sleeps === 'number' ? { icon: 'home' as IconName, text: `Sleeps ${d.sleeps}` } : null,
     when.length ? { icon: 'calendar' as IconName, text: when.map(shortDay).join(' – ') } : null,
   ].filter((x): x is { icon: IconName; text: string } => !!x) : [];
+  // THE PIECE'S FACTS (Art build c — Artsy's medium · size · year block).
+  const artFacts: { icon: IconName; text: string }[] = isArt ? [
+    typeof d.artMedium === 'string' && d.artMedium.trim() ? { icon: 'palette' as IconName, text: d.artMedium.trim() } : null,
+    typeof d.artSize === 'string' && d.artSize.trim() ? { icon: 'image' as IconName, text: d.artSize.trim() } : null,
+    typeof d.artYear === 'string' && d.artYear.trim() ? { icon: 'calendar' as IconName, text: d.artYear.trim() } : null,
+    d.commissions === true ? { icon: 'sparkle' as IconName, text: 'Open to commissions' } : null,
+  ].filter((x): x is { icon: IconName; text: string } => !!x) : [];
+  const factChips = isTravel ? tripFacts : artFacts;
   const condLines = (isMarket || isTravel)
     ? facts.filter((f) => !(isTravel && TRIP_LABELS.has(f.label))).map((f) => (f.label ? `${f.label}: ${f.value}` : f.value))
     : [];
@@ -269,7 +282,7 @@ export default function PostPage(props: { postId?: string } = {}) {
         {...weaveProps(p, myWebSet, me || undefined)}
         expanded
         conditions={condLines.length > 0 ? condLines : undefined}
-        tripFacts={tripFacts.length > 0 ? tripFacts : undefined}
+        tripFacts={factChips.length > 0 ? factChips : undefined}
         trusted={myMyc.has(posterTrustKey(p))}
         recommended={recommended}
         mycelium={overlay}
@@ -345,7 +358,17 @@ export default function PostPage(props: { postId?: string } = {}) {
         <StayDates resourceId={d.resourceId} isHost={p.author_id === me} />
       )}
 
-      {(isMarket || isTravel || isLibLend) && me && (
+      {/* OPEN TO COMMISSIONS (Art build c — Saatchi/Etsy made-to-order): the
+          maker's own door, opening their chat with this piece pinned. */}
+      {isArt && d.commissions === true && me && p.author_id !== me && (
+        <button className="postp__commission" onClick={async () => {
+          try { navigate(await chatPathForPost(p)); } catch (e) { console.error(e); }
+        }}>
+          <Icon name="sparkle" size={14} /> Commission {(p.author_space?.name ?? p.author?.full_name ?? 'the maker').split(' ')[0]} ›
+        </button>
+      )}
+
+      {(isMarket || isTravel || isLibLend || isArtExchange) && me && (
         <ExchangePanel post={p} me={me} />
       )}
 

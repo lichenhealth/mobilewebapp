@@ -1,0 +1,34 @@
+.art { display: flex; flex-direction: column; gap: var(--s-5); padding-bottom: var(--s-7); }
+.art__band { display: flex; flex-direction: column; gap: var(--s-4); margin: var(--s-3) 0 var(--s-4); }
+.art__views { display: flex; gap: var(--s-5); }
+.art__viewtab {
+  padding: 0 0 3px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink-muted); text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+.art__viewtab.is-on { color: var(--ink); border-bottom-color: var(--peach); font-weight: 600; }
+.art__muted { color: var(--ink-muted); font-size: 14px; margin: 0; }
+.art__makers { display: flex; flex-direction: column; gap: var(--s-5); }
+.art__maker { display: flex; flex-direction: column; gap: var(--s-3); }
+.art__maker-head {
+  display: flex; align-items: center; gap: var(--s-3); color: var(--ink); text-decoration: none; min-width: 0;
+}
+.art__maker-name { flex: 1; min-width: 0; font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.art__maker-go { color: var(--peach-deep); font-size: 18px; }
+.art__maker-head:hover .art__maker-name { color: var(--peach-deep); }
+.art__strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.art__thumb {
+  position: relative; aspect-ratio: 1; padding: 0; border: 1px solid var(--bone-edge); border-radius: 8px;
+  overflow: hidden; background: var(--bone-warm, #f4efe6); cursor: pointer; font: inherit; color: var(--ink);
+}
+.art__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.art__thumb:hover { border-color: var(--peach); }
+.art__thumb-word {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; padding: 6px; text-align: center; font-size: 11px; line-height: 1.25; color: var(--ink-soft);
+}
+.art__thumb-word svg { color: var(--peach-deep); }
+.art__thumb-word span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+@media (min-width: 1024px) {
+  .art__makers { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: var(--s-6); }
+}
