@@ -174,3 +174,23 @@ refusal for items the teacher can SEE but doesn't own:
   today; a `noWeave` post routes into this same ask instead of a refusal.
 - Later, deliberately: attribution credit in Current-cy for used content
   (parked with the economy design).
+
+## 11. Use permissions — a PLATFORM layer (founder via Main agent, 2026-12-04)
+
+Refines §10. Shared machinery (not inside CollectionPage) so Art, Library and
+any surface that reuses Drive items inherit it. Commit as "platform rule:".
+
+- **Standing permissions, set by the owner per item** (default from a profile
+  setting, the `weaveable_default` precedent): audience anyone / chosen circles /
+  ask me; allowed uses courses / art / any. Inside them → it just attaches.
+- **Outside them → a request in CHAT**: a message to the owner carrying a
+  request card ("I'd like to use «item» in «course»"), generic or personalized.
+- **The owner answers** Yes · No · **Yes, with conditions** (pick from a list or
+  write their own), e.g. "let «group» take the course at a discount", "cite me
+  and link back to my profile".
+- **Grant record per use**, conditions stored with it; revocable.
+- **The course shows the conditions where they apply**: a citation line linking
+  to the owner's profile; a discount shown to the teacher as an obligation (not
+  enforced in checkout yet).
+- Order: lesson materials ship owner-only first (pass 1); this layer is pass 2,
+  built as shared tables claimed in AGENT_LANES.
