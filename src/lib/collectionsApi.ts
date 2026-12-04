@@ -202,17 +202,19 @@ export async function reorderItems(collectionId: string, orderedPostIds: string[
 // ── Learner loop: enrollment + per-lesson progress (private to each learner) ──
 
 /** Am I enrolled, and which lessons have I finished? */
-export async function loadProgress(collectionId: string): Promise<{ enrolled: boolean; done: Set<string> }> {
+export async function loadProgress(collectionId: string): Promise<{ enrolled: boolean; done: Set<string>; lastDoneAt?: string }> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { enrolled: false, done: new Set() };
   const [enr, prog] = await Promise.all([
     supabase.from('collection_enrollments').select('collection_id')
       .eq('profile_id', user.id).eq('collection_id', collectionId).maybeSingle(),
-    supabase.from('collection_progress').select('post_id')
+    supabase.from('collection_progress').select('post_id, done_at')
       .eq('profile_id', user.id).eq('collection_id', collectionId),
   ]);
-  const done = new Set(((prog.data as { post_id: string }[] | null) ?? []).map((r) => r.post_id));
-  return { enrolled: !!enr.data, done };
+  const rows = (prog.data as { post_id: string; done_at: string }[] | null) ?? [];
+  const done = new Set(rows.map((r) => r.post_id));
+  const lastDoneAt = rows.reduce<string | undefined>((m, r) => (!m || r.done_at > m ? r.done_at : m), undefined);
+  return { enrolled: !!enr.data, done, lastDoneAt };
 }
 
 /** The learner's own shelf for the Courses catalog (2026-10-05, the

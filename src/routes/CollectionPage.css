@@ -453,6 +453,14 @@
 .colp__sessx:hover { color: var(--ink); }
 .colp__identoffer .colp__chip { border-style: dashed; }
 
+.colp__woven {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+  background: var(--bone-warm, #fff); border: 1px solid var(--peach);
+  border-radius: 14px; padding: var(--s-4) var(--s-3); margin-top: var(--s-2);
+}
+.colp__woven-title { font-family: var(--font-display); font-size: 22px; line-height: 1.2; color: var(--ink); text-wrap: pretty; }
+.colp__woven-sub { font-size: 13px; color: var(--ink-soft); }
+.colp__woven .colp__woven-share { margin: var(--s-2) 0 0; }
 .colp__week {
   display: flex; flex-direction: column; gap: var(--s-2);
   background: var(--peach-tint); border: 1px solid var(--peach);

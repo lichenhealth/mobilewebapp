@@ -72,6 +72,8 @@ export default function CollectionPage() {
   // learner progress
   const [enrolled, setEnrolled] = useState(false);
   const [done, setDone] = useState<Set<string>>(new Set());
+  const [lastDoneAt, setLastDoneAt] = useState<string | null>(null);
+  const [wovenShared, setWovenShared] = useState('');
   // owner editing
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [newModuleName, setNewModuleName] = useState('');
@@ -145,7 +147,7 @@ export default function CollectionPage() {
     setSubs(((kids as { id: string; name: string; collection_items: { count: number }[] }[] | null) ?? [])
       .map((k) => ({ id: k.id, name: k.name, item_count: k.collection_items?.[0]?.count ?? 0 })));
     setName(col.meta.name); setDescription(col.meta.description ?? ''); setForm(col.meta.details ?? {});
-    setEnrolled(prog.enrolled); setDone(prog.done);
+    setEnrolled(prog.enrolled); setDone(prog.done); setLastDoneAt(prog.lastDoneAt ?? null);
     setMyWebSet(web); setMyMyc(myc); setMyRecs(recs); setMySaves(saves); setOverlays(ov);
     setReady(true);
   }, [id, me]);
@@ -457,6 +459,7 @@ export default function CollectionPage() {
     const next = !done.has(postId);
     setDone((cur) => { const s = new Set(cur); if (next) s.add(postId); else s.delete(postId); return s; });
     if (!enrolled && next) setEnrolled(true);
+    if (next) setLastDoneAt(new Date().toISOString());
     void setLessonDone(id, postId, next).catch((e) => { console.error(e); void load(); });
   }
 
@@ -685,6 +688,28 @@ export default function CollectionPage() {
                   || "This course stays in the room: no downloads, every recording watermarked with the viewer's name, and never read by any assistant — a standing promise, made by the teacher, kept by the platform."}
               </p>
             )}
+          </div>
+        )}
+        {/* WOVEN (builder shift 2026-12-04, Courses build e — Thinkific's
+            certificate, minus the credential claim): finishing every lesson
+            earns a quiet closing card — the course, its teacher, the day.
+            No score. Shared only if the learner chooses to. */}
+        {structured && !managing && enrolled && posts.length > 0 && pct === 100 && (
+          <div className="colp__woven">
+            <span className="colp__week-kicker">Woven</span>
+            <span className="colp__woven-title">{meta.name}</span>
+            <span className="colp__woven-sub">
+              {meta.owner?.full_name ? <>with <span className="nobr">{meta.owner.full_name}</span> · </> : null}
+              {new Date(lastDoneAt ?? Date.now()).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}
+            </span>
+            <button type="button" className="colp__sched-add colp__woven-share" onClick={async () => {
+              const url = `${window.location.origin}/collections/${id}`;
+              const text = `I finished “${meta.name}” on Lichen.`;
+              try {
+                if (navigator.share) { await navigator.share({ title: meta.name, text, url }); setWovenShared('Shared ✓'); }
+                else { await navigator.clipboard.writeText(`${text} ${url}`); setWovenShared('Copied ✓'); }
+              } catch { /* closed the share sheet */ }
+            }}>{wovenShared || 'Share it ›'}</button>
           </div>
         )}
         {/* THIS WEEK (builder shift 2026-12-04, the Maven move from the
