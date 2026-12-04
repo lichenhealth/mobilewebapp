@@ -226,6 +226,7 @@ export function postToCard(
     // The bottom bar's Share needs the post's own address (founder
     // 2026-10-12) — every surface that spreads postToCard gets it for free.
     sharePath: postOpenPath(p),
+    postId: p.id,
     // Personal posts show the author's photo when they have one; space-authored
     // posts keep the monogram until spaces get their own images.
     // A space's post wears the space's own logo (founder 2026-12-02) — it

@@ -222,6 +222,9 @@ interface Props {
    *  Recommend; the bar is Share · Save · (Budget) · Chat, where Chat is the
    *  self text. */
   ownPost?: boolean;
+  /** On your OWN post: how many trust you and how many recommended it —
+   *  numbers only, never names (founder 2026-12-04). */
+  ownCounts?: { trust: number; recommend: number } | null;
   trusted?: boolean;
   recommended?: boolean;
   saved?: boolean;
@@ -249,7 +252,7 @@ interface Props {
  *  (Recommend, Share, Save, Chat; Budget on the post's own page).
  *  Unavailable actions show lighter-gray and can't be tapped. */
 export default function EngagementFooter({
-  signals, subjectName, ownPost,
+  signals, subjectName, ownPost, ownCounts,
   trusted, recommended, saved,
   availability,
   onTrust, onRecommend, onShare, onSave, onChat,
@@ -329,6 +332,28 @@ export default function EngagementFooter({
                 pinned={panelPinned}
                 onPanel={onPanel}
               />
+            </div>
+            <div className="engage__divider" aria-hidden="true" />
+          </>
+        )}
+        {/* YOUR OWN POST: counts, never names (founder 2026-12-04: "keep
+            trust and recommend private so people don't feel forced to
+            endorse… have counts for the person"). */}
+        {ownPost && ownCounts && (
+          <>
+            <div className="engage__signals-slot">
+              <span className="sigchips sigchips--own">
+                <span className={'sigchips__count' + (ownCounts.trust ? ' is-lit' : '')}
+                  data-tip={ownCounts.trust === 1 ? '1 person trusts you' : `${ownCounts.trust} people trust you`}
+                  aria-label={ownCounts.trust === 1 ? '1 person trusts you' : `${ownCounts.trust} people trust you`}>
+                  <Icon name="shield-user" size={11} /><b>{ownCounts.trust}</b>
+                </span>
+                <span className={'sigchips__count tip-left' + (ownCounts.recommend ? ' is-lit' : '')}
+                  data-tip={ownCounts.recommend === 1 ? '1 person recommended this post' : `${ownCounts.recommend} people recommended this post`}
+                  aria-label={ownCounts.recommend === 1 ? '1 person recommended this post' : `${ownCounts.recommend} people recommended this post`}>
+                  <Icon name="thumbs-up" size={11} /><b>{ownCounts.recommend}</b>
+                </span>
+              </span>
             </div>
             <div className="engage__divider" aria-hidden="true" />
           </>

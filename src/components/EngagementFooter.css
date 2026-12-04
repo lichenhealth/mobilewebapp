@@ -293,3 +293,13 @@
   .engage__action { font-size: 9px; letter-spacing: -0.01em; }
   .engage__action svg { width: 12px; height: 12px; }
 }
+
+/* Your own post: trust / recommend COUNTS (no names, no pop). */
+.sigchips__count {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 20px; padding: 0 7px 0 6px; border-radius: var(--r-full);
+  border: 1px solid var(--bone-edge); background: var(--bone-warm);
+  color: var(--ink-faint); font-size: 11px; line-height: 1;
+}
+.sigchips__count b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.sigchips__count.is-lit { background: var(--peach-tint); border-color: var(--peach); color: var(--peach-deep); }

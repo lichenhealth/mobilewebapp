@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { Icon, IconName } from './Icon';
+import { useOwnPostCounts } from '../lib/ownPostCounts';
 import EngagementFooter, { MyceliumSignals, ActionAvailability } from './EngagementFooter';
 import { LinkifiedText, CarePreview } from './CarePostCard';
 import { WeaveMark } from './WeaveMark';
@@ -128,6 +129,8 @@ export interface FeedCardProps {
    *  (postToCard supplies it; the button was wired to nothing before
    *  2026-10-12). */
   sharePath?: string;
+  /** The post's id — lets your OWN post's footer show its endorsement counts. */
+  postId?: string;
   /** Share-to-Claude lives inside the Share popover now, not a ⋯ row. */
   onShareToClaude?: () => void;
 }
@@ -178,6 +181,7 @@ export default function FeedCard({
   onHide,
   keepMenu,
   sharePath,
+  postId,
   onShareToClaude,
 }: FeedCardProps) {
   const navigate = useNavigate();
@@ -219,6 +223,7 @@ export default function FeedCard({
     if (!el) return;
     el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
   }
+  const ownCounts = useOwnPostCounts(postId, !!viewerIsAuthor);
   const shareLink = sharePath ? `${window.location.origin}${sharePath}` : null;
   const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   async function copyShareLink() {
@@ -634,6 +639,7 @@ export default function FeedCard({
           signals={mycelium ?? {}}
           subjectName={handle}
           ownPost={viewerIsAuthor}
+          ownCounts={ownCounts}
           trusted={trusted}
           recommended={recommended}
           saved={saved}
