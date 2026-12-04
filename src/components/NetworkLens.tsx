@@ -25,8 +25,11 @@ export function NetworkCircle({ on, onToggle, className = 'mkt__action mkt__acti
   on: boolean; onToggle: () => void; className?: string; circleClass?: string; size?: number;
 }) {
   return (
-    <button className={className + (on ? ' is-active is-on' : '')} onClick={onToggle}
-      aria-pressed={on} aria-label="Filter by your My-celium" data-tip={on ? 'My-celium filter — on' : 'Filter by your My-celium'}>
+    // The tip hugs the right edge (the circle sits there), and once the filter
+    // is on it says nothing — on a phone a tapped circle keeps its tip, which
+    // covered the line explaining the filter (founder 2026-12-04 screenshot).
+    <button className={className + ' tip-right' + (on ? ' is-active is-on' : '')} onClick={onToggle}
+      aria-pressed={on} aria-label={on ? 'My-celium filter — on' : 'Filter by your My-celium'} data-tip={on ? undefined : 'Filter by your My-celium'}>
       <span className={circleClass + ' netcircle'}><MyceliumMark size={size + 18} label="" /></span>
     </button>
   );
@@ -44,8 +47,8 @@ export function NetworkSeg({ degree, onDegree }: { degree: NetworkDegree; onDegr
   return (
     <div className="netlens__seg netlens__seg--marks" role="radiogroup" aria-label="How far into your My-celium">
       {sides.map(([d, word]) => (
-        <button key={d} role="radio" aria-checked={degree === d} aria-label={word} data-tip={word}
-          className={'netlens__side netlens__mark' + (degree === d ? ' is-on' : '')}
+        <button key={d} role="radio" aria-checked={degree === d} aria-label={word} data-tip={degree === d ? undefined : word}
+          className={'netlens__side netlens__mark tip-right' + (degree === d ? ' is-on' : '')}
           onClick={() => onDegree(d)}>
           {d === 'web'
             ? <span className="netlens__myc"><MyceliumMark size={26} label="" /></span>
