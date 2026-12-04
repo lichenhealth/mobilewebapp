@@ -401,20 +401,56 @@ Open threads CLAUDE.md names: a stay linked to a bookable resource so its
 dates are real availability; route-aware search ("ride to Santa Fe");
 place categories on place spaces (needs her call — note, don't build).
 
-- [ ] Audit
-- [ ] Translate
-- [ ] Integrate
+- [x] Audit
+- [x] Translate
+- [x] Integrate
 - [ ] Build
 - [ ] Verify
 - [ ] Hand over
 
-**Audit notes:**
+**Audit notes:** (2026-12-04, builder shift — from working knowledge of each product)
+- **Airbnb** — search bar first (Where · When · Who), a map beside a photo-led list at desktop, the listing page = photo mosaic → host → what's offered → a sticky date/price card → reviews → map. Loved: the **calendar that only lets you pick open nights**, the sticky booking card, "Superhost" as a trust shorthand. Bad: fees revealed late, star-review inflation.
+- **Hipcamp** — land owners host; listings show the land's character (acres, water, fires allowed) as icon facts; "Hipcamper favourite". Loved: the place's FACTS as icons, the host's story. Bad: same review economy.
+- **BlaBlaCar** — ride search is *From · To · Date · Seats*; results list departure time, route, seats left, driver's verified profile; "Max 2 in the back". Loved: **route search with intermediate stops** ("Denver → Santa Fe" finds a Denver → Albuquerque ride passing through), the profile-trust badges. Bad: price-per-seat only.
+- **Couchsurfing** — no money; references from hosts and guests, verification; meet-ups. Loved: the gift economy and the "references" from people you know. Bad: thin safety, ghost profiles.
+- **HomeExchange** — swap homes; "GuestPoints" when a swap isn't simultaneous; a dated calendar of when your home is free. Loved: **points that let a swap be non-reciprocal in time** — exactly Current-cy's job. Bad: matching is manual.
+- **Turo** — car sharing: pickup place on a map, trip dates, protection plan tiers. Loved: pickup location + dates as the two decisive facts. Bad: insurance-heavy.
+- **Uber** — one field (Where to?), the map shows the route and the ask, a live status strip (finding · on the way · arrived). Loved: the live status strip for an ask in flight. Bad: surge, no relationship.
+- **Google Flights** — date grid of prices, flexible "anywhere", price tracking. Loved: the flexible-dates grid and "tell me when". Bad (for Lichen): price is the only axis.
 
-**Design:**
+**Design:** (Translate — what Lichen keeps, changes, drops)
+- KEEP: travel as an EXCHANGE (the standing doctrine — rides/flights/stays ride the Marketplace modes, exchange flow, trust lenses, ISO matcher); Rides · Flights · Stays lenses; the Maps travel layer; facts folded into the card.
+- ADD — **Route search** (BlaBlaCar): a Travel tools-row search that reads "ride to Santa Fe", "from Denver", "stay in Taos" into routeTo/routeFrom/place, matching words in `details.routeFrom/routeTo/location` (deterministic, the smartSearch idiom). One small box, not a form.
+- ADD — **Where I'm headed** (Uber's one field + Google Flights' "tell me when"): post an ISO trip in one line ("Denver → Santa Fe, Dec 20, 2 seats") — the ISO matcher already bells matching offers; the AI Partner can set a standing wish watch for it.
+- ADD — **Dates that are real** (Airbnb's calendar): a STAY can link a bookable resource (`resources`, kind room) so its booking page shows only open nights — the logged marketplace-listing↔resources thread. Build as: Compose's stay fields gain "Bookable dates from…" picking one of the member's own resources; the post page shows a "See open dates" door into the resource's booking flow.
+- ADD — **Trip facts as icons** (Hipcamp): a stay/ride's facts render as small icon chips (sleeps, seats, vehicle, pets ok) instead of one text line — on the post page only.
+- ADD — **The trip strip** (Uber's status strip, for an accepted exchange): the existing exchange strip already shows request → accept → done; travel gets "Add to calendar" on an accepted ride/stay (dates from availFrom/To) via AddToCal.
+- CHANGE: reviews/Superhost → trust + recommend from your web (the endorsement overlay); price per seat → any manner (gift a seat, trade gas money, Current-cy).
+- DROP: star ratings, surge, fees, any "N trips" counts.
+- Place categories on place SPACES: still the founder's call — noted, not built.
 
 **Integrations:**
+- **Calendar** — an accepted ride/stay offers Add to calendar (AddToCal/createReminder) — build.
+- **Events** — "rides to this event": an event page could list travel posts whose routeTo matches its place (next step).
+- **Bookings / resources** — a stay linked to a bookable resource for real open nights — build (Compose picker + post-page door; booking itself is the existing resource flow).
+- **Marketplace & exchange** — built (auto-add on paid; ExchangePanel on travel).
+- **Current-cy & Budget** — paying for a seat/stay in Current-cy via the exchange; the Budget bolt on the post page (built).
+- **Drive** — save a trip post (built).
+- **Contacts / Inbox** — message the driver/host via the chat door (built).
+- **My-celium / trust / recommend** — the safety lens on /travel (trusted 1st/2nd) — reuse Marketplace's trust filter on AreaFeed for travel (next step).
+- **Spaces** — a company hauls as its space (built); a retreat center's place space lists its stays.
+- **Identities** — "Travel for Veterans" via `?identity=` (built).
+- **Maps** — the travel layer (built); route search results could fly the map (next step).
+- **Concierge** — a care-plan entry linking a ride to an appointment (kocLinkKind would read "offering"; a "ride" noun is a small next step).
+- **AI Partner** — tools: `find_travel` (route-aware read of open travel posts: from/to/kind/date) and `draft_post` already drafts travel offers; the wish watch already reads travel. Build `find_travel`.
+- **Search** — route search on /travel (build); search_my_lichen already covers posts.
+- **Notifications** — the ISO matcher bells (built).
+- **Public website pages** — a member's Travel door (built).
+- **Compose & drafts** — travel fields (built); the resource link for stays (build).
 
-**Status:**
+**Build order:** (a) route search on /travel + `find_travel` AI tool; (b) trip facts as icon chips on the post page; (c) Add to calendar on an accepted ride/stay; (d) a stay linked to a bookable resource (Compose picker + "See open dates" door + `draft_post` field); (e) trust lens on /travel.
+
+**Status:** Audit, Translate, Integrate done 2026-12-04. Next: Build (a).
 
 ## 4. Art — route `/art`
 
@@ -507,3 +543,4 @@ TaskRabbit, Wellfound.
 - 2026-12-04 — Courses Verify passed (harness, 390+1280, gate bypassed in a local build only; test rows removed); This week strip stops repeating a schedule that's all this week. Hand over: Ready bell rung. Curtain may lift after 2026-12-06 ~03:00 Denver if no hold. Next: Library audit.
 - 2026-12-04 — Library: Audit/Translate/Integrate notes; Build (a)–(e): My shelf + `my_shelf` tool (migration 20261204120000, applied live; anon refused), Library home shelf band + shelf view, reader view, lend a real copy, Made here · Found lenses. (f) deferred. Commits 2ab5c58f, a0398709, 7c4e7c60 + this. Next: Library Verify.
 - 2026-12-04 — Library Verify passed (harness 390+1280, gate bypassed in a local build only; test post removed). Hand over: Ready bell rung 02:20 Denver. Curtain may lift after 2026-12-06 ~02:20 Denver if no hold. Next: Travel audit.
+- 2026-12-04 — Travel: Audit, Translate (Design) and Integrate notes written; build order set (a–e). Next: Travel build (a).
