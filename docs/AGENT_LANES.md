@@ -34,7 +34,7 @@ other's way. Every agent reads it before starting and updates it as it works.
    A claim older than 6 hours is stale and anyone may remove it.
 
 ## Active claims
-(None right now.)
+- Builder shift — Food (audit/translate/integrate, then build): docs/BUILD_PLAN.md, src/components/AreaFeed*, new src/screens/Food*, src/App.tsx (small), supabase/functions/_shared/lifeTools.ts, docs/parity.json, CLAUDE.md — 2026-12-04 05:17 Denver
 
 
 
