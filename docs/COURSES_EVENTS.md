@@ -240,3 +240,18 @@ For Courses:
 - **No courses-only counter.** Main builds ONE shared counter as a platform
   rule; the learner pass calls it. Courses pings Main before pass 3 starts so
   the two don't collide in the lane.
+
+### 13a. Guests get the course's own chat (founder 2026-12-04, refining §12)
+
+"From a courses standpoint, you do get the chat, but maybe for the course, but
+you can't chat with people outside of the course… they could just get each
+other's phone numbers outside of it too, and that's fine." So a learner pass
+**includes the course's cohort room** (classmates + teacher, talk inside the
+course). Messaging anyone outside that room, or starting a DM, needs
+membership. This supersedes §12's line listing the cohort chat as member-only.
+
+**How we invite them** (founder): never as something taken away. "This is a
+utility we all need to invest in… do I want to be part of this
+collaborative?" Join prompts on guest pages speak that invitation (the $29
+membership as investing in a shared utility), never "you lose X unless you pay".
+Nothing is policed: if guests swap phone numbers, that's fine.
