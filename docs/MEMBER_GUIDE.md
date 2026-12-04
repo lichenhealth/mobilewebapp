@@ -300,7 +300,9 @@ get a short welcome flight and a guided tour.
   notes under a chosen slide with edit_slides. Only their own items attach.
   Enrolled learners open materials read-only once the course is published —
   no Share button, nothing to remove, and when the course's Privacy has
-  Downloadable off, no copy, print or download either (only the teacher can).
+  Downloadable off, no copy, print or download either (only the teacher can);
+  photos, recordings and PDFs then open inside the page, with a line saying
+  the teacher asks they not be downloaded — a courtesy, not a lock.
 - Not built: texting through Lichen (no SMS provider), Outlook/IMAP mail,
   space Concierge (a space's own care team), live location, Google Calendar
   connect via sign-in (parked on Google's review — the ICS link works),

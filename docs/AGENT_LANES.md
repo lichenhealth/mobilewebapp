@@ -94,7 +94,6 @@ collides.
    A claim older than 6 hours is stale and anyone may remove it.
 
 ## Active claims
-- Courses agent — course files honor "no downloads" (in-page viewer, no raw tabs): src/components/LessonMaterials.tsx/.css, src/routes/CollectionPage.tsx/.css — 2026-12-04 Denver
 
 
 

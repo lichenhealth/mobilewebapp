@@ -39,7 +39,7 @@ import { startFolderDrag, endFolderDrag, folderDropProps, onFolderDrag } from '.
 import { DOC_KIND_ICON, DOC_KIND_LABEL, type ChatDocKind } from '../lib/chatDocsApi';
 import { signDriveFiles } from '../lib/driveFilesApi';
 import { useCollect } from '../collections/CollectPrompt';
-import LessonMaterials from '../components/LessonMaterials';
+import LessonMaterials, { FileMedia, NO_TAKE_NOTE } from '../components/LessonMaterials';
 import { COURSE_KEY } from '../lib/collectionsApi';
 import './CollectionPage.css';
 
@@ -579,6 +579,8 @@ export default function CollectionPage() {
   // What the header says about the three promises — named plainly, so a
   // student reads exactly which door is shut rather than one blanket word.
   const pr = promises(meta.details);
+  // No downloads, for everyone but the course's own makers.
+  const noTake = !pr.downloadable && !canEdit;
   const closed = [
     !pr.shareable && 'Sharing',
     !pr.downloadable && 'Downloads',
@@ -1494,7 +1496,7 @@ export default function CollectionPage() {
         {structured && (
           <LessonMaterials collectionId={id} details={meta.details} lessonKey={COURSE_KEY}
             lessonTitle={meta.name} files={folderFiles} canEdit={managing}
-            heading="Course materials" onDetails={saveDetails} onFilesChanged={reloadFiles} />
+            heading="Course materials" onDetails={saveDetails} onFilesChanged={reloadFiles} noTake={noTake} />
         )}
         {!structured && folderFiles.length > 0 && (
           <div className="colp__files">
@@ -1655,7 +1657,7 @@ export default function CollectionPage() {
                     <li key={p.id + ':m'} className="colp__sylmat">
                       <LessonMaterials collectionId={id} details={meta.details} lessonKey={p.id}
                         lessonTitle={p.title || p.body.slice(0, 60) || meta.name} files={folderFiles}
-                        canEdit={managing} onDetails={saveDetails} onFilesChanged={reloadFiles}
+                        canEdit={managing} onDetails={saveDetails} onFilesChanged={reloadFiles} noTake={noTake}
                         onOpen={playerMode ? (f) => { setSel(p.id); setSelMat(f); } : undefined}
                         selectedKey={playerMode && sel === p.id && selMat ? `${selMat.type}:${selMat.id}` : null} />
                     </li>
@@ -1727,30 +1729,25 @@ export default function CollectionPage() {
                 <button className="colp__pane-back" onClick={() => setSelMat(null)}>← Lesson</button>
               )}
               <span className="colp__pane-title">{selMat ? selMat.title : (selPost.title || selPost.body.slice(0, 72))}</span>
-              <button className="colp__pane-full" onClick={() => {
+              {!(noTake && selMat?.type === 'file') && <button className="colp__pane-full" onClick={() => {
                 if (selMat?.type === 'doc') navigate(`/docs/${selMat.id}`);
                 else if (selMat && selMatUrl) window.open(selMatUrl, '_blank', 'noopener');
                 else navigate(postOpenPath(selPost));
               }}>
                 Full page ↗
-              </button>
+              </button>}
             </div>
             {selMat ? (
               selMat.type === 'doc' ? (
                 <iframe key={'d' + selMat.id} className="colp__pane-frame" title={selMat.title ?? 'Material'} src={`/docs/${selMat.id}?embed=1`} />
-              ) : selMat.kind === 'photo' && selMatUrl ? (
-                <img className="colp__pane-frame colp__pane-img" src={selMatUrl} alt={selMat.title ?? ''} />
-              ) : selMat.kind === 'video' && selMatUrl ? (
-                <video key={'v' + selMat.id} className="colp__pane-frame" src={selMatUrl} controls playsInline />
-              ) : selMat.kind === 'audio' && selMatUrl ? (
-                <audio key={'a' + selMat.id} className="colp__pane-audio" src={selMatUrl} controls />
               ) : selMatUrl ? (
-                <iframe key={'f' + selMat.id} className="colp__pane-frame" title={selMat.title ?? 'Material'} src={selMatUrl} />
+                <div className="colp__pane-media"><FileMedia file={selMat} url={selMatUrl} noTake={noTake} className="colp__pane-mediael" /></div>
               ) : <p className="colp__muted">Opening…</p>
             ) : (
               <iframe key={selPost.id} className="colp__pane-frame"
                 title={selPost.title || 'Lesson'} src={embedPath(selPost)} />
             )}
+            {noTake && selMat?.type === 'file' && <p className="colp__pane-note">{NO_TAKE_NOTE}</p>}
             {me && (
               /* The one advance gesture the course platforms converge on. */
               <button className="btn btn-primary colp__pane-next"

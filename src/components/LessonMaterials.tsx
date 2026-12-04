@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent as RMouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon, type IconName } from './Icon';
 import {
@@ -23,7 +23,7 @@ import './LessonMaterials.css';
  *  once. Learners open what's here read-only. Attaching is your OWN items
  *  only (enforce_folder_file); asking to use someone else's is the next pass. */
 export default function LessonMaterials({
-  collectionId, details, lessonKey, lessonTitle, files, canEdit, heading, onDetails, onFilesChanged, onOpen, selectedKey,
+  collectionId, details, lessonKey, lessonTitle, files, canEdit, heading, onDetails, onFilesChanged, onOpen, selectedKey, noTake,
 }: {
   collectionId: string;
   details: OfferingMeta;
@@ -37,6 +37,9 @@ export default function LessonMaterials({
   /** In the player, a material opens in the pane beside the curriculum. */
   onOpen?: (f: FolderFile) => void;
   selectedKey?: string | null;
+  /** The course asks for no downloads and this viewer isn't its creator:
+   *  files open IN the page, never as a raw tab. */
+  noTake?: boolean;
 }) {
   const navigate = useNavigate();
   const mine = materialsFor(details, lessonKey, files);
@@ -44,6 +47,7 @@ export default function LessonMaterials({
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState('');
   const [note, setNote] = useState('');
+  const [viewing, setViewing] = useState<FolderFile | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function attach(f: { type: 'doc' | 'file'; id: string }) {
@@ -99,6 +103,7 @@ export default function LessonMaterials({
     if (f.title == null) return;
     if (onOpen) { onOpen(f); return; }
     if (f.type === 'doc') { navigate(`/docs/${f.id}`); return; }
+    if (noTake) { setViewing(f); return; }
     const u = f.path ? (await signDriveFiles([f.path]))[f.path] : null;
     if (u) window.open(u, '_blank', 'noopener');
   }
@@ -156,8 +161,60 @@ export default function LessonMaterials({
           {note && <p className="lmat__note">{note}</p>}
         </div>
       )}
+      {viewing && <FileViewer file={viewing} noTake onClose={() => setViewing(null)} />}
     </div>
   );
+}
+
+/** The teacher's no-downloads request, said as what it is. */
+export const NO_TAKE_NOTE = 'The teacher asks that course files not be downloaded or shared — a courtesy, not a lock.';
+
+/** Opens a course file inside the page: a photo, a recording, a PDF. With
+ *  noTake, the media wear the browser's no-download hints and the right-click
+ *  menu is held back. Someone can always screenshot — the copy says so. */
+export function FileViewer({ file, noTake, onClose }: { file: FolderFile; noTake?: boolean; onClose: () => void }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let live = true;
+    if (!file.path) { setFailed(true); return; }
+    void signDriveFiles([file.path]).then((m) => { if (!live) return; const u = m[file.path!]; if (u) setUrl(u); else setFailed(true); })
+      .catch(() => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, [file]);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [onClose]);
+  const guard = noTake ? { onContextMenu: (e: RMouseEvent) => e.preventDefault() } : {};
+  return (
+    <div className="lmat__viewer" role="dialog" aria-modal="true" aria-label={file.title ?? 'Course file'} onClick={onClose}>
+      <div className="lmat__viewer-card" onClick={(e) => e.stopPropagation()} {...guard}>
+        <div className="lmat__viewer-head">
+          <span className="lmat__title">{file.title ?? 'Course file'}</span>
+          <button type="button" className="lmat__viewer-x" aria-label="Close" onClick={onClose}>×</button>
+        </div>
+        <div className="lmat__viewer-body">
+          {failed ? <p className="lmat__note">This file couldn’t be opened.</p>
+            : !url ? <p className="lmat__note">Opening…</p>
+            : <FileMedia file={file} url={url} noTake={noTake} />}
+        </div>
+        {noTake && <p className="lmat__viewer-note">{NO_TAKE_NOTE}</p>}
+      </div>
+    </div>
+  );
+}
+
+/** One file's media, in place. Shared with the course player's pane. */
+export function FileMedia({ file, url, noTake, className = 'lmat__media' }: { file: FolderFile; url: string; noTake?: boolean; className?: string }) {
+  const guard = noTake ? { onContextMenu: (e: RMouseEvent) => e.preventDefault() } : {};
+  if (file.kind === 'photo') return <img className={className + ' lmat__media--img'} src={url} alt={file.title ?? ''} draggable={!noTake} {...guard} />;
+  if (file.kind === 'video') return <video key={url} className={className} src={url} controls playsInline
+    {...(noTake ? { controlsList: 'nodownload noremoteplayback', disablePictureInPicture: true } : {})} {...guard} />;
+  if (file.kind === 'audio') return <audio key={url} className={className + ' lmat__media--audio'} src={url} controls
+    {...(noTake ? { controlsList: 'nodownload' } : {})} {...guard} />;
+  return <iframe key={url} className={className + ' lmat__media--frame'} title={file.title ?? 'Course file'} src={noTake ? `${url}#toolbar=0` : url} />;
 }
 
 export function iconFor(f: FolderFile): IconName {

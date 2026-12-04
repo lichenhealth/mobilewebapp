@@ -26,3 +26,15 @@
 .lmat__pickrow { display: flex; align-items: center; gap: 8px; border: 0; background: none; text-align: left; font: inherit; padding: 6px 8px; border-radius: 8px; cursor: pointer; min-width: 0; }
 .lmat__pickrow:hover { background: var(--bone-warm); }
 @media (max-width: 1023px) { .lmat { margin-left: 28px; } .lmat.lmat--shelf { margin-left: 0; } }
+/* The in-page file viewer — course files with "no downloads" open here. */
+.lmat__viewer { position: fixed; inset: 0; z-index: 400; background: rgba(20,24,26,.6); display: grid; place-items: center; padding: 16px; }
+.lmat__viewer-card { width: min(960px, 100%); max-height: calc(100dvh - 32px); background: #fff; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.lmat__viewer-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--bone-edge); min-width: 0; }
+.lmat__viewer-x { border: 0; background: none; font-size: 24px; line-height: 1; color: var(--ink-muted); cursor: pointer; padding: 0 6px; flex-shrink: 0; }
+.lmat__viewer-x:hover { color: var(--peach-deep); }
+.lmat__viewer-body { flex: 1; min-height: 0; display: grid; place-items: center; background: var(--bone); overflow: auto; }
+.lmat__viewer-note { margin: 0; padding: 8px 16px 10px; font-size: 12px; color: var(--ink-muted); line-height: 1.4; border-top: 1px solid var(--bone-edge); }
+.lmat__media { display: block; max-width: 100%; max-height: calc(100dvh - 140px); }
+.lmat__media--img { object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.lmat__media--audio { width: min(520px, calc(100% - 32px)); margin: 32px 16px; }
+.lmat__media--frame { width: 100%; height: calc(100dvh - 140px); border: 0; background: #fff; }
