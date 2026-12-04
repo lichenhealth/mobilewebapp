@@ -22,7 +22,9 @@ organizations, communities, groups and places all have pages. Lichen is in
 
 - **No counts, no leaderboards.** Lichen never shows how many people trust or
   recommend someone. A signal lights up when someone *in your own network*
-  has spoken — never a public score.
+  has spoken — never a public score. The one private exception: on your OWN
+  posts you see how many people trust you and how many recommended that post
+  — numbers only, never names, and nobody else sees them.
 - **Trust is private; Recommend is public.** Trust is a personal vouch for a
   person (or an organization/community/group/place). Recommend amplifies a
   post, a person or a space. Both are withdrawable.
