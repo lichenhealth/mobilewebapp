@@ -314,6 +314,10 @@ get a short welcome flight and a guided tour.
   or say "charge $45" and update_course sets it). Learners pay by card through
   Lichen, or from their own Current-cy, and paying is what enrolls them; the
   teacher receives it as Current-cy 1:1 (a group's course → its treasury).
+  Card and bank go through Lichen's Stripe. A teacher can also list Venmo,
+  PayPal, Cash App, Zelle or their own words (cash, an invoice) under "Other
+  ways you take payment": the learner pays them directly and taps "I've sent
+  it"; the teacher taps "Got it — let them in", and that enrolls them.
   ASKING TO USE SOMEONE ELSE'S CONTENT: a doc shared with a teacher can go in
   their course only with its owner's yes — the teacher taps it under Add
   material → From your Drive → Shared with you, the owner gets a chat message

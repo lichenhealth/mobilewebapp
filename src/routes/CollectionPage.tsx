@@ -40,7 +40,9 @@ import { DOC_KIND_ICON, DOC_KIND_LABEL, type ChatDocKind } from '../lib/chatDocs
 import { signDriveFiles } from '../lib/driveFilesApi';
 import { useCollect } from '../collections/CollectPrompt';
 import LessonMaterials, { FileMedia, NO_TAKE_NOTE } from '../components/LessonMaterials';
-import { COURSE_KEY, itemDownloadable, coursePriceCents, dollarsLabel, myCoursePayment, startCourseCheckout, payCourseWithCurrentcy } from '../lib/collectionsApi';
+import { COURSE_KEY, itemDownloadable, coursePriceCents, dollarsLabel, myCoursePayment, startCourseCheckout, payCourseWithCurrentcy,
+  claimCoursePayment, listPendingCoursePayments, confirmCoursePayment, type CoursePayState, type PendingCoursePayment } from '../lib/collectionsApi';
+import { PAY_METHOD_KINDS, payMethodDoor, realPayMethods, type PayMethod } from '../lib/bookingApi';
 import { Bolt } from '../components/CurrentcyCard';
 import { myBalance, numericAmount } from '../lib/ledgerApi';
 import { listUseRequestsForCollection, type UseRequest } from '../lib/itemUseApi';
@@ -196,7 +198,19 @@ export default function CollectionPage() {
     const c = coursePriceCents(meta?.details);
     setChargeText(c ? String(c % 100 === 0 ? c / 100 : (c / 100).toFixed(2)) : '');
   }, [meta?.details]);
-  const [payState, setPayState] = useState<'pending' | 'failed' | 'paid' | null>(null);
+  const [payState, setPayState] = useState<CoursePayState>(null);
+  const [directKind, setDirectKind] = useState<string | null>(null);
+  const [directNote, setDirectNote] = useState('');
+  // Makers: off-platform payments waiting to be confirmed.
+  const [pendingPays, setPendingPays] = useState<PendingCoursePayment[]>([]);
+  const reloadPendingPays = useCallback(async () => { setPendingPays(canEdit ? await listPendingCoursePayments(id) : []); }, [canEdit, id]);
+  useEffect(() => { void reloadPendingPays(); }, [reloadPendingPays]);
+  // A "they say they paid" bell lands on ?manage=1#payments — open Cost & access there.
+  useEffect(() => {
+    if (!managing || window.location.hash !== '#payments' || !pendingPays.length) return;
+    setOpenSects((cur) => new Set(cur).add('cost'));
+    window.setTimeout(() => document.getElementById('payments')?.scrollIntoView({ block: 'center' }), 300);
+  }, [managing, pendingPays.length]);
   const [balance, setBalance] = useState<number | null>(null);
   const justPaid = pageParams.get('paid') === '1';
   useEffect(() => {
@@ -847,22 +861,28 @@ export default function CollectionPage() {
       {structured && !managing && justPaid && !enrolled && (
         <p className="colp__paynote">Payment received — opening the course for you…</p>
       )}
-      {structured && !managing && mustPay && (payOpen || payState === 'pending' || payState === 'failed') && (
+      {structured && !managing && mustPay && (payOpen || payState?.status === 'pending' || payState?.status === 'failed') && (() => {
+        const direct = realPayMethods(meta.details.payMethods as PayMethod[] | undefined);
+        const amount = dollarsLabel(priceCents!);
+        const kindLabel = (k: string | null) => PAY_METHOD_KINDS.find((x) => x.kind === k)?.label ?? 'another way';
+        return (
         <section className="colp__pay" aria-label="Enroll">
           <div className="colp__pay-head">
-            <span className="colp__pay-price">{dollarsLabel(priceCents!)}</span>
+            <span className="colp__pay-price">{amount}</span>
             <span className="colp__pay-what">to enroll in {meta.name}</span>
             {payOpen && <button type="button" className="colp__pay-x" aria-label="Not now" onClick={() => setPayOpen(false)}>×</button>}
           </div>
-          {payState === 'pending' ? (
+          {payState?.status === 'pending' && payState.method === 'direct' ? (
+            <p className="colp__pay-line">You said you paid by {payState.payKind === 'other' ? 'another way' : kindLabel(payState.payKind)}. {meta.space_id ? 'The group' : 'The teacher'} will confirm it, and you&rsquo;ll get a bell when you&rsquo;re in.</p>
+          ) : payState?.status === 'pending' ? (
             <p className="colp__pay-line">Your bank transfer is on its way — it usually clears within a few business days, and you&rsquo;ll get a bell when you&rsquo;re in.</p>
           ) : (
             <>
-              {payState === 'failed' && <p className="colp__pay-line colp__pay-line--warn">Your last bank transfer didn&rsquo;t go through — you can pay again below.</p>}
+              {payState?.status === 'failed' && <p className="colp__pay-line colp__pay-line--warn">{payState.method === 'direct' ? 'The teacher hasn’t seen your payment yet — check it went through, then tell them again below.' : 'Your last bank transfer didn’t go through — you can pay again below.'}</p>}
               <div className="colp__pay-btns">
                 <button type="button" className="btn btn-primary" disabled={busy}
                   onClick={() => void act(async () => { window.location.href = await startCourseCheckout(id); })}>
-                  Pay {dollarsLabel(priceCents!)} by card
+                  Pay {amount} by card or bank
                 </button>
                 <button type="button" className="btn colp__pay-cc"
                   disabled={busy || (balance != null && balance < priceCents! / 100)}
@@ -875,13 +895,47 @@ export default function CollectionPage() {
               </div>
               <p className="colp__pay-line">
                 {balance != null && balance < priceCents! / 100
-                  ? <>You hold <Bolt small />{Math.floor(balance * 100) / 100} Current-cy — <Link className="link-cue" to="/currentcy">load more</Link> or pay by card.</>
-                  : <>Paying enrolls you right away. Card or bank transfer goes through Lichen&rsquo;s Stripe; Current-cy moves from your wallet to {meta.space_id ? 'the group' : 'the teacher'}.</>}
+                  ? <>You hold <Bolt small />{Math.floor(balance * 100) / 100} Current-cy — <Link className="link-cue" to="/currentcy">load more</Link> or pay another way.</>
+                  : <>These enroll you right away. Card or bank goes through Lichen&rsquo;s Stripe; Current-cy moves from your wallet to {meta.space_id ? 'the group' : 'the teacher'}.</>}
               </p>
+              {direct.length > 0 && (
+                <div className="colp__pay-direct">
+                  <p className="colp__pay-sub">Or pay {meta.space_id ? 'the group' : 'the teacher'} directly</p>
+                  <div className="colp__pay-kinds">
+                    {direct.map((m) => (
+                      <button key={m.kind + m.value} type="button" className={'colp__pay-kind' + (directKind === m.kind ? ' is-on' : '')}
+                        onClick={() => setDirectKind(directKind === m.kind ? null : m.kind)}>
+                        {m.kind === 'other' ? m.value : kindLabel(m.kind)}
+                      </button>
+                    ))}
+                  </div>
+                  {directKind && (() => {
+                    const m = direct.find((x) => x.kind === directKind)!;
+                    const door = payMethodDoor(m);
+                    return (
+                      <div className="colp__pay-claim">
+                        <p className="colp__pay-line">
+                          {door.href ? <>Send {amount} to <a className="link-cue" href={door.href} target="_blank" rel="noopener noreferrer">{door.label}</a>, then tell {meta.space_id ? 'them' : 'the teacher'} below.</>
+                            : m.kind === 'other' ? <>{m.value} — once it&rsquo;s done, tell {meta.space_id ? 'them' : 'the teacher'} below.</>
+                            : <>Send {amount} by {door.label}, then tell {meta.space_id ? 'them' : 'the teacher'} below.</>}
+                        </p>
+                        <input className="prof__input" placeholder="A note for them (optional) — e.g. sent at 3pm from @lee" maxLength={500}
+                          value={directNote} onChange={(e) => setDirectNote(e.target.value)} />
+                        <button type="button" className="btn colp__pay-cc" disabled={busy}
+                          onClick={() => void act(async () => { await claimCoursePayment(id, directKind, directNote); setPayState(await myCoursePayment(id)); setDirectKind(null); setDirectNote(''); })}>
+                          I&rsquo;ve sent {amount}
+                        </button>
+                        <p className="colp__pay-line">This happens outside Lichen, so {meta.space_id ? 'the group confirms' : 'the teacher confirms'} they got it — that&rsquo;s when you&rsquo;re in.</p>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
             </>
           )}
         </section>
-      )}
+        );
+      })()}
 
       {/* The course circle: chat, cohort, and scheduling — the integrated
           platform showing up inside the course (founder + Melanie 2026-07-26). */}
@@ -1219,6 +1273,7 @@ export default function CollectionPage() {
           {/* What it costs — a course's answer to a space's Current-cy
               section (founder 2026-08-15). */}
           <CollapsibleSection id="colp-cost" title="Cost &amp; access" active={!!form.price || !!form.priceCents}
+            meta={pendingPays.length ? `${pendingPays.length} payment${pendingPays.length === 1 ? '' : 's'} to confirm` : undefined}
             open={openSects.has('cost')} onToggle={() => toggleSect('cost')}>
             <input className="prof__input" value={form.price ?? ''}
               placeholder="Free, $120, Sliding $40–$120, By donation…"
@@ -1249,6 +1304,45 @@ export default function CollectionPage() {
                   Lesson materials open only to people enrolled; lessons you&rsquo;ve posted publicly can still be read by anyone,
                   so keep paid content in the materials.
                 </p>
+                {!!form.priceCents && (
+                  <div className="colp__ways">
+                    <span className="colp__charge-label">Other ways you take payment</span>
+                    <p className="colp__addhint">Card, bank and Current-cy always work. Add any of these and learners can pay you directly — you confirm each one, and that&rsquo;s what enrolls them.</p>
+                    {PAY_METHOD_KINDS.map((k) => {
+                      const cur = (form.payMethods ?? []).find((m) => m.kind === k.kind);
+                      return (
+                        <label key={k.kind} className="colp__way">
+                          <input type="checkbox" checked={!!cur} onChange={(e) => setForm((f) => {
+                            const rest = (f.payMethods ?? []).filter((m) => m.kind !== k.kind);
+                            return { ...f, payMethods: e.target.checked ? [...rest, { kind: k.kind, value: '' }] : rest };
+                          })} />
+                          <span className="colp__way-name">{k.label}</span>
+                          {cur && (
+                            <input className="prof__input colp__way-val" placeholder={k.placeholder} value={cur.value} maxLength={120}
+                              autoCapitalize="none" autoCorrect="off" spellCheck={false}
+                              onChange={(e) => setForm((f) => ({ ...f, payMethods: (f.payMethods ?? []).map((m) => m.kind === k.kind ? { ...m, value: e.target.value } : m) }))} />
+                          )}
+                        </label>
+                      );
+                    })}
+                  </div>
+                )}
+                {pendingPays.length > 0 && (
+                  <div className="colp__waiting" id="payments">
+                    <span className="colp__charge-label">Waiting for you to confirm</span>
+                    {pendingPays.map((p) => (
+                      <div key={p.id} className="colp__waitrow">
+                        <span className="colp__waitwho">{p.name} · {dollarsLabel(p.amount_cents)} by {PAY_METHOD_KINDS.find((x) => x.kind === p.pay_kind)?.label ?? 'another way'}{p.note ? ` — “${p.note}”` : ''}</span>
+                        <span className="colp__waitbtns">
+                          <button type="button" className="btn btn-primary" disabled={busy}
+                            onClick={() => void act(async () => { await confirmCoursePayment(p.id, true); await reloadPendingPays(); })}>Got it — let them in</button>
+                          <button type="button" className="colp__pay-x colp__waitno" disabled={busy}
+                            onClick={() => void act(async () => { await confirmCoursePayment(p.id, false); await reloadPendingPays(); })}>Didn&rsquo;t see it</button>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </>
             )}
           </CollapsibleSection>

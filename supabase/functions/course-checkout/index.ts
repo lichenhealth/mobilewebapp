@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
     .eq('collection_id', c.id).eq('profile_id', me.id).maybeSingle();
   if (enr) return json({ error: 'You’re already enrolled.' }, 400);
   const { data: pend } = await admin.from('course_payments').select('id')
-    .eq('collection_id', c.id).eq('profile_id', me.id).eq('status', 'pending').limit(1).maybeSingle();
+    .eq('collection_id', c.id).eq('profile_id', me.id).eq('status', 'pending').eq('method', 'card').limit(1).maybeSingle();
   if (pend) return json({ error: 'A bank transfer for this course is already on its way — it usually clears within a few business days.' }, 400);
 
   const back = `${APP_URL}/collections/${c.id}`;

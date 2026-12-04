@@ -1029,5 +1029,12 @@
  },
  "itemUseApi:setContentUseDefault": {
   "exempt": "widens who may use your content without asking — the person sets it, never the model (consent doctrine)"
+ },
+ "collectionsApi:claimCoursePayment": {
+  "exempt": "the learner's own word that they paid someone outside Lichen — never the model's"
+ },
+ "collectionsApi:confirmCoursePayment": {
+  "gap": "3",
+  "why": "confirming a payment enrolls someone — a confirm-card act for the teacher"
  }
 }

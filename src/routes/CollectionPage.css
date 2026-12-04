@@ -615,3 +615,20 @@
 .colp__charge-label { font-size: 13px; font-weight: 500; color: var(--ink); }
 .colp__charge-row { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; }
 .colp__charge-input { width: 120px; }
+.colp__pay-direct { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--peach); padding-top: 10px; }
+.colp__pay-sub { margin: 0; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--peach-deep); }
+.colp__pay-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+.colp__pay-kind { border: 1px solid var(--peach); background: #fff; color: var(--peach-deep); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.colp__pay-kind.is-on { background: var(--peach-tint); border-color: var(--peach-deep); }
+.colp__pay-claim { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.colp__pay-claim .prof__input { width: 100%; }
+.colp__ways { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+.colp__way { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; }
+.colp__way-name { min-width: 72px; }
+.colp__way-val { flex: 1 1 180px; min-width: 0; }
+.colp__waiting { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; padding: 10px 12px; border: 1px solid var(--peach); border-radius: 12px; background: var(--peach-tint); }
+.colp__waitrow { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; border-top: 1px solid var(--bone-edge); }
+.colp__waitrow:first-of-type { border-top: 0; padding-top: 0; }
+.colp__waitwho { font-size: 14px; line-height: 1.4; text-wrap: pretty; }
+.colp__waitbtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+.colp__waitno { position: static; font-size: 13px; }

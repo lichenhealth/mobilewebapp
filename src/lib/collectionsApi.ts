@@ -17,6 +17,10 @@ export interface OfferingMeta {
   /** PAID COURSES (founder 2026-12-04): what Lichen collects to enroll,
    *  in cents ($1–$5,000). Absent = free to enroll. Paying is enrolling. */
   priceCents?: number;
+  /** Other ways the teacher takes payment (the booking pay_methods shape):
+   *  Venmo, PayPal, Cash App, Zelle, or their own words. Off-platform — the
+   *  teacher confirms each one, and that is what enrolls the learner. */
+  payMethods?: { kind: 'venmo' | 'paypal' | 'cashapp' | 'zelle' | 'other'; value: string }[];
   /** USE PERMISSIONS (founder 2026-12-04): someone else's item placed in
    *  this course with their yes — keyed 'doc:<id>'. Written server-side by
    *  _grant_item_use / revoke_item_use; gone = they took it back. */
@@ -348,13 +352,33 @@ export function dollarsLabel(cents: number): string {
 }
 
 /** My standing payment for a course: a bank transfer on its way, or one that bounced. */
-export async function myCoursePayment(collectionId: string): Promise<'pending' | 'failed' | 'paid' | null> {
+export type CoursePayState = { status: 'pending' | 'failed' | 'paid'; method: 'card' | 'currentcy' | 'direct'; payKind: string | null } | null;
+export async function myCoursePayment(collectionId: string): Promise<CoursePayState> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
-  const { data } = await supabase.from('course_payments').select('status')
+  const { data } = await supabase.from('course_payments').select('status, method, pay_kind')
     .eq('collection_id', collectionId).eq('profile_id', user.id)
     .order('created_at', { ascending: false }).limit(1).maybeSingle();
-  return (data?.status as 'pending' | 'failed' | 'paid' | undefined) ?? null;
+  const d = data as { status: 'pending' | 'failed' | 'paid'; method: 'card' | 'currentcy' | 'direct'; pay_kind: string | null } | null;
+  return d ? { status: d.status, method: d.method, payKind: d.pay_kind } : null;
+}
+
+/** "I've sent it" — a payment made outside Lichen (Venmo, Zelle…). The
+ *  teacher confirms it, and that is what enrolls. */
+export async function claimCoursePayment(collectionId: string, kind: string, note?: string): Promise<void> {
+  const { error } = await supabase.rpc('claim_course_payment', { p_collection: collectionId, p_kind: kind, p_note: note?.trim() || null });
+  if (error) throw new Error(error.message);
+}
+export interface PendingCoursePayment { id: string; name: string; pay_kind: string | null; note: string | null; amount_cents: number; created_at: string }
+export async function listPendingCoursePayments(collectionId: string): Promise<PendingCoursePayment[]> {
+  const { data, error } = await supabase.rpc('course_pending_payments', { p_collection: collectionId });
+  if (error) return [];
+  return (data as PendingCoursePayment[]) ?? [];
+}
+/** The teacher: got it (they're in) or didn't see it (they're told). */
+export async function confirmCoursePayment(paymentId: string, received: boolean): Promise<void> {
+  const { error } = await supabase.rpc('confirm_course_payment', { p_payment: paymentId, p_received: received });
+  if (error) throw new Error(error.message);
 }
 
 /** Pay by card: opens Lichen's Stripe checkout. The amount is the course's own. */

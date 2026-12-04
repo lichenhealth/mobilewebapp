@@ -505,6 +505,7 @@ const COURSE_TOOLS = [
         length: { type: 'string', description: 'In their words: "6 weeks", "4 lessons".' },
         price: { type: 'string', description: 'Words shown as a chip: "Free", "$120", "sliding $40–120". To actually collect payment, set charge_usd.' },
         charge_usd: { type: 'number', description: 'PAID COURSES: what Lichen collects to enroll, in dollars ($1–$5,000; 0 = free). Learners pay by card or from their Current-cy and paying enrolls them; the teacher receives Current-cy 1:1. Only when THEY name a charge.' },
+        course_pay_methods: { type: 'array', items: { type: 'object', properties: { kind: { type: 'string' }, value: { type: 'string' } }, required: ['kind', 'value'] }, description: 'Other ways a paid course takes payment besides card/bank and Current-cy: {kind: venmo|paypal|cashapp|zelle|other, value}. Learners pay directly and the teacher confirms each one (that enrolls them). ⚠ venmo/paypal/cashapp/zelle values must appear EXACTLY in the member\'s own words in this conversation — never compose one. Empty array removes them.' },
         for_whom: { type: 'string', description: 'Who it is for, in their words ("alpha testers", "new practitioners").' },
         modules: { type: 'array', items: { type: 'string' }, description: 'Module titles IN ORDER — each becomes a named group in the builder, ready for lessons.' },
         sessions: { type: 'array', items: { type: 'object', properties: { date: { type: 'string', description: 'YYYY-MM-DD' }, time: { type: 'string', description: 'HH:MM, 24h. Omit for all-day.' }, duration_min: { type: 'number' }, title: { type: 'string' } }, required: ['date'] }, description: 'Scheduled sessions (Live/Mixed only) — shown on the course page where any viewer can add them to their own calendar.' },
@@ -527,6 +528,7 @@ const COURSE_TOOLS = [
         length: { type: 'string' },
         price: { type: 'string' },
         charge_usd: { type: 'number', description: 'PAID COURSES: what Lichen collects to enroll, in dollars ($1–$5,000; 0 = free). Learners pay by card or from their Current-cy and paying enrolls them; the teacher receives Current-cy 1:1. Only when THEY name a charge.' },
+        course_pay_methods: { type: 'array', items: { type: 'object', properties: { kind: { type: 'string' }, value: { type: 'string' } }, required: ['kind', 'value'] }, description: 'Other ways a paid course takes payment besides card/bank and Current-cy: {kind: venmo|paypal|cashapp|zelle|other, value}. Learners pay directly and the teacher confirms each one (that enrolls them). ⚠ venmo/paypal/cashapp/zelle values must appear EXACTLY in the member\'s own words in this conversation — never compose one. Empty array removes them.' },
         for_whom: { type: 'string' },
         modules: { type: 'array', items: { type: 'string' } },
         sessions: { type: 'array', items: { type: 'object', properties: { date: { type: 'string' }, time: { type: 'string' }, duration_min: { type: 'number' }, title: { type: 'string' } }, required: ['date'] } },
@@ -2947,6 +2949,22 @@ Deno.serve(async (req) => {
       if (inp.length !== undefined) out.length = String(inp.length).trim().slice(0, 60) || undefined;
       if (inp.price !== undefined) out.price = String(inp.price).trim().slice(0, 80) || undefined;
       if (inp.for_whom !== undefined) out.forWhom = String(inp.for_whom).trim().slice(0, 160) || undefined;
+      if (inp.course_pay_methods !== undefined) {
+        // Money's address: a handle must be one the member typed themselves
+        // in this conversation (the booking pay_methods rule).
+        const list = Array.isArray(inp.course_pay_methods) ? inp.course_pay_methods : [];
+        const memberText = rows.filter((p: { author: string }) => p.author !== 'claude').map((p: { body?: string }) => p.body ?? '').join(' ').toLowerCase();
+        const cleaned: { kind: string; value: string }[] = [];
+        for (const m of list.slice(0, 8)) {
+          const kind = String((m as Record<string, unknown>)?.kind ?? '').toLowerCase();
+          const value = String((m as Record<string, unknown>)?.value ?? '').trim().slice(0, 120);
+          if (!['venmo', 'paypal', 'cashapp', 'zelle', 'other'].includes(kind)) { errs.push(`course_pay_methods kind "${kind}" must be venmo|paypal|cashapp|zelle|other`); continue; }
+          if (!value) continue;
+          if (kind !== 'other' && !memberText.includes(value.toLowerCase())) { errs.push(`the ${kind} handle "${value}" does not appear in the member's own words — ask them to type it exactly`); continue; }
+          cleaned.push({ kind, value });
+        }
+        out.payMethods = cleaned.length ? cleaned : null;
+      }
       if (inp.charge_usd !== undefined) {
         const d = Number(inp.charge_usd);
         if (!Number.isFinite(d) || d < 0 || (d > 0 && d < 1) || d > 5000) errs.push('charge_usd must be 0 (free) or $1–$5,000');
