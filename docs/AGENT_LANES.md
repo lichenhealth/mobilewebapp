@@ -95,7 +95,6 @@ collides.
 
 ## Active claims
 - Current-cy agent — budget tracker (envelopes, met-by-the-network, gifts that fit your plan): src/components/BudgetCard.*, new src/components/BudgetTracker.*, src/lib/budgetApi.ts, new src/lib/envelopes.ts, new migration budget_entries (additive), small hunk in supabase/functions/_shared/lifeTools.ts (budget_line only), docs/parity.json — 2026-12-04 Denver
-- Courses agent (founder asked here) — lesson materials (docs/slides/files inside course lessons, upload + create, learner read access): src/routes/CollectionPage.tsx/.css, src/lib/collectionsApi.ts, new src/lib/pptxImport.ts, supabase/migrations (new, RLS: chat_docs read policy, drive_files + storage.objects drive SELECT policies, can_see_chat_doc + drive_object_in_visible_doc — read-only course arm for enrolled learners, founder approved), assistant-feed course tools — 2026-12-04 12:07 Denver
 
 
 
