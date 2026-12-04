@@ -204,7 +204,8 @@ get a short welcome flight and a guided tour.
 ## Not open yet (say so plainly; never walk anyone there)
 
 - **Courses, Library, Travel and Art** are being made better and are shown
-  as "Coming soon" to members.
+  as "Coming soon" to members. The AI Partner can still look for open
+  rides, flights and stays by route ("ride to Santa Fe") with find_travel.
 - Not built: texting through Lichen (no SMS provider), Outlook/IMAP mail,
   space Concierge (a space's own care team), live location, Google Calendar
   connect via sign-in (parked on Google's review — the ICS link works),

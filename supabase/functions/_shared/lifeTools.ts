@@ -28,6 +28,7 @@ export async function shareReminderByName(sb: SbFn, me: string, reminderId: stri
 type Out = { ok: boolean; change?: string; error?: string; [k: string]: unknown };
 
 import { findMember } from './findMember.ts';
+import { parseTravelQuery, isRouteQuery, matchesTravel, describeTravelQuery, postTravelKind } from './travelRoute.ts';
 import { myFolders, resolveMyFolder, type MyFolder } from './driveFolders.ts';
 
 export const LIFE_TOOLS = [
@@ -152,6 +153,11 @@ export const LIFE_TOOLS = [
       },
       required: ['action'],
     },
+  },
+  {
+    name: 'find_travel',
+    description: 'Look for open rides, flights and stays on Lichen — route-aware, like BlaBlaCar. query is their own words ("ride to Santa Fe", "from Denver to Taos", "stay in Taos", "Denver → Santa Fe"); optional date (YYYY-MM-DD) keeps offers available that day. Reads public travel posts (offers and asks — an ask is someone headed there), never their own. Returns each match with who, the route, dates, manner/price and a door. Nothing is booked — offer to message the person or open the post; if nothing matches, offer to draft a "headed there" ask with draft_post (areas travel) so matching offers bell them.',
+    input_schema: { type: 'object', properties: { query: { type: 'string' }, date: { type: 'string' } }, required: ['query'] },
   },
   {
     name: 'rsvp',
@@ -400,7 +406,7 @@ export const LIFE_TOOLS = [
 
 export const LIFE_TOOL_SECTION: Record<string, string> = {
   my_lists: 'calendar', change_task: 'calendar', budget_line: 'currentcy', subscriptions: 'currentcy', coupons: 'currentcy',
-  drive_folder: 'saved', drive_doc: 'saved', contacts: 'saved', save_or_hide_post: 'saved', my_shelf: 'library', rsvp: 'events', set_candle: 'home', notification_settings: 'profile', my_event: 'events', add_calendar_event: 'calendar', delete_calendar_event: 'calendar', my_calendar_drafts: 'calendar', my_imported_calendar: 'calendar', invite_to_event: 'calendar', draft_message: 'chat', share_calendar: 'calendar', calendars_shared_with_me: 'calendar', remove_duplicate_messages: 'chat', set_clinical_home: 'profile', drive_time: 'maps', set_care_funding: 'concierge', revenue_streams: 'concierge',
+  drive_folder: 'saved', drive_doc: 'saved', contacts: 'saved', save_or_hide_post: 'saved', my_shelf: 'library', find_travel: 'market', rsvp: 'events', set_candle: 'home', notification_settings: 'profile', my_event: 'events', add_calendar_event: 'calendar', delete_calendar_event: 'calendar', my_calendar_drafts: 'calendar', my_imported_calendar: 'calendar', invite_to_event: 'calendar', draft_message: 'chat', share_calendar: 'calendar', calendars_shared_with_me: 'calendar', remove_duplicate_messages: 'chat', set_clinical_home: 'profile', drive_time: 'maps', set_care_funding: 'concierge', revenue_streams: 'concierge',
 };
 
 const enc = encodeURIComponent;
@@ -1000,6 +1006,45 @@ export async function runLifeTool(
     const res = await sb('library_shelf?on_conflict=profile_id,post_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ profile_id: me, post_id: post.id, status, updated_at: new Date().toISOString() }) });
     if (!res.ok) return { ok: false, error: 'The shelf didn\'t save that — try again.' };
     return { ok: true, change: `put "${post.title}" on their shelf as ${LABEL[status]}`, door: { label: 'Open your shelf', path: '/library?view=shelf' } };
+  }
+
+  if (name === 'find_travel') {
+    const q = String(input.query ?? '').trim();
+    if (!q) return { ok: false, error: 'Say where they are headed — e.g. "ride to Santa Fe".' };
+    const t = parseTravelQuery(q);
+    const rows = await (await sb(`posts?service_areas=cs.{travel}&is_public=eq.true&author_id=neq.${me}&select=id,title,body,details,created_at,author:profiles!posts_author_id_fkey(full_name),author_space:spaces!posts_author_space_id_fkey(name)&order=created_at.desc&limit=200`)).json();
+    const list = (Array.isArray(rows) ? rows : []) as { id: string; title: string | null; body: string | null; location?: string | null; details: Record<string, unknown> | null; author?: { full_name?: string } | null; author_space?: { name?: string } | null }[];
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(String(input.date ?? '')) ? String(input.date) : null;
+    const hits = list.filter((p) => {
+      if (p.details?.demo) return false;
+      if (isRouteQuery(t) ? !matchesTravel(p, t) : !matchesTravel(p, { ...t, words: t.words })) return false;
+      if (day) {
+        const from = typeof p.details?.availFrom === 'string' ? p.details.availFrom as string : null;
+        const to = typeof p.details?.availTo === 'string' ? p.details.availTo as string : from;
+        if (from && (day < from || (to && day > to))) return false;
+      }
+      return true;
+    }).slice(0, 8);
+    const read = describeTravelQuery(t);
+    if (!hits.length) return { ok: true, reading: read, matches: [], note: 'Nothing open on Lichen matches yet. Offer to post a "headed there" ask (draft_post, areas travel, modes iso) — the matcher bells them when a matching ride or stay is posted.' };
+    return {
+      ok: true, reading: read,
+      matches: hits.map((p) => {
+        const d = p.details ?? {};
+        const route = [d.routeFrom, d.routeTo].filter((x) => typeof x === 'string' && x).join(' → ');
+        const modes = Array.isArray(d.modes) ? (d.modes as string[]).join('/') : (typeof d.mode === 'string' ? d.mode : '');
+        return [
+          `"${p.title || (p.body ?? '').slice(0, 60)}"`,
+          `by ${p.author_space?.name ?? p.author?.full_name ?? 'a member'}`,
+          postTravelKind(p) ?? '', route, typeof d.location === 'string' && !route ? d.location : '',
+          typeof d.availFrom === 'string' ? `${d.availFrom}${typeof d.availTo === 'string' ? '–' + d.availTo : ''}` : '',
+          modes === 'iso' || (Array.isArray(d.modes) && (d.modes as string[]).includes('iso')) ? 'an ASK (someone headed there)' : modes,
+          typeof d.price === 'string' ? d.price : '', typeof d.seats === 'number' ? `${d.seats} seats` : '', typeof d.sleeps === 'number' ? `sleeps ${d.sleeps}` : '',
+          `/posts/${p.id}`,
+        ].filter(Boolean).join(' · ');
+      }),
+      door: { label: 'Open Travel', path: '/travel' },
+    };
   }
 
   if (name === 'rsvp') {

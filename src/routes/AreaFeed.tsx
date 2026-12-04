@@ -1,3 +1,4 @@
+import { parseTravelQuery, isRouteQuery, matchesTravel, describeTravelQuery } from '../lib/travelRoute';
 import { trashPost } from '../lib/trashApi';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -189,6 +190,14 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
     return () => { live = false; };
   }, [area, member, space, identity]);
 
+  // Route-aware search on /travel (builder shift 2026-12-04): "ride to Santa
+  // Fe" reads as From · To · kind instead of a plain word filter.
+  const routeQ = useMemo(() => {
+    if (!travelLenses || !query.trim()) return null;
+    const t = parseTravelQuery(query);
+    return isRouteQuery(t) ? t : null;
+  }, [travelLenses, query]);
+
   const filtered = useMemo(() => {
     let list = posts;
     if (mediaLenses) list = list.filter((p) => media.includes(postMedium(p)));
@@ -207,7 +216,9 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
         return (k === 'ride' || k === 'flight' || k === 'stay') && travelKinds.includes(k);
       });
     }
-    if (query.trim()) {
+    if (travelLenses && routeQ) {
+      list = list.filter((p) => matchesTravel(p, routeQ));
+    } else if (query.trim()) {
       const q = query.trim().toLowerCase();
       list = list.filter((p) =>
         (p.title ?? '').toLowerCase().includes(q)
@@ -216,7 +227,7 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
         || (p.author_space?.name ?? '').toLowerCase().includes(q));
     }
     return list;
-  }, [posts, media, travelLenses, travelKinds, query, originLenses, origins]);
+  }, [posts, media, travelLenses, travelKinds, query, originLenses, origins, routeQ]);
 
   const toggleMedium = (m: PostMedium) =>
     setMedia((cur) => (cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m]));
@@ -376,7 +387,7 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
           <input
             autoFocus
             className="mkt__search-input"
-            placeholder={`Search ${crumb.toLowerCase()} — or use smart search for trust & distance`}
+            placeholder={travelLenses ? 'Where to? — "ride to Santa Fe", "stay in Taos"' : `Search ${crumb.toLowerCase()} — or use smart search for trust & distance`}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -389,6 +400,10 @@ export default function AreaFeed({ area, icon, crumb, title, italic, sub, addLab
             </button>
           )}
         </div>
+      )}
+
+      {showSearch && routeQ && (
+        <p className="afeed__routeread">Reading: <strong>{describeTravelQuery(routeQ)}</strong></p>
       )}
 
       {!scoped && topSlot}
