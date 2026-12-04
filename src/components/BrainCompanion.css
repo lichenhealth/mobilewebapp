@@ -147,3 +147,6 @@
   .brainc__dock { --brainc-b: 24px; --brainc-r: 24px; }
   .brainc__dock--high, .brainc__dock--deskchat { --brainc-b: 96px; }
 }
+
+/* While Lichen takes a picture of the screen, the bubble steps out of it. */
+body.brainc-snapping .brainc__say, body.brainc-snapping .brainc__note { visibility: hidden; }

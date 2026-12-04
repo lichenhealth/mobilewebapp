@@ -53,7 +53,7 @@ const set = (s: ConvoState, n = '') => { if (state === s && note === n) return; 
 
 /* ── following your eyes ────────────────────────────────────────────── */
 const trail: { path: string; title: string; at: number }[] = [];
-let lastTap: { label: string; area?: string; at: number } | null = null;
+let lastTap: { label: string; area?: string; at: number; img?: string } | null = null;
 const clean = (t: string | null | undefined, n = 120) => (t ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 function screenTitle(): string {
@@ -79,7 +79,9 @@ if (typeof window !== 'undefined') {
       || (hit.tagName === 'IMG' ? 'a photo' : hit.textContent), 100);
     const box = hit.closest('[role=dialog], section, article, form, .feed-card, li, main');
     const area = clean(box?.querySelector('h1,h2,h3,legend,strong')?.textContent, 80);
-    lastTap = { label: label || (hit.tagName === 'IMG' ? 'a photo' : hit.tagName.toLowerCase()), area: area || undefined, at: Date.now() };
+    const img = (hit.tagName === 'IMG' ? hit : hit.querySelector('img')) as HTMLImageElement | null;
+    const src = img?.currentSrc || img?.src || '';
+    lastTap = { label: label || (hit.tagName === 'IMG' ? 'a photo' : hit.tagName.toLowerCase()), area: area || undefined, at: Date.now(), ...(src.startsWith('https://') ? { img: src } : {}) };
   }, { capture: true, passive: true });
 }
 function inView(el: Element) {
@@ -102,6 +104,17 @@ export function readScreen(): ScreenCtx {
     if (t && !visible.includes(t)) visible += (visible ? ' · ' : '') + t;
   }
   const sel = clean(window.getSelection?.()?.toString(), 300);
+  // THE PHOTOS IN VIEW (founder 2026-12-04: "read photos and not just text"):
+  // the one just tapped first, then the biggest on screen — real web
+  // addresses only (a private blob can't leave the browser), up to three.
+  const photos: string[] = [];
+  if (lastTap?.img && now - lastTap.at < 5 * 60_000) photos.push(lastTap.img);
+  const imgs = [...document.querySelectorAll<HTMLImageElement>('img')]
+    .filter((i) => !i.closest('.brainc__dock') && inView(i) && i.naturalWidth > 0)
+    .map((i) => { const r = i.getBoundingClientRect(); return { src: i.currentSrc || i.src, area: r.width * r.height, w: r.width, h: r.height }; })
+    .filter((x) => x.src.startsWith('https://') && x.w >= 80 && x.h >= 80)
+    .sort((a, b) => b.area - a.area);
+  for (const x of imgs) { if (photos.length >= 3) break; if (!photos.includes(x.src)) photos.push(x.src); }
   return {
     path: (location.pathname + location.search).slice(0, 300),
     title: screenTitle(),
@@ -111,7 +124,52 @@ export function readScreen(): ScreenCtx {
     ...(headings.length ? { headings } : {}),
     ...(visible ? { visible: visible.slice(0, 1200) } : {}),
     ...(sel ? { selection: sel } : {}),
+    ...(photos.length ? { photos } : {}),
   };
+}
+
+/* ── a picture of the screen (computers; asked once per visit) ───────── */
+let screen: MediaStream | null = null;
+let screenVideo: HTMLVideoElement | null = null;
+const canShareScreen = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getDisplayMedia
+  && !/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+export const screenShared = () => !!screen;
+/** Inside the tap: Chrome/Edge ask "Share this tab?" — once per visit. */
+async function askForScreen() {
+  if (screen || !canShareScreen()) return;
+  try {
+    const opts = { video: { displaySurface: 'browser', frameRate: 2 }, audio: false, preferCurrentTab: true, selfBrowserSurface: 'include' } as DisplayMediaStreamOptions;
+    screen = await navigator.mediaDevices.getDisplayMedia(opts);
+    screen.getVideoTracks()[0]?.addEventListener('ended', () => { screen = null; screenVideo = null; emit(); });
+    screenVideo = document.createElement('video');
+    screenVideo.muted = true; screenVideo.playsInline = true; screenVideo.srcObject = screen;
+    await screenVideo.play().catch(() => {});
+    vlog('convo:screen-on');
+  } catch { screen = null; vlog('convo:screen-refused'); }
+  emit();
+}
+function dropScreen() { screen?.getTracks().forEach((t) => t.stop()); screen = null; screenVideo = null; }
+/** One frame of the tab, uploaded privately for this one reply (the server
+ *  reads it, then deletes it). */
+async function snapScreen(): Promise<string | null> {
+  const v = screenVideo;
+  if (!screen || !v || !v.videoWidth) return null;
+  document.body.classList.add('brainc-snapping');
+  await new Promise((r) => setTimeout(r, 650));
+  try {
+    const scale = Math.min(1, 1440 / v.videoWidth);
+    const c = document.createElement('canvas');
+    c.width = Math.round(v.videoWidth * scale); c.height = Math.round(v.videoHeight * scale);
+    c.getContext('2d')!.drawImage(v, 0, 0, c.width, c.height);
+    const blob: Blob | null = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.72));
+    if (!blob) return null;
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return null;
+    const path = `${user.id}/screens/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+    const { error } = await supabase.storage.from('drive').upload(path, blob, { contentType: 'image/jpeg' });
+    return error ? null : path;
+  } catch { return null; }
+  finally { document.body.classList.remove('brainc-snapping'); }
 }
 
 /* ── the microphone and its gate ─────────────────────────────────────── */
@@ -222,7 +280,10 @@ async function send(said: string) {
   try { const c = JSON.parse(localStorage.getItem(CONVO_KEY) || 'null'); if (c && Date.now() - c.at < GAP_MS) convo = c.id; } catch { /* */ }
   try {
     if (!voiceOn()) setVoiceOn(true);
-    const row = await postToAssistantFeed(said, undefined, 'general', undefined, convo, undefined, undefined, undefined, undefined, readScreen());
+    const scr = readScreen();
+    const shot = await snapScreen();
+    if (shot) scr.shot = shot;
+    const row = await postToAssistantFeed(said, undefined, 'general', undefined, convo, undefined, undefined, undefined, undefined, scr);
     const id = row.convo_id ?? null;
     try { localStorage.setItem(CONVO_KEY, JSON.stringify({ id, at: Date.now() })); } catch { /* */ }
     if (last) last.convoId = id;
@@ -300,6 +361,8 @@ export async function startConversationMode() {
   try { localStorage.setItem(KEY, '1'); } catch { /* */ }
   unlockSpeech();
   if (!voiceOn()) setVoiceOn(true);
+  // The screen ask must sit inside the tap too; the mic opens right after.
+  await askForScreen();
   await resume();
 }
 export function stopConversationMode() {
@@ -309,6 +372,7 @@ export function stopConversationMode() {
   session = null;
   stopSpeaking();
   quietMic();
+  dropScreen();
   if (mic) { mic.getTracks().forEach((t) => t.stop()); mic = null; }
   void ctx?.close().catch(() => {}); ctx = null;
   set('off');

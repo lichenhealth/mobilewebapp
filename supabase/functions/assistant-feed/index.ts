@@ -908,6 +908,7 @@ Deno.serve(async (req) => {
   // arrived and the seventh was silently dropped at a cap of 6). The model
   // takes up to 100 images a request; 20 keeps a reply affordable, and any
   // beyond that are named so nothing vanishes without a word.
+  let screenShot: string | null = null;
   const droppedImages = Math.max(0, triggerImages.length - 20);
   triggerImages.splice(20);
   if (!trigger?.body?.trim() && triggerImages.length === 0) return json({ ok: true, skipped: 'empty-post' });
@@ -981,7 +982,7 @@ Deno.serve(async (req) => {
   // anywhere in the app, carrying what was on their screen as they spoke.
   const scrAtt = (Array.isArray(trigger?.attachments) ? trigger.attachments : [])
     .find((a: { type?: string; screen?: unknown }) => a?.type === 'screen_ctx' && a.screen && typeof a.screen === 'object') as
-    { screen: { path?: string; title?: string; trail?: { path?: string; title?: string; ago_s?: number }[]; last_tap?: { label?: string; area?: string; ago_s?: number }; dialogs?: string[]; headings?: string[]; visible?: string; selection?: string } } | undefined;
+    { screen: { photos?: string[]; shot?: string; path?: string; title?: string; trail?: { path?: string; title?: string; ago_s?: number }[]; last_tap?: { label?: string; area?: string; ago_s?: number }; dialogs?: string[]; headings?: string[]; visible?: string; selection?: string } } | undefined;
   if (scrAtt) {
     const sc = scrAtt.screen;
     const t = (v: unknown, n: number) => String(v ?? '').replace(/\s+/g, ' ').slice(0, n);
@@ -995,6 +996,41 @@ Deno.serve(async (req) => {
     if (sc.selection) lines.push(`Text they have selected: ${JSON.stringify(t(sc.selection, 300))}.`);
     if (Array.isArray(sc.headings) && sc.headings.length) lines.push(`Headings in view: ${sc.headings.slice(0, 8).map((h) => JSON.stringify(t(h, 80))).join(', ')}.`);
     if (sc.visible) lines.push(`Words in view: ${JSON.stringify(t(sc.visible, 1200))}.`);
+    // SEEING, NOT JUST READING (founder 2026-12-04: "read photos and not just
+    // text"): a picture of their tab when they let Lichen share it (stored
+    // privately for this one reply, read here, then deleted) and up to three
+    // photos in view (the one they tapped first).
+    const shotPath = typeof sc.shot === 'string' && sc.shot.startsWith(`${profile_id}/screens/`) && /^[0-9a-f-]{36}\/screens\/[\w.-]+\.jpg$/i.test(sc.shot) ? sc.shot : null;
+    if (shotPath) {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/storage/v1/object/drive/${shotPath}`, { headers: { apikey: SERVICE_KEY!, Authorization: `Bearer ${SERVICE_KEY}` } });
+        if (res.ok) {
+          const buf = new Uint8Array(await res.arrayBuffer());
+          let bin = '';
+          for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+          screenShot = btoa(bin);
+          lines.push('The FIRST image is a picture of their screen right now (the small AI Partner bubble left out).');
+        }
+      } catch { /* read what we can without it */ }
+      void fetch(`${SUPABASE_URL}/storage/v1/object/drive`, { method: 'DELETE', headers: { apikey: SERVICE_KEY!, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: [shotPath] }) }).catch(() => {});
+    }
+    // Only photos that really load go in — one the model can't fetch would
+    // sink the whole reply.
+    const cands = (Array.isArray(sc.photos) ? sc.photos : []).filter((u) => typeof u === 'string' && /^https:\/\/[^\s]{8,1500}$/.test(u)).slice(0, 3);
+    const ok = await Promise.all(cands.map(async (u) => {
+      try {
+        const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 3000);
+        const r = await fetch(u, { method: 'GET', headers: { Range: 'bytes=0-0' }, signal: ac.signal }); clearTimeout(tm);
+        const ct = r.headers.get('content-type') ?? '';
+        try { await r.body?.cancel(); } catch { /* */ }
+        return r.ok && /^image\/(jpeg|png|gif|webp)/.test(ct);
+      } catch { return false; }
+    }));
+    const shown = cands.filter((_, i) => ok[i]);
+    if (shown.length) {
+      triggerImages.unshift(...shown);
+      lines.push(`${screenShot ? 'After it come' : 'The images are'} ${shown.length} photo${shown.length > 1 ? 's' : ''} in view on their screen${sc.last_tap?.label ? ' — the first is the one they tapped, if it was a photo' : ''}.`);
+    }
     briefContext += `\n\n[CONVERSATION MODE — they SPOKE this from anywhere in Lichen, without opening you; you're following along like someone beside them, watching where their eyes go. ${lines.join(' ')} Use the screen like following their eyes: when their words fit what's in front of them ("make the background darker gray" while an invitation's design is open), that's what they mean — act on it with your tools. When their words don't fit the screen, the screen is only background — never assume they're talking about it. If you truly can't tell what "this" or "it" means, ask one short question. VOICE: your reply is READ ALOUD and shown in a small bubble while they keep using the app — answer in one to three short spoken sentences, the result first. No lists, headings, links or symbols; when there's somewhere to go, hand a door (send_app_door) and say so in a few words.]`;
   }
 
@@ -3891,10 +3927,11 @@ Deno.serve(async (req) => {
     // context, not an attachment they made (founder 2026-11-02).
     const hasShots = Array.isArray(p.attachments)
       && p.attachments.some((a) => a?.type === 'photo');
-    if (p.id === feed_post_id && triggerImages.length) {
+    if (p.id === feed_post_id && (triggerImages.length || screenShot)) {
       return {
         role: 'user',
         content: [
+          ...(screenShot ? [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: screenShot } }] : []),
           ...triggerImages.map((url) => ({ type: 'image', source: { type: 'url', url } })),
           { type: 'text', text: `${p.body?.trim() || '(They sent the photo without words.)'}${sharedPostContext}${briefContext}` },
         ],

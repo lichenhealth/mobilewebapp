@@ -64,7 +64,10 @@ and you can just talk from any screen — the AI Partner listens, sees what's
 on your screen (the page, what you last tapped, what's open), answers out
 loud in a little bubble, and keeps listening while you move around. It only
 connects to the speech service while someone is actually talking. Tap the mic
-again to stop. It hears anyone talking near the device while it's on.
+again to stop. It hears anyone talking near the device while it's on. It also
+sees the photos on screen (the one you tapped first), and on a computer it can
+ask once per visit to see the tab itself — that picture is used for one reply
+and deleted.
 
 ## The sections
 

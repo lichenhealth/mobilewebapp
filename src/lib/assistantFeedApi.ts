@@ -87,6 +87,10 @@ export interface ScreenCtx {
   trail: { path: string; title: string; ago_s: number }[];
   last_tap?: { label: string; area?: string; ago_s: number };
   dialogs?: string[]; headings?: string[]; visible?: string; selection?: string;
+  /** Up to three photo addresses in view, the tapped one first. */
+  photos?: string[];
+  /** A private screenshot of the tab (drive bucket path), read once then deleted. */
+  shot?: string;
 }
 
 export interface FeedPostRow {
