@@ -222,6 +222,7 @@ export default function MapView() {
   const selRef = useRef<(k: string) => void>(() => {});
   const [view, setView] = useState<{ bounds: mapboxgl.LngLatBounds | null; center: [number, number] | null }>({ bounds: null, center: null });
   const listRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{ y: number; moved: boolean } | null>(null);
   const [wide, setWide] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)');
@@ -733,13 +734,39 @@ export default function MapView() {
       <div className={'mapv__body' + (wide ? ' is-split' : '')}>
       {!mapParams.get('route') && (
         <div className={'mapv__list' + (listOpen ? ' is-open' : '')} ref={listRef}>
-          <button className="mapv__list-head" onClick={() => !wide && setListOpen((o) => !o)} aria-expanded={wide || listOpen}>
+          {/* ONE GESTURE, ONE ANSWER (founder 2026-12-04: the pull-up and the
+              List button were "competing with each other"): a swipe up on the
+              bar opens the list, a swipe down closes it, a tap toggles — and
+              the bar takes the touch itself, so the map never moves under it. */}
+          <div
+            className="mapv__list-head"
+            onPointerDown={(e) => { if (wide) return; dragRef.current = { y: e.clientY, moved: false }; e.currentTarget.setPointerCapture(e.pointerId); }}
+            onPointerMove={(e) => {
+              const d = dragRef.current;
+              if (!d || d.moved) return;
+              const dy = e.clientY - d.y;
+              if (Math.abs(dy) > 24) { d.moved = true; setListOpen(dy < 0); }
+            }}
+            onPointerUp={() => { const d = dragRef.current; dragRef.current = null; if (d && !d.moved) setListOpen((o) => !o); }}
+            onPointerCancel={() => { dragRef.current = null; }}
+          >
             {!wide && <span className="mapv__list-grip" aria-hidden />}
+            {!wide && (
+              <button
+                className="mapv__list-toggle"
+                aria-expanded={listOpen}
+                onPointerDown={(e) => e.stopPropagation()}
+                onPointerUp={(e) => e.stopPropagation()}
+                onClick={() => setListOpen((o) => !o)}
+              >
+                {listOpen ? 'Map' : 'List'}
+                <Icon name="chevron-right" size={12} className={listOpen ? 'mapv__caret--down' : 'mapv__caret--up'} />
+              </button>
+            )}
             <span className="mapv__list-count">
               {listRows.length === 0 ? 'Nothing in this view' : `${listRows.length} in this view`}
             </span>
-            {!wide && <span className="mapv__list-toggle">{listOpen ? 'Map' : 'List'}</span>}
-          </button>
+          </div>
           {(wide || listOpen) && (
             <>
               {anyMine && (
