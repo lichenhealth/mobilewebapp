@@ -38,3 +38,6 @@
 .netreach { display: inline-flex; gap: 4px; margin-left: auto; align-self: center; }
 .netreach__btn .mkt__action-circle { gap: 1px; }
 .netreach__btn .netlens__plus1 { font-size: 8px; margin-left: 0; }
+/* The hovered / tapped mark's name, as its own line above the explanation —
+   it pushes the content down instead of covering it. */
+.netlens__name { margin: 0; font-size: 12.5px; font-weight: 500; color: var(--peach-deep); }

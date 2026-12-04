@@ -19,6 +19,22 @@ import './NetworkLens.css';
 export type NetworkDegree = 'web' | 'trusted' | 'out';
 
 const TOPIC = 'network-lens';
+
+/** THE NAME RIDES UNDER THE ROW, NEVER OVER IT (founder 2026-12-04: the
+ *  hover word "covers the descriptor text… the descriptor text needs to be
+ *  below… the gray bar and then all of those filters… pushed down the page
+ *  when you're hovering over that section… then the text can go away once
+ *  you've done your filtering"). The marks and the circle announce their
+ *  name on hover / focus / tap; NetworkLensBar shows it as its own line with
+ *  the explanation beneath, then folds both away a few seconds later. */
+const NAME_EVT = 'lichen:netlens-name';
+function sayName(word: string | null, tapped = false) {
+  window.dispatchEvent(new CustomEvent(NAME_EVT, { detail: { word, tapped } }));
+}
+const nameProps = (word: string) => ({
+  onMouseEnter: () => sayName(word), onFocus: () => sayName(word),
+  onMouseLeave: () => sayName(null), onBlur: () => sayName(null),
+});
 const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 
 export function NetworkCircle({ on, onToggle, className = 'mkt__action mkt__action--door', circleClass = 'mkt__action-circle', size = 16 }: {
@@ -28,8 +44,10 @@ export function NetworkCircle({ on, onToggle, className = 'mkt__action mkt__acti
     // The tip hugs the right edge (the circle sits there), and once the filter
     // is on it says nothing — on a phone a tapped circle keeps its tip, which
     // covered the line explaining the filter (founder 2026-12-04 screenshot).
-    <button className={className + ' tip-right' + (on ? ' is-active is-on' : '')} onClick={onToggle}
-      aria-pressed={on} aria-label={on ? 'My-celium filter — on' : 'Filter by your My-celium'} data-tip={on ? undefined : 'Filter by your My-celium'}>
+    <button className={className + (on ? ' is-active is-on' : '')}
+      onClick={() => { onToggle(); sayName(on ? null : 'My-celium filter — on', true); }}
+      aria-pressed={on} aria-label={on ? 'My-celium filter — on' : 'Filter by your My-celium'}
+      {...nameProps(on ? 'My-celium filter — tap to turn off' : 'Filter by your My-celium')}>
       <span className={circleClass + ' netcircle'}><MyceliumMark size={size + 18} label="" /></span>
     </button>
   );
@@ -47,9 +65,10 @@ export function NetworkSeg({ degree, onDegree }: { degree: NetworkDegree; onDegr
   return (
     <div className="netlens__seg netlens__seg--marks" role="radiogroup" aria-label="How far into your My-celium">
       {sides.map(([d, word]) => (
-        <button key={d} role="radio" aria-checked={degree === d} aria-label={word} data-tip={degree === d ? undefined : word}
-          className={'netlens__side netlens__mark tip-right' + (degree === d ? ' is-on' : '')}
-          onClick={() => onDegree(d)}>
+        <button key={d} role="radio" aria-checked={degree === d} aria-label={word}
+          className={'netlens__side netlens__mark' + (degree === d ? ' is-on' : '')}
+          {...nameProps(word)}
+          onClick={() => { onDegree(d); sayName(word, true); }}>
           {d === 'web'
             ? <span className="netlens__myc"><MyceliumMark size={26} label="" /></span>
             : <Icon name="shield-thumb" size={15} />}
@@ -73,17 +92,33 @@ export function NetworkLensBar({ me, degree, onDegree, webSize, what = 'offering
     return () => { live = false; };
   }, [me]);
   const dismiss = () => { setTeach(false); void markPrompt(me, TOPIC); };
+  // The name line + explanation: awake while you're working the filter,
+  // folded away a few seconds after you stop.
+  const [name, setName] = useState<string | null>(null);
+  const [awake, setAwake] = useState(true);
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout> | null = setTimeout(() => setAwake(false), 4500);
+    const on = (e: Event) => {
+      const { word, tapped } = (e as CustomEvent<{ word: string | null; tapped: boolean }>).detail;
+      if (t) { clearTimeout(t); t = null; }
+      if (word) { setName(word); setAwake(true); }
+      if (!word || tapped) t = setTimeout(() => { setName(null); setAwake(false); }, tapped ? 3500 : 1800);
+    };
+    window.addEventListener(NAME_EVT, on);
+    return () => { window.removeEventListener(NAME_EVT, on); if (t) clearTimeout(t); };
+  }, []);
 
   return (
     <div className={'netlens ' + className}>
       {!hideSeg && <NetworkSeg degree={degree} onDegree={onDegree} />}
-      <p className="netlens__line">
+      {name && <p className="netlens__name" aria-live="polite">{name}</p>}
+      {awake && <p className="netlens__line">
         {degree === 'web'
           ? (firstLine ?? `${cap(what)} from those in your network.`)
           : degree === 'trusted'
           ? (trustedLine ?? `${cap(what)} you endorse directly.`)
           : (outLine ?? `${cap(what)} endorsed by those you endorse.`)}
-      </p>
+      </p>}
       {teach && (
         <div className="netlens__teach" role="note">
           <p>
