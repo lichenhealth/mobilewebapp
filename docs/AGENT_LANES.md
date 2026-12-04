@@ -15,6 +15,55 @@ other's way. Every agent reads it before starting and updates it as it works.
 | **Bug shift** (routine "Lichen bug shift — around the clock") | Every 2 hours, around the clock | Small bug fixes from `dev_reports` |
 | **Air traffic control** (routine "Lichen air traffic control") | Every 2 hours | Watches the others; fixes breakage |
 
+## Section agents (founder 2026-12-04)
+
+"Now that the platform is fully built out and is just being optimized, I'd
+like to create an agent for each section… I can have feedback on work, for
+example, and go to the work agent for that and have that work agent tweak
+with me independently of the events agent." Each section has its OWN
+persistent cloud session (title "Lichen · <Section> agent", tag
+`lichen-section-agent` — switch between them in the Claude app's session
+list). The **Main agent** ("Lichen · Main agent — whole platform") looks at
+the platform holistically: cross-section changes, shared components,
+doctrine. A section agent:
+
+- works only inside its own section's screens and data; a change that needs
+  a shared component (TopBar, FeedCard, PublicPage, Compose, IconRow, global
+  CSS, a migration other sections read) is claimed here first and kept small,
+  or handed to the Main agent under *Needs attention*;
+- claims its files here before every change and releases them after, pulls
+  and builds before every push (the rules below), and folds what it ships
+  into CLAUDE.md + docs/MEMBER_GUIDE.md like any session;
+- triages `dev_reports` whose `via` is its section;
+- lists anything waiting on the founder under *Waiting on Galyn* in its own
+  line, with the section's name.
+
+**Ship order** — when two section agents have changes ready for the same
+file, the one listed first in *Active claims* ships first and the other
+rebases onto it. Air traffic control watches every push and settles what
+collides.
+
+| Agent | Section (where it works) |
+|---|---|
+| Main agent | The whole platform; anything shared |
+| Profile | Profile, member pages, public websites, the page builder |
+| Communities & places | Community / group / organization / place pages, directories, identities |
+| Home & My-celium | Home feed, My-celium, the network filter, presence |
+| Events | Events, invitations, guest pages, RSVPs, time polls |
+| Calendar & bookings | Calendar, hours, session types, bookings, tasks |
+| Marketplace | Marketplace, exchanges, private listing links, guest checkout |
+| Work | Work |
+| Food | Food, recipes, shopping lists |
+| Travel | Travel, rides, flights, stays |
+| Art & Library | Art, Library, the shelf, the reader |
+| Courses | Courses, the course player, the studio |
+| Inbox & Mail | Inbox, chat, Mail |
+| Drive & Contacts | Drive, docs/sheets/slides, Contacts, trash |
+| Concierge | Concierge, WOW, care plan, care team, practice |
+| Current-cy | Current-cy, budget, subscriptions, coupons, cash-out, donations |
+| Maps | Maps and the places list, directions, navigation |
+| AI Partner | The assistant's screens, tools and voice |
+
 ## The rules every agent follows
 
 1. **Claim before you start.** Add a line under *Active claims*: who, what, the
