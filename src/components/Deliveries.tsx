@@ -175,7 +175,7 @@ export default function Deliveries() {
           ))}
         </div>
       )}
-      <p className="dlv__fine">Payment is your own tap, from your wallet, once it arrives. Who carries what — and what happens if something breaks — is between the two of you, so say what matters in your message.</p>
+      <p className="dlv__fine">Payment is your own tap, from your wallet, once it arrives. Lichen isn&rsquo;t a party to deliveries: the safety of the hand-off, and what happens if something breaks, are between the two of you — agree on them in your message. <a href="/terms#deliveries">The terms ›</a></p>
     </section>
   );
 }

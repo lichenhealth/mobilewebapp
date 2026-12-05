@@ -302,7 +302,7 @@ be carried town to town (deliveries ask: what, from, to, by, pay in
 Current-cy); people with both towns on a travel post's route get a bell and
 can offer; the asker chooses a carrier, marks it arrived and pays with their
 own tap. An accepted exchange has "Ask someone heading this way to carry it".
-Towns only — the exact hand-off is set in a message.
+Towns only — the exact hand-off is set in a message. Lichen isn't a party to a delivery: the two people are responsible for the hand-off's safety and for anything lost or damaged (Terms → Deliveries between members). Bank linking goes through Plaid, read-only, seen only by the member; disconnecting deletes what was brought over (Privacy → Linking a bank or credit card).
 
 **Maps** — layers for events, travel, places, members' shared locations and
 the member's own contact cards; directions with stops, and live turn-by-turn

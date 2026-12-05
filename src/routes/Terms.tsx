@@ -10,7 +10,7 @@ export default function Terms() {
       <header className="privacy__head">
         <p className="eyebrow">Lichen · Terms of Service</p>
         <h1 className="privacy__title"><span className="display-italic">The agreement between us</span></h1>
-        <p className="privacy__updated">Last updated July 17, 2026</p>
+        <p className="privacy__updated">Last updated December 5, 2026</p>
       </header>
 
       <section className="privacy__sec">
@@ -62,6 +62,27 @@ export default function Terms() {
           is not a party to member exchanges, doesn&rsquo;t vet listings, and
           can&rsquo;t guarantee outcomes. Enter exchanges with the same judgment
           you&rsquo;d bring anywhere, and use the trust tools to inform it.
+        </p>
+      </section>
+
+      <section className="privacy__sec" id="deliveries">
+        <h2>Deliveries between members</h2>
+        <p>
+          Members can ask each other to carry things along routes they&rsquo;re
+          already travelling. A delivery is an agreement between the person asking
+          and the person carrying — Lichen helps them find each other and lets the
+          asker pay in Current-cy, but <strong>Lichen is not a party to the
+          delivery</strong>. We don&rsquo;t employ or vet carriers, inspect what is
+          carried, or insure it.
+        </p>
+        <p>
+          The two of you are responsible for the safety and security of the
+          hand-off: what is being carried, how it&rsquo;s packed, where you meet,
+          and what happens if something is lost, late or damaged. Agree on those
+          in your messages before anything moves. Never ask anyone to carry
+          something illegal, dangerous or that you wouldn&rsquo;t hand them in
+          person. Whether pay for carrying counts as income is between each carrier
+          and their tax adviser.
         </p>
       </section>
 

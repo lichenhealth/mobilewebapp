@@ -9,7 +9,7 @@ export default function Privacy() {
       <header className="privacy__head">
         <p className="eyebrow">Lichen · Privacy</p>
         <h1 className="privacy__title"><span className="display-italic">How we hold your information</span></h1>
-        <p className="privacy__updated">Last updated July 17, 2026</p>
+        <p className="privacy__updated">Last updated December 5, 2026</p>
       </header>
 
       <section className="privacy__sec">
@@ -81,6 +81,45 @@ export default function Privacy() {
         </p>
       </section>
 
+      <section className="privacy__sec" id="bank">
+        <h2>Linking a bank or credit card</h2>
+        <p>
+          You can choose to link a bank or credit card account to your budget on
+          Lichen. Linking goes through <strong>Plaid</strong>, a service banks and
+          apps use to connect accounts. You sign in to your bank on Plaid&rsquo;s
+          own screen — your bank username and password go to your bank, never to
+          Lichen, and we never see or store them.
+        </p>
+        <p>
+          Once linked, Lichen receives <strong>read-only</strong> information: the
+          names and last four digits of your accounts, their balances, and your
+          transactions (date, amount, the merchant&rsquo;s name and Plaid&rsquo;s
+          category). We use it for one thing — to fill in your budget, so purchases
+          land on the right line without you typing them. Lichen cannot move money,
+          make payments or open anything in your accounts.
+        </p>
+        <p>
+          This information is visible only to you. It is never shown to other
+          members, never sold, never used for advertising, and never used to decide
+          who receives gifts or subsidies. Your AI Partner reads it only when your
+          Exchange (Current-cy) AI switch is on and you ask about your money; turn
+          that switch off and it reads none of it. The connection key Plaid gives
+          us is stored where no person or app screen can read it.
+        </p>
+        <p>
+          You can leave any account out, or disconnect a bank at any time from
+          Exchange &rarr; Where your money lives. Disconnecting tells Plaid to end
+          the connection and deletes the accounts, balances and transactions
+          Lichen brought over. You can
+          also review and end connections from Plaid&rsquo;s own portal at{' '}
+          <a href="https://my.plaid.com" target="_blank" rel="noreferrer">my.plaid.com</a>.
+          Plaid&rsquo;s handling of your information is described in{' '}
+          <a href="https://plaid.com/legal/#end-user-privacy-policy" target="_blank" rel="noreferrer">
+            its end user privacy policy
+          </a>.
+        </p>
+      </section>
+
       <section className="privacy__sec">
         <h2>Care information</h2>
         <p>
@@ -97,6 +136,7 @@ export default function Privacy() {
           Lichen runs on carefully chosen infrastructure that processes data on our
           instructions: <strong>Supabase</strong> (database &amp; auth),{' '}
           <strong>Vercel</strong> (hosting), <strong>Stripe</strong> (payments),{' '}
+          <strong>Plaid</strong> (bank linking, only if you choose it),{' '}
           <strong>Resend</strong> (email delivery), and <strong>Mapbox</strong>{' '}
           (maps &amp; address lookup). None of them may use your content for their
           own purposes. There are no analytics trackers or advertising networks in

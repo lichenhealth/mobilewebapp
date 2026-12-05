@@ -102,7 +102,6 @@ Section agents: build these, then delete your line. (Written by the nightly upgr
 
 ## Active claims
 
-- Current-cy agent · bank-data privacy section + deliveries terms · src/routes/Privacy.tsx, src/routes/Terms.tsx, src/components/Deliveries.tsx (copy) · 2026-12-05 Denver
 - Courses agent · course room for signed-in guests · new migration *_course_room.sql (also a one-line guest refusal in ensure_direct_chat), src/routes/GuestCourse.tsx, src/lib/courseGuestApi.ts, src/routes/CollectionPage.tsx (room door), src/lib/chatApi.ts (one kind label) · 2026-12-05 11:00 Denver
 
 
