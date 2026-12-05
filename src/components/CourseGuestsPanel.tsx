@@ -119,7 +119,7 @@ export default function CourseGuestsPanel({ collectionId, courseName, teacher, p
           ))}
         </ul>
       )}
-      <p className="colp__addhint">Guests read the lessons and materials, tick their progress and get the schedule; the course chat and private notes stay with members. Each person gets three free courses as a guest, then an invitation to join Lichen.</p>
+      <p className="colp__addhint">Guests get the whole course — lessons, materials, the schedule, private notes and their AI Partner — and can pay by card, bank or any way you list under Cost &amp; access. Each person gets three free courses as a guest, then an invitation to join Lichen; if they join, their course comes with them, and if they go quiet, their guest details are deleted.</p>
     </div>
   );
 }

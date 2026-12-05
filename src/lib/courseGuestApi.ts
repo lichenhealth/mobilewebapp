@@ -27,7 +27,13 @@ export interface GuestItem { key: string; type: 'doc' | 'file'; id: string; titl
 export interface GuestCourseInfo extends Omit<CoursePublic, 'lessons'> {
   guest_name: string; status: GuestStatus; done: string[]; published: boolean;
   permits: { used: number; of: number; enforce: boolean };
-  pay_pending: boolean; pay_failed: boolean;
+  pay_pending: boolean; pay_failed: boolean; pay_pending_kind?: string | null;
+  pay_methods?: { kind: 'venmo' | 'paypal' | 'cashapp' | 'zelle' | 'other'; value: string }[];
+  paid?: boolean; has_email?: boolean;
+  /** Days of quiet after which a guest's details are deleted (after an emailed notice). */
+  quiet_days?: number;
+  ai_open?: boolean;
+  notes?: Record<string, string>;
   lessons: (GuestLesson | { id: string; title: string })[];
   materials?: Record<string, string[]>;
   material_download?: Record<string, boolean>;
@@ -90,6 +96,23 @@ export async function startGuestCheckout(token: string): Promise<string> {
   const { data, error } = await supabase.functions.invoke('course-guest', { body: { t: token, checkout: true } });
   if (error) return fnError(error, 'Checkout didn’t open — try again in a moment.');
   return (data as { url: string }).url;
+}
+
+/** "I've sent it" — a guest paid the teacher's own way (Venmo, Zelle…). */
+export async function claimGuestPayment(token: string, kind: string, note?: string): Promise<void> {
+  const { error } = await supabase.rpc('guest_course_claim_payment', { p_token: token, p_kind: kind, p_note: note?.trim() || null });
+  if (error) throw new Error(error.message);
+}
+/** A guest's private note beside a lesson (post null = the whole course). Empty clears it. */
+export async function saveGuestNote(token: string, post: string | null, body: string): Promise<void> {
+  const { error } = await supabase.rpc('guest_course_note_save', { p_token: token, p_post: post, p_body: body });
+  if (error) throw new Error(error.message);
+}
+/** The AI Partner for a guest — answers from the course's own words. Nothing is stored. */
+export async function askGuestPartner(token: string, ask: string, history: { role: 'user' | 'assistant'; text: string }[]): Promise<string> {
+  const { data, error } = await supabase.functions.invoke('course-guest', { body: { t: token, ask, history } });
+  if (error) return fnError(error, 'Your AI Partner couldn’t answer just now — try again in a moment.');
+  return (data as { answer: string }).answer;
 }
 
 export interface GuestDoc { id: string; kind: string; title: string; body: string | null; data: Record<string, unknown> | null; imgs: Record<string, string>; downloadable: boolean }

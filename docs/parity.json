@@ -1043,6 +1043,15 @@
  "courseGuestApi:loadCourseByLink": {
   "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
  },
+ "courseGuestApi:claimGuestPayment": {
+  "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
+ },
+ "courseGuestApi:saveGuestNote": {
+  "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
+ },
+ "courseGuestApi:askGuestPartner": {
+  "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
+ },
  "courseGuestApi:joinCourseAsGuest": {
   "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
  },

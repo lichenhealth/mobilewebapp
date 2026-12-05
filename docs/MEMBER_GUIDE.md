@@ -325,9 +325,15 @@ get a short welcome flight and a guided tour.
   "People outside Lichen" the teacher picks who the course link lets in
   (anyone, only people they invite, or anyone who asks), copies the link, or
   invites someone by email or phone. The guest gets their own link to the
-  lessons, materials, progress and schedule, pays by card if it's priced, and
-  gets three free courses as a guest before being invited to join. The
-  course's group chat and private notes stay with members.
+  lessons, materials, progress and schedule, private notes, and an AI
+  Partner that answers from the course. A guest pays a priced course by card,
+  bank, or any of the teacher's own ways (Venmo, PayPal, Cash App, Zelle…),
+  and gets three free courses as a guest before being invited to join —
+  nothing is held back during those three. If they join Lichen, their course,
+  progress and notes come with them. If a guest goes quiet (90 days; 30 once
+  their three free courses are used; a year if they paid), they're emailed
+  and their guest details are deleted two weeks later. The course's group
+  chat is still members-only for now.
   ASKING TO USE SOMEONE ELSE'S CONTENT: a doc shared with a teacher can go in
   their course only with its owner's yes — the teacher taps it under Add
   material → From your Drive → Shared with you, the owner gets a chat message

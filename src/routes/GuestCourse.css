@@ -47,3 +47,22 @@
 .gcrs__x { background: none; border: 0; font-size: 24px; line-height: 1; cursor: pointer; color: var(--ink-soft); }
 .gcrs__viewbody { flex: 1; overflow: auto; background: var(--bone); border-radius: 0 0 12px 12px; padding: 14px; max-width: 900px; width: 100%; margin: 0 auto; }
 @media print { .cdocp--notake { display: none !important; } }
+
+.gcrs__note { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.gcrs__notelabel { font-size: 13px; color: var(--ink-soft); }
+.gcrs__notehint { color: var(--ink-faint); font-size: 12px; }
+.gcrs__notebox { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--bone-edge); border-radius: 10px; background: #fff; resize: vertical; }
+.gcrs__notebox:focus { outline: none; border-color: var(--peach); }
+.gcrs__notestate { font-size: 12px; color: var(--ink-muted); }
+.gcrs__direct { margin-top: var(--s-4); padding-top: var(--s-3); border-top: 1px solid var(--bone-edge); display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.gcrs__direct .gev__muted { margin: 0; text-wrap: pretty; }
+.gcrs__directpills { display: flex; flex-wrap: wrap; gap: 6px; }
+.gcrs__pill { font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--bone-edge); background: #fff; color: var(--ink); cursor: pointer; }
+.gcrs__pill.is-on { background: var(--peach-tint); border-color: var(--peach); color: var(--peach-deep); }
+.gcrs__chat { display: flex; flex-direction: column; gap: 8px; margin: var(--s-2) 0; }
+.gcrs__turn { margin: 0; padding: 8px 12px; border-radius: 14px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; max-width: 88%; }
+.gcrs__turn--user { align-self: flex-end; background: #fff; border: 1px solid var(--bone-edge); }
+.gcrs__turn--assistant { align-self: flex-start; background: var(--peach-tint); }
+.gcrs__thinking { color: var(--ink-muted); }
+.gcrs__askrow { display: flex; gap: 8px; align-items: flex-end; }
+.gcrs__askrow .gcrs__notebox { flex: 1; min-width: 0; }

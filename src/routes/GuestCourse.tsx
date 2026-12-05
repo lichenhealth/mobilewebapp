@@ -8,8 +8,9 @@ import { FileMedia, NO_TAKE_NOTE } from '../components/LessonMaterials';
 import type { FolderFile } from '../lib/collectionsApi';
 import {
   loadCourseByLink, joinCourseAsGuest, loadGuestCourse, acceptGuestCourse, tickGuestLesson, startGuestCheckout,
-  openGuestDoc, openGuestFile, type CoursePublic, type GuestCourseInfo, type GuestLesson, type GuestDoc, type GuestFile,
+  openGuestDoc, openGuestFile, claimGuestPayment, saveGuestNote, askGuestPartner, type CoursePublic, type GuestCourseInfo, type GuestLesson, type GuestDoc, type GuestFile,
 } from '../lib/courseGuestApi';
+import { PAY_METHOD_KINDS, payMethodDoor } from '../lib/bookingApi';
 import './GuestEvent.css';
 import './GuestCourse.css';
 
@@ -28,6 +29,107 @@ function sessionCal(name: string, s: { date: string; time?: string; durationMin?
     start_min: start, end_min: start == null ? null : Math.min(1439, start + (s.durationMin ?? 60)),
     tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
   };
+}
+
+/** Pay the teacher their own way — Venmo, PayPal, Cash App, Zelle or their words. */
+function DirectPay({ methods, teacher, price, busy, onSent }: {
+  methods: { kind: 'venmo' | 'paypal' | 'cashapp' | 'zelle' | 'other'; value: string }[];
+  teacher: string; price: number | null; busy: boolean; onSent: (kind: string, note: string) => void;
+}) {
+  const [pick, setPick] = useState(methods[0]?.kind ?? '');
+  const [note, setNote] = useState('');
+  const m = methods.find((x) => x.kind === pick) ?? methods[0];
+  const door = m ? payMethodDoor(m) : null;
+  return (
+    <div className="gcrs__direct">
+      <div className="gev__label">Or pay {teacher} directly</div>
+      <div className="gcrs__directpills">
+        {methods.map((x) => (
+          <button key={x.kind} type="button" className={'gcrs__pill' + (x.kind === pick ? ' is-on' : '')} aria-pressed={x.kind === pick}
+            onClick={() => setPick(x.kind)}>{PAY_METHOD_KINDS.find((k) => k.kind === x.kind)?.label ?? 'Other'}</button>
+        ))}
+      </div>
+      {m && (
+        <p className="gev__muted">
+          {m.kind === 'other' ? m.value : <>Send {price ? dollars(price) : 'the price'} to{' '}
+            {door?.href ? <a className="gev__joinlink" href={door.href} target="_blank" rel="noopener noreferrer">{m.value}</a> : <b>{m.value}</b>}</>}
+          {' '}— then tell {teacher} below. They&rsquo;ll confirm they got it, and you&rsquo;re in.
+        </p>
+      )}
+      <textarea className="gcrs__notebox" rows={2} value={note} maxLength={500} placeholder="Anything they should know (optional) — e.g. the name on your Venmo"
+        onChange={(e) => setNote(e.target.value)} />
+      <button type="button" className="gev__btn" disabled={busy || !m} onClick={() => m && onSent(m.kind, note)}>
+        I&rsquo;ve sent {price ? dollars(price) : 'it'}
+      </button>
+    </div>
+  );
+}
+
+/** A private note beside a lesson — saved when you step away from the box. */
+function GuestNote({ token, post, initial, label }: { token: string; post: string | null; initial: string; label: string }) {
+  const [text, setText] = useState(initial);
+  const [saved, setSaved] = useState(initial);
+  const [state, setState] = useState<'' | 'saving' | 'saved' | 'error'>('');
+  async function save() {
+    if (text.trim() === saved.trim()) return;
+    setState('saving');
+    try { await saveGuestNote(token, post, text); setSaved(text); setState('saved'); }
+    catch { setState('error'); }
+  }
+  return (
+    <div className="gcrs__note">
+      <label className="gcrs__notelabel">{label} <span className="gcrs__notehint">only you see these</span></label>
+      <textarea className="gcrs__notebox" rows={3} value={text} placeholder="Jot a thought, a question, what to try…"
+        onChange={(e) => { setText(e.target.value); setState(''); }} onBlur={() => void save()} />
+      {state === 'saving' && <span className="gcrs__notestate">Saving…</span>}
+      {state === 'saved' && <span className="gcrs__notestate">Saved ✓</span>}
+      {state === 'error' && <span className="gcrs__notestate gcrs__err">Didn’t save — try again.</span>}
+    </div>
+  );
+}
+
+/** The AI Partner for a guest: questions answered from the course itself. */
+function GuestPartner({ token, open, teacher }: { token: string; open: boolean; teacher: string }) {
+  const [q, setQ] = useState('');
+  const [turns, setTurns] = useState<{ role: 'user' | 'assistant'; text: string }[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  if (!open) return (
+    <section className="gcrs__panel">
+      <div className="gev__label">Your AI Partner</div>
+      <p className="gev__muted">{teacher} keeps this course out of AI, so your AI Partner doesn&rsquo;t read it.</p>
+    </section>
+  );
+  async function ask() {
+    const text = q.trim();
+    if (!text || busy) return;
+    setBusy(true); setErr('');
+    const history = turns.slice(-6);
+    setTurns((t) => [...t, { role: 'user', text }]); setQ('');
+    try { const a = await askGuestPartner(token, text, history); setTurns((t) => [...t, { role: 'assistant', text: a }]); }
+    catch (e) { setErr((e as Error).message); setTurns((t) => t.slice(0, -1)); setQ(text); }
+    finally { setBusy(false); }
+  }
+  return (
+    <section className="gcrs__panel">
+      <div className="gev__label">Ask your AI Partner</div>
+      <p className="gev__muted">It reads this course and answers from it — a step you missed, what a word means, how something applies to you.</p>
+      {turns.length > 0 && (
+        <div className="gcrs__chat">
+          {turns.map((t, i) => <p key={i} className={'gcrs__turn gcrs__turn--' + t.role}>{t.text}</p>)}
+          {busy && <p className="gcrs__turn gcrs__turn--assistant gcrs__thinking">Thinking…</p>}
+        </div>
+      )}
+      <div className="gcrs__askrow">
+        <textarea className="gcrs__notebox" rows={2} value={q} placeholder="Ask anything about the course…"
+          onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void ask(); } }} />
+        <button type="button" className="gev__btn" disabled={busy || !q.trim()} onClick={() => void ask()}>Ask</button>
+      </div>
+      {err && <p className="gev__muted gcrs__err">{err}</p>}
+      <p className="gev__muted gcrs__fine">Nothing you ask is kept.</p>
+    </section>
+  );
 }
 
 /** The course's face — cover, title, teacher, facts, description. */
@@ -242,10 +344,9 @@ export default function GuestCourse() {
           <p className="gev__muted">{info.teacher} would like you to take this course. No Lichen account needed.</p>
           <button type="button" className="gev__btn gev__ask-send" disabled={busy}
             onClick={() => void act(async () => {
-              if (price) { window.location.href = await startGuestCheckout(token); return; }
               await acceptGuestCourse(token); await reload();
             })}>
-            {price ? `Pay ${dollars(price)} and start` : 'Start the course'}
+            {price ? `Continue — ${dollars(price)}` : 'Start the course'}
           </button>
         </section>
       )}
@@ -259,16 +360,22 @@ export default function GuestCourse() {
         <section className="gcrs__panel">
           <div className="gev__label">{price ? `${dollars(price)} to enroll` : 'Enroll'}</div>
           {info.pay_pending ? (
-            <p className="gev__muted">Your bank transfer is on its way — it usually clears within a few business days. This page opens the course once it lands.</p>
+            info.pay_pending_kind
+              ? <p className="gev__muted">You said you paid by {PAY_METHOD_KINDS.find((k) => k.kind === info.pay_pending_kind)?.label ?? 'another way'}. {info.teacher} will confirm it, and this page opens the course then{info.has_email ? ' — you’ll get an email too' : ''}.</p>
+              : <p className="gev__muted">Your bank transfer is on its way — it usually clears within a few business days. This page opens the course once it lands.</p>
           ) : (
             <>
-              {info.pay_failed && <p className="gev__muted gcrs__err">Your last bank transfer didn&rsquo;t go through — you can pay again below.</p>}
+              {info.pay_failed && <p className="gev__muted gcrs__err">Your last payment didn&rsquo;t go through, or {info.teacher} didn&rsquo;t see it — you can pay again below.</p>}
               {justPaid && <p className="gev__muted">Checking your payment…</p>}
               <button type="button" className="gev__btn gev__ask-send" disabled={busy}
                 onClick={() => void act(async () => { window.location.href = await startGuestCheckout(token); })}>
                 Pay {price ? dollars(price) : ''} by card or bank
               </button>
-              <p className="gev__muted gcrs__fine">Payment goes through Lichen&rsquo;s Stripe and reaches {info.teacher} in full.</p>
+              <p className="gev__muted gcrs__fine">Card and bank payments go through Lichen&rsquo;s Stripe and reach {info.teacher} in full.</p>
+              {(info.pay_methods ?? []).length > 0 && (
+                <DirectPay methods={info.pay_methods ?? []} teacher={info.teacher} price={price}
+                  busy={busy} onSent={(kind, note) => void act(async () => { await claimGuestPayment(token, kind, note); await reload(); })} />
+              )}
             </>
           )}
         </section>
@@ -327,6 +434,7 @@ export default function GuestCourse() {
                             {(l.media ?? []).filter((m) => m.type === 'video' && m.url).map((m) => <video key={m.url} className="gcrs__photo" src={m.url} controls playsInline />)}
                             {!l.media?.length && l.image && <img className="gcrs__photo" src={l.image} alt="" />}
                             {l.body && <p className="gev__desc">{l.body}</p>}
+                            <GuestNote token={token} post={l.id} initial={info.notes?.[l.id] ?? ''} label="Your notes" />
                             {!done.has(l.id) && (
                               <button type="button" className="gev__btn" disabled={busy}
                                 onClick={() => void act(async () => {
@@ -353,10 +461,19 @@ export default function GuestCourse() {
             </section>
           )}
 
+          <section className="gcrs__panel">
+            <GuestNote token={token} post={null} initial={info.notes?._course ?? ''} label="Notes on the whole course" />
+          </section>
+
+          <GuestPartner token={token} open={info.ai_open !== false} teacher={info.teacher} />
+
           <section className="gcrs__panel gcrs__member">
             <p className="gev__muted">
-              {permits?.used ? `This is your ${ordinal(Math.min(permits.used, 9))} of ${permits.of} free courses as a guest. ` : ''}
-              As a member you&rsquo;d also have the course&rsquo;s group chat, private notes beside each lesson, and help from your AI Partner.
+              {permits?.used ? `This is your ${ordinal(Math.min(permits.used, 9))} of ${permits.of} free courses as a guest — everything here is open to you while you try Lichen. ` : 'Everything here is open to you while you try Lichen. '}
+              If you join, this course, your progress and your notes come with you.
+            </p>
+            <p className="gev__muted gcrs__fine">
+              We don&rsquo;t hold onto guest details we no longer need. If you don&rsquo;t open this course for {info.quiet_days ?? 90} days, we&rsquo;ll {info.has_email ? 'email you, then ' : ''}delete your name, contact details, notes and progress two weeks later.
             </p>
           </section>
         </>
