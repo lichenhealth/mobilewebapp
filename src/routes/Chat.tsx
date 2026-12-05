@@ -596,7 +596,7 @@ const KIND_ICON: Record<string, IconName> = {
   People: 'member-heart', Groups: SPACE_KIND_ICON.group, Communities: SPACE_KIND_ICON.community,
   Places: SPACE_KIND_ICON.place, Organizations: SPACE_KIND_ICON.organization,
 };
-const KIND_TAB: Record<string, string> = { group: 'Groups', community: 'Communities', place: 'Places', organization: 'Organizations' };
+const KIND_TAB: Record<string, string> = { group: 'Groups', community: 'Communities', place: 'Places', organization: 'Organizations', course: 'Groups' };   // a course's room is a group of its learners
 /** Which inbox tab a conversation files under: who it is WITH. */
 function inboxGroupOf(c: ChatVM): string {
   if (c.kind in KIND_TAB) return KIND_TAB[c.kind];
