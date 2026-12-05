@@ -9,11 +9,14 @@ other's way. Every agent reads it before starting and updates it as it works.
 
 | Agent | When | Usual territory |
 |---|---|---|
-| **Daytime session** — the founder working with Claude | Daytime | Anything live: fixes, polish, updates |
-| **Builder shift** (routine "Lichen builder shift — unfinished sections") | Every hour, around the clock | The curtained sections in `docs/BUILD_PLAN.md` |
-| **Night shift** (routine "Lichen night shift — bug fixes") | 3am Denver |
-| **Bug shift** (routine "Lichen bug shift — around the clock") | Every 2 hours, around the clock | Small bug fixes from `dev_reports` |
-| **Air traffic control** (routine "Lichen air traffic control") | Every 2 hours | Watches the others; fixes breakage |
+| **Main agent + section agents** — persistent sessions the founder opens | When she opens them | Main: the whole platform, shared parts; each section agent: its section |
+| **Air traffic control** (scheduled task "Lichen air traffic control — every 2 hours") | Every 2 hours, at :33, around the clock | Watches every push to main; fixes breakage; logs EVERY run (quiet ones too) in the Controller log |
+| **Bug hunt** (scheduled task "Lichen bug hunt — daily") | 3:07am Denver | Works ≤2 `dev_reports`, then crawls the app at 390/1280 for its own bugs; ≤4 safe fixes; scores itself in the Bug hunt log. Two-week trial from 2026-12-06 — twice a day if it earns it |
+| **Recommended upgrades** (scheduled task "Lichen recommended upgrades — nightly") | 12:41am Denver | Builds NOTHING. Audits ~4 sections a night against the best real apps; writes ideas into the founder's "Recommended upgrades" doc (lichen.health/docs/c55f6744-74bb-4740-838e-e3977d245bbe); hands the ideas she ticked to each section agent (message + the *Approved upgrades* list below); rotation in `docs/UPGRADE_AUDITS.md` |
+| **Screenshot refresh** (scheduled task) | Mondays 1:59pm Denver | Retakes the marketing-site app screenshots |
+| **Curtain lift** (one-time task) | Sun 2026-12-06, 5:30am Denver | Opens Courses, Library, Travel, Art; bells the Alpha Testers; then gone |
+
+Retired 2026-12-05 (founder approved): the hourly Builder Shift (every section built), the once-a-day night shift (folded into the bug hunt) and the old once-a-day air traffic control. The "bug shift every 2 hours" never existed as a scheduled task.
 
 ## Section agents (founder 2026-12-04)
 
@@ -93,6 +96,10 @@ collides.
 5. **Release when you stop.** Delete your claim line when your work is pushed.
    A claim older than 6 hours is stale and anyone may remove it.
 
+## Approved upgrades
+
+Section agents: build these, then delete your line. (Written by the nightly upgrades audit when the founder ticks an idea.)
+
 ## Active claims
 
 
@@ -103,4 +110,8 @@ collides.
 
 ## Controller log
 
-(One line per controller run that found something: time, what it found, what it did.)
+(One line per air-traffic-control run, newest first — quiet runs included. Newest 60 kept.)
+
+## Bug hunt log
+
+(One line per bug-hunt run, newest first: screens checked · problems found on its own · fixed · reported bugs fixed · handed to Main.)
