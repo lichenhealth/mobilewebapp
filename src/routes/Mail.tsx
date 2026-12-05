@@ -358,9 +358,10 @@ export default function Mail() {
             <div className="mail__lenses mail__flabels" aria-label="Your filters">
               <span className="mail__flabels-lbl">Your filters</span>
               {fLabels.map((l) => {
+                // One place at a time — two label: terms would ask for mail carrying BOTH.
                 const op = labelOp(l.name); const on = filters.includes(op);
                 return (
-                  <button key={l.name} className={'mail__lens' + (on ? ' is-on' : '')} aria-pressed={on} onClick={() => toggleFilter(op)}>
+                  <button key={l.name} className={'mail__lens' + (on ? ' is-on' : '')} aria-pressed={on} onClick={() => setFilters((f) => (on ? f.filter((x) => x !== op) : [...f.filter((x) => !/^label:/i.test(x)), op]))}>
                     <Icon name="tag" size={12} /> {l.name}
                   </button>
                 );
