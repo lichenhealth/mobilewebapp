@@ -56,6 +56,21 @@ jobs:
           if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then exit 0; fi
           if [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE" 2>/dev/null; then BEFORE=HEAD~1; fi
           changed=$(git diff --name-only "$BEFORE" HEAD -- supabase/functions | awk -F/ 'NF>3 && $3!="_shared"{print $3}' | sort -u)
+          # SHARED CODE FOLLOWS ITS USERS (founder 2026-12-05: "I want it
+          # automated"): a changed _shared file redeploys every function that
+          # imports it, directly or through another _shared file. doctrine.ts
+          # is left out — it changes nearly every push and the assistant
+          # functions above already redeploy on every push.
+          shared=$(git diff --name-only "$BEFORE" HEAD -- supabase/functions/_shared | xargs -r -n1 basename | grep -vx 'doctrine.ts' | sort -u)
+          while [ -n "$shared" ]; do
+            more=$(for f in $shared; do grep -lE "/${f//./\\.}['\"]" supabase/functions/_shared/*.ts 2>/dev/null; done | xargs -r -n1 basename | sort -u)
+            next=$(printf '%s\n' $shared $more | sort -u)
+            [ "$next" = "$shared" ] && break
+            shared=$next
+          done
+          users=$(for f in $shared; do grep -rlE "_shared/${f//./\\.}['\"]" supabase/functions --include=*.ts | grep -v '/_shared/' | awk -F/ '{print $3}'; done | sort -u)
+          changed=$(printf '%s\n' $changed $users | sort -u)
+          echo "Functions to deploy: $(echo $changed)"
           for fn in $changed $EXTRA; do
             case " assistant-feed claude-chat assistant-brief assistant-search " in *" $fn "*) continue;; esac
             [ -d "supabase/functions/$fn" ] || continue
