@@ -92,7 +92,9 @@
   display: block; -webkit-line-clamp: unset; overflow: visible;
   font-size: 14px; line-height: 1.65; white-space: pre-wrap;
 }
-.feed-card--expanded .feed-card__media img,
+.feed-card--expanded /* Unsplash credit (2026-12-05) sits under the photos, inside the media gutter. */
+.feed-card__credit { margin: calc(-1 * var(--s-3)) var(--s-4) var(--s-4); }
+.feed-card__media img,
 .feed-card--expanded .feed-card__media video { max-height: none; object-fit: contain; }
 .feed-card--expanded .feed-card__title { font-size: var(--t-lg); }
 

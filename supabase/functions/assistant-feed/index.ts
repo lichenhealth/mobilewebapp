@@ -1919,7 +1919,11 @@ async function serveFeed(req: Request): Promise<Response> {
     return Number.isInteger(k) && k >= 1 && k <= list.length ? list[k - 1] : null;
   };
   const unsplashSeen = new Map<string, UnsplashHit>();
-  const draftPhotos = (v: unknown) => [...new Set((Array.isArray(v) ? v : []).map(photoAt).filter((u): u is string => !!u))].slice(0, 10).map((url) => ({ type: 'photo', url }));
+  // Unsplash photos stay at Unsplash's own address and carry their credit
+  // wherever they're placed (Unsplash API guidelines, founder 2026-12-05).
+  const foundCredit = new Map<string, { name: string; url: string; source: 'unsplash' }>();
+  const photoItem = (url: string) => ({ type: 'photo', url, ...(foundCredit.has(url) ? { credit: foundCredit.get(url) } : {}) });
+  const draftPhotos = (v: unknown) => [...new Set((Array.isArray(v) ? v : []).map(photoAt).filter((u): u is string => !!u))].slice(0, 10).map(photoItem);
   const memberWroteHost = (raw: string): boolean => {
     let host = '';
     try { host = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`).hostname.toLowerCase().replace(/^www\./, ''); }
@@ -2207,13 +2211,19 @@ async function serveFeed(req: Request): Promise<Response> {
         return { ok: false, error: 'I can only bring in an image that read_website or find_photos listed in this conversation, or one whose address the member wrote. Find it first: web_search, read_website on a result page, then use one of its images_on_page.' };
       }
       if (foundPhotos.length >= 8) return { ok: false, error: 'That is enough pictures for one reply — place these first.' };
+      const hit = unsplashSeen.get(raw);
+      if (hit) {
+        // Unsplash: never copied — it loads from Unsplash and wears its credit.
+        foundPhotos.push(hit.url);
+        foundCredit.set(hit.url, { name: hit.photographer, url: hit.photographer_url, source: 'unsplash' });
+        void pingUnsplashDownload(hit.download_location);
+        return { ok: true, photo_number: pastedAll.length + foundPhotos.length, credit: hit.credit,
+          note: 'Ready to place (it stays on Unsplash and shows its credit line wherever it goes): design_invite card_front_image/inside_image, or draft_post / draft_event photos — by this photo_number. Unsplash photos don\'t go into docs yet.' } as ToolOutcome;
+      }
       const hosted = await rehostWebImage(SUPABASE_URL!, SERVICE_KEY!, profile_id, raw);
       if (!hosted.ok || !hosted.url) return { ok: false, error: `${hosted.error ?? 'Could not bring that image over.'} Try another image from the page or another result.` };
       foundPhotos.push(hosted.url);
-      const hit = unsplashSeen.get(raw);
-      if (hit) void pingUnsplashDownload(hit.download_location);
       return { ok: true, photo_number: pastedAll.length + foundPhotos.length,
-        ...(hit ? { credit: hit.credit, credit_url: hit.photographer_url } : {}),
         note: 'Copied into Lichen. Now place it: design_invite card_front_image/inside_image, draft_post or draft_event photos, or drive_doc photos — by this photo_number.' } as ToolOutcome;
     }
     if (name === 'save_web_image') {
@@ -3902,6 +3912,7 @@ async function serveFeed(req: Request): Promise<Response> {
       const prevDesign = ((draftRow ? (draftRow.draft as Record<string, unknown>).inviteDesign : postRow!.details?.invite) ?? {}) as Record<string, unknown>;
       const media = (draftRow ? (draftRow.draft as Record<string, unknown>).media : postRow!.details?.media) as { url?: string; type?: string }[] | undefined;
       const photos = (Array.isArray(media) ? media : []).filter((m) => m?.type === 'photo' && typeof m.url === 'string').map((m) => m.url as string);
+      const mediaCredit = new Map<string, unknown>((Array.isArray(media) ? media : []).filter((m) => m && typeof m.url === 'string' && (m as { credit?: unknown }).credit).map((m) => [m.url as string, (m as { credit?: unknown }).credit]));
       const hexOk = (v: unknown) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v.trim());
       const next: Record<string, unknown> = input.reset_colours
         ? { template: prevDesign.template ?? 'classic', headline: prevDesign.headline, message: prevDesign.message, rsvp: prevDesign.rsvp, photo: prevDesign.photo, form: prevDesign.form, links: prevDesign.links, backdrop: prevDesign.backdrop, artwork: prevDesign.artwork, cardPhoto: prevDesign.cardPhoto, envPhoto: prevDesign.envPhoto }
@@ -3946,13 +3957,24 @@ async function serveFeed(req: Request): Promise<Response> {
       };
       msgSlot(input.card_front_image, 'envPhoto', 'card-front photo');
       msgSlot(input.inside_image, 'cardPhoto', 'inside photo');
+      // Credits for whichever photos now fill the two slots (Unsplash's rule).
+      {
+        const credits: Record<string, unknown> = {};
+        for (const k of ['envPhoto', 'cardPhoto'] as const) {
+          const u = next[k];
+          if (typeof u !== 'string') continue;
+          const c = foundCredit.get(u) ?? mediaCredit.get(u);
+          if (c) credits[u] = c;
+        }
+        if (Object.keys(credits).length) next.credits = credits; else delete next.credits;
+      }
       if (!changed.length) return { ok: false, error: notes.length ? notes.join('; ') : 'Nothing to change — pass at least one design choice.' };
       for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
       if (!next.template) next.template = 'classic';
       if (draftRow) {
         const dPrev = draftRow.draft as Record<string, unknown>;
         const d = { ...dPrev, inviteDesign: next,
-          ...(addedMedia.length ? { media: [...(Array.isArray(dPrev.media) ? dPrev.media as unknown[] : []), ...addedMedia.map((url) => ({ type: 'photo', url }))] } : {}) };
+          ...(addedMedia.length ? { media: [...(Array.isArray(dPrev.media) ? dPrev.media as unknown[] : []), ...addedMedia.map(photoItem)] } : {}) };
         const r = await sb(`post_drafts?id=eq.${draftRow.id}&profile_id=eq.${profile_id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ draft: d, updated_at: new Date().toISOString() }) });
         if (!r.ok) return { ok: false, error: `The design would not save: ${(await r.text()).slice(0, 140)}` };
         postDraftDoors.push({ id: draftRow.id, title: String((draftRow.draft as Record<string, unknown>).title ?? et) });

@@ -1,3 +1,4 @@
+import PhotoCredit from './PhotoCredit';
 import { FocusImg } from '../lib/photoFocus';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -79,7 +80,7 @@ export interface FeedCardProps {
    *  who posted it. Silent when acting-as-the-space you posted to. */
   route?: { to: string; names: string[] };
   // Inline media (photos / videos / audio uploaded with a post)
-  media?: { type: 'photo' | 'video' | 'audio'; url: string; jobId?: string; focus?: unknown }[];
+  media?: { type: 'photo' | 'video' | 'audio'; url: string; jobId?: string; focus?: unknown; credit?: unknown }[];
   /** details.noDownload — the author switched saving off for this post's
    *  media (universal default is downloadable; founder 2026-08-05). */
   noDownload?: boolean;
@@ -641,6 +642,9 @@ export default function FeedCard({
           )}
         </div>
       ))}
+      {media && media.some((m) => m.credit) && (
+        <PhotoCredit className="feed-card__credit" credits={media.filter((m) => m.type === 'photo').map((m) => m.credit)} />
+      )}
       {lightbox && (
         <div className="feed-card__lightbox" role="dialog" aria-label="Photo"
           onClick={(e) => { e.stopPropagation(); setLightbox(null); }}>

@@ -283,3 +283,7 @@ button.invc__cta { border: 0; cursor: pointer; font: inherit; }
 .invc__desc { margin: 0; padding: 16px 22px 0; font-family: var(--invc-font); font-size: 17px; line-height: 1.5; color: var(--invc-ink); text-align: center; white-space: pre-wrap; text-wrap: pretty; }
 .cmp__invtest-to { flex: 1 1 200px; min-width: 0; padding: 8px 12px; border: 1px solid var(--bone-edge); border-radius: 999px; font: inherit; font-size: 14px; background: #fff; }
 .cmp__genlink--inv { margin: 4px 0 10px; }
+
+/* Unsplash credit on a card photo (2026-12-05) — the card's own soft ink. */
+.invc__credit { color: var(--invc-soft); text-align: center; margin-top: 12px; }
+.invc__credit a { text-decoration-color: currentColor; }

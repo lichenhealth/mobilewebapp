@@ -9,6 +9,7 @@
 // envelope opening), and the emailed card (send-event-invite). The edge copy
 // lives in supabase/functions/_shared/inviteDesign.ts — KEEP THE TWO IN STEP
 // (the videoHosts pattern): same template ids, same colours, same fonts.
+import { isUnsplashImage, readCredit, type PhotoCreditInfo } from './photoCredit';
 
 export type InviteFont = 'serif' | 'script' | 'modern' | 'classic';
 export type InviteLiner = 'none' | 'dots' | 'stripes' | 'leaves' | 'stars' | 'confetti';
@@ -39,6 +40,8 @@ export interface InviteDesign {
    *  default (first photo inside, second on the front). */
   cardPhoto?: string;
   envPhoto?: string;
+  /** Credits for slot photos found on Unsplash, keyed by the photo's URL. */
+  credits?: Record<string, PhotoCreditInfo>;
 }
 
 export interface RsvpForm {
@@ -190,6 +193,12 @@ export function isOurImage(v: unknown): v is string {
   return typeof v === 'string' && /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\//i.test(v);
 }
 
+/** A photo slot takes our storage OR a photo straight from Unsplash
+ *  (Unsplash asks apps to load its photos from its own address). */
+export function isSlotImage(v: unknown): v is string {
+  return isOurImage(v) || isUnsplashImage(v);
+}
+
 /** Normalize anything that came off a post's details into a design (or null). */
 export function readInvite(raw: unknown): InviteDesign | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -207,8 +216,14 @@ export function readInvite(raw: unknown): InviteDesign | null {
     links: (() => { const l = cleanLinks(r.links); return l.length ? l : undefined; })(),
     artwork: isOurImage(r.artwork) ? r.artwork : undefined,
     backdrop: INVITE_BACKDROPS.some((b) => b.id === r.backdrop) && r.backdrop !== 'none' ? (r.backdrop as InviteBackdrop) : undefined,
-    cardPhoto: r.cardPhoto === 'none' || isOurImage(r.cardPhoto) ? (r.cardPhoto as string) : undefined,
-    envPhoto: r.envPhoto === 'none' || isOurImage(r.envPhoto) ? (r.envPhoto as string) : undefined,
+    cardPhoto: r.cardPhoto === 'none' || isSlotImage(r.cardPhoto) ? (r.cardPhoto as string) : undefined,
+    envPhoto: r.envPhoto === 'none' || isSlotImage(r.envPhoto) ? (r.envPhoto as string) : undefined,
+    credits: (() => {
+      const out: Record<string, PhotoCreditInfo> = {};
+      const c = r.credits && typeof r.credits === 'object' ? r.credits as Record<string, unknown> : {};
+      for (const k of Object.keys(c).slice(0, 4)) { const v = readCredit(c[k]); if (v && isUnsplashImage(k)) out[k] = v; }
+      return Object.keys(out).length ? out : undefined;
+    })(),
   };
 }
 
@@ -216,7 +231,7 @@ export function readInvite(raw: unknown): InviteDesign | null {
  *  wins ('none' empties the slot); otherwise the smart default: the first
  *  photo dresses the card, a second one dresses the envelope's outside. */
 export function invitePhotos(d: Partial<InviteDesign> | null | undefined, photos: string[]): { card: string | null; env: string | null } {
-  const pick = (v: string | undefined) => (v === 'none' ? null : isOurImage(v) ? v : undefined);
+  const pick = (v: string | undefined) => (v === 'none' ? null : isSlotImage(v) ? v : undefined);
   const cardSet = pick(d?.cardPhoto);
   const card = d?.photo === false ? null : cardSet !== undefined ? cardSet : photos[0] ?? null;
   const envSet = pick(d?.envPhoto);

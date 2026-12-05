@@ -50,6 +50,8 @@ function isDark(h: string): boolean {
 export interface ResolvedInvite {
   id: string; headline: string; message: string; rsvp: string; font: InviteFont; fontCss: string;
   accent: string; paper: string; ink: string; soft: string; ornament: string; border: string; photo: boolean; cardPhoto: string | null | undefined;
+  /** Unsplash credits by photo URL (client twin: InviteDesign.credits). */
+  credits: Record<string, { name: string; url: string }>;
   artwork: string | null; links: { label: string; url: string }[];
 }
 
@@ -73,10 +75,33 @@ export function resolveInvite(raw: unknown): ResolvedInvite {
     photo: r.photo !== false,
     // The card's own photo slot (client twin: invitePhotos) — null = the host
     // emptied it, undefined = the smart default (the event's first photo).
-    cardPhoto: r.cardPhoto === 'none' ? null : (artworkUrl(r.cardPhoto) ?? undefined),
+    cardPhoto: r.cardPhoto === 'none' ? null : (artworkUrl(r.cardPhoto) ?? unsplashUrl(r.cardPhoto) ?? undefined),
+    credits: readCredits(r.credits),
     artwork: artworkUrl(r.artwork),
     links: readLinks(r.links),
   };
+}
+
+/** A slot photo may load straight from Unsplash (its API rules ask for that). */
+function unsplashUrl(v: unknown): string | null {
+  return typeof v === 'string' && v.startsWith('https://images.unsplash.com/') && v.length < 800 ? v : null;
+}
+function readCredits(v: unknown): Record<string, { name: string; url: string }> {
+  const out: Record<string, { name: string; url: string }> = {};
+  const c = v && typeof v === 'object' ? v as Record<string, unknown> : {};
+  for (const k of Object.keys(c).slice(0, 4)) {
+    const x = c[k] as Record<string, unknown> | null;
+    const name = typeof x?.name === 'string' ? x.name.trim().slice(0, 80) : '';
+    const url = typeof x?.url === 'string' && /^https:\/\/unsplash\.com\//.test(x.url) ? x.url.slice(0, 300) : '';
+    if (name && url && unsplashUrl(k)) out[k] = { name, url };
+  }
+  return out;
+}
+/** "Photo by «name» on Unsplash" with both links — for an email card. */
+export function unsplashCreditHtml(c: { name: string; url: string } | undefined, color: string): string {
+  if (!c) return '';
+  const e = (x: string) => x.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]!));
+  return `<p style="font-size:11px;color:${color};margin:6px 14px 0;text-align:right">Photo by <a href="${e(c.url)}" style="color:${color}">${e(c.name)}</a> on <a href="https://unsplash.com/?utm_source=lichen&amp;utm_medium=referral" style="color:${color}">Unsplash</a></p>`;
 }
 
 /** An uploaded card is ONLY ever our own public storage — never a hotlink. */
@@ -142,7 +167,7 @@ export function inviteCardHtml(design: unknown, o: {
   <div style="max-width:520px;margin:0 auto;padding:32px 24px">
     <p style="font-size:22px;font-weight:600;margin:0 0 14px">Lichen</p>
     ${artCard || `<div style="background:${d.paper};border-radius:16px;overflow:hidden;margin:0 0 22px;box-shadow:0 10px 30px rgba(42,51,56,0.10);border:1px solid #e6e1d8">
-      ${(() => { const ph = !d.photo ? null : d.cardPhoto === undefined ? o.photo : d.cardPhoto; return ph ? `<img src="${esc(ph)}" alt="" width="520" style="display:block;width:100%;max-height:300px;object-fit:cover">` : ''; })()}
+      ${(() => { const ph = !d.photo ? null : d.cardPhoto === undefined ? o.photo : d.cardPhoto; return ph ? `<img src="${esc(ph)}" alt="" width="520" style="display:block;width:100%;max-height:300px;object-fit:cover">${unsplashCreditHtml(d.credits[ph], d.soft)}` : ''; })()}
       ${confetti}
       <div style="padding:${frame ? '14px' : '0'}">
       <div style="${frame}border-radius:8px;padding:30px 22px 24px;text-align:center">

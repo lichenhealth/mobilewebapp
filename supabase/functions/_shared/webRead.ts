@@ -295,7 +295,7 @@ export const FIND_PHOTOS_TOOL = {
 
 export const BRING_IN_IMAGE_TOOL = {
   name: 'bring_in_image',
-  description: 'Copy ONE image you found this exchange (from read_website\'s images_on_page, find_photos, or an address the member wrote) into Lichen, so it can be placed. Returns photo_number — pass it to design_invite (card_front_image / inside_image), draft_post or draft_event (photos), or drive_doc (photos), exactly like a photo the member attached. Use it whenever they ask you to find or add a picture: find it, bring it in, place it — never tell them to download it themselves. Describe the picture you chose in one short line so they can ask for a different one.',
+  description: 'Copy ONE image you found this exchange (from read_website\'s images_on_page, find_photos, or an address the member wrote) into Lichen, so it can be placed. Returns photo_number — pass it to design_invite (card_front_image / inside_image), draft_post or draft_event (photos), or drive_doc (photos), exactly like a photo the member attached. A find_photos (Unsplash) photo is NOT copied: it stays on Unsplash, carries its credit line wherever it is placed, and goes on posts, events and invitations only (not docs yet). Use it whenever they ask you to find or add a picture: find it, bring it in, place it — never tell them to download it themselves. Describe the picture you chose in one short line so they can ask for a different one.',
   input_schema: {
     type: 'object',
     properties: {

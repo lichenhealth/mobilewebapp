@@ -1,3 +1,4 @@
+import PhotoCredit from './PhotoCredit';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { googleCalUrl, icsDataUri, outlookCalUrl, office365CalUrl, type EventForCal } from '../lib/ics';
 import { LichenMark } from './LichenMark';
@@ -114,7 +115,10 @@ export function InviteCard({ design, facts, cta, footer, onRsvp, rsvp, onPick, c
 }) {
   const r = resolveInvite(design);
   const t = r.template;
-  const cardPhoto = invitePhotos(design, facts.photos ?? (facts.photo ? [facts.photo] : [])).card;
+  const slots = invitePhotos(design, facts.photos ?? (facts.photo ? [facts.photo] : []));
+  const cardPhoto = slots.card;
+  // Unsplash photos on the card name their photographer (Unsplash's rule).
+  const credits = [slots.env, slots.card].map((u) => (u ? design?.credits?.[u] : null)).filter(Boolean);
   const video = videoWhere(facts.where);
   const whereEl = facts.where && (video ? (
     <p className="invc__where invc__where--video">
@@ -178,6 +182,7 @@ export function InviteCard({ design, facts, cta, footer, onRsvp, rsvp, onPick, c
         <p className="invc__host">Hosted by <strong>{facts.host}</strong></p>
         {linkRow}
         {actions}
+        {credits.length > 0 && <PhotoCredit className="invc__credit" credits={credits} />}
         {footer}
       </div>
     </div>
