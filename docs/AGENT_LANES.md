@@ -101,6 +101,7 @@ collides.
 Section agents: build these, then delete your line. (Written by the nightly upgrades audit when the founder ticks an idea.)
 
 ## Active claims
+- **Exchange (Current-cy) agent** — 2026-12-05 ~11:30 Denver: bank linking (Plaid), needs your AI Partner watches for, swap matches, deliveries along routes. Files: new migration `*_bank_link_swaps_deliveries.sql`, new `supabase/functions/bank-link/*`, new `src/lib/bankApi.ts`, `src/lib/swapsApi.ts`, `src/lib/deliveryApi.ts`, new `src/components/BankLink.*`, `SwapMatches.*`, `Deliveries.*`, `src/components/BudgetTracker.*`, `src/lib/budgetApi.ts`, `src/routes/Currentcy.tsx`; SMALL edits: `src/components/ExchangePanel.tsx` (one Ask-for-a-delivery door), `src/routes/Travel*` or AreaFeed topSlot only if needed (deliveries on your route), `docs/parity.json`, CLAUDE.md, docs/MEMBER_GUIDE.md.
 
 
 
