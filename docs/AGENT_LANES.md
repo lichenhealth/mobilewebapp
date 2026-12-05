@@ -102,6 +102,7 @@ Section agents: build these, then delete your line. (Written by the nightly upgr
 
 ## Active claims
 
+- AI Partner agent · one-time mic-allow step · new src/components/MicAllowStep.*, src/lib/micTip.ts, small hunks in src/lib/dictation.ts, src/lib/conversationMode.ts, src/components/InstallPrompt.tsx, src/App.tsx, CLAUDE.md, MEMBER_GUIDE · 2026-12-05 12:00 Denver
 - Current-cy agent · tax picture (estimates + CPA-style AI read) · new migration, src/components/TaxCard.*, src/lib/taxApi.ts, src/routes/Currentcy.tsx, lifeTools tax tool, assistant-feed small hunk, CLAUDE.md/MEMBER_GUIDE/parity small hunks · 2026-12-05 12:10 Denver
 
 
