@@ -106,30 +106,59 @@
 @keyframes brainc-ring { from { opacity: 0.9; transform: scale(0.9); } to { opacity: 0; transform: scale(1.35); } }
 @media (prefers-reduced-motion: reduce) { .brainc__mic-ring { animation: none; } }
 
+/* THE WORDS BUBBLE (founder 2026-12-05): frosted paper, the one square
+   corner at the UPPER RIGHT so the words come out of the mic above it, one
+   running line by default, the caret opens the last few exchanges. It sits
+   left of the brain and below the mic, never over either. */
 .brainc__say {
   position: fixed; z-index: 72;
-  right: calc(var(--brainc-r) + 70px);
-  bottom: calc(var(--brainc-b) + 8px);
-  width: min(300px, calc(100vw - var(--brainc-r) - 86px));
-  max-height: min(340px, 50dvh); overflow-y: auto;
-  padding: 12px 14px 10px; border-radius: 16px 16px 4px 16px;
-  background: var(--bone-warm, #fff); border: 1px solid var(--bone-edge);
-  box-shadow: 0 10px 28px rgba(40, 30, 20, 0.2);
+  right: calc(var(--brainc-r) + 66px);
+  bottom: calc(var(--brainc-b) + 12px);
+  width: min(300px, calc(100vw - var(--brainc-r) - 82px)); box-sizing: border-box;
+  padding: 6px 6px 6px 14px; border-radius: 16px 4px 16px 16px;
+  background: color-mix(in srgb, var(--bone-warm, #fff) 85%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  backdrop-filter: blur(12px) saturate(1.15);
+  border: 1px solid var(--bone-edge);
+  box-shadow: 0 10px 28px rgba(40, 30, 20, 0.18);
   font-size: 14px; line-height: 1.45; color: var(--ink);
   animation: brainc-pop 0.16s ease-out;
+  transform-origin: top right;
 }
-.brainc__say-x {
-  position: absolute; top: 4px; right: 6px; width: 26px; height: 26px;
-  border: 0; background: none; font-size: 18px; color: var(--ink-muted); cursor: pointer;
+.brainc__say.is-open {
+  display: flex; flex-direction: column;
+  max-height: min(380px, calc(100dvh - var(--top-h, 110px) - var(--brainc-b) - 40px));
+  padding: 6px 6px 10px 14px;
 }
-.brainc__say-you { margin: 0 24px 6px 0; color: var(--ink-muted); font-style: italic; }
+.brainc__say-bar { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.brainc__say-line {
+  flex: 1; min-width: 0; margin: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.brainc__say-line.is-you { color: var(--ink-muted); font-style: italic; }
+.brainc__say-label {
+  flex: 1; font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted);
+}
+.brainc__say-caret, .brainc__say-x {
+  flex-shrink: 0; width: 28px; height: 28px; padding: 0; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 0; background: none; color: var(--ink-muted); cursor: pointer;
+}
+.brainc__say-caret svg { transform: rotate(-90deg); transition: transform 0.15s ease; }
+.brainc__say-caret.is-open svg { transform: rotate(90deg); }
+.brainc__say-x { font-size: 18px; line-height: 1; }
+.brainc__say-caret:hover, .brainc__say-x:hover { color: var(--peach-deep); }
+.brainc__say-log { overflow-y: auto; min-height: 0; padding: 2px 8px 0 0; }
+.brainc__say-ex + .brainc__say-ex { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--bone-edge); }
+.brainc__say-you { margin: 0 0 4px; color: var(--ink-muted); font-style: italic; }
 .brainc__say-them { margin: 0; white-space: pre-wrap; }
 .brainc__say-wait { display: flex; gap: 4px; margin: 2px 0; }
 .brainc__say-wait span { width: 6px; height: 6px; border-radius: 50%; background: var(--peach); animation: brainc-dot 1s ease-in-out infinite; }
 .brainc__say-wait span:nth-child(2) { animation-delay: 0.15s; }
 .brainc__say-wait span:nth-child(3) { animation-delay: 0.3s; }
 @keyframes brainc-dot { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
-.brainc__say-doors { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--bone-edge); }
+.brainc__say-doors { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 8px; padding: 8px 8px 0 0; border-top: 1px solid var(--bone-edge); }
 .brainc__say-door {
   padding: 5px 12px; border-radius: 999px; border: 1px solid var(--peach);
   background: var(--peach-tint); color: var(--peach-deep); font-size: 13px; cursor: pointer; white-space: nowrap;

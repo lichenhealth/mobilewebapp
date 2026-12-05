@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { aiOffEverywhere } from '../lib/assistantConsentApi';
 import { Icon } from './Icon';
@@ -22,6 +22,9 @@ import './BrainCompanion.css';
 
 // Screens with no brain switch of their own, by address.
 const QUIET_KEY = 'lichen.convoMode.quiet';
+// One line, or the last few exchanges — remembered on this device (founder 2026-12-05).
+const OPEN_KEY = 'lichen.convoMode.bubbleOpen';
+type Said = { you: string; partner?: string; at: number };
 function storedConvo(): string | null {
   try {
     const c = JSON.parse(localStorage.getItem('lichen.convoMode.convo') || 'null');
@@ -69,6 +72,21 @@ export default function BrainCompanion() {
   const cWanted = useConvoWanted();
   const ex = useConvoExchange();
   const [bubble, setBubble] = useState(false);
+  const [open, setOpen] = useState(() => { try { return localStorage.getItem(OPEN_KEY) === '1'; } catch { return false; } });
+  const toggleOpen = () => setOpen((o) => { try { localStorage.setItem(OPEN_KEY, o ? '0' : '1'); } catch { /* */ } return !o; });
+  // The last few exchanges of this visit, for the opened bubble.
+  const [said, setSaid] = useState<Said[]>([]);
+  useEffect(() => {
+    if (!ex) return;
+    setSaid((h) => {
+      const row = { you: ex.you, partner: ex.partner, at: ex.at };
+      const i = h.findIndex((r) => r.at === ex.at);
+      const next = i >= 0 ? h.map((r, j) => (j === i ? row : r)) : [...h, row];
+      return next.slice(-4);
+    });
+  }, [ex]);
+  const sayRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { const el = sayRef.current; if (el && open) el.scrollTop = el.scrollHeight; }, [said, open, bubble]);
   // TRANSCRIPT OFF ONCE YOU × IT (founder 2026-12-04: "once you X out of that
   // blurb, it should decide that you don't want to see the transcript. You
   // just want the ability to speak to it… if you click on the brain, it'll
@@ -116,24 +134,50 @@ export default function BrainCompanion() {
   return (
     <div className={'brainc__dock' + pos}>
       {bubble && ex && (
-        <div className="brainc__say" role="status" aria-live="polite">
-          <button type="button" className="brainc__say-x" aria-label="Close" title="Hide what's said — keep talking" onClick={() => {
-            setBubble(false); setQuiet(true);
-            try { localStorage.setItem(QUIET_KEY, '1'); } catch { /* */ }
-          }}>×</button>
-          <p className="brainc__say-you">{ex.you}</p>
-          {ex.partner
-            ? <p className="brainc__say-them">{ex.partner.length > 420 ? ex.partner.slice(0, 420).trimEnd() + '…' : ex.partner}</p>
-            : <p className="brainc__say-wait"><span /><span /><span /></p>}
-          {(ex.doors.length > 0 || ex.convoId) && (
-            <div className="brainc__say-doors">
-              {ex.doors.slice(0, 2).map((d) => (
-                <button key={d.path} type="button" className="brainc__say-door" onClick={() => { navigate(d.path); }}>{d.label} ›</button>
-              ))}
-              {ex.convoId && (
-                <button type="button" className="brainc__say-link" onClick={() => navigate(`/assistant/feed?thread=general&convo=${ex.convoId}`)}>Open the conversation ›</button>
+        <div ref={sayRef} className={'brainc__say' + (open ? ' is-open' : '')} role="status" aria-live="polite">
+          {/* COLLAPSED = ONE RUNNING LINE: the reply as it's spoken, else what
+              they said (founder 2026-12-05). The caret opens the last few
+              exchanges; the × hides the words only — the mic keeps listening. */}
+          <div className="brainc__say-bar">
+            {!open && (
+              <p className={'brainc__say-line' + (ex.partner ? '' : ' is-you')}>
+                {ex.partner || ex.you}
+              </p>
+            )}
+            {open && <span className="brainc__say-label">Your conversation</span>}
+            <button type="button" className={'brainc__say-caret' + (open ? ' is-open' : '')}
+              aria-expanded={open} aria-label={open ? 'Show one line' : 'Show more of the conversation'}
+              title={open ? 'Show one line' : 'Show more'} onClick={toggleOpen}>
+              <Icon name="chevron-right" size={15} />
+            </button>
+            <button type="button" className="brainc__say-x" aria-label="Hide the words — keep talking" title="Hide the words — keep talking" onClick={() => {
+              setBubble(false); setQuiet(true);
+              try { localStorage.setItem(QUIET_KEY, '1'); } catch { /* */ }
+            }}>×</button>
+          </div>
+          {open && (
+            <>
+              <div className="brainc__say-log">
+                {said.map((r) => (
+                  <div key={r.at} className="brainc__say-ex">
+                    <p className="brainc__say-you">{r.you}</p>
+                    {r.partner
+                      ? <p className="brainc__say-them">{r.partner}</p>
+                      : <p className="brainc__say-wait"><span /><span /><span /></p>}
+                  </div>
+                ))}
+              </div>
+              {(ex.doors.length > 0 || ex.convoId) && (
+                <div className="brainc__say-doors">
+                  {ex.doors.slice(0, 2).map((d) => (
+                    <button key={d.path} type="button" className="brainc__say-door" onClick={() => { navigate(d.path); }}>{d.label} ›</button>
+                  ))}
+                  {ex.convoId && (
+                    <button type="button" className="brainc__say-link" onClick={() => navigate(`/assistant/feed?thread=general&convo=${ex.convoId}`)}>Open the conversation ›</button>
+                  )}
+                </div>
               )}
-            </div>
+            </>
           )}
         </div>
       )}

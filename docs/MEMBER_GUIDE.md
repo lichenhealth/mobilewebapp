@@ -67,7 +67,9 @@ connects to the speech service while someone is actually talking. Tap the mic
 again to stop. It hears anyone talking near the device while it's on. It also
 sees the photos on screen (the one you tapped first), and on a computer it can
 ask once per visit to see the tab itself — that picture is used for one reply
-and deleted.
+and deleted. The bubble shows one line; its arrow opens the last few exchanges
+(and folds back). The × hides the words only — it keeps listening; tap the mic
+to stop.
 If the microphone was blocked, the note says how to allow it on that exact
 device (iPhone app: close Lichen fully and reopen it so it asks again, else Settings →
 Apps → Safari → Microphone; Safari: aA →
