@@ -126,9 +126,7 @@ conditions."
 - **The plan (AI Partner, piece 4)** includes gifted stays the member qualifies for: "a member's Hawaii home has free nights for veterans in your window." The member's request still goes to the host.
 - **Mail is not involved.**
 
-Open question for the founder (default chosen: host approves every gifted
-request): should a host be able to let qualifying members book gifted nights
-instantly, trusting the declared identity?
+Founder's answer (2026-12-05): **instant booking is a setting the giver can turn on**, but it **defaults to approve each booking**. With it on, a qualifying member's request for gifted nights confirms at once (trusting their declared identity); off — the default — the host says yes to each.
 
 ## Who builds what — order
 
@@ -157,6 +155,6 @@ Every new member-facing write gets its parity entry in the same commit. Doctrine
 - [ ] Exchange: `rewards_programs` + Rewards & points card + expiry tick + `rewards` tool + read helpers for Mail/AI
 - [ ] Inbox & Mail: rewards mail → `rewards_programs`; never unsubscribed or tidied
 - [ ] Inbox & Mail: promotions read against wants + coupons; want-match note + hand-off; corrections remembered
-- [ ] Travel: gifted unbooked nights for chosen identities (host switch, lead time, limits, by-request, free-for-you view, value record)
+- [ ] Travel: gifted unbooked nights for chosen identities (host switch, lead time, limits, approve-by-default with an optional instant-booking setting, free-for-you view, value record)
 - [ ] Communities & places: the quiet identity nudge where identities are set
 - [ ] AI Partner: the "now it's doable" plan (includes gifted stays the member qualifies for)
