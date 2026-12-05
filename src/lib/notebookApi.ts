@@ -28,7 +28,9 @@ export async function forgetNote(id: string): Promise<void> {
 
 /** The words a ping's feedback writes — one rule, so the card can tell
  *  afterwards whether it was already answered. */
-export function feedbackNote(kind: 'matters' | 'quiet', about: string, wish?: string): string {
+export function feedbackNote(kind: 'matters' | 'quiet', about: string, wish?: string, mail?: boolean): string {
+  // A promotion read against a want (2026-12-05): remembered per sender + want.
+  if (wish && mail) return kind === 'matters' ? `Good find for the want "${wish}": mail from ${about}` : `Not for the want "${wish}": mail from ${about}`;
   if (wish) return kind === 'matters' ? `Glad to hear about listings like "${about}"` : `Not a fit for the wish "${wish}": listings like "${about}"`;
   return kind === 'matters' ? `Glad I was told about: ${about}` : `Don't ping about mail like: ${about}`;
 }

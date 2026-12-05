@@ -1707,7 +1707,7 @@ export default function AssistantFeed() {
                   .flatMap((a) => (a.type === 'ping_feedback' ? [a] : []))
                   .map((a, i) => (
                     <div className="afeed__pubrow" key={`${p.id}:ping:${i}`}>
-                      <PingFeedback about={a.about} wish={a.wish} />
+                      <PingFeedback about={a.about} wish={a.wish} mail={a.mail} />
                     </div>
                   ))}
                 {p.author === 'claude' && (p.attachments ?? [])

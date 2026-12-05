@@ -209,6 +209,12 @@ the member sends. The AI Partner can make a filter on one inbox or all of
 them and file the mail ALREADY there too ("put the old WestFax receipts in
 Business Expenses") — every label a filter files into shows on the Mail
 screen as its own bubble under "Your filters".
+Mail from airlines, hotels, credit cards and points programs is never
+unsubscribed or cleared unless the member names that sender — miles and
+points are value. Lichen also reads new promotions on its own: rewards
+statements and expiry notices update the Rewards & points card in Exchange,
+codes from stores the member uses land in Coupons, and a deal that could make
+one of their wants doable starts a plan (Good find / Not for this teach it).
 
 **Drive** — everything that's theirs: saved posts, things they created,
 drafts, folders (nestable), personal docs, spreadsheets (real formulas,

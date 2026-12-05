@@ -102,7 +102,7 @@ export type ThreadSummary = {
  *  then sales words, then anything list-sent reads as a subscription, then a
  *  person. */
 export type MailKind = 'primary' | 'subscriptions' | 'promotions' | 'updates';
-const UPDATE_RE = /\b(order|receipt|invoice|payment|paid|refund|shipp?ed|shipping update|deliver(ed|y)|out for delivery|tracking|ticket|case #|support request|reservation|booking|booked|appointment|confirm(ed|ation)?|verif(y|ication)|security|sign[- ]in|log[- ]?in|password|your account|account (update|alert)|statement|bill|renewal|subscription (renew|confirm)|new message|sent you a message|messaged you|replied|reply from|mentioned you|commented|invited you|shared .{0,30}with you|reminder|due (soon|today)|expir(es|ing)|alert|coming up|upcoming|rsvp|you'?re invited|invitation|starts (soon|in)|(today|tomorrow) at|your (session|appointment|booking|event|trip|stay))\b/i;
+const UPDATE_RE = /\b(order|receipt|invoice|payment|paid|refund|shipp?ed|shipping update|deliver(ed|y)|out for delivery|tracking|ticket|case #|support request|reservation|booking|booked|appointment|confirm(ed|ation)?|verif(y|ication)|security|sign[- ]in|log[- ]?in|password|your account|account (update|alert)|statement|bill|renewal|subscription (renew|confirm)|new message|sent you a message|messaged you|replied|reply from|mentioned you|commented|invited you|shared .{0,30}with you|reminder|due (soon|today)|expir(es|ing)|alert|coming up|upcoming|rsvp|you'?re invited|invitation|starts (soon|in)|(today|tomorrow) at|your (session|appointment|booking|event|trip|stay)|(miles|points|rewards) (balance|summary|statement|activity|earned|posted|expir\w*)|account summary|points earned|miles earned|status (update|level|earned)|your (miles|points|rewards|status))\b/i;
 const PROMO_RE = /(\d+\s?%\s?off|\$\d+\s?off|\bsale\b|\bdeals?\b|\bdiscount|\bcoupon|\bpromo|\bsave (up to|\$|\d)|\bfree shipping|\blimited[- ]time|\bends (tonight|today|soon|sunday|midnight)|\blast chance|\bshop (now|the)\b|\bnew arrivals|\bexclusive (offer|access)|\bblack friday|\bcyber monday|\bflash\b|\bclearance|\bbogo\b|\bgift (guide|idea)|\bdon'?t miss|\bjust dropped|\bback in stock|\b(use|with|enter) (promo )?code\b|\bholiday savings|\bsavings\b|\bbest[- ]sellers?\b|\bsitewide)/i;
 const NEWSLETTER_RE = /(substack|beehiiv|mailchimp|mcsv\.net|list-manage|convertkit|kit\.com|buttondown|ghost\.io|mailerlite|sendinblue|brevo|campaign-archive|constantcontact|newsletter|digest|weekly|edition|issue\s?#?\d|this week|roundup|dispatch|letter from)/i;
 /** The bare address inside a From header, lowercased. */
@@ -281,6 +281,53 @@ export type MailMessage = {
  *  sandboxed, script-less frame (founder 2026-11-15: "the mail import renders
  *  with the same fidelity as the gmail inbox"). `files` are the real
  *  attachments + inline images, fetched on demand via `attachmentData`. */
+// ── REWARDS SENDERS ARE KEPT (founder 2026-12-05, wants & rewards): mail
+// from an airline, hotel, card or points program carries miles and points
+// that are value — the brain never unsubscribes from it or trashes it unless
+// the member names that sender. A sender counts when it matches one of their
+// own rewards programs by a distinctive word, or wears a known loyalty
+// brand in its name or address (never the subject: a store's "rewards"
+// promo is just a promo).
+const GENERIC_PROGRAM_WORDS = new Set(['rewards', 'reward', 'points', 'point', 'miles', 'mile', 'club', 'plus', 'program', 'member', 'members', 'loyalty', 'card', 'cards', 'status', 'elite', 'honors', 'the', 'and', 'airlines', 'airline', 'hotels', 'hotel', 'resorts', 'bank']);
+const LOYALTY_SENDER_RE = /\b(airlines?|airways|air lines|aadvantage|mileageplus|skymiles|rapid ?rewards|trueblue|alaska ?air|mileage ?plan|frontier|spirit|jetblue|southwest|delta|united\.com|aa\.com|bonvoy|marriott|hilton|hyatt|ihg|wyndham|choice ?hotels|accor|radisson|best ?western|chase|ultimate ?rewards|american ?express|americanexpress|amex|capital ?one|capitalone|citi(bank|cards)?|discover|wells ?fargo|barclays|bilt|points|loyalty|frequent ?flyer|membership ?rewards)\b/i;
+export function programWords(program: string): string[] {
+  return (program.toLowerCase().match(/[a-z0-9]{4,}/g) ?? []).filter((w) => !GENERIC_PROGRAM_WORDS.has(w));
+}
+export function isRewardsSender(from: string, programs: string[]): string | null {
+  const f = (from || '').toLowerCase();
+  const addr = senderAddress(from);
+  const hay = f + ' ' + addr.replace(/[@.]/g, ' ');
+  for (const p of programs) {
+    const words = programWords(p);
+    if (words.some((w) => new RegExp(`\\b${w}`).test(hay))) return p;
+  }
+  return LOYALTY_SENDER_RE.test(hay) ? 'a rewards or loyalty program' : null;
+}
+/** The words that name a sender — display name and the address's domain root. */
+export function senderNames(from: string): string[] {
+  const disp = (from || '').replace(/<[^>]+>/, '').replace(/"/g, '').toLowerCase();
+  const dom = senderAddress(from).split('@')[1] ?? '';
+  const root = dom.split('.').slice(-2, -1)[0] ?? '';
+  return [...new Set([...(disp.match(/[a-z0-9]{4,}/g) ?? []), ...(root.length >= 3 ? [root] : [])])].filter((w) => !GENERIC_PROGRAM_WORDS.has(w) && !['mail', 'email', 'news', 'info', 'noreply', 'reply'].includes(w));
+}
+/** Did the member name this sender in their own words? */
+export function namedSender(from: string, memberWords: string): boolean {
+  const t = (memberWords || '').toLowerCase();
+  return senderNames(from).some((w) => new RegExp(`\\b${w}`).test(t));
+}
+/** Just the From of a thread's newest message. */
+export async function threadFrom(profileId: string, accountId: string, threadId: string): Promise<string> {
+  const token = await accessTokenFor(profileId, accountId);
+  const t = await gm(token, `threads/${encodeURIComponent(threadId)}?format=metadata&metadataHeaders=From`) as { messages?: GMsg[] };
+  const msgs = t?.messages ?? [];
+  return msgs.length ? hdr(msgs[msgs.length - 1], 'From') : '';
+}
+/** The member's rewards program names (owner table, read with the service key). */
+export async function rewardsProgramNames(profileId: string): Promise<string[]> {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rewards_programs?profile_id=eq.${profileId}&select=program`, { headers: svc() }).then((x) => x.json()).catch(() => []);
+  return Array.isArray(r) ? r.map((x: { program: string }) => x.program) : [];
+}
+
 export async function readThread(profileId: string, accountId: string, threadId: string): Promise<{ subject: string; messages: MailMessage[]; unread: boolean; starred: boolean }> {
   const token = await accessTokenFor(profileId, accountId);
   const t = await gm(token, `threads/${encodeURIComponent(threadId)}?format=full`) as { messages?: GMsg[] };
