@@ -36,6 +36,9 @@ import { mailEnabled, loadInbox, listMailAccounts, senderName as mailSender } fr
 import { myBalance, myStatement } from '../lib/ledgerApi';
 import { loadMyWeb, loadMyRecommendations } from '../lib/myceliumApi';
 import { listBookableTypes } from '../lib/bookingApi';
+import { listBudget, wantPartsLine, wantWhenLine } from '../lib/budgetApi';
+import { listRewards } from '../lib/rewardsApi';
+import { listGiftedStays, myIdentityTags, readStayGift, giftQualifies, giftAudience } from '../lib/giftStayApi';
 
 // The assistant on every page (founder 2026-07-28): tap the brain, get the
 // back-from-vacation briefing for WHERE YOU ARE — organized highlights,
@@ -87,7 +90,7 @@ const FRAMES: Record<string, { title: string; frame: string }> = {
   maps: { title: 'The map', frame: 'You help them see what has appeared around them: places newly pinned, gatherings with a location coming up, and members who have put themselves on the map. Lead with what is NEW since they last looked, then what is worth going to. Never guess at distances you were not given.' },
   // Food's brain (founder 2026-11-26) + the other AreaFeed rooms' doors.
   food: { title: 'Food', frame: 'You help them cook and eat well: recipes they have kept, meals coming up, shopping lists to tick off, and food shared on Lichen — harvests, recipes, meals. You can digitize recipe photos into docs, publish recipes to Food, and put a shopping list on a calendar date as a checklist task (add_task with items).' },
-  travel: { title: 'Travel', frame: 'You help them get around and stay places within their web: rides, hauls, flights and stays they offer or seek.' },
+  travel: { title: 'Travel', frame: 'You are their travel agent (founder 2026-12-05: "when you go into the brain in travel, it is really your travel agent, and it speaks with the exchange brain"). Lead with THEIR trips: what is coming up on their calendar (trips and stays they booked or asked for), then the trips they are saving up for (wants, with their ceilings and date windows), any miles or points about to lapse, and gifted stays they qualify for (free nights a host gives to an identity they carry — always say whether the host must say yes or lets them book instantly). Plan with their budget in view. You never book or pay — you find, compare and hand them the door. Rides, hauls, flights and stays on Lichen are exchanged between people in their web.' },
   art: { title: 'Art', frame: 'You help them share and find art made by members\' own hands.' },
   work: { title: 'Work', frame: 'You help them find and offer work within their web.' },
   library: { title: 'The Library', frame: 'You help them find and gather essays, guides and resources worth keeping.' },
@@ -660,6 +663,53 @@ export default function AssistantBrief() {
             .neq('author_id', me)
             .gte('created_at', weekAgo);
           if (count) extras.new_marketplace_listings_this_week = count;
+        }
+        if (section === 'travel') {
+          // THE TRAVEL AGENT'S DESK (founder 2026-12-05, WANTS_AND_REWARDS
+          // piece 7): their trips first — upcoming travel on the calendar and
+          // stays they booked or asked for — then travel wants and expiring
+          // miles from Exchange (only while their Current-cy AI is on: those
+          // rows are that section's), then gifted stays they qualify for.
+          const today = new Date().toISOString().slice(0, 10);
+          const horizon = new Date(Date.now() + 180 * 864e5).toISOString().slice(0, 10);
+          const money = aiDoorOn('currentcy');
+          const [trips, stays, budget, rewards, gifted, tags] = await Promise.all([
+            supabase.from('events').select('id, title, start_date, end_date').eq('creator_id', me)
+              .gte('end_date', today).lte('start_date', horizon)
+              .or('title.ilike.Stay:*,title.ilike.Flight:*,title.ilike.Ride:*').order('start_date').limit(12),
+            supabase.from('resource_bookings').select('id, start_date, end_date, status, gift_post_id, resource:resources!resource_bookings_resource_id_fkey(name)')
+              .eq('requester_id', me).in('status', ['pending', 'confirmed']).gte('end_date', today).order('start_date').limit(12),
+            money ? listBudget(me) : Promise.resolve([]),
+            money ? listRewards() : Promise.resolve([]),
+            listGiftedStays(), myIdentityTags(me),
+          ]);
+          const tripRows = (trips.data as { id: string; title: string; start_date: string; end_date: string }[] | null) ?? [];
+          if (tripRows.length) extras.upcoming_trips_on_calendar = tripRows.map((t) => ({ trip: t.title, from: t.start_date, to: t.end_date }));
+          tripRows.forEach((t) => found.push({ label: t.title, to: `/calendar?d=${t.start_date}&e=${t.id}` }));
+          const stayRows = (stays.data as unknown as { start_date: string; end_date: string; status: string; gift_post_id: string | null; resource: { name: string } | null }[] | null) ?? [];
+          if (stayRows.length) extras.stays_booked_or_asked = stayRows.map((b) => ({
+            place: b.resource?.name ?? 'a stay', from: b.start_date, to: b.end_date,
+            status: b.status === 'confirmed' ? 'booked' : 'waiting on the host', gifted: b.gift_post_id ? true : undefined,
+          }));
+          const TRAVELISH = /\b(trip|travel|flight|fly|airfare|hotel|stay|vacation|holiday|cabin|retreat|getaway)\b/i;
+          const wants = budget.filter((b) => b.bucket === 'want' && (TRAVELISH.test(b.label ?? '') || b.want?.from || b.want?.to));
+          if (wants.length) extras.trips_they_are_saving_for = wants.map((w) => ({
+            want: w.label, ceiling: w.want ? wantPartsLine(w.want) || undefined : undefined,
+            when_where: w.want ? wantWhenLine(w.want) || undefined : undefined,
+          }));
+          const soon = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
+          const lapsing = rewards.filter((r) => (r.kind === 'miles' || r.kind === 'points') && r.expires_on && r.expires_on >= today && r.expires_on <= soon);
+          if (lapsing.length) extras.miles_or_points_about_to_lapse = lapsing.map((r) => ({ program: r.program, balance: r.balance ?? undefined, expires: r.expires_on }));
+          const forMe = gifted.flatMap((p) => {
+            const g = readStayGift(p.details);
+            return g && p.author_id !== me && giftQualifies(g, tags) ? [{ p, g }] : [];
+          }).slice(0, 6);
+          if (forMe.length) extras.gifted_stays_they_qualify_for = forMe.map(({ p, g }) => ({
+            stay: p.title?.trim() || (p.body ?? '').slice(0, 48), for: giftAudience(g),
+            nights_open_within_days: g.leadDays, up_to_nights: g.maxNights, booking: g.instant ? 'instant' : 'host says yes',
+          }));
+          forMe.forEach(({ p }) => { if (p.title) found.push({ label: p.title, to: `/posts/${p.id}#gifted` }); });
+          if (!money) extras.note = 'Their Current-cy AI is off, so their wants, budget and rewards are not read here.';
         }
         if (section === 'food') {
           const [mine, others, lists] = await Promise.all([

@@ -93,7 +93,7 @@ export default function StayDates({ resourceId, isHost, postId, details, me, hos
     try {
       if (asGift && postId) {
         await requestGiftedStay(postId, range.start, end, note);
-        setMsg('Asked for gifted nights — the host will answer, and you’ll get a bell.');
+        setMsg(gift?.instant ? 'Booked — these gifted nights are yours, and they’re on your calendar.' : 'Asked for gifted nights — the host will answer, and you’ll get a bell.');
         if (me) setPending(await myPendingGift(postId, me));
       } else {
         await requestResourceBooking(res.id, range.start, end, note);
@@ -116,7 +116,7 @@ export default function StayDates({ resourceId, isHost, postId, details, me, hos
   };
 
   const giftLine = gift && (
-    <>Gives unbooked nights to <strong>{giftAudience(gift)}</strong> — nights still open {gift.leadDays === 0 ? 'today' : `within ${gift.leadDays} days`}, up to {nightsWord(gift.maxNights)} a stay.</>
+    <>Gives unbooked nights to <strong>{giftAudience(gift)}</strong> — nights still open {gift.leadDays === 0 ? 'today' : `within ${gift.leadDays} days`}, up to {nightsWord(gift.maxNights)} a stay{gift.instant ? ', booked instantly' : ', each one your yes'}.</>
   );
 
   return (
@@ -136,7 +136,7 @@ export default function StayDates({ resourceId, isHost, postId, details, me, hos
             <p className="staydates__gift-title">Free for you</p>
             <p className="staydates__gift-text">
               {hostName ? <span className="nobr">{hostName}</span> : 'The host'} gives unbooked nights to {giftAudience(gift)}.
-              Open nights through {short(win.to)} are yours to ask for, up to {nightsWord(gift.maxNights)} — they’re marked on the calendar.
+              Open nights through {short(win.to)} are yours to {gift.instant ? 'book' : 'ask for'}, up to {nightsWord(gift.maxNights)} — they’re marked on the calendar.
             </p>
             {gift.note && <p className="staydates__gift-note">“{gift.note}”</p>}
             {pending && <p className="staydates__gift-pending">You asked for {span(pending.start_date, pending.end_date)} — waiting on the host.</p>}
@@ -160,7 +160,7 @@ export default function StayDates({ resourceId, isHost, postId, details, me, hos
             <div className="staydates__row">
               {qualifies && (
                 <button className="btn btn-primary" disabled={!giftFit || sending || !!pending} onClick={() => void send(true)}>
-                  {sending ? 'Sending…' : 'Ask for these as gifted nights'}
+                  {sending ? 'Sending…' : gift?.instant ? 'Book these gifted nights' : 'Ask for these as gifted nights'}
                 </button>
               )}
               <button className={qualifies ? 'btn' : 'btn btn-primary'} disabled={!range.start || sending} onClick={() => void send(false)}>

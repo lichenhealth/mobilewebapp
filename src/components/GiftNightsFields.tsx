@@ -62,11 +62,18 @@ export default function GiftNightsFields({ value, onChange }: {
             {GIFT_MAX_CHOICES.map((n) => <option key={n} value={n}>{nightsWord(n)} a stay</option>)}
           </FitSelect>
         </div>
+        <label className="cmp__gnight-check">
+          <input type="checkbox" checked={value.instant} onChange={(e) => set({ instant: e.target.checked })} />
+          <span>Let qualifying members book these nights instantly{' '}
+            <span className="cmp__label-soft">— off, you say yes to each ask</span></span>
+        </label>
         <input className="cmp__input" value={value.note} maxLength={200}
           onChange={(e) => set({ note: e.target.value })} placeholder="A note — “for rest and recovery” (optional)" />
         <p className="cmp__hint-ev">
           Paying guests come first: only nights still open that close are gifts. Members whose own
-          identities match see them as <strong>free for you</strong> and ask — you say yes to each one.
+          identities match see them as <strong>free for you</strong>{value.instant
+            ? <> and can book them at once — identities are self-declared on Lichen, so instant means trusting them.</>
+            : <> and ask — you say yes to each one.</>}
           Giving the use of a home is generally not tax-deductible; ask your tax person.
           {!value.anyone && value.forIdentities.length === 0 && <> <strong>Pick who it’s for, or Anyone in need.</strong></>}
         </p>

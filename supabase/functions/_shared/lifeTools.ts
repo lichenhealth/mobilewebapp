@@ -239,7 +239,7 @@ export const LIFE_TOOLS = [
   },
   {
     name: 'find_travel',
-    description: 'Look for open rides, flights and stays on Lichen — route-aware, like BlaBlaCar. query is their own words ("ride to Santa Fe", "from Denver to Taos", "stay in Taos", "Denver → Santa Fe"); optional date (YYYY-MM-DD) keeps offers available that day. Reads public travel posts (offers and asks — an ask is someone headed there), never their own. Returns each match with who, the route, dates, manner/price and a door. Nothing is booked — offer to message the person or open the post; if nothing matches, offer to draft a "headed there" ask with draft_post (areas travel) so matching offers bell them. GIFTED NIGHTS: some hosts give unbooked nights to identities (veterans, first responders…) or anyone in need — a stay the member qualifies for (by THEIR OWN identities) comes back marked "GIFTED NIGHTS — free for them", with the window and limit; gifted_for_me=true keeps only those (query may then be just a place, or "anywhere"). Gifted nights are always a request the host says yes to — say so, never call them booked; they ask on the stay\'s own page ("Ask for these as gifted nights").',
+    description: 'Look for open rides, flights and stays on Lichen — route-aware, like BlaBlaCar. query is their own words ("ride to Santa Fe", "from Denver to Taos", "stay in Taos", "Denver → Santa Fe"); optional date (YYYY-MM-DD) keeps offers available that day. Reads public travel posts (offers and asks — an ask is someone headed there), never their own. Returns each match with who, the route, dates, manner/price and a door. Nothing is booked — offer to message the person or open the post; if nothing matches, offer to draft a "headed there" ask with draft_post (areas travel) so matching offers bell them. GIFTED NIGHTS: some hosts give unbooked nights to identities (veterans, first responders…) or anyone in need — a stay the member qualifies for (by THEIR OWN identities) comes back marked "GIFTED NIGHTS — free for them", with the window and limit; gifted_for_me=true keeps only those (query may then be just a place, or "anywhere"). Gifted nights wait for the host\'s yes unless the host turned on instant booking (the match says which) — never call them booked before; they ask or book on the stay\'s own page.',
     input_schema: { type: 'object', properties: { query: { type: 'string' }, date: { type: 'string' }, gifted_for_me: { type: 'boolean' } }, required: ['query'] },
   },
   {
@@ -1518,12 +1518,12 @@ export async function runLifeTool(
       const t0 = Array.isArray(r) && r[0] && Array.isArray(r[0].identity_tags) ? r[0].identity_tags as string[] : [];
       return new Set(t0.map((x) => String(x).trim().toLowerCase()));
     })();
-    const giftFor = (d: Record<string, unknown> | null): { who: string; lead: number; max: number } | null => {
-      const g = d?.gift as { on?: boolean; forIdentities?: unknown; anyone?: boolean; leadDays?: number; maxNights?: number } | undefined;
+    const giftFor = (d: Record<string, unknown> | null): { who: string; lead: number; max: number; instant: boolean } | null => {
+      const g = d?.gift as { on?: boolean; forIdentities?: unknown; anyone?: boolean; leadDays?: number; maxNights?: number; instant?: boolean } | undefined;
       if (!g || g.on !== true || typeof d?.resourceId !== 'string') return null;
       const names = Array.isArray(g.forIdentities) ? (g.forIdentities as unknown[]).filter((n): n is string => typeof n === 'string') : [];
       if (!(g.anyone === true || names.some((n) => myTags.has(n.trim().toLowerCase())))) return null;
-      return { who: g.anyone === true ? 'anyone in need' : names.join(', '), lead: Number(g.leadDays ?? 14), max: Number(g.maxNights ?? 7) };
+      return { who: g.anyone === true ? 'anyone in need' : names.join(', '), lead: Number(g.leadDays ?? 14), max: Number(g.maxNights ?? 7), instant: g.instant === true };
     };
     const rows = await (await sb(`posts?service_areas=cs.{travel}&is_public=eq.true&author_id=neq.${me}&select=id,title,body,details,created_at,author:profiles!posts_author_id_fkey(full_name),author_space:spaces!posts_author_space_id_fkey(name)&order=created_at.desc&limit=200`)).json();
     const list = (Array.isArray(rows) ? rows : []) as { id: string; title: string | null; body: string | null; location?: string | null; details: Record<string, unknown> | null; author?: { full_name?: string } | null; author_space?: { name?: string } | null }[];
@@ -1558,7 +1558,7 @@ export async function runLifeTool(
           typeof d.availFrom === 'string' ? `${d.availFrom}${typeof d.availTo === 'string' ? '–' + d.availTo : ''}` : '',
           modes === 'iso' || (Array.isArray(d.modes) && (d.modes as string[]).includes('iso')) ? 'an ASK (someone headed there)' : modes,
           typeof d.price === 'string' ? d.price : '', typeof d.seats === 'number' ? `${d.seats} seats` : '', typeof d.sleeps === 'number' ? `sleeps ${d.sleeps}` : '',
-          (() => { const g = giftFor(p.details); return g ? `GIFTED NIGHTS — free for them (host gives to ${g.who}; nights still open within ${g.lead} days, up to ${g.max} a stay; by request, the host says yes)` : ''; })(),
+          (() => { const g = giftFor(p.details); return g ? `GIFTED NIGHTS — free for them (host gives to ${g.who}; nights still open within ${g.lead} days, up to ${g.max} a stay; ${g.instant ? 'the host lets them book instantly' : 'by request, the host says yes'})` : ''; })(),
           `/posts/${p.id}`,
         ].filter(Boolean).join(' · ');
       }),

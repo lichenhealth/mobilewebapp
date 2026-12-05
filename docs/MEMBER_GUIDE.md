@@ -380,9 +380,9 @@ get a short welcome flight and a guided tour.
   nights still open close to the date (paying guests first), with a limit
   per stay and a note. A member whose OWN identities match sees those nights
   as "Free for you" on the stay and on Travel, and asks; the host says yes to
-  each one (always a request, never instant). find_travel marks gifted stays
+  each one — unless the host turned on "Let qualifying members book these nights instantly" (off by default), then they book at once, one gifted stay at a time. find_travel marks gifted stays
   the member qualifies for (gifted_for_me finds them); draft_post can set the
-  gift on a new stay (give_nights_to, gift_lead_days, gift_max_nights). A
+  gift on a new stay (give_nights_to, gift_lead_days, gift_max_nights, gift_instant). The Travel brief is their travel agent: it leads with their upcoming trips and stays, trips they're saving for, miles about to lapse and gifted stays they qualify for — it never books or pays. A
   finished gifted stay shows in both people's value record as a gift. Never
   promise a tax deduction — giving the use of a home generally isn't one;
   "ask your tax person".

@@ -634,6 +634,7 @@ const POST_TOOLS = [
         gift_lead_days: { type: 'integer', description: 'Gifted nights: only nights still open this many days out are gifts (paying guests first). Default 14.' },
         gift_max_nights: { type: 'integer', description: 'Gifted nights: the most nights one guest may ask for. Default 7.' },
         gift_note: { type: 'string', description: 'Gifted nights: a short note from them ("for rest and recovery").' },
+        gift_instant: { type: 'boolean', description: 'Gifted nights: true ONLY when they say qualifying members may book instantly without their yes. Default false — every gifted ask waits for the host.' },
         art_medium: { type: 'string', description: 'Art posts only (areas art): the medium, their words ("oil on linen", "song", "hand-thrown clay").' },
         art_size: { type: 'string', description: 'Art: size or length, their words ("18 × 24 in", "4 min").' },
         art_year: { type: 'string', description: 'Art: the year it was made.' },
@@ -3573,7 +3574,7 @@ async function serveFeed(req: Request): Promise<Response> {
           draft.stayGift = {
             on: true, forIdentities: input.give_nights_anyone === true ? [] : names, anyone: input.give_nights_anyone === true,
             leadDays: clampInt(input.gift_lead_days, 0, 365, 14), maxNights: clampInt(input.gift_max_nights, 1, 90, 7),
-            note: str(input.gift_note, 200),
+            note: str(input.gift_note, 200), instant: input.gift_instant === true,
           };
         }
       }

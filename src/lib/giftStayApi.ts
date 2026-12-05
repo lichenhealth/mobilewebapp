@@ -18,13 +18,15 @@ export interface StayGift {
   leadDays: number;
   maxNights: number;
   note: string;
+  /** The giver lets qualifying members book instantly (founder 2026-12-05, default OFF). */
+  instant: boolean;
 }
 
 export const GIFT_LEAD_CHOICES = [3, 7, 14, 30, 60] as const;
 export const GIFT_MAX_CHOICES = [1, 2, 3, 5, 7, 14, 30] as const;
 
 export function blankGift(): StayGift {
-  return { on: false, forIdentities: [], anyone: false, leadDays: 14, maxNights: 7, note: '' };
+  return { on: false, forIdentities: [], anyone: false, leadDays: 14, maxNights: 7, note: '', instant: false };
 }
 
 /** Whatever rides in details.gift, made safe. Null when it isn't switched on. */
@@ -40,6 +42,7 @@ export function readStayGift(details: Record<string, unknown> | null | undefined
     leadDays: Number.isFinite(lead) ? Math.min(365, Math.max(0, Math.round(lead))) : 14,
     maxNights: Number.isFinite(max) ? Math.min(90, Math.max(1, Math.round(max))) : 7,
     note: typeof g.note === 'string' ? g.note.slice(0, 200) : '',
+    instant: g.instant === true,
   };
 }
 
