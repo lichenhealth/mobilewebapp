@@ -72,3 +72,19 @@
 /* The key secret is masked without being a password box (password managers
    fill any type=password — founder 2026-11-26). */
 .conn__input--secret { -webkit-text-security: disc; }
+
+/* THE ONE LIST (2026-12-05) — a connection's row: words full width, its
+   actions at the foot (the actions-never-steal-width rule). */
+.conn__head strong { display: inline-flex; align-items: center; gap: 6px; }
+.conn__row {
+  display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-2) 0;
+  border-top: 1px solid var(--bone-edge);
+}
+.conn__head + .conn__row { border-top: 0; }
+.conn__row .conn__acts { justify-content: flex-end; }
+.conn__acts--start { justify-content: flex-start; align-items: center; }
+.conn__addr { overflow-wrap: anywhere; }
+.conn__bad { color: var(--red-deep); }
+.conn__choice:disabled { opacity: .55; cursor: default; }
+.conn__choice:disabled:hover { border-color: var(--bone-edge); color: var(--ink); }
+.conn__choice-note { margin-left: auto; font-size: var(--t-xs); color: var(--ink-faint); }

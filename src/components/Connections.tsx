@@ -5,7 +5,12 @@
 // supplies the CollapsibleSection chrome.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { connectMail, listMailAccounts, mailEnabled, type MailAccount } from '../lib/mailApi';
+import { connectMail, disconnectMail, listMailAccounts, mailEnabled, type MailAccount } from '../lib/mailApi';
+import { bankLinkAvailable, disconnectBank, linkBank, listBanks, type BankItem } from '../lib/bankApi';
+import {
+  listExternalCalendars, removeExternalCalendar, listFeedShares, revokeFeedShare, loadMyCalendarFeedToken,
+  type ExternalCalendar, type FeedShare,
+} from '../lib/calendarApi';
 import {
   connectTwilio, disconnectService, listConnections, listWatches, stopWatch, twilioStatus, startImportantWatch,
   suggestConnection, listConnectionSuggestions, decideConnectionSuggestion,
@@ -59,19 +64,67 @@ export default function Connections() {
   const [notes, setNotes] = useState<NotebookNote[]>([]);
   const [noteText, setNoteText] = useState('');
   const [noteKind, setNoteKind] = useState<'matters' | 'quiet'>('matters');
+  // THE ONE LIST (founder 2026-12-05, WANTS_AND_REWARDS piece 6: "in your
+  // profile, it shows all the connections you've made outside of Lichen").
+  const [banks, setBanks] = useState<BankItem[]>([]);
+  const [bankAvail, setBankAvail] = useState(false);
+  const [cals, setCals] = useState<ExternalCalendar[]>([]);
+  const [shares, setShares] = useState<FeedShare[]>([]);
+  const [feedOn, setFeedOn] = useState(false);
+  const [armKey, setArmKey] = useState<string | null>(null);
+  const [rowBusy, setRowBusy] = useState('');
+  const [ok, setOk] = useState('');
 
   const twilio = conns?.find((c) => c.service === 'twilio') ?? null;
 
   const load = async () => {
     const [c, w, m] = await Promise.all([listConnections(), listWatches(), listMailAccounts().catch(() => [])]);
     setConns(c); setWatches(w); setInboxes(m);
+    if (user?.id) {
+      const me = user.id;
+      listBanks(me).then(setBanks).catch(() => {});
+      listExternalCalendars(me).then(setCals).catch(() => {});
+    }
+    listFeedShares().then(setShares).catch(() => {});
+    loadMyCalendarFeedToken().then((t) => setFeedOn(!!t)).catch(() => {});
     listNotebook().then(setNotes).catch(() => {});
     listConnectionSuggestions().then(setSuggs).catch(() => {});
     if (c.some((x) => x.service === 'twilio')) {
       twilioStatus().then((s) => setNumbers(s.numbers ?? [])).catch(() => setNumbers(null));
     }
   };
-  useEffect(() => { void load(); }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { void load(); }, [user?.id]);
+  useEffect(() => { void bankLinkAvailable().then(setBankAvail); }, []);
+
+  /** Two taps for anything that cuts a connection: the first arms, the second does it. */
+  async function cut(key: string, fn: () => Promise<unknown>, done: string) {
+    if (armKey !== key) { setArmKey(key); return; }
+    setRowBusy(key); setErr(''); setOk('');
+    try { await fn(); setOk(done); setArmKey(null); await load(); }
+    catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
+    setRowBusy('');
+  }
+  async function addBank(itemId?: string) {
+    setRowBusy(itemId ? 're' + itemId : 'bank'); setErr(''); setOk(''); setAdding(false);
+    try {
+      const r = await linkBank(itemId);
+      if (r === 'linked') { setOk(itemId ? 'Signed back in ✓' : 'Linked ✓ — your transactions are coming in now.'); await load(); }
+    } catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
+    setRowBusy('');
+  }
+  const cutBtn = (key: string, label: string, fn: () => Promise<unknown>, done: string) => (
+    <>
+      <button className={'conn__btn conn__btn--quiet' + (armKey === key ? ' is-armed' : '')} disabled={!!rowBusy}
+        onClick={() => void cut(key, fn, done)}>
+        {rowBusy === key ? 'Disconnecting…' : armKey === key ? `${label} for good?` : label}
+      </button>
+      {armKey === key && <button className="conn__btn conn__btn--quiet" onClick={() => setArmKey(null)}>Keep it</button>}
+    </>
+  );
+  const when = (iso: string | null) => iso
+    ? new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+    : 'not yet';
 
   async function wire(number: string) {
     setBusy(true); setErr('');
@@ -138,6 +191,10 @@ export default function Connections() {
         <div className="conn__card conn__add">
           <strong>Connect a service</strong>
           <div className="conn__choices">
+            <button className="conn__choice" disabled={!bankAvail || !!rowBusy} onClick={() => void addBank()}>
+              <Icon name="building" size={16} /> Bank or card
+              {!bankAvail && <span className="conn__choice-note">almost ready</span>}
+            </button>
             {canMail && (
               <button className="conn__choice" onClick={() => { void connectMail(undefined, '/profile#connections').catch((e) => setErr(e.message)); }}>
                 <Icon name="mail" size={16} /> A Google email inbox
@@ -151,13 +208,13 @@ export default function Connections() {
           </div>
           <div className="conn__suggest">
             <strong>Don't see yours?</strong>
-            <p className="conn__fine">Ask Lichen to connect it. Each new service is built and checked by Lichen's team before anyone's keys go into it, so it isn't instant — you'll get a bell with the answer.</p>
+            <p className="conn__fine">Utility bills already reach Lichen two ways: as the payment leaves a linked bank or card, and as the bill email in Mail. For anything else, ask Lichen to connect it. Each new service is built and checked by Lichen's team before anyone's keys go into it, so it isn't instant — you'll get a bell with the answer.</p>
             {sugSent ? (
               <p className="conn__fine conn__ok">Sent ✓ — Lichen will let you know about {sugSent}.</p>
             ) : (
               <>
                 <label className="conn__label">Which service?
-                  <input className="conn__input" value={sugName} onChange={(e) => setSugName(e.target.value)} placeholder="e.g. QuickBooks, Square, Zoom" maxLength={80} />
+                  <input className="conn__input" value={sugName} onChange={(e) => setSugName(e.target.value)} placeholder="e.g. PG&E, QuickBooks, Square" maxLength={80} />
                 </label>
                 <label className="conn__label">What would you want your AI Partner to do with it? (optional)
                   <textarea className="conn__input" rows={2} value={sugWhy} onChange={(e) => setSugWhy(e.target.value)} maxLength={1000} />
@@ -171,20 +228,95 @@ export default function Connections() {
         </div>
       )}
 
+      {ok && <p className="conn__fine conn__ok" role="status">{ok}</p>}
+
       <div className="conn__card">
         <div className="conn__head">
-          <strong>Email</strong>
-          <span className={'conn__status' + (inboxes.length ? ' is-on' : '')}>
-            {inboxes.length ? `${inboxes.length} inbox${inboxes.length === 1 ? '' : 'es'} connected` : 'Not connected'}
+          <strong><Icon name="building" size={15} /> Banks &amp; cards</strong>
+          <span className={'conn__status' + (banks.length ? (banks.some((b) => b.status !== 'ok') ? ' is-err' : ' is-on') : '')}>
+            {banks.length ? `${banks.length} connected` : 'Not connected'}
           </span>
         </div>
-        {inboxes.length > 0 && <p className="conn__fine">{inboxes.map((i) => i.email).join(' · ')}</p>}
-        <Link className="link-cue conn__door" to="/mail">Manage in Mail ›</Link>
+        {banks.map((b) => (
+          <div key={b.id} className="conn__row">
+            <div className="conn__watch-main">
+              <strong>{b.institution_name ?? 'Your bank'}</strong>
+              <span className="conn__fine">
+                {b.status === 'ok' && <>Through Plaid · {b.accounts.length} account{b.accounts.length === 1 ? '' : 's'} · updated {when(b.last_synced_at)}</>}
+                {b.status === 'needs_reconnect' && <span className="conn__bad">Your bank wants you to sign in again.</span>}
+                {b.status === 'error' && <span className="conn__bad">Couldn&rsquo;t read it last time{b.last_error ? ` — ${b.last_error}` : ''}.</span>}
+              </span>
+            </div>
+            <div className="conn__acts">
+              {b.status === 'needs_reconnect' && (
+                <button className="conn__btn" disabled={!!rowBusy} onClick={() => void addBank(b.id)}>{rowBusy === 're' + b.id ? 'Opening…' : 'Sign in again'}</button>
+              )}
+              {cutBtn('bank:' + b.id, 'Disconnect', () => disconnectBank(b.id), `${b.institution_name ?? 'Your bank'} is disconnected.`)}
+            </div>
+          </div>
+        ))}
+        <p className="conn__fine">
+          <strong>Lichen may:</strong> read balances and transactions to sort spending onto your budget. It can&rsquo;t move money,
+          and you sign in on Plaid&rsquo;s own screen, so Lichen never sees your password.
+        </p>
+        <div className="conn__acts conn__acts--start">
+          {bankAvail
+            ? <button className="conn__btn" disabled={!!rowBusy} onClick={() => void addBank()}>{rowBusy === 'bank' ? 'Opening your bank…' : banks.length ? 'Link another' : 'Link a bank or card'}</button>
+            : <span className="conn__fine">Linking a bank or card is almost ready — Lichen is finishing its setup with Plaid.</span>}
+          {banks.length > 0 && <Link className="link-cue conn__door" to="/currentcy#money-places">See them in Current-cy ›</Link>}
+        </div>
       </div>
 
       <div className="conn__card">
         <div className="conn__head">
-          <strong>Twilio</strong>
+          <strong><Icon name="mail" size={15} /> Email</strong>
+          <span className={'conn__status' + (inboxes.length ? (inboxes.some((i) => i.last_error) ? ' is-err' : ' is-on') : '')}>
+            {inboxes.length ? `${inboxes.length} inbox${inboxes.length === 1 ? '' : 'es'} connected` : 'Not connected'}
+          </span>
+        </div>
+        {inboxes.map((i) => (
+          <div key={i.id} className="conn__row">
+            <div className="conn__watch-main">
+              <strong className="conn__addr">{i.email}</strong>
+              <span className="conn__fine">
+                {i.last_error ? <span className="conn__bad">Google wants you to sign in again.</span> : <>Connected {shortDate(i.connected_at)}</>}
+              </span>
+            </div>
+            <div className="conn__acts">
+              {i.last_error && (
+                <button className="conn__btn" onClick={() => { void connectMail(i.email, '/profile#connections').catch((e) => setErr(e.message)); }}>Reconnect</button>
+              )}
+              {cutBtn('mail:' + i.id, 'Disconnect', () => disconnectMail(i.id), `${i.email} is disconnected.`)}
+            </div>
+          </div>
+        ))}
+        {inboxes.length > 0 && (
+          <p className="conn__fine">
+            <strong>Lichen may:</strong> read your mail, sort it, and draft replies. Nothing is sent without your tap
+            (unless you&rsquo;ve told your AI Partner it may answer replies for you). Mail itself stays with Google.
+          </p>
+        )}
+        <Link className="link-cue conn__door" to="/mail">{inboxes.length ? 'Manage in Mail ›' : 'Open Mail ›'}</Link>
+      </div>
+
+      {inboxes.length > 0 && (
+        <div className="conn__card">
+          <div className="conn__head">
+            <strong><Icon name="drive" size={15} /> Google Drive</strong>
+            <span className="conn__status is-on">Through your Google {inboxes.length === 1 ? 'account' : 'accounts'}</span>
+          </div>
+          <p className="conn__fine">
+            <strong>Lichen may:</strong> list your Google Drive files and bring the ones you choose into your Lichen Drive.
+            It moves a Google file to Google&rsquo;s Trash only when you ask. It rides the Google {inboxes.length === 1 ? 'account' : 'accounts'} above,
+            so disconnecting an inbox disconnects its Drive too.
+          </p>
+          <Link className="link-cue conn__door" to="/drive/import">Bring files from Google Drive ›</Link>
+        </div>
+      )}
+
+      <div className="conn__card">
+        <div className="conn__head">
+          <strong><Icon name="phone" size={15} /> Twilio</strong>
           <span className={'conn__status' + (twilio && twilio.status === 'connected' ? ' is-on' : twilio ? ' is-err' : '')}>
             {twilio ? (twilio.status === 'connected' ? 'Connected ✓' : 'Needs attention') : 'Not connected'}
           </span>
@@ -259,6 +391,46 @@ export default function Connections() {
       </div>
 
       <BrowserExtension />
+
+      <div className="conn__card">
+        <div className="conn__head">
+          <strong><Icon name="calendar" size={15} /> Calendars</strong>
+          <span className={'conn__status' + (cals.length || shares.length || feedOn ? ' is-on' : '')}>
+            {cals.length || shares.length || feedOn
+              ? [cals.length && `${cals.length} brought in`, shares.length && `shared with ${shares.length}`, feedOn && 'your link is on'].filter(Boolean).join(' · ')
+              : 'Not connected'}
+          </span>
+        </div>
+        {cals.map((c) => (
+          <div key={c.id} className="conn__row">
+            <div className="conn__watch-main">
+              <strong>{c.name}</strong>
+              <span className="conn__fine">
+                {c.last_error ? <span className="conn__bad">Couldn&rsquo;t read it last time — {c.last_error}</span>
+                  : <>Brought into your Lichen calendar · updated {when(c.last_synced_at)}</>}
+              </span>
+            </div>
+            <div className="conn__acts">{cutBtn('cal:' + c.id, 'Disconnect', () => removeExternalCalendar(c.id), `${c.name} is no longer brought in.`)}</div>
+          </div>
+        ))}
+        {shares.map((sh) => (
+          <div key={sh.id} className="conn__row">
+            <div className="conn__watch-main">
+              <strong>{sh.recipient_name}</strong>
+              <span className="conn__fine">Sees your calendar · {sh.detail === 'busy' ? 'only busy times' : 'everything'}</span>
+            </div>
+            <div className="conn__acts">{cutBtn('share:' + sh.id, 'Stop sharing', () => revokeFeedShare(sh.id), `${sh.recipient_name} no longer sees your calendar.`)}</div>
+          </div>
+        ))}
+        {feedOn && (
+          <p className="conn__fine">Your own calendar link is on, so your Lichen calendar can show in Google or Apple. Make a new one in Calendar settings if it ever leaks.</p>
+        )}
+        <p className="conn__fine">
+          <strong>Lichen may:</strong> read the calendars you bring in so your busy times count and you see them beside your Lichen events.
+          People you share with see only what you chose.
+        </p>
+        <Link className="link-cue conn__door" to="/calendar/settings">Manage in Calendar settings ›</Link>
+      </div>
 
       <h3 className="conn__h">What your AI Partner is watching for</h3>
       {canMail && inboxes.length > 0 && (() => {

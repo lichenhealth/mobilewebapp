@@ -197,7 +197,7 @@ Every new member-facing write gets its parity entry in the same commit. Doctrine
 - [ ] Inbox & Mail: promotions read against wants + coupons; want-match note + hand-off; corrections remembered
 - [ ] Travel: gifted unbooked nights for chosen identities (host switch, lead time, limits, approve-by-default with an optional instant-booking setting, free-for-you view, value record)
 - [ ] Exchange: envelopes by kind (Housing, Utilities, Food…) filled from linked accounts; bills suggested as monthly lines; bank list + disconnect exposed for Connections
-- [ ] Profile: Connections lists every outside connection (banks/cards, mail, Twilio, extension, Google Drive, calendars) with status + Disconnect; + Connect gains Bank or card
+- [x] Profile: Connections lists every outside connection (banks/cards, mail, Twilio, extension, Google Drive, calendars) with status + Disconnect; + Connect gains Bank or card
 - [ ] Travel: the Travel brief speaks as a travel agent (trips, travel wants, expiring miles, gifted stays)
 - [x] AI Partner: the travel conversation rule (plans with Exchange in view; never books) — a TRAVEL AGENT sentence in assistant-feed's lifeRule, beside the doable plan
 - [x] Communities & places: the quiet identity nudge where identities are set

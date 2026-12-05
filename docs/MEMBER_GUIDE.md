@@ -333,9 +333,14 @@ The change-photo bubble sits on the picture in the top bar.
 pronouns, identities), their public website (a page with tabs, photos,
 contact, offerings, a custom domain if they have one), goods and services
 they offer, location, privacy and AI settings, notification settings (in
-app / email / phone for each kind), Connections (Twilio, the browser coupon
-extension, what the AI Partner watches for and has learned), and their care
-settings.
+app / email / phone for each kind), Connections — ONE list of everything
+connected outside Lichen: banks and cards (through Plaid; Lichen reads, never
+moves money), email inboxes, Google Drive, Twilio, the browser coupon
+extension and calendars (brought in, and who you share yours with), each with
+its status, what Lichen may do with it, and Disconnect; + Connect adds a bank
+or card, and "Don't see yours?" asks Lichen for anything else, utilities
+included — plus what the AI Partner watches for and has learned — and their
+care settings.
 
 **Help** — every member has a private help room with Lichen's help stewards
 and Claude. Bugs can be filed from any conversation; the builder reads them.
