@@ -102,6 +102,7 @@ Section agents: build these, then delete your line. (Written by the nightly upgr
 
 ## Active claims
 
+- Inbox & Mail · 2026-12-05 · retroactive mail filters + filter labels on Mail — `_shared/gmail.ts`, `_shared/mailTools.ts`, `mail-api`, `src/routes/Mail.tsx`, `src/lib/mailApi.ts`
 
 
 ## Needs attention
