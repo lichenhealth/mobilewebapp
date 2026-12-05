@@ -1240,8 +1240,22 @@ Deno.serve(async (req) => {
   // by every member in the room, and your bells are yours alone.
   let pulse = '';
   if (!spaceId) {
+    // THE DATE FLOOR (founder 2026-12-04, from a stale Thanksgiving shopping
+    // list — "how can we make you smart enough to know that it's well past
+    // Thanksgiving so we don't need to worry about that shopping list
+    // anymore"): nothing anywhere ever stated today's actual calendar date
+    // to the model — `today` below was computed only to FILTER rows, never
+    // surfaced as a fact — so a remembered date-shaped item (a task, a plan,
+    // an event) could only be judged against conversation-history
+    // timestamps, which is unreliable. This line is the floor: it stands
+    // even if the richer reads below fail or find nothing to say.
+    const today = new Date().toISOString().slice(0, 10);
+    const todayLong = new Date(`${today}T00:00:00Z`).toLocaleDateString('en-US', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
+    });
+    const dateFact = `Today's actual date is ${todayLong} (${today}). When something named earlier in this conversation carried a date of its own — a shopping list, a task, a plan, an event — check it against today before treating it as still ahead of you: if its date has passed, say so plainly rather than acting on it as if it's still live, and offer to close it out or update it.`;
+    pulse = dateFact;
     try {
-      const today = new Date().toISOString().slice(0, 10);
       const week = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
       const [offRes, bellRes, attRes, hostRes, remRes, memRes, coupRes] = await Promise.all([
         sb(`assistant_consent?profile_id=eq.${profile_id}&scope_type=eq.section&enabled=eq.false&select=scope_id`),
@@ -1294,11 +1308,12 @@ Deno.serve(async (req) => {
         for (const c of coups) lines.push(`- ${c.merchant}: ${c.offer}${c.code ? ` · code ${c.code}` : ''}${c.expires_on ? ` · expires ${c.expires_on}` : ''}`);
       }
       if (lines.length) {
-        pulse = 'THE PULSE — what is alive across their whole Lichen right now, gathered live just for this reply (sections they switched off for assistants are already absent — never guess at what is missing):\n'
+        pulse = dateFact + '\n\n'
+          + 'THE PULSE — what is alive across their whole Lichen right now, gathered live just for this reply (sections they switched off for assistants are already absent — never guess at what is missing):\n'
           + lines.join('\n')
           + '\nHold it lightly: weave a piece in ONLY when it is relevant to what they just said, or when they ask what is going on / what needs them — then name things by name, never "a conversation" or "an item". Do not open with the pulse uninvited, do not recite it, and never present it as new twice.';
       }
-    } catch { /* a failed read means a lighter reply, never a broken one */ }
+    } catch { /* a failed read means a lighter reply, never a broken one — the date floor still stands */ }
   }
 
   // THE SPACE ON THE TABLE (founder 2026-08-22): a space build thread reads
