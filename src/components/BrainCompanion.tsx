@@ -187,6 +187,19 @@ export default function BrainCompanion() {
           <button type="button" className="brainc__note-x" aria-label="Dismiss" onClick={() => setHiddenNote(cNote)}>×</button>
         </p>
       )}
+      {/* THE WORDS COME BACK WITHOUT LEAVING (founder 2026-12-05: "a way…
+          besides clicking on the brain, get me back into seeing the text once
+          I X out of it, that isn't clunky"). A small speech-bubble beside the
+          mic, there only while voice is on and the words are hidden. */}
+      {cWanted && quiet && !bubble && (
+        <button type="button" className="brainc__words" aria-label="Show the words" title="Show the words"
+          onClick={() => {
+            setQuiet(false); try { localStorage.removeItem(QUIET_KEY); } catch { /* */ }
+            if (ex) setBubble(true);
+          }}>
+          <Icon name="chat" size={13} />
+        </button>
+      )}
       <button type="button"
         className={'brainc__mic is-' + (cWanted ? cState : 'off') + (live ? ' is-live' : '')}
         aria-pressed={cWanted} aria-label={micTip} title={micTip}

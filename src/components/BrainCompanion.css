@@ -94,6 +94,19 @@
   cursor: pointer;
 }
 .brainc__mic.brainc__mic { position: fixed; }
+/* Show-the-words: a small quiet circle left of the mic, centred on it. */
+.brainc__words {
+  position: fixed; z-index: 71;
+  right: calc(var(--brainc-r) + 55px);
+  bottom: calc(var(--brainc-b) + 70px);
+  width: 26px; height: 26px; padding: 0; border-radius: 50%;
+  display: grid; place-items: center;
+  background: color-mix(in srgb, var(--bone-warm, #fff) 85%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid var(--bone-edge); color: var(--ink-muted);
+  box-shadow: 0 2px 8px rgba(40, 30, 20, 0.12); cursor: pointer;
+}
+.brainc__words:hover { color: var(--peach-deep); border-color: var(--peach); }
 .brainc__mic[aria-pressed="true"] { background: var(--peach-tint); border-color: var(--peach); color: var(--peach-deep); }
 .brainc__mic[aria-pressed="true"]:not(.is-live) { border-style: dashed; }
 .brainc__mic.is-hearing { background: var(--peach); color: #fff; border-color: var(--peach); }
