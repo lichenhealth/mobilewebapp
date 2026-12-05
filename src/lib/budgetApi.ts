@@ -36,6 +36,8 @@ export interface BudgetItem {
   created_at: string;
   /** A WANT's shape (bucket 'want' — founder 2026-12-05, docs/WANTS_AND_REWARDS.md). */
   want?: WantShape | null;
+  /** A paid subscription line (Subscriptions card) — groups under Subscriptions. */
+  is_subscription?: boolean | null;
   /** THE GIFT ECONOMY (founder 2026-11-16: "Gifts flow to need. Giving earns
    *  no claim on receiving."): a NEED may say what its holder can offer for
    *  it, and whether Lichen's matcher may see it (off by default — a budget
@@ -73,7 +75,7 @@ export function priceCents(text: string | undefined | null): number | null {
 
 export async function listBudget(me: string): Promise<BudgetItem[]> {
   const { data, error } = await supabase.from('budget_items')
-    .select('id, post_id, label, amount_cents, direction, bucket, cadence, on_date, created_at, want, offer_kind, offer_cents, offer_trade, matchable, gift_offered_post_id, gift_offered_at, provider_profile_id, provider_space_id, provider_name, funded_cents, funded_at')
+    .select('id, post_id, label, amount_cents, direction, bucket, cadence, on_date, created_at, want, is_subscription, offer_kind, offer_cents, offer_trade, matchable, gift_offered_post_id, gift_offered_at, provider_profile_id, provider_space_id, provider_name, funded_cents, funded_at')
     .eq('profile_id', me)
     .order('created_at', { ascending: false });
   if (error) { console.warn('listBudget:', error.message); return []; }

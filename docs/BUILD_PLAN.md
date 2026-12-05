@@ -654,6 +654,9 @@ TaskRabbit, Wellfound.
 
 (Decisions only she can make, newest first.)
 
+- 2026-12-05 — Exchange agent: **direct utility connections** (WANTS_AND_REWARDS piece 6). Usage and bills straight from PG&E and other utilities need either a paid aggregator (UtilityAPI or Arcadia — per-meter fees) or Green Button "Connect My Data" registration with each utility. Not built. Today utilities arrive as the bill leaving a linked bank or card (Plaid) and, soon, the bill email read by Mail. Your call whether to pay for an aggregator.
+- 2026-12-05 — Exchange agent: **Plaid keys** — `PLAID_CLIENT_ID` + `PLAID_SECRET` (+ optional `PLAID_ENV`) pasted into Supabase Edge Function secrets after Plaid approves Production access. Until then bank linking says "almost ready".
+
 ## Log
 
 (One line per run: date, what was done, commits.)

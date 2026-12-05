@@ -201,3 +201,13 @@
 .btrk__swapline { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
 .btrk__swapline svg { flex-shrink: 0; margin-top: 3px; color: var(--peach-deep); }
 .btrk__swapline em { font-style: normal; color: var(--green-deep); }
+
+/* THE KINDS PEOPLE LIVE BY (WANTS_AND_REWARDS piece 6) — envelopes grouped. */
+.btrk__kind { display: flex; flex-direction: column; gap: var(--s-2); }
+.btrk__kind + .btrk__kind { margin-top: var(--s-2); }
+.btrk__kindh { margin: 0; font-family: var(--font-mono, monospace); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
+.btrk__kindh span { text-transform: none; letter-spacing: 0; font-family: inherit; color: var(--ink-faint); }
+/* BILLS WE NOTICED */
+.btrk__bill { flex-wrap: wrap; align-items: center; row-gap: 6px; }
+.btrk__bill .btrk__entrylabel { flex: 1 1 220px; min-width: 0; text-wrap: pretty; }
+.btrk__billacts { display: flex; gap: var(--s-2); align-items: center; margin-left: auto; flex-shrink: 0; }

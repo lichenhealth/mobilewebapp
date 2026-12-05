@@ -196,7 +196,7 @@ Every new member-facing write gets its parity entry in the same commit. Doctrine
 - [ ] Inbox & Mail: rewards mail → `rewards_programs`; never unsubscribed or tidied
 - [ ] Inbox & Mail: promotions read against wants + coupons; want-match note + hand-off; corrections remembered
 - [x] Travel: gifted unbooked nights for chosen identities (host switch, lead time, limits, approve-by-default with an optional instant-booking setting, free-for-you view, value record)
-- [ ] Exchange: envelopes by kind (Housing, Utilities, Food…) filled from linked accounts; bills suggested as monthly lines; bank list + disconnect exposed for Connections
+- [x] Exchange: envelopes by kind (Housing, Utilities, Food…) filled from linked accounts; bills suggested as monthly lines; bank list + disconnect exposed for Connections — 2026-12-05: "Each month" grouped by the ten kinds (`LIFE_ORDER` in envelopes.ts; Subscriptions + Giving kinds added), a filing correction becomes a per-merchant rule (`bank_merchant_rules`), "Bills we noticed" (`recurringBills`/`adoptBill`/`dismissBill`), bankApi `listBanks(me)` + `disconnectBank(itemId)` + `linkBank()` are what Connections calls. Direct utility connections → Waiting on Galyn in BUILD_PLAN.md.
 - [x] Profile: Connections lists every outside connection (banks/cards, mail, Twilio, extension, Google Drive, calendars) with status + Disconnect; + Connect gains Bank or card
 - [ ] Travel: the Travel brief speaks as a travel agent (trips, travel wants, expiring miles, gifted stays)
 - [x] AI Partner: the travel conversation rule (plans with Exchange in view; never books) — a TRAVEL AGENT sentence in assistant-feed's lifeRule, beside the doable plan

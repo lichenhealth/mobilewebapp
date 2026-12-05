@@ -1177,6 +1177,12 @@
  "bankApi:hideAccount": {
   "gap": "1"
  },
+ "bankApi:listMerchantRules": {
+  "exempt": "read-only — loads the member's own merchant filing rules"
+ },
+ "bankApi:adoptBill": {
+  "tool": "budget_line (add — a monthly expense line for the bill)"
+ },
  "bankApi:sortTxn": {
   "gap": "1"
  },

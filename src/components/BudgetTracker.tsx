@@ -7,11 +7,11 @@ import {
   listEntries, addEntry, removeEntry, listUncountedReceived, listOpenOfferings, mannerOfMode,
   listStanding, addStanding, receiptsAsEntries, watchBudgetLine, myWatchedLines, endStanding, removeStanding, standingAsEntries, standingDates, cadenceWord,
 } from '../lib/budgetApi';
-import { envelopeKind, bestEnvelope } from '../lib/envelopes';
+import { envelopeKind, bestEnvelope, LIFE_ORDER, LIFE_STARTERS, lineKindId, ENVELOPE_KINDS } from '../lib/envelopes';
 import { loadMyHome } from '../lib/locationApi';
 import { Bolt } from './CurrentcyCard';
 import SwapMatches from './SwapMatches';
-import { BankTxn, listBankTxns, listBanks, txnsAsEntries, lineForTxn, isTransfer, isIncome, sortTxn, ignoreTxn, money } from '../lib/bankApi';
+import { BankTxn, listBankTxns, listBanks, txnsAsEntries, lineForTxn, isTransfer, isIncome, sortTxn, ignoreTxn, money, listMerchantRules, listRecentTxns, recurringBills, adoptBill, dismissBill, ruledOut, type MerchantRules, type BillSuggestion } from '../lib/bankApi';
 import './BudgetTracker.css';
 
 /** THE TRACKER (founder 2026-12-04: "what is your budget for each month? What
@@ -32,7 +32,7 @@ import './BudgetTracker.css';
  *    envelope it filled (Rocket Money's "review new transactions").
  *  Private, planning only — nothing here moves money. */
 export default function BudgetTracker({
-  me, items, view, fromDate, toDate, periodName, isCurrent, onRemoveLine, onStarter, currentcyInCents, onAddIncome,
+  me, items, view, fromDate, toDate, periodName, isCurrent, onRemoveLine, onLinesChanged, onStarter, currentcyInCents, onAddIncome,
 }: {
   me: string;
   items: BudgetItem[];
@@ -42,6 +42,8 @@ export default function BudgetTracker({
   periodName: string;
   isCurrent: boolean;
   onRemoveLine: (id: string) => void;
+  /** A line was added from here (a noticed bill) — the card reloads its lines. */
+  onLinesChanged?: () => void;
   onStarter: (label: string) => void;
   /** Current-cy that came in this period, from the real statement. */
   currentcyInCents: number | null;
@@ -54,6 +56,8 @@ export default function BudgetTracker({
   const [txns, setTxns] = useState<BankTxn[]>([]);
   const [hiddenAccts, setHiddenAccts] = useState<Set<string>>(new Set());
   const [hasBank, setHasBank] = useState(false);
+  const [rules, setRules] = useState<MerchantRules>(new Map());
+  const [recent, setRecent] = useState<BankTxn[]>([]);
   const [watched, setWatched] = useState<Set<string>>(new Set());
   useEffect(() => { void myWatchedLines().then(setWatched); }, [me]);
   const [received, setReceived] = useState<Received[]>([]);
@@ -74,8 +78,9 @@ export default function BudgetTracker({
     setHasBank(banks.length > 0);
     if (banks.length) {
       setHiddenAccts(new Set(banks.flatMap((b) => b.accounts.filter((a) => a.hidden).map((a) => a.id))));
-      setTxns(await listBankTxns(me, fromDate, toDate));
-    } else setTxns([]);
+      const [tx, rl, rc2] = await Promise.all([listBankTxns(me, fromDate, toDate), listMerchantRules(), isCurrent ? listRecentTxns(me) : Promise.resolve([] as BankTxn[])]);
+      setRules(rl); setRecent(rc2); setTxns(tx);
+    } else { setTxns([]); setRecent([]); }
   };
   useEffect(() => { void reload(); /* eslint-disable-line react-hooks/exhaustive-deps */ }, [me, fromDate, toDate, items.length]);
   useEffect(() => {
@@ -98,10 +103,19 @@ export default function BudgetTracker({
 
   // Logged entries plus every delivery of a standing gift that lands in the period.
   const all = useMemo(() => [
-    ...(entries ?? []), ...receipts, ...txnsAsEntries(txns, envelopes, hiddenAccts), ...standingAsEntries(standing, fromDate, toDate),
-  ], [entries, receipts, txns, envelopes, hiddenAccts, standing, fromDate, toDate]);
-  const unsorted = useMemo(() => txns.filter((t) => !t.ignored && t.amount_cents > 0 && !isTransfer(t) && !hiddenAccts.has(t.account_id) && !lineForTxn(t, envelopes))
-    .sort((a, b) => b.amount_cents - a.amount_cents), [txns, hiddenAccts, envelopes]);
+    ...(entries ?? []), ...receipts, ...txnsAsEntries(txns, envelopes, hiddenAccts, rules), ...standingAsEntries(standing, fromDate, toDate),
+  ], [entries, receipts, txns, envelopes, hiddenAccts, rules, standing, fromDate, toDate]);
+  const unsorted = useMemo(() => txns.filter((t) => !t.ignored && t.amount_cents > 0 && !isTransfer(t) && !hiddenAccts.has(t.account_id) && !ruledOut(t, rules) && !lineForTxn(t, envelopes, rules))
+    .sort((a, b) => b.amount_cents - a.amount_cents), [txns, hiddenAccts, envelopes, rules]);
+  const bills = useMemo(() => recurringBills(recent, envelopes, rules, hiddenAccts), [recent, envelopes, rules, hiddenAccts]);
+  // THE KINDS PEOPLE LIVE BY (piece 6): envelopes grouped Housing → Giving, the rest after.
+  const envGroups = useMemo(() => {
+    const out: { id: string; name: string; items: BudgetItem[] }[] = [];
+    for (const k of LIFE_ORDER) { const its = envelopes.filter((e) => lineKindId(e) === k.id); if (its.length) out.push({ ...k, items: its }); }
+    const rest = envelopes.filter((e) => !LIFE_ORDER.some((k) => k.id === lineKindId(e)));
+    if (rest.length) out.push({ id: 'other', name: 'Everything else', items: rest });
+    return out;
+  }, [envelopes]);
   const bankIn = useMemo(() => txns.filter((t) => !t.ignored && !hiddenAccts.has(t.account_id) && isIncome(t)).reduce((s, t) => s - t.amount_cents, 0), [txns, hiddenAccts]);
   const isStandingEntry = (x: BudgetEntry) => x.id.startsWith('standing:');
   const planned = envelopes.reduce((s, i) => s + planOf(i), 0);
@@ -141,7 +155,7 @@ export default function BudgetTracker({
           ticks off that line and frees the money you'd have spent.
         </p>
         <div className="btrk__starters">
-          {['Groceries', 'Gas', 'Household', 'Kids', 'Pets', 'Health & care', 'Utilities', 'Rent or mortgage'].map((s) => (
+          {LIFE_STARTERS.map((s) => (
             <button key={s} className="btrk__starter" onClick={() => onStarter(s)}>+ {s}</button>
           ))}
         </div>
@@ -198,6 +212,9 @@ export default function BudgetTracker({
         <UnsortedBank txns={unsorted} envelopes={envelopes} onDone={() => void reload()} />
       )}
 
+      {/* BILLS WE NOTICED — recurring charges no line covers yet (never added silently). */}
+      {bills.length > 0 && <NoticedBills me={me} bills={bills} onDone={() => { onLinesChanged?.(); void reload(); }} />}
+
       {/* RECEIVED — COUNT IT? (Rocket Money's review step, for the gift economy). */}
       {received.length > 0 && (
         <div className="btrk__received">
@@ -212,12 +229,18 @@ export default function BudgetTracker({
       {/* THE ENVELOPES */}
       <div className="btrk__envs">
         <h3 className="btrk__h3">Each month</h3>
-        {envelopes.map((e) => {
+        {envGroups.map((g) => (
+          <div key={g.id} className="btrk__kind">
+            {envGroups.length > 1 && (
+              <p className="btrk__kindh">{g.name}<span> · {usd(g.items.reduce((s2, i) => s2 + planOf(i), 0))}</span></p>
+            )}
+        {g.items.map((e) => {
           const mine = all.filter((x) => x.budget_item_id === e.id);
           const keeps = standing.filter((x) => x.budget_item_id === e.id && (!x.ends_on || x.ends_on >= fromDate));
           const p = planOf(e), s = sumOf(mine, 'spent'), m = sumOf(mine, 'met');
           const l = p - s - m;
-          const kind = envelopeKind(e.label);
+          const kindId = lineKindId(e);
+          const kind = ENVELOPE_KINDS.find((k) => k.id === kindId) ?? envelopeKind(e.label);
           const isOpen = open === e.id;
           return (
             <div key={e.id} className={'btrk__env' + (isOpen ? ' is-open' : '')}>
@@ -283,6 +306,8 @@ export default function BudgetTracker({
             </div>
           );
         })}
+          </div>
+        ))}
         {(() => {
           const loose = all.filter((x) => !isStandingEntry(x) && (!x.budget_item_id || !envelopes.some((e) => e.id === x.budget_item_id)));
           if (!loose.length) return null;
@@ -616,6 +641,35 @@ function BankMove({ id }: { id: string }) {
   );
 }
 
+function NoticedBills({ me, bills, onDone }: { me: string; bills: BillSuggestion[]; onDone: () => void }) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [err, setErr] = useState('');
+  const kindName = (id: string | null) => LIFE_ORDER.find((k) => k.id === id)?.name;
+  return (
+    <div className="btrk__bank btrk__bills">
+      <h3 className="btrk__h3">Bills we noticed</h3>
+      <p className="btrk__fitlead">These charge you most months but aren&rsquo;t on your plan yet. Add one and its charges fill that line from now on.</p>
+      <ul className="btrk__entries">
+        {bills.map((b) => (
+          <li key={b.key} className="btrk__entry btrk__bill">
+            <span className="btrk__entrylabel">
+              <strong>{b.name}</strong> about {usd(b.monthlyCents)}/mo — add it?
+              <em> · seen in {b.months} months{kindName(b.kindId) ? ` · ${kindName(b.kindId)}` : ''}</em>
+            </span>
+            <span className="btrk__billacts">
+              <button className="btrk__link btrk__link--quiet" disabled={busy === b.key}
+                onClick={async () => { setBusy(b.key); await dismissBill(b.key); setBusy(null); onDone(); }}>Not a bill</button>
+              <button className="btrk__starter" disabled={busy === b.key}
+                onClick={async () => { setBusy(b.key); setErr(''); try { await adoptBill(me, b); onDone(); } catch (e) { setErr((e as Error).message); } finally { setBusy(null); } }}>+ Add it</button>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {err && <p className="btrk__err">{err}</p>}
+    </div>
+  );
+}
+
 function UnsortedBank({ txns, envelopes, onDone }: { txns: BankTxn[]; envelopes: BudgetItem[]; onDone: () => void }) {
   const [all, setAll] = useState(false);
   const shown = all ? txns : txns.slice(0, 6);
@@ -623,7 +677,7 @@ function UnsortedBank({ txns, envelopes, onDone }: { txns: BankTxn[]; envelopes:
   return (
     <div className="btrk__bank">
       <h3 className="btrk__h3">From your bank — which line?</h3>
-      <p className="btrk__fitlead">{txns.length} purchase{txns.length === 1 ? '' : 's'} ({money(total)}) didn&rsquo;t sort themselves. File them once — they stay filed.</p>
+      <p className="btrk__fitlead">{txns.length} purchase{txns.length === 1 ? '' : 's'} ({money(total)}) didn&rsquo;t sort themselves. File one once and every later charge from that place follows.</p>
       <ul className="btrk__entries">
         {shown.map((t) => (
           <li key={t.id} className="btrk__entry btrk__banktxn">
@@ -632,7 +686,7 @@ function UnsortedBank({ txns, envelopes, onDone }: { txns: BankTxn[]; envelopes:
             <select className="btrk__in btrk__sel btrk__banksel" value="" aria-label="Which line?"
               onChange={async (e) => {
                 const v = e.target.value;
-                if (v === '__no') await ignoreTxn(t.id, true); else if (v) await sortTxn(t.id, v);
+                if (v === '__no') await ignoreTxn(t.id, true, t); else if (v) await sortTxn(t.id, v, t);
                 onDone();
               }}>
               <option value="">File on…</option>

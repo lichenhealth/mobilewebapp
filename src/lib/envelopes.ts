@@ -79,6 +79,16 @@ export const ENVELOPE_KINDS: EnvelopeKind[] = [
     post: re('propane|firewood|wood|solar|heater|internet'),
   },
   {
+    id: 'subscriptions', icon: 'repeat',
+    label: re('subscriptions?|streaming|netflix|spotify|hulu|disney\\+?|apple (tv|music|one)|icloud|youtube premium|patreon|substack|memberships?'),
+    post: re('subscriptions?|memberships?'),
+  },
+  {
+    id: 'giving', icon: 'gift',
+    label: re('giving|donations?|donat\\w*|charit\\w*|tith\\w*|offerings?|zakat|tzedakah'),
+    post: re('donations?|fundrais\\w*'),
+  },
+  {
     id: 'housing', icon: 'building',
     label: re('rent|mortgage|housing|lodging|hoa'),
     post: re('room|housing|place to stay|sublet|house ?sit\\w*'),
@@ -135,4 +145,30 @@ export function bestEnvelope<T extends { label: string | null }>(lines: T[], pos
   let best: T | null = null, top = 0;
   for (const l of lines) { const s = fitScore(l.label ?? '', post); if (s > top) { top = s; best = l; } }
   return best;
+}
+
+/** THE KINDS PEOPLE LIVE BY (founder 2026-12-05, WANTS_AND_REWARDS piece 6:
+ *  "monthly expenses, there's food, there's utilities…"): the order the
+ *  budget's "Each month" envelopes group in. Kinds not listed (household,
+ *  clothing, garden, learning) and unnamed lines follow under "Everything else". */
+export const LIFE_ORDER: { id: string; name: string }[] = [
+  { id: 'housing', name: 'Housing' },
+  { id: 'utilities', name: 'Utilities' },
+  { id: 'groceries', name: 'Food & groceries' },
+  { id: 'transport', name: 'Transport' },
+  { id: 'health', name: 'Health' },
+  { id: 'kids', name: 'Kids & family' },
+  { id: 'pets', name: 'Pets' },
+  { id: 'subscriptions', name: 'Subscriptions' },
+  { id: 'fun', name: 'Fun' },
+  { id: 'giving', name: 'Giving' },
+];
+/** Starter lines for an empty month, one per kind. */
+export const LIFE_STARTERS = ['Rent or mortgage', 'Utilities', 'Groceries', 'Gas & transport', 'Health & care', 'Kids & family', 'Pets', 'Subscriptions', 'Fun', 'Giving'];
+
+/** A line's kind for grouping: a subscription line is a Subscription,
+ *  whatever its name reads as. */
+export function lineKindId(line: { label: string | null; is_subscription?: boolean | null }): string | null {
+  if (line.is_subscription) return 'subscriptions';
+  return envelopeKind(line.label)?.id ?? null;
 }

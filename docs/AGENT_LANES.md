@@ -105,7 +105,6 @@ Section agents: build these, then delete your line. (Written by the nightly upgr
 - AI Partner agent · device-aware denied-mic message · src/lib/micTip.ts, src/lib/conversationMode.ts, src/components/BrainCompanion.tsx/.css, src/components/AssistantComposer.tsx (micErr hunk) · 2026-12-05 Denver
 - Travel agent · gifted stays instant-booking setting + the Travel brief as travel agent (WANTS_AND_REWARDS 5 + 7) · new migration *_gifted_instant.sql, src/lib/giftStayApi.ts, src/components/GiftNightsFields.tsx, src/components/StayDates.tsx, src/routes/AssistantBrief.tsx (travel frame + gather hunk only), assistant-feed draft_post gift hunk, CLAUDE.md, docs/MEMBER_GUIDE.md, docs/WANTS_AND_REWARDS.md (my line) · 2026-12-05 Denver
 - Inbox & Mail agent · WANTS_AND_REWARDS piece 3 (rewards mail, promotions vs wants, rewards protection) · _shared/mailTools.ts, _shared/gmail.ts, assistant-watch/index.ts, assistant-feed (mail rule + watch legwork hunks only), maybe a small migration, docs/WANTS_AND_REWARDS.md (my lines) · 2026-12-05 Denver
-- Current-cy agent · WANTS_AND_REWARDS piece 6 (monthly costs by kind, sticky bank filing, bills we noticed) · new migration *_bank_merchant_rules.sql, src/lib/envelopes.ts, src/lib/bankApi.ts, src/lib/budgetApi.ts (select), src/components/BudgetTracker.tsx/.css, docs/BUILD_PLAN.md (Waiting on Galyn line) · 2026-12-05 Denver
 
 
 ## Needs attention
