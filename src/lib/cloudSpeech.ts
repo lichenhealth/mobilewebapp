@@ -85,6 +85,10 @@ if (typeof document !== 'undefined') {
     if (document.visibilityState === 'hidden' && warm) { vlog('cloud:mic-dropped-hidden'); dropWarm(); }
   });
 }
+/** Conversation mode borrows the mic the dictation box left held, rather
+ *  than asking for a second one an iPhone refuses (2026-12-05). */
+export function borrowWarmMic(): MediaStream | null { return takeWarm(); }
+export function dropWarmMic() { dropWarm(); }
 function takeWarm(): MediaStream | null {
   const w = warm;
   window.clearTimeout(warmTimer);

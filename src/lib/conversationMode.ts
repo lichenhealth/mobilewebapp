@@ -2,8 +2,8 @@ import { useSyncExternalStore } from 'react';
 import { supabase } from './supabase';
 import { askMicAllow, micDeniedWords } from './micTip';
 import { postToAssistantFeed, type ScreenCtx } from './assistantFeedApi';
-import { cloudSpeechOn, startCloudListening, setAudioSession, type CloudSession } from './cloudSpeech';
-import { foregroundListening, type DictationSession } from './dictation';
+import { borrowWarmMic, dropWarmMic, cloudSpeechOn, startCloudListening, setAudioSession, type CloudSession } from './cloudSpeech';
+import { foregroundListening, hushAllListening, type DictationSession } from './dictation';
 import { canListen, heardOwnWords, listenOnce, setVoiceOn, stopSpeaking, unlockSpeech, voiceOn, voiceReply } from './voice';
 import { isIosDevice, isStandaloneApp } from './topWindow';
 import { vlog, cut, sendVoiceLog } from './voiceLog';
@@ -212,13 +212,19 @@ async function openMic(fromTap = false): Promise<boolean> {
   if (mic && mic.getAudioTracks().every((t) => t.readyState === 'live')) { mic.getAudioTracks().forEach((t) => { t.enabled = true; }); }
   else {
     if (mic) { mic.getTracks().forEach((t) => t.stop()); mic = null; }
-    try { mic = await navigator.mediaDevices.getUserMedia(MIC_OPTS); }
+    // A mic another voice door left held is borrowed, not asked for twice —
+    // an iPhone refuses a second capture ("The microphone didn't start").
+    mic = borrowWarmMic();
+    if (mic) vlog('convo:mic-borrowed');
+    else try { mic = await navigator.mediaDevices.getUserMedia(MIC_OPTS); }
     catch (err) {
       let n = errName(err);
       vlog('convo:mic-error', { n, tap: fromTap });
       if (n !== 'NotAllowedError' && n !== 'SecurityError' && fromTap) {
         // One quiet retry — a mic still letting go of an earlier session.
-        await new Promise((r) => setTimeout(r, 400));
+        // Let go of anything else holding the mic first, then try once more.
+        dropWarmMic(); hushAllListening();
+        await new Promise((r) => setTimeout(r, 600));
         try { mic = await navigator.mediaDevices.getUserMedia(MIC_OPTS); vlog('convo:mic-retry-ok'); }
         catch (e2) { n = errName(e2); vlog('convo:mic-error', { n, tap: true, retry: true }); }
       }
