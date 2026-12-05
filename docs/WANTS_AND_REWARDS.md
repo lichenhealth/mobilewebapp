@@ -199,7 +199,7 @@ Every new member-facing write gets its parity entry in the same commit. Doctrine
 - [ ] Exchange: envelopes by kind (Housing, Utilities, Food…) filled from linked accounts; bills suggested as monthly lines; bank list + disconnect exposed for Connections
 - [ ] Profile: Connections lists every outside connection (banks/cards, mail, Twilio, extension, Google Drive, calendars) with status + Disconnect; + Connect gains Bank or card
 - [ ] Travel: the Travel brief speaks as a travel agent (trips, travel wants, expiring miles, gifted stays)
-- [ ] AI Partner: the travel conversation rule (plans with Exchange in view; never books)
+- [x] AI Partner: the travel conversation rule (plans with Exchange in view; never books) — a TRAVEL AGENT sentence in assistant-feed's lifeRule, beside the doable plan
 - [x] Communities & places: the quiet identity nudge where identities are set
 - [x] AI Partner: the "now it's doable" plan (calendar windows, flights, stays, points; 1–3 combinations under the ceiling; links; nothing booked; includes gifted stays the member qualifies for)
   - AI Partner note (2026-12-05): built as `my_free_days` + `trip_doable` + the NOW IT'S DOABLE rule in assistant-feed. It reads wants/rewards through Exchange's tools once they ship (until then, from the member's words). Mail's hand-off: a want-match should start a watch legwork turn (prep mode) whose note names the want — the rule picks it up from there. Gifted stays: the rule already asks find_travel for stays gifted to an identity they carry and says "free for you, by request" — it works once Travel stores them.
