@@ -372,6 +372,32 @@ Deno.serve(async (req) => {
         }
       }
 
+      // GUEST LEARNERS (2026-12-05): someone off Lichen paid for a course.
+      // Same 1:1 mint to the teacher; idempotent per session; a bank debit
+      // records a pending row and lands on async success.
+      if (s.metadata?.kind === 'course_guest_payment' && s.metadata?.guest) {
+        if (s.payment_status === 'paid') {
+          const { error } = await admin.rpc('record_course_guest_payment', {
+            p_guest: s.metadata.guest, p_session: s.id, p_amount_cents: s.amount_total ?? 0,
+          });
+          if (error) throw new Error(`record_course_guest_payment: ${error.message}`);
+          try {
+            await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/course-guest`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}` },
+              body: JSON.stringify({ guest: s.metadata.guest, mail: 'paid' }),
+            });
+          } catch (e) { console.error('course guest receipt:', e); }
+        } else {
+          try {
+            await admin.from('course_payments').upsert({
+              collection_id: s.metadata.collection ?? null, guest_id: s.metadata.guest,
+              amount_cents: s.amount_total ?? 0, method: 'card', status: 'pending', stripe_session_id: s.id,
+            }, { onConflict: 'stripe_session_id', ignoreDuplicates: true });
+          } catch (e) { console.error('course guest pending row:', e); }
+        }
+      }
+
       const giveKind = s.metadata?.kind === 'sponsorship' ? 'sponsorship'
         : s.metadata?.kind === 'donation' ? 'donation' : null;
       if (giveKind && s.payment_status === 'paid') {
@@ -430,7 +456,7 @@ Deno.serve(async (req) => {
       }
       // A course payment's bank transfer bounced: the pending row says so and
       // the pay door opens again.
-      if (s.metadata?.kind === 'course_payment') {
+      if (s.metadata?.kind === 'course_payment' || s.metadata?.kind === 'course_guest_payment') {
         await admin.from('course_payments').update({ status: 'failed' })
           .eq('stripe_session_id', s.id).eq('status', 'pending');
       }

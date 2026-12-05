@@ -200,6 +200,8 @@ any surface that reuses Drive items inherit it. Commit as "platform rule:".
 
 ## 12. Guest learners — off-Lichen enrollment (founder 2026-12-04)
 
+**BUILT 2026-12-05** (token-link version; founder: "They can pay for courses as well as do free courses") — see CLAUDE.md "GUEST LEARNERS". Still open: the cohort chat (§13a) needs the restricted guest sign-in, which goes to Main before any auth change; guest seats on session events wait for step 3.
+
 "People outside of Lichen should be able to enroll… courses should be viewable
 outside of Lichen, just like the public view of a profile… they shouldn't have
 to join Lichen to join a course, but they should be invited to join Lichen as

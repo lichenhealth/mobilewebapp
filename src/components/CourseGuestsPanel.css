@@ -1,0 +1,25 @@
+.cgst { display: flex; flex-direction: column; gap: 8px; }
+.cgst__gap { margin-top: 10px; }
+.cgst__tiers { display: flex; flex-direction: column; gap: 6px; }
+.cgst__tier { display: flex; gap: 10px; align-items: flex-start; padding: 9px 11px; border: 1px solid var(--bone-edge); border-radius: 10px; background: #fff; cursor: pointer; font-size: 14px; }
+.cgst__tier.is-on { border-color: var(--peach); background: var(--peach-tint); }
+.cgst__tier input { margin-top: 3px; accent-color: var(--peach-deep); }
+.cgst__tier b { font-weight: 500; display: block; }
+.cgst__hint { display: block; font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
+.cgst__link { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 10px; background: var(--bone-warm); }
+.cgst__url { font-size: 12.5px; overflow-wrap: anywhere; color: var(--ink); }
+.cgst__linkbtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cgst__quiet { background: none; border: 0; padding: 4px 2px; font: inherit; font-size: 13px; color: var(--peach-deep); cursor: pointer; text-decoration: none; white-space: nowrap; }
+.cgst__quiet:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cgst__quiet:disabled { opacity: .5; cursor: default; }
+.cgst__invite { display: flex; flex-wrap: wrap; gap: 8px; }
+.cgst__invite .prof__input { flex: 1 1 160px; min-width: 0; }
+.cgst__msg { color: var(--green-deep, var(--ink)); }
+.cgst__list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; }
+.cgst__row { padding: 10px 0; border-top: 1px solid var(--bone-edge); display: flex; flex-direction: column; gap: 6px; }
+.cgst__row--requested { border-left: 3px solid var(--peach); padding-left: 10px; }
+.cgst__who { display: flex; flex-direction: column; min-width: 0; }
+.cgst__name { font-size: 15px; }
+.cgst__meta { font-size: 12.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.cgst__acts { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: flex-end; }
+.cgst__remove { color: var(--red-deep, #a4472f); }

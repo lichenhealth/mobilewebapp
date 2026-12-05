@@ -321,6 +321,13 @@ get a short welcome flight and a guided tour.
   PayPal, Cash App, Zelle or their own words (cash, an invoice) under "Other
   ways you take payment": the learner pays them directly and taps "I've sent
   it"; the teacher taps "Got it — let them in", and that enrolls them.
+  PEOPLE OUTSIDE LICHEN can take a course too, free or paid: under Manage →
+  "People outside Lichen" the teacher picks who the course link lets in
+  (anyone, only people they invite, or anyone who asks), copies the link, or
+  invites someone by email or phone. The guest gets their own link to the
+  lessons, materials, progress and schedule, pays by card if it's priced, and
+  gets three free courses as a guest before being invited to join. The
+  course's group chat and private notes stay with members.
   ASKING TO USE SOMEONE ELSE'S CONTENT: a doc shared with a teacher can go in
   their course only with its owner's yes — the teacher taps it under Add
   material → From your Drive → Shared with you, the owner gets a chat message

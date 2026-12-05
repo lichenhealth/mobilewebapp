@@ -1039,5 +1039,49 @@
  },
  "collectionsApi:listPendingCoursePayments": {
   "exempt": "read-only RPC (the teacher's own waiting list)"
+ },
+ "courseGuestApi:loadCourseByLink": {
+  "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
+ },
+ "courseGuestApi:joinCourseAsGuest": {
+  "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
+ },
+ "courseGuestApi:loadGuestCourse": {
+  "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
+ },
+ "courseGuestApi:acceptGuestCourse": {
+  "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
+ },
+ "courseGuestApi:tickGuestLesson": {
+  "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
+ },
+ "courseGuestApi:startGuestCheckout": {
+  "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
+ },
+ "courseGuestApi:openGuestDoc": {
+  "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
+ },
+ "courseGuestApi:openGuestFile": {
+  "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
+ },
+ "courseGuestApi:setCourseLink": {
+  "gap": "1",
+  "why": "who the course link lets in — an update_course field next"
+ },
+ "courseGuestApi:inviteCourseGuest": {
+  "gap": "2",
+  "why": "invites someone off Lichen — reaches another person, a draft-and-send card"
+ },
+ "courseGuestApi:mailCourseGuest": {
+  "gap": "2",
+  "why": "emails another person"
+ },
+ "courseGuestApi:decideCourseGuest": {
+  "gap": "3",
+  "why": "admits or turns away a person — a confirm-card act"
+ },
+ "courseGuestApi:removeCourseGuest": {
+  "gap": "3",
+  "why": "removes a person's access — a confirm-card act"
  }
 }

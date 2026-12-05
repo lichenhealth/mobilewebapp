@@ -49,6 +49,7 @@ import Events from './routes/Events';
 import VanityRoute, { CalendarVanity } from './routes/VanityRoute';
 import GuestEvent from './routes/GuestEvent';
 import GuestPost from './routes/GuestPost';
+import GuestCourse, { GuestCourseJoin } from './routes/GuestCourse';
 // AboutLichen retired as a live route (founder 2026-08-04): /about is now the
 // static merged marketing page (public/about, weave design). Any in-app
 // navigate('/about') lands on this redirector, which hard-loads so the
@@ -122,7 +123,7 @@ function BookGate() {
     : <BookPublic />;
 }
 
-const GATE_EXEMPT = ['/login', '/signup', '/intro', '/invite/decline', '/reset-password', '/onboarding', '/membership', '/help', '/voice-check', '/privacy', '/terms', '/donate', '/e', '/b', '/p', '/d', '/handoff', '/book', '/about'];
+const GATE_EXEMPT = ['/login', '/signup', '/intro', '/invite/decline', '/reset-password', '/onboarding', '/membership', '/help', '/voice-check', '/privacy', '/terms', '/donate', '/e', '/b', '/p', '/c', '/d', '/handoff', '/book', '/about'];
 
 /** PLACES OPENS MAPS (founder 2026-12-04, the Maps + Places merge): one
  *  screen, two ways to look — /places lands on Maps' list with the Places
@@ -173,7 +174,7 @@ export default function App() {
   // bottom with drive highlighted") — it keeps the TopBar + bottom nav.
   const isChatThread = /^\/chat\/[^/]+/.test(pathname) && !/^\/chat\/[^/]+\/drive/.test(pathname);
   const isAuth = pathname === '/login' || pathname === '/signup' || pathname === '/intro' || pathname === '/onboarding' || pathname === '/invite/decline';
-  const isGuest = pathname.startsWith('/e/') || pathname.startsWith('/b/') || pathname.startsWith('/p/') || pathname.startsWith('/d/');   // external guest landing — no app chrome
+  const isGuest = pathname.startsWith('/e/') || pathname.startsWith('/b/') || pathname.startsWith('/p/') || pathname.startsWith('/c/') || pathname.startsWith('/d/');   // external guest landing — no app chrome
   // A NAKED-SITE rendering — embed pane, ?preview=1, or a colour trial (one
   // shared decision, src/lib/siteView.ts — founder 2026-09-09 after the
   // builder's Preview showed the side nav and bone ground). The chrome
@@ -582,6 +583,8 @@ export default function App() {
           <Route path="/d/:token" element={<SharedDoc />} />
           <Route path="/handoff" element={<Handoff />} />
           <Route path="/p/:token" element={<GuestPost />} />
+          <Route path="/c/join/:link" element={<GuestCourseJoin />} />
+          <Route path="/c/:token" element={<GuestCourse />} />
           <Route path="/about" element={<StaticAboutRedirect />} />
           {/* OFFLINE WHILE THEY'RE MADE BETTER (founder 2026-08-25: "don't
               want to hold the platform up from going live"): Courses and

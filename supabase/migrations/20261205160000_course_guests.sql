@@ -373,3 +373,7 @@ begin
 end $f$;
 revoke all on function public.record_course_guest_payment(uuid, text, integer) from public, anon, authenticated;
 grant execute on function public.record_course_guest_payment(uuid, text, integer) to service_role;
+
+-- The course-guest edge function calls these with the service role.
+grant execute on function public.guest_course_accept(text) to service_role;
+grant execute on function public.is_course_maker(uuid, uuid) to service_role;

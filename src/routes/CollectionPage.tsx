@@ -46,6 +46,7 @@ import { PAY_METHOD_KINDS, payMethodDoor, realPayMethods, type PayMethod } from 
 import { Bolt } from '../components/CurrentcyCard';
 import { myBalance, numericAmount } from '../lib/ledgerApi';
 import { listUseRequestsForCollection, type UseRequest } from '../lib/itemUseApi';
+import CourseGuestsPanel from '../components/CourseGuestsPanel';
 import './CollectionPage.css';
 
 const LEVELS = ['Intro', 'Deepening', 'Advanced'];
@@ -211,6 +212,19 @@ export default function CollectionPage() {
     setOpenSects((cur) => new Set(cur).add('cost'));
     window.setTimeout(() => document.getElementById('payments')?.scrollIntoView({ block: 'center' }), 300);
   }, [managing, pendingPays.length]);
+  // People outside Lichen (guest learners): their ask count rides the section meta.
+  const [guestCount, setGuestCount] = useState<{ waiting: number; total: number }>({ waiting: 0, total: 0 });
+  const onGuestCount = useCallback((waiting: number, total: number) => setGuestCount({ waiting, total }), []);
+  const [myName, setMyName] = useState('');
+  useEffect(() => {
+    if (!canEdit || !me) return;
+    void supabase.from('profiles').select('full_name').eq('id', me).maybeSingle().then(({ data }) => setMyName((data as { full_name?: string } | null)?.full_name ?? ''));
+  }, [canEdit, me]);
+  useEffect(() => {
+    if (!managing || window.location.hash !== '#guests') return;
+    setOpenSects((cur) => new Set(cur).add('guests'));
+    window.setTimeout(() => document.getElementById('colp-guests')?.scrollIntoView({ block: 'start' }), 300);
+  }, [managing]);
   const [balance, setBalance] = useState<number | null>(null);
   const justPaid = pageParams.get('paid') === '1';
   useEffect(() => {
@@ -1346,6 +1360,15 @@ export default function CollectionPage() {
               </>
             )}
           </CollapsibleSection>
+
+          {structured && (
+            <CollapsibleSection id="colp-guests" title="People outside Lichen" active={guestCount.total > 0}
+              meta={guestCount.waiting ? `${guestCount.waiting} asking to join` : guestCount.total ? `${guestCount.total} guest${guestCount.total === 1 ? '' : 's'}` : undefined}
+              open={openSects.has('guests')} onToggle={() => toggleSect('guests')}>
+              <CourseGuestsPanel collectionId={id} courseName={meta.name} teacher={myName || 'Your teacher'}
+                published={meta.is_public} lessonCount={posts.length} onCount={onGuestCount} />
+            </CollapsibleSection>
+          )}
 
           {structured && (
             <CollapsibleSection id="colp-pieces" title={`${itemWord(meta.kind).charAt(0).toUpperCase()}${itemWord(meta.kind).slice(1)}s`}
