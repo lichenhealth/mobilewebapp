@@ -199,14 +199,32 @@ const canBargeIn = () => !isIosDevice() && !/Android/i.test(navigator.userAgent)
 let barge = 0;
 let echo = 0;
 
-async function openMic(): Promise<boolean> {
+const MIC_OPTS = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } };
+const errName = (err: unknown) => (err as { name?: string })?.name || 'Error';
+/** `fromTap`: called inside the person's tap. Outside a tap (a reply finished,
+ *  coming back from the background) a phone may refuse the mic — that is a
+ *  pause waiting for a tap, never an error (founder's iPhone, 2026-12-05:
+ *  "Your microphone isn't available right now" right after reopening Lichen). */
+async function openMic(fromTap = false): Promise<boolean> {
   if (mic && mic.getAudioTracks().every((t) => t.readyState === 'live')) { mic.getAudioTracks().forEach((t) => { t.enabled = true; }); }
   else {
-    try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+    if (mic) { mic.getTracks().forEach((t) => t.stop()); mic = null; }
+    try { mic = await navigator.mediaDevices.getUserMedia(MIC_OPTS); }
     catch (err) {
-      const n = (err as { name?: string })?.name ?? '';
-      set('error', n === 'NotAllowedError' ? micDeniedWords() : 'Your microphone isn’t available right now.');
-      return false;
+      let n = errName(err);
+      vlog('convo:mic-error', { n, tap: fromTap });
+      if (n !== 'NotAllowedError' && n !== 'SecurityError' && fromTap) {
+        // One quiet retry — a mic still letting go of an earlier session.
+        await new Promise((r) => setTimeout(r, 400));
+        try { mic = await navigator.mediaDevices.getUserMedia(MIC_OPTS); vlog('convo:mic-retry-ok'); }
+        catch (e2) { n = errName(e2); vlog('convo:mic-error', { n, tap: true, retry: true }); }
+      }
+      if (!mic) {
+        if (!fromTap && n !== 'NotAllowedError') { set('paused', 'Tap the mic to keep talking'); return false; }
+        set('error', n === 'NotAllowedError' || n === 'SecurityError' ? micDeniedWords()
+          : 'The microphone didn’t start — tap it again, or close Lichen and reopen it.');
+        return false;
+      }
     }
   }
   setAudioSession('play-and-record');
@@ -369,9 +387,9 @@ async function runBrowserLoop() {
   browserLoop = false;
 }
 
-async function resume() {
+async function resume(fromTap = false) {
   if (!wanted) return;
-  if (cloudSpeechOn()) { if (!(await openMic())) return; }
+  if (cloudSpeechOn()) { if (!(await openMic(fromTap))) return; }
   set(held ? 'paused' : 'idle');
   if (!cloudSpeechOn()) void runBrowserLoop();
 }
@@ -391,7 +409,7 @@ export async function startConversationMode() {
   // Where there's no screen to share (phones), never await before the mic —
   // getUserMedia must start inside the tap itself.
   if (canShareScreen()) await askForScreen();
-  await resume();
+  await resume(true);
 }
 export function stopConversationMode() {
   wanted = false;
@@ -418,6 +436,24 @@ export function holdConversationMode(h: boolean) {
   if (!wanted) return;
   if (state === 'idle' && h) set('paused');
   else if (state === 'paused' && !h && (mic || !cloudSpeechOn())) set('idle');
+  else if (state === 'paused' && !h && !mic) set('paused', 'Tap the mic to keep talking');
+}
+// THE HOME SCREEN APP LETS GO WHEN HIDDEN (2026-12-05): iOS ends a held mic
+// while the app is in the background, so it's dropped cleanly and the next
+// tap starts fresh instead of reaching for a dead track.
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'hidden' || !keepMicWarm() || !mic) return;
+    vlog('convo:mic-dropped-hidden');
+    try { (session as CloudSession | null)?.abort?.() ?? session?.stop(); } catch { /* */ }
+    session = null;
+    try { proc?.disconnect(); } catch { /* */ }
+    proc = null;
+    mic.getTracks().forEach((t) => t.stop());
+    mic = null;
+    setAudioSession('auto');
+    if (wanted && state !== 'off') set('paused', 'Tap the mic to keep talking');
+  });
 }
 /** Is the listener actually running (vs remembered-on but waiting for a tap)? */
 export const convoLive = () => !!mic || browserLoop;

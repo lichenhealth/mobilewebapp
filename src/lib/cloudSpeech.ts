@@ -78,6 +78,13 @@ function dropWarm() {
   warm?.getTracks().forEach((t) => t.stop());
   warm = null;
 }
+// Hidden in the Home Screen app: iOS ends the held mic anyway — let go of it
+// cleanly so the next tap opens a fresh one (2026-12-05).
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && warm) { vlog('cloud:mic-dropped-hidden'); dropWarm(); }
+  });
+}
 function takeWarm(): MediaStream | null {
   const w = warm;
   window.clearTimeout(warmTimer);
@@ -196,6 +203,7 @@ export function startCloudListening(opts: {
     proc.connect(ctx.destination);
   }).catch((err) => {
     const name = (err as { name?: string })?.name ?? '';
+    vlog('cloud:mic-error', { n: name || 'Error' });
     fail(name === 'NotAllowedError' || name === 'SecurityError' ? 'not-allowed' : 'audio-capture');
   });
 

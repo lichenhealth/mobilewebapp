@@ -102,7 +102,6 @@ Section agents: build these, then delete your line. (Written by the nightly upgr
 
 ## Active claims
 
-- AI Partner agent · mic after a background return (no error without a tap, drop warm mic on hide, retry, vlog) · src/lib/conversationMode.ts, src/lib/cloudSpeech.ts, CLAUDE.md small hunk · 2026-12-05 12:05 Denver
 
 
 ## Needs attention
