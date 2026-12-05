@@ -104,6 +104,32 @@ Honesty rules:
 A plan that fits rings one bell, "Trip to Hawaii looks doable", linking to the
 conversation. One that doesn't fit stays quiet unless the member asked.
 
+### 5. Gifted stays: unbooked nights given to an identity (Travel agent, with Communities & places)
+
+Founder, 2026-12-05: "people can donate their spaces. Like, let's say you have
+a vacation home in Hawaii, and you can say, I want to donate any unbooked space
+to … veterans and first responders … this will encourage people to put their
+identities in there in case there are people who want to gift things, but with
+conditions."
+
+- **The host's switch.** On a stay that has real dates (a Travel stay linked to a bookable area, `details.resourceId`), the host can turn on **Give unbooked nights away**. They choose:
+  - **who for:** one or more identities from the vocabulary, the same picker and storage as Compose's *For an identity*, `details.forIdentities`; or "anyone in need";
+  - **how far ahead it opens:** e.g. only nights still unbooked 14 days out, so paying guests come first;
+  - **limits:** e.g. at most 7 nights per stay, and a short note ("for rest and recovery").
+
+  Stored as stay/area data (the Travel agent picks the shape). Nothing about a paying booking changes.
+- **Who can ask.** A member whose own `identity_tags` carry one of those identities sees the gifted nights as **free for you** on the stay's dates and on /travel, and asks through the normal stay request.
+  - Gifted nights are ALWAYS by request, so the host sees who is asking and says yes. Identities are self-declared on Lichen, and the host's yes is the check.
+  - A non-qualifying viewer just sees the ordinary listing.
+- **Value is recorded, not taxed.** A completed gifted stay is an in-kind gift. It shows in both people's value record (`my_value_flow` / true value) and can file an in-kind record. For a home, that means no deduction claims in the copy: donated USE of property is generally not deductible, the services/goods tax rule's cousin. The copy stays neutral and says "ask your tax person".
+- **The identity nudge (Communities & places agent).** Where a member sets identities (Profile, the identity pages), one quiet line: "Some members gift stays, goods and services to identities, so adding yours lets those gifts find you." It never pressures and never says "verify". It is the identities directory's existing doctrine.
+- **The plan (AI Partner, piece 4)** includes gifted stays the member qualifies for: "a member's Hawaii home has free nights for veterans in your window." The member's request still goes to the host.
+- **Mail is not involved.**
+
+Open question for the founder (default chosen: host approves every gifted
+request): should a host be able to let qualifying members book gifted nights
+instantly, trusting the declared identity?
+
 ## Who builds what — order
 
 1. **Exchange agent:** wants (piece 1) and `rewards_programs` plus the card, tick and tools (piece 2, storage). It publishes the read helpers the others need (e.g. `my_wants()` / `my_rewards()` RPCs, or documented REST reads) and tells the Main agent when they're live.
@@ -131,4 +157,6 @@ Every new member-facing write gets its parity entry in the same commit. Doctrine
 - [ ] Exchange: `rewards_programs` + Rewards & points card + expiry tick + `rewards` tool + read helpers for Mail/AI
 - [ ] Inbox & Mail: rewards mail → `rewards_programs`; never unsubscribed or tidied
 - [ ] Inbox & Mail: promotions read against wants + coupons; want-match note + hand-off; corrections remembered
-- [ ] AI Partner: the "now it's doable" plan (calendar windows, flights, stays, points; 1–3 combinations under the ceiling; links; nothing booked)
+- [ ] Travel: gifted unbooked nights for chosen identities (host switch, lead time, limits, by-request, free-for-you view, value record)
+- [ ] Communities & places: the quiet identity nudge where identities are set
+- [ ] AI Partner: the "now it's doable" plan (includes gifted stays the member qualifies for)
