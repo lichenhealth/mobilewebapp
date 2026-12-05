@@ -4,7 +4,7 @@ import { aiOffEverywhere } from '../lib/assistantConsentApi';
 import { Icon } from './Icon';
 import {
   convoLive, holdConversationMode, noteScreen, restoreConversationMode,
-  startConversationMode, stopConversationMode, useConvoExchange, useConvoNote, useConvoState, useConvoWanted,
+  convoWanted as convoWantedNow, startConversationMode, stopConversationMode, useConvoExchange, useConvoNote, useConvoState, useConvoWanted,
 } from '../lib/conversationMode';
 import './BrainCompanion.css';
 
@@ -62,6 +62,12 @@ function briefFor(pathname: string): string {
   return '/assistant?section=home';
 }
 
+// THE FLOATING MIC IS PAUSED (founder 2026-12-05, after repeated iPhone
+// failures: "we just don't have this, and we always tap into the
+// conversation for now because it's so buggy"). Voice lives inside a
+// conversation; the code stays, switched off. Flip to true to bring it back.
+const FLOATING_VOICE = false;
+
 export default function BrainCompanion() {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
@@ -93,7 +99,7 @@ export default function BrainCompanion() {
   // take you into the conversation"). Remembered on this device.
   const [quiet, setQuiet] = useState(() => { try { return localStorage.getItem(QUIET_KEY) === '1'; } catch { return false; } });
   useEffect(() => { noteScreen(pathname + search); }, [pathname, search]);
-  useEffect(() => { restoreConversationMode(); }, []);
+  useEffect(() => { if (FLOATING_VOICE) restoreConversationMode(); else if (convoWantedNow()) stopConversationMode(); }, []);
   // A brain screen has its own voice; a hidden tab shouldn't listen.
   useEffect(() => {
     const f = () => holdConversationMode(pathname.startsWith('/assistant') || document.visibilityState !== 'visible');
@@ -191,7 +197,7 @@ export default function BrainCompanion() {
           besides clicking on the brain, get me back into seeing the text once
           I X out of it, that isn't clunky"). A small speech-bubble beside the
           mic, there only while voice is on and the words are hidden. */}
-      {cWanted && quiet && !bubble && (
+      {FLOATING_VOICE && cWanted && quiet && !bubble && (
         <button type="button" className="brainc__words" aria-label="Show the words" title="Show the words"
           onClick={() => {
             setQuiet(false); try { localStorage.removeItem(QUIET_KEY); } catch { /* */ }
@@ -200,7 +206,7 @@ export default function BrainCompanion() {
           <Icon name="chat" size={13} />
         </button>
       )}
-      <button type="button"
+      {FLOATING_VOICE && <button type="button"
         className={'brainc__mic is-' + (cWanted ? cState : 'off') + (live ? ' is-live' : '')}
         aria-pressed={cWanted} aria-label={micTip} title={micTip}
         onClick={() => {
@@ -209,7 +215,7 @@ export default function BrainCompanion() {
         }}>
         <Icon name="mic" size={18} />
         {cWanted && cState === 'hearing' && <span className="brainc__mic-ring" aria-hidden />}
-      </button>
+      </button>}
     <button type="button" className={'brainc__fab' + (chatThread ? ' brainc__fab--high' : '') + (deskChat ? ' brainc__fab--deskchat' : '') + (allOff ? ' is-off' : '') + (talking ? ' is-talking is-' + cState : '')}
       onClick={() => navigate(runningConvo ? `/assistant/feed?thread=general&convo=${runningConvo}` : briefFor(pathname))}
       aria-label={allOff ? 'Open your AI Partner — AI is off everywhere' : runningConvo ? 'Open the conversation you are having' : 'Open your AI Partner here'}
