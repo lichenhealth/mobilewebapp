@@ -346,12 +346,16 @@ async function send(said: string) {
       last = { ...(last as Exchange), partner: reply.body, doors };
       echo = 0; barge = 0;
       set('speaking');
-      await voiceReply(reply.body);
+      // A voice that fails to play is not a failed send — the words are in
+      // the bubble; log it and carry on listening.
+      try { await voiceReply(reply.body); }
+      catch (err) { vlog('convo:speak-error', { n: errName(err), m: cut(String((err as Error)?.message ?? '')) }); }
     } else {
       setErr('Your AI Partner didn’t answer in time — open the conversation to see it.');
       await new Promise((r) => setTimeout(r, 2500));
     }
   } catch (e) {
+    vlog('convo:send-error', { n: errName(e), m: cut(String((e as Error)?.message ?? '')) });
     setErr('That didn’t send — ' + ((e as Error).message || 'try again'));
     await new Promise((r) => setTimeout(r, 2500));
   }
@@ -398,6 +402,7 @@ async function runBrowserLoop() {
 
 async function resume(fromTap = false) {
   if (!wanted) return;
+  vlog('convo:resume', { tap: fromTap, state, mic: !!mic && mic.getAudioTracks().every((t) => t.readyState === 'live') });
   if (cloudSpeechOn()) { if (!(await openMic(fromTap))) return; }
   set(held ? 'paused' : 'idle');
   if (!cloudSpeechOn()) void runBrowserLoop();
