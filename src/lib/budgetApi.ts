@@ -472,3 +472,22 @@ export function standingAsEntries(list: Standing[], from: string, to: string): B
 export function cadenceWord(c: StandingCadence): string {
   return c === 'weekly' ? 'every week' : c === 'biweekly' ? 'every two weeks' : 'every month';
 }
+
+/** Store receipts snapped in Food → My pantry (food_receipts — the Food
+ *  agent's table, owner-only). That spend happens off Lichen, so it never
+ *  reaches the ledger; it counts as SPENT on the Groceries line. Read-only
+ *  entries with ids `receipt:<id>`; they're managed in Food. */
+export async function receiptsAsEntries(me: string, from: string, to: string, groceriesId: string | null): Promise<BudgetEntry[]> {
+  if (!groceriesId) return [];
+  const { data, error } = await supabase.from('food_receipts')
+    .select('id, store, bought_on, total_cents').eq('profile_id', me)
+    .gte('bought_on', from).lt('bought_on', to).order('bought_on', { ascending: false }).limit(100);
+  if (error) return [];
+  return ((data ?? []) as { id: string; store: string | null; bought_on: string; total_cents: number | null }[])
+    .filter((r) => (r.total_cents ?? 0) > 0)
+    .map((r) => ({
+      id: `receipt:${r.id}`, budget_item_id: groceriesId, kind: 'spent' as const, manner: null,
+      label: `Receipt${r.store ? ` · ${r.store}` : ''}`, cents: r.total_cents ?? 0, on_date: r.bought_on,
+      post_id: null, exchange_id: null, created_at: r.bought_on,
+    }));
+}

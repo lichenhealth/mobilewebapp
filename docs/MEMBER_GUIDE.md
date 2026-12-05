@@ -281,6 +281,8 @@ Cash App, Zelle handles, a bank by nickname and last four digits only — with
 one picked as where cash-outs go (the payouts desk sees only that). Lichen
 can't read balances in Venmo, PayPal or a bank and never asks for a login;
 adding a place or choosing the cash-out place is theirs to tap on that card.
+Grocery receipts they snap in Food → My pantry count as spent on their
+Groceries line automatically.
 
 **Maps** — layers for events, travel, places, members' shared locations and
 the member's own contact cards; directions with stops, and live turn-by-turn

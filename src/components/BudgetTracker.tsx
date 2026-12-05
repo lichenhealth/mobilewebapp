@@ -5,7 +5,7 @@ import { numericAmount } from '../lib/ledgerApi';
 import {
   BudgetItem, BudgetEntry, MetManner, Received, FitPost, Standing, StandingCadence,
   listEntries, addEntry, removeEntry, listUncountedReceived, listOpenOfferings, mannerOfMode,
-  listStanding, addStanding, endStanding, removeStanding, standingAsEntries, standingDates, cadenceWord,
+  listStanding, addStanding, receiptsAsEntries, endStanding, removeStanding, standingAsEntries, standingDates, cadenceWord,
 } from '../lib/budgetApi';
 import { envelopeKind, bestEnvelope } from '../lib/envelopes';
 import { loadMyHome } from '../lib/locationApi';
@@ -48,6 +48,7 @@ export default function BudgetTracker({
   const navigate = useNavigate();
   const [entries, setEntries] = useState<BudgetEntry[] | null>(null);
   const [standing, setStanding] = useState<Standing[]>([]);
+  const [receipts, setReceipts] = useState<BudgetEntry[]>([]);
   const [received, setReceived] = useState<Received[]>([]);
   const [offerings, setOfferings] = useState<FitPost[]>([]);
   const [open, setOpen] = useState<string | null>(null);
@@ -59,10 +60,11 @@ export default function BudgetTracker({
   );
 
   const reload = async () => {
-    const [e, st] = await Promise.all([listEntries(me, fromDate, toDate), listStanding(me)]);
-    setStanding(st); setEntries(e);
+    const groc = items.find((i) => i.bucket === 'expense' && i.cadence === 'monthly' && !i.post_id && /grocer/i.test(i.label ?? ''))?.id ?? null;
+    const [e, st, rc] = await Promise.all([listEntries(me, fromDate, toDate), listStanding(me), receiptsAsEntries(me, fromDate, toDate, groc)]);
+    setStanding(st); setReceipts(rc); setEntries(e);
   };
-  useEffect(() => { void reload(); /* eslint-disable-line react-hooks/exhaustive-deps */ }, [me, fromDate, toDate]);
+  useEffect(() => { void reload(); /* eslint-disable-line react-hooks/exhaustive-deps */ }, [me, fromDate, toDate, items.length]);
   useEffect(() => {
     if (!isCurrent) { setReceived([]); return; }
     void listUncountedReceived(me).then(setReceived);
@@ -82,7 +84,7 @@ export default function BudgetTracker({
     list.filter((e) => e.kind === kind).reduce((s, e) => s + e.cents, 0);
 
   // Logged entries plus every delivery of a standing gift that lands in the period.
-  const all = useMemo(() => [...(entries ?? []), ...standingAsEntries(standing, fromDate, toDate)], [entries, standing, fromDate, toDate]);
+  const all = useMemo(() => [...(entries ?? []), ...receipts, ...standingAsEntries(standing, fromDate, toDate)], [entries, receipts, standing, fromDate, toDate]);
   const isStandingEntry = (x: BudgetEntry) => x.id.startsWith('standing:');
   const planned = envelopes.reduce((s, i) => s + planOf(i), 0);
   const spent = sumOf(all, 'spent');
@@ -220,7 +222,8 @@ export default function BudgetTracker({
                   )}
                   {mine.some((x) => !isStandingEntry(x)) && (
                     <ul className="btrk__entries">
-                      {mine.filter((x) => !isStandingEntry(x)).map((x) => <EntryRow key={x.id} x={x} onRemove={async () => { await removeEntry(x.id); void reload(); }} />)}
+                      {mine.filter((x) => !isStandingEntry(x)).map((x) => <EntryRow key={x.id} x={x}
+                        onRemove={x.id.startsWith('receipt:') ? undefined : async () => { await removeEntry(x.id); void reload(); }} />)}
                     </ul>
                   )}
                   <LogForm me={me} envelopes={envelopes} defaultItem={e.id} onDone={() => void reload()} />
@@ -284,7 +287,7 @@ const MANNERS: { id: MetManner; label: string }[] = [
 ];
 const MANNER_WORD: Record<MetManner, string> = { gift: 'gift', trade: 'trade', lend: 'loan', currentcy: 'paid in Current-cy', other: 'the network' };
 
-function EntryRow({ x, onRemove }: { x: BudgetEntry; onRemove: () => void }) {
+function EntryRow({ x, onRemove }: { x: BudgetEntry; onRemove?: () => void }) {
   return (
     <li className="btrk__entry">
       <span className={'btrk__entrykind' + (x.kind === 'met' ? ' is-met' : '')}>
@@ -295,7 +298,9 @@ function EntryRow({ x, onRemove }: { x: BudgetEntry; onRemove: () => void }) {
         <em> · {new Date(x.on_date + 'T00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</em>
       </span>
       <span className="btrk__entryamt">{usd(x.cents)}</span>
-      <button className="btrk__x" aria-label="Remove" onClick={onRemove}>×</button>
+      {onRemove
+        ? <button className="btrk__x" aria-label="Remove" onClick={onRemove}>×</button>
+        : <Link className="btrk__link btrk__link--quiet" to="/food?view=pantry" title="Snapped in Food — change it there">Food ›</Link>}
     </li>
   );
 }
