@@ -6,7 +6,7 @@ import { cloudSpeechOn, startCloudListening, setAudioSession, type CloudSession 
 import { foregroundListening, type DictationSession } from './dictation';
 import { canListen, heardOwnWords, listenOnce, setVoiceOn, stopSpeaking, unlockSpeech, voiceOn, voiceReply } from './voice';
 import { isIosDevice, isStandaloneApp } from './topWindow';
-import { vlog, cut } from './voiceLog';
+import { vlog, cut, sendVoiceLog } from './voiceLog';
 
 /** CONVERSATION MODE (founder 2026-12-04: "I wanna be able to speak to my AI
  *  partner without keeping the AI partner box open, so I can navigate around
@@ -51,6 +51,9 @@ export const useConvoWanted = () => useSyncExternalStore(subscribe, () => wanted
 export const convoWanted = () => wanted;
 export function clearExchange() { last = null; emit(); }
 const set = (s: ConvoState, n = '') => { if (state === s && note === n) return; state = s; note = n; vlog('convo:' + s, n ? { n: cut(n) } : undefined); emit(); };
+// A red mic reports itself (2026-12-05): the device's voice record goes to
+// voice_diagnostics so the builder can see what broke without a screenshot.
+const setErr = (n: string) => { set('error', n); sendVoiceLog('convo-error: ' + cut(n)); };
 
 /* ── following your eyes ────────────────────────────────────────────── */
 const trail: { path: string; title: string; at: number }[] = [];
@@ -221,7 +224,7 @@ async function openMic(fromTap = false): Promise<boolean> {
       }
       if (!mic) {
         if (!fromTap && n !== 'NotAllowedError') { set('paused', 'Tap the mic to keep talking'); return false; }
-        set('error', n === 'NotAllowedError' || n === 'SecurityError' ? micDeniedWords()
+        setErr(n === 'NotAllowedError' || n === 'SecurityError' ? micDeniedWords()
           : 'The microphone didn’t start — tap it again, or close Lichen and reopen it.');
         return false;
       }
@@ -288,10 +291,10 @@ function openSession() {
     stream: mic, preroll: pre, continuous: false,
     onPhrase: (p) => { said = p; },
     onError: (code) => {
-      if (code === 'capped') { set('error', 'Today’s listening budget is used up — it resets tomorrow.'); return; }
+      if (code === 'capped') { setErr('Today’s listening budget is used up — it resets tomorrow.'); return; }
       fails++;
       quietUntil = Date.now() + Math.min(60_000, 3000 * 2 ** (fails - 1));
-      if (fails >= 3) set('error', 'Can’t reach the listening service right now — it will keep trying.');
+      if (fails >= 3) setErr('Can’t reach the listening service right now — it will keep trying.');
     },
     onEnd: () => {
       session = null;
@@ -339,11 +342,11 @@ async function send(said: string) {
       set('speaking');
       await voiceReply(reply.body);
     } else {
-      set('error', 'Your AI Partner didn’t answer in time — open the conversation to see it.');
+      setErr('Your AI Partner didn’t answer in time — open the conversation to see it.');
       await new Promise((r) => setTimeout(r, 2500));
     }
   } catch (e) {
-    set('error', 'That didn’t send — ' + ((e as Error).message || 'try again'));
+    setErr('That didn’t send — ' + ((e as Error).message || 'try again'));
     await new Promise((r) => setTimeout(r, 2500));
   }
   // Talked over: that new turn is already being heard — don't reset to idle.
@@ -398,7 +401,7 @@ async function resume(fromTap = false) {
 export async function startConversationMode() {
   askMicAllow();
   if (!cloudSpeechOn() && !canListen()) {
-    set('error', 'This app can’t listen on this phone — open Lichen in Safari to talk with your AI Partner.');
+    setErr('This app can’t listen on this phone — open Lichen in Safari to talk with your AI Partner.');
     return;
   }
   wanted = true;
