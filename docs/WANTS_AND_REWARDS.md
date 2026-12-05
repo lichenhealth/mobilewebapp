@@ -128,6 +128,46 @@ conditions."
 
 Founder's answer (2026-12-05): **instant booking is a setting the giver can turn on**, but it **defaults to approve each booking**. With it on, a qualifying member's request for gifted nights confirms at once (trusting their declared identity); off — the default — the host says yes to each.
 
+### 6. Exchange knows your real monthly costs; every outside connection is listed in one place (Exchange + Profile agents)
+
+Founder, 2026-12-05: "however the exchange UI needs to update to best support,
+like, monthly expenses, there's food, there's utilities, things like that. That
+means you also have to be able to connect to like PG&E… a general connect…
+in your profile, it shows all the connections you've made outside of Lichen.
+And, we'll want to do your banks, which I'm doing through Plaid, but also, your
+utility holders, et cetera."
+
+- **Monthly costs by kind (Exchange agent).** The budget's envelopes are organised by the kinds people live by: Housing, Utilities, Food/Groceries, Transport, Health, Kids & family, Pets, Subscriptions, Fun, Giving.
+  - Linked bank and card transactions (Plaid, already in progress) fill them, using Plaid's own categories mapped to these kinds. The member corrects a mapping once and it sticks.
+  - A bill seen in a linked account becomes a suggested monthly line, e.g. "PG&E about $140/mo — add it?". It is never added silently.
+- **Utilities, the honest way.** PG&E and most utilities offer no simple consumer API. The member-facing path is:
+  1. the bill as it leaves the bank or card (Plaid);
+  2. the bill EMAIL, read by Mail. Due date and amount become a reminder and an envelope update, owned by the Inbox & Mail agent once wants/rewards land.
+
+  A direct utility connection (usage, bills straight from the utility) needs a paid aggregator (UtilityAPI, Arcadia) or Green Button "Connect My Data" registration with each utility. That is a founder money call, recorded under "Waiting on Galyn" and not built until she says so.
+- **Profile → Connections lists EVERYTHING outside Lichen (Profile agent, with Exchange).** One list, with each connection's status, what Lichen may do with it, and **Disconnect**:
+  - banks and cards (Plaid);
+  - mail inboxes;
+  - Twilio;
+  - the browser extension;
+  - Google Drive;
+  - calendars (Google/ICS feeds and shares);
+  - later, utilities.
+
+  Exchange exposes its bank list and disconnect through bankApi; the Profile agent renders the rows. The **+ Connect** chooser (already there) gains Bank or card (Plaid Link). It keeps "Don't see yours?" for utilities and anything else (the suggestion queue is the demand signal).
+
+### 7. The Travel brain is your travel agent (AI Partner + Travel agents)
+
+Founder: "when you go into the brain in travel, it is really your travel agent,
+and it speaks with the exchange brain." The brains are already one system (the
+one-brain rule). This is about the Travel brief and conversation SPEAKING as a
+travel agent:
+- Its brief leads with trips: upcoming travel on the calendar, wants that are travel, rewards miles about to lapse, and gifted stays the member qualifies for.
+- It plans with the budget in view, reading Exchange wants, envelopes and rewards through Exchange's read helpers.
+- It does the piece-4 plan on request.
+
+It never books or pays. The Travel agent owns the brief's gather (AssistantBrief's travel frame); the AI Partner owns the conversation rule text.
+
 ## Who builds what — order
 
 1. **Exchange agent:** wants (piece 1) and `rewards_programs` plus the card, tick and tools (piece 2, storage). It publishes the read helpers the others need (e.g. `my_wants()` / `my_rewards()` RPCs, or documented REST reads) and tells the Main agent when they're live.
@@ -156,5 +196,9 @@ Every new member-facing write gets its parity entry in the same commit. Doctrine
 - [ ] Inbox & Mail: rewards mail → `rewards_programs`; never unsubscribed or tidied
 - [ ] Inbox & Mail: promotions read against wants + coupons; want-match note + hand-off; corrections remembered
 - [ ] Travel: gifted unbooked nights for chosen identities (host switch, lead time, limits, approve-by-default with an optional instant-booking setting, free-for-you view, value record)
+- [ ] Exchange: envelopes by kind (Housing, Utilities, Food…) filled from linked accounts; bills suggested as monthly lines; bank list + disconnect exposed for Connections
+- [ ] Profile: Connections lists every outside connection (banks/cards, mail, Twilio, extension, Google Drive, calendars) with status + Disconnect; + Connect gains Bank or card
+- [ ] Travel: the Travel brief speaks as a travel agent (trips, travel wants, expiring miles, gifted stays)
+- [ ] AI Partner: the travel conversation rule (plans with Exchange in view; never books)
 - [ ] Communities & places: the quiet identity nudge where identities are set
 - [ ] AI Partner: the "now it's doable" plan (includes gifted stays the member qualifies for)
