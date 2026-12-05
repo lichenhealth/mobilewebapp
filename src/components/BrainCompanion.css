@@ -142,6 +142,11 @@
   padding: 8px 10px; border-radius: 12px; font-size: 13px;
   background: var(--bone-warm, #fff); border: 1px solid var(--bone-edge); color: var(--ink-soft);
   box-shadow: 0 6px 18px rgba(40, 30, 20, 0.16);
+  padding-right: 30px;
+}
+.brainc__note-x {
+  position: absolute; top: 2px; right: 4px; width: 24px; height: 24px;
+  border: 0; background: none; color: var(--ink-muted); font-size: 17px; line-height: 1; cursor: pointer;
 }
 @media (min-width: 1024px) {
   .brainc__dock { --brainc-b: 24px; --brainc-r: 24px; }

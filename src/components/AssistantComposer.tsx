@@ -1,4 +1,4 @@
-import { micTipToShow, noteMicUse, dismissMicTip, type MicTip } from '../lib/micTip';
+import { micTipToShow, noteMicUse, dismissMicTip, micDeniedWords, type MicTip } from '../lib/micTip';
 import { isHeic } from '../lib/heic';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
@@ -244,7 +244,7 @@ export default function AssistantComposer({
     return () => window.clearTimeout(t);
   }, [thinking, speakingNow, listening]);
   const micErr = (code: string) => {
-    if (code === 'not-allowed' || code === 'service-not-allowed') setVoiceNote('Lichen can’t use your microphone — allow it for this site in your browser’s settings, then tap to talk');
+    if (code === 'not-allowed' || code === 'service-not-allowed') setVoiceNote(micDeniedWords('tap to talk'));
     else if (code === 'network') setVoiceNote('The speech service didn’t answer — check your connection, then tap to talk');
     else if (code === 'audio-capture') setVoiceNote('No microphone found — tap to try again');
   };

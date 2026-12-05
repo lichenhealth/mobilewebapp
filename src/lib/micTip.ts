@@ -28,3 +28,17 @@ export async function micTipToShow(): Promise<MicTip | null> {
   if (/Android/.test(ua)) return 'android';
   return 'other';
 }
+
+/** THE DENIED-MIC WORDS (founder 2026-12-05, the iPhone Home Screen app showed
+ *  "allow it for this site" — there is no site setting there). Said only after
+ *  a real refusal (NotAllowedError / not-allowed), in the steps for THIS device. */
+export function micDeniedWords(again = 'tap the mic again'): string {
+  const ua = navigator.userAgent;
+  if (isIosDevice()) {
+    if (isStandaloneApp()) return `Your iPhone blocked the microphone for Lichen. Open Settings → Apps → Safari → Microphone and choose Ask or Allow, then ${again}.`;
+    if (/CriOS|FxiOS|EdgiOS/.test(ua)) return `Your iPhone blocked the microphone here. Open Settings → Apps → ${/CriOS/.test(ua) ? 'Chrome' : /FxiOS/.test(ua) ? 'Firefox' : 'Edge'} → turn Microphone on, then ${again}.`;
+    return `Safari blocked the microphone for Lichen. Tap aA in the address bar → Website Settings → Microphone → Allow, then ${again}.`;
+  }
+  if (/Android/.test(ua)) return `Your browser blocked the microphone for Lichen. Tap the icon left of the address → Permissions → Microphone → Allow, then ${again}.`;
+  return `Your browser blocked the microphone for Lichen. Click the icon left of the address → Microphone → Allow, then ${again}.`;
+}

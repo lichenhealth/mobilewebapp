@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { supabase } from './supabase';
+import { micDeniedWords } from './micTip';
 import { postToAssistantFeed, type ScreenCtx } from './assistantFeedApi';
 import { cloudSpeechOn, startCloudListening, setAudioSession, type CloudSession } from './cloudSpeech';
 import { foregroundListening, type DictationSession } from './dictation';
@@ -204,7 +205,7 @@ async function openMic(): Promise<boolean> {
     try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
     catch (err) {
       const n = (err as { name?: string })?.name ?? '';
-      set('error', n === 'NotAllowedError' ? 'Lichen can’t use your microphone — allow it for this site, then tap the mic again.' : 'Your microphone isn’t available right now.');
+      set('error', n === 'NotAllowedError' ? micDeniedWords() : 'Your microphone isn’t available right now.');
       return false;
     }
   }

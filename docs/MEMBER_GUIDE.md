@@ -68,6 +68,9 @@ again to stop. It hears anyone talking near the device while it's on. It also
 sees the photos on screen (the one you tapped first), and on a computer it can
 ask once per visit to see the tab itself — that picture is used for one reply
 and deleted.
+If the microphone was blocked, the note says how to allow it on that exact
+device (iPhone app: Settings → Apps → Safari → Microphone; Safari: aA →
+Website Settings; Android and computers: the icon left of the address).
 Close the words bubble (×) and it stops showing what's said — you just talk,
 and the brain gently pulses while it answers. Tap the brain to open the
 conversation and read everything said so far.

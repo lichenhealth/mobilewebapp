@@ -65,6 +65,7 @@ export default function BrainCompanion() {
   // CONVERSATION MODE (founder 2026-12-04): the mic above the brain.
   const cState = useConvoState();
   const cNote = useConvoNote();
+  const [hiddenNote, setHiddenNote] = useState('');
   const cWanted = useConvoWanted();
   const ex = useConvoExchange();
   const [bubble, setBubble] = useState(false);
@@ -136,7 +137,12 @@ export default function BrainCompanion() {
           )}
         </div>
       )}
-      {cState === 'error' && cNote && !bubble && <p className="brainc__note">{cNote}</p>}
+      {cState === 'error' && cNote && !bubble && hiddenNote !== cNote && (
+        <p className="brainc__note" role="status">
+          {cNote}
+          <button type="button" className="brainc__note-x" aria-label="Dismiss" onClick={() => setHiddenNote(cNote)}>×</button>
+        </p>
+      )}
       <button type="button"
         className={'brainc__mic is-' + (cWanted ? cState : 'off') + (live ? ' is-live' : '')}
         aria-pressed={cWanted} aria-label={micTip} title={micTip}

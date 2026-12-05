@@ -102,7 +102,6 @@ Section agents: build these, then delete your line. (Written by the nightly upgr
 
 ## Active claims
 
-- AI Partner agent · device-aware denied-mic message · src/lib/micTip.ts, src/lib/conversationMode.ts, src/components/BrainCompanion.tsx/.css, src/components/AssistantComposer.tsx (micErr hunk) · 2026-12-05 Denver
 - Travel agent · gifted stays instant-booking setting + the Travel brief as travel agent (WANTS_AND_REWARDS 5 + 7) · new migration *_gifted_instant.sql, src/lib/giftStayApi.ts, src/components/GiftNightsFields.tsx, src/components/StayDates.tsx, src/routes/AssistantBrief.tsx (travel frame + gather hunk only), assistant-feed draft_post gift hunk, CLAUDE.md, docs/MEMBER_GUIDE.md, docs/WANTS_AND_REWARDS.md (my line) · 2026-12-05 Denver
 
 
