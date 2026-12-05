@@ -6,6 +6,7 @@ import BudgetCard from '../components/BudgetCard';
 import SubscriptionsCard from '../components/SubscriptionsCard';
 import CouponsCard from '../components/CouponsCard';
 import RewardsCard from '../components/RewardsCard';
+import TaxCard from '../components/TaxCard';
 import CashOutCard from '../components/CashOutCard';
 import MoneyPlaces from '../components/MoneyPlaces';
 import Deliveries from '../components/Deliveries';
@@ -64,6 +65,7 @@ export default function Currentcy() {
       <CouponsCard />
       <RewardsCard />
       <ValueFlowCard />
+      <TaxCard />
     </div>
   );
 }

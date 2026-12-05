@@ -1,0 +1,20 @@
+/* THE TAX PICTURE — rides the budget/subscriptions card grammar, plus: */
+.tax__years { display: flex; gap: 6px; flex-wrap: wrap; }
+.tax__warn { margin: 0; padding: var(--s-3); border-radius: 10px; background: var(--peach-tint); border: 1px solid var(--peach); font-size: var(--t-xs); color: var(--ink-soft); text-wrap: pretty; }
+.tax__warn strong { color: var(--peach-deep); font-weight: 600; }
+.tax__group { display: flex; flex-direction: column; gap: var(--s-2); padding-top: var(--s-3); border-top: 1px solid var(--bone-edge); }
+.tax__ghead { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-2); flex-wrap: wrap; }
+.tax__gtitle { margin: 0; font-size: var(--t-sm); font-weight: 600; color: var(--ink); }
+.tax__gtotal { font-size: var(--t-sm); color: var(--ink); white-space: nowrap; }
+.tax__gsub { margin: 0; font-size: var(--t-xs); color: var(--ink-muted); text-wrap: pretty; }
+.tax__group--income { --tax-edge: var(--peach); }
+.tax__group--deduct { --tax-edge: var(--green); }
+.tax__group--check { --tax-edge: var(--ink-faint); }
+.tax__group--neither { --tax-edge: var(--bone-edge); }
+.subs__row.tax__row { border-left-color: var(--tax-edge); gap: 4px; }
+.tax__top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-2); }
+.tax__amt { font-size: var(--t-sm); color: var(--ink); white-space: nowrap; }
+.tax__note { margin: 0; font-size: var(--t-xs); color: var(--ink-soft); text-wrap: pretty; }
+.tax__more { align-self: flex-start; background: none; border: 0; padding: 0; font: inherit; font-size: var(--t-xs); color: var(--peach-deep); cursor: pointer; }
+.tax__blind { margin: 0; font-size: var(--t-xs); color: var(--ink-muted); text-wrap: pretty; }
+.tax__acts { display: flex; gap: var(--s-2); flex-wrap: wrap; }

@@ -178,6 +178,17 @@ export const LIFE_TOOLS = [
     },
   },
   {
+    // THE TAX PICTURE (founder 2026-12-05: "a CPA section that reads all the
+    // information in exchange and gives people feedback… disclaimered rough
+    // estimates"). Read-only; one SQL source with the Exchange card.
+    name: 'my_tax_picture',
+    description: 'A ROUGH tax picture of one year from what passed through Lichen (Exchange → Taxes): every completed exchange, paid session, listing sold, gifted stay, donation and in-kind gift to Lichen, delivery carried, Current-cy sent/received, need funded, loads and cash-outs — each sorted into might_be_income / might_be_deductible / worth_asking / usually_neither with a plain-word note. Use it whenever they ask about taxes, write-offs, deductions, a 1099, or "what do I owe". You are NOT an accountant and must say so once: general US federal rules of thumb only, their situation and state can change the answer, check with a tax professional before filing. Give feedback like a careful friend who knows the basics: what looks like income and roughly how much, what looks deductible (and that most deductions only help if they itemize), what to keep receipts for, what to ask their tax person, and what Lichen can\'t see (outside income, other expenses). Never state what they owe, never promise a deduction, never name a tax rate as theirs. Gift rules to explain when they come up: a gift straight to a person is never deductible, even when offered to a group like veterans or first responders — giving it to Lichen to route can be; donated goods may be deductible at fair market value, time and services are not; giving the use of a home or space generally is not; trades are generally taxable for both people at fair value.',
+    input_schema: {
+      type: 'object',
+      properties: { year: { type: 'number', description: 'Defaults to this year.' } },
+    },
+  },
+  {
     // REWARDS & POINTS (founder 2026-12-05, same spec).
     name: 'rewards',
     description: 'Their REWARDS programs (Exchange → Rewards & points): airline miles, hotel/card points, cash back, status. Lichen bells 30 and 7 days before points expire. list: each program with balance, as-of date, expiry and status. add: program ("United MileagePlus") + kind (miles|points|cashback|status) + balance + as_of (YYYY-MM-DD the balance was true; default today) + expires_on + last4 (ONLY the last 4 characters of the member number — never store the whole number, never a password) + status_level + url (the program\'s https site); from a statement email you read, a photo they shared, or their words — numbers never invented. A same-named program is updated, never doubled. update: by program — any field. remove: by program. When points are close to expiring, tell them the simplest way to keep them (usually any earning or spending activity — check the program\'s own site). When they plan a trip or a want, mention points that could cover part of it.',
@@ -559,7 +570,7 @@ export const LIFE_TOOLS = [
 ];
 
 export const LIFE_TOOL_SECTION: Record<string, string> = {
-  my_lists: 'calendar', change_task: 'calendar', budget_line: 'currentcy', subscriptions: 'currentcy', my_bank: 'currentcy', deliveries: 'currentcy', coupons: 'currentcy', wants: 'currentcy', rewards: 'currentcy',
+  my_lists: 'calendar', change_task: 'calendar', budget_line: 'currentcy', subscriptions: 'currentcy', my_bank: 'currentcy', deliveries: 'currentcy', coupons: 'currentcy', wants: 'currentcy', rewards: 'currentcy', my_tax_picture: 'currentcy',
   drive_folder: 'saved', drive_doc: 'saved', contacts: 'saved', save_or_hide_post: 'saved', my_shelf: 'library', find_travel: 'market', find_art: 'art', find_food: 'food', pantry: 'food', find_work: 'work', rsvp: 'events', set_candle: 'home', notification_settings: 'profile', my_event: 'events', add_calendar_event: 'calendar', delete_calendar_event: 'calendar', my_calendar_drafts: 'calendar', my_imported_calendar: 'calendar', my_free_days: 'calendar', trip_doable: 'currentcy', invite_to_event: 'calendar', draft_message: 'chat', share_calendar: 'calendar', calendars_shared_with_me: 'calendar', remove_duplicate_messages: 'chat', set_clinical_home: 'profile', contact_privacy: 'profile', drive_time: 'maps', set_care_funding: 'concierge', revenue_streams: 'concierge',
 };
 
@@ -898,6 +909,28 @@ export async function runLifeTool(
     await sb(`budget_items?id=eq.${hit.id}&profile_id=eq.${me}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ amount_cents: amount, want: w, ...(newLabel ? { label: newLabel } : {}) }) });
     if (newLabel && newLabel !== hit.label && wasWatched) { watched.delete(keyOf(hit.label).toLowerCase()); await setWatch(newLabel, true, newLabel); }
     return { ok: true, change: `updated "${newLabel || hit.label}" — ceiling ${money(amount)}`, door };
+  }
+
+  if (name === 'my_tax_picture') {
+    const thisYear = new Date().getUTCFullYear();
+    const y = Math.round(Number(input.year ?? thisYear));
+    const year = y >= 2020 && y <= thisYear ? y : thisYear;
+    const r = await sb('rpc/_tax_picture', { method: 'POST', body: JSON.stringify({ p_profile: me, p_year: year }) });
+    if (!r.ok) return { ok: false, error: 'Could not read the tax picture just now.' };
+    const rows = (await r.json()) as { bucket: string; kind: string; label: string; other_name: string | null; cents: number | null; at: string | null; note: string }[];
+    const names: Record<string, string> = { income: 'might_be_income', deduct: 'might_be_deductible', check: 'worth_asking', neither: 'usually_neither' };
+    const groups: Record<string, { total_usd: number; without_value: number; items: unknown[] }> = {};
+    for (const x of rows) {
+      const g = (groups[names[x.bucket] ?? x.bucket] ??= { total_usd: 0, without_value: 0, items: [] });
+      if (x.cents == null) g.without_value += 1; else g.total_usd += Number(x.cents) / 100;
+      if (g.items.length < 25) g.items.push({ what: x.label, with: x.other_name, date: x.at?.slice(0, 10) ?? null, usd: x.cents == null ? null : Number(x.cents) / 100, kind: x.kind, note: x.note });
+    }
+    for (const g of Object.values(groups)) g.total_usd = Math.round(g.total_usd * 100) / 100;
+    return {
+      ok: true, year, groups, nothing: rows.length === 0,
+      disclaimer: 'Rough, general US federal rules of thumb from what passed through Lichen only. Lichen is not an accountant; this is not tax advice.',
+      door: { path: '/currentcy#taxes', label: 'Open your tax picture' },
+    };
   }
 
   if (name === 'rewards') {

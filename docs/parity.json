@@ -1,1240 +1,1244 @@
 {
- "_doc": "THE PARITY REGISTRY — see scripts/check-parity.mjs. Every member-facing write is tool | gap (ladder rung 1 private write, 2 member-sent draft, 3 confirm card) | exempt (why). npm run check:parity -- --list prints the open ladder.",
- "assistantApi:askAssistant": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "assistantConsentApi:setConsent": {
-  "exempt": "the assistant never flips its own consent (doctrine — the person taps)"
- },
- "collectionsApi:loadCourseLearners": {
-  "exempt": "read-only RPC (the AI read twin lands with Courses build g)"
- },
- "assistantConsentApi:careConsent": {
-  "exempt": "read-only RPC"
- },
- "assistantConsentApi:syncAssistantConsent": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "assistantFeedApi:markThreadRead": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "assistantFeedApi:postToAssistantFeed": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "assistantFeedApi:postAssistantHandoff": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "assistantFeedApi:renameConvo": {
-  "gap": "1"
- },
- "practiceApi:importPracticePayments": {
-  "exempt": "practice ledger of a provider's own clients — clinical-adjacent; assistant access waits on the founder's consent call (BUSINESS honesty rule 6)"
- },
- "practiceApi:savePracticeInfo": {
-  "exempt": "practice ledger — same consent hold as importPracticePayments"
- },
- "practiceApi:savePracticeClient": {
-  "exempt": "client key holds client names — no assistant path until the founder decides"
- },
- "clinicalHomeApi:saveClinicalHome": {
-  "tool": "set_clinical_home"
- },
- "avatarApi:uploadAvatar": {
-  "tool": "place_uploaded_photo / save_web_image (profile_photo)"
- },
- "avatarApi:imageFocusPct": {
-  "exempt": "read-only RPC"
- },
- "avatarApi:brandSchemeFromLogo": {
-  "tool": "set_space_page_colours_from_logo"
- },
- "bookingApi:saveBookingType": {
-  "tool": "add_booking_type, update_booking_type"
- },
- "bookingApi:saveMeetingLink": {
-  "tool": "add/update_booking_type video_link + unique_zoom"
- },
- "bookingApi:deleteBookingType": {
-  "gap": "1"
- },
- "bookingApi:saveTypeSpaces": {
-  "gap": "3"
- },
- "bookingApi:saveTypeHours": {
-  "tool": "add/update_booking_type custom_hours"
- },
- "bookingApi:saveTypeConditions": {
-  "gap": "3"
- },
- "bookingApi:loadBookingBoard": {
-  "exempt": "read-only RPC"
- },
- "bookingApi:nudgeAvailability": {
-  "gap": "2"
- },
- "bookingApi:createBooking": {
-  "gap": "2"
- },
- "bookingApi:rescheduleBooking": {
-  "gap": "2"
- },
- "bookingApi:respondBooking": {
-  "tool": "respond_booking_request"
- },
- "bookingApi:cancelBooking": {
-  "gap": "2"
- },
- "bookingApi:emailIsMember": {
-  "exempt": "read-only RPC"
- },
- "bookingApi:resolveBookingVanity": {
-  "exempt": "read-only RPC"
- },
- "bookingApi:publicBookingPage": {
-  "exempt": "read-only RPC"
- },
- "bookingApi:publicBookingBoard": {
-  "exempt": "read-only RPC"
- },
- "bookingApi:guestCreateBooking": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "bookingApi:guestRescheduleBooking": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "bookingApi:loadGuestBooking": {
-  "exempt": "read-only RPC"
- },
- "bookingApi:guestCancelBooking": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "bookingApi:sendBookingMail": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "bookingApi:startBookingCheckout": {
-  "gap": "3",
-  "note": "money — confirm card + Always allow within ⚡100/⚡300, >⚡500 waits 24h"
- },
- "bookingApi:setBookingPayChoice": {
-  "gap": "2"
- },
- "bookingApi:requestCashout": {
-  "gap": "3",
-  "note": "money — confirm card + Always allow within ⚡100/⚡300, >⚡500 waits 24h"
- },
- "bookingApi:cancelCashout": {
-  "gap": "3",
-  "note": "money — confirm card + Always allow within ⚡100/⚡300, >⚡500 waits 24h"
- },
- "bookingApi:markPayoutPaid": {
-  "exempt": "platform-admin desk"
- },
- "bookingApi:savePayoutPref": {
-  "gap": "1"
- },
- "budgetApi:addBudgetPost": {
-  "gap": "1"
- },
- "budgetApi:removeBudgetPost": {
-  "gap": "1"
- },
- "budgetApi:addBudgetManual": {
-  "tool": "budget_line"
- },
- "budgetApi:removeBudgetItem": {
-  "tool": "budget_line"
- },
- "budgetApi:addEntry": {
-  "tool": "budget_line"
- },
- "budgetApi:removeEntry": {
-  "gap": "1"
- },
- "budgetApi:saveNeedOffer": {
-  "gap": "3"
- },
- "calendarApi:createEvent": {
-  "tool": "draft_event (Compose creates it on the member's Post)"
- },
- "calendarApi:saveSubCalSettings": {
-  "gap": "1"
- },
- "calendarApi:loadCalendarSends": {
-  "exempt": "read-only view of who got a calendar invitation"
- },
- "calendarApi:deleteEvent": {
-  "gap": "3"
- },
- "calendarApi:updateEventDetails": {
-  "gap": "1"
- },
- "calendarApi:updateEvent": {
-  "gap": "1"
- },
- "calendarApi:rsvp": {
-  "tool": "rsvp"
- },
- "calendarApi:addAvailability": {
-  "tool": "add_hours"
- },
- "calendarApi:updateAvailability": {
-  "gap": "1"
- },
- "calendarApi:deleteAvailability": {
-  "tool": "remove_hours"
- },
- "calendarApi:upsertShare": {
-  "gap": "3"
- },
- "calendarApi:deleteEveryoneShare": {
-  "gap": "3"
- },
- "calendarApi:deleteShare": {
-  "gap": "3"
- },
- "calendarApi:freeBusy": {
-  "exempt": "read-only RPC"
- },
- "calendarApi:availabilityOf": {
-  "exempt": "read-only RPC"
- },
- "calendarApi:addExternalCalendar": {
-  "gap": "1"
- },
- "calendarApi:removeExternalCalendar": {
-  "gap": "1"
- },
- "calendarApi:syncExternalCalendars": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "calendarApi:startGoogleConnect": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "calendarApi:disconnectGoogle": {
-  "gap": "1"
- },
- "calendarApi:addCalendarPin": {
-  "gap": "1"
- },
- "calendarApi:removeCalendarPin": {
-  "gap": "1"
- },
- "calendarApi:mintCalendarFeedToken": {
-  "tool": "calendar_feed_link"
- },
- "careTeamApi:loadCareLinks": {
-  "exempt": "read-only RPC"
- },
- "careTeamApi:inviteCare": {
-  "gap": "2"
- },
- "careTeamApi:addCareCaregiverById": {
-  "gap": "2"
- },
- "careTeamApi:remindCareRequest": {
-  "gap": "2"
- },
- "careTeamApi:approveCare": {
-  "gap": "3"
- },
- "careTeamApi:removeCare": {
-  "gap": "3"
- },
- "careTeamApi:cancelCareInvite": {
-  "gap": "2"
- },
- "careTeamApi:sendCareInviteEmail": {
-  "gap": "2"
- },
- "careTeamApi:prepareCareText": {
-  "gap": "2"
- },
- "careTeamApi:inviteCareByPhone": {
-  "gap": "2"
- },
- "careTeamApi:offerCareFor": {
-  "gap": "2"
- },
- "chatApi:loadUnreadCounts": {
-  "exempt": "read-only RPC"
- },
- "chatApi:markChatRead": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "chatApi:ensureSpaceChat": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "chatApi:ensureSuggestionChat": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "chatApi:ensureDirectChat": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "chatApi:ensureSelfChat": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "chatApi:ensureHelpChat": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "chatApi:toggleReaction": {
-  "gap": "2"
- },
- "chatDocsApi:createChatDoc": {
-  "gap": "2"
- },
- "chatDocsApi:saveChatDoc": {
-  "gap": "1"
- },
- "chatDocsApi:setChatDocAi": {
-  "gap": "2"
- },
- "chatDocsApi:deleteChatDoc": {
-  "gap": "2"
- },
- "chatDocsApi:castVote": {
-  "gap": "3"
- },
- "chatDocsApi:retractVote": {
-  "gap": "3"
- },
- "chatDocsApi:shareDoc": {
-  "gap": "2",
-  "note": "sharing a doc reaches another person — a confirm-card share tool is the next rung (2026-11-26)"
- },
- "chatDocsApi:unshareDoc": {
-  "gap": "2",
-  "note": "pairs with the share tool"
- },
- "chatDocsApi:setDocLink": {
-  "gap": "2",
-  "note": "opening a doc's link widens who can read it — confirm-card rung"
- },
- "chatDocsApi:createPersonalDoc": {
-  "tool": "drive_doc (create/update personal docs, spreadsheets, presentations)"
- },
- "collectionsApi:createCollection": {
-  "tool": "create_course (courses), drive_folder (folders)"
- },
- "collectionsApi:updateCollection": {
-  "tool": "update_course (courses only)"
- },
- "collectionsApi:reorderItems": {
-  "gap": "1"
- },
- "collectionsApi:enroll": {
-  "gap": "1"
- },
- "collectionsApi:setLessonDone": {
-  "gap": "1"
- },
- "collectionsApi:suggestToCollection": {
-  "gap": "3"
- },
- "collectionsApi:resolveSuggestion": {
-  "exempt": "read-only RPC"
- },
- "collectionsApi:deleteCollection": {
-  "gap": "1"
- },
- "collectionsApi:liftSubfolders": {
-  "exempt": "plumbing — the step inside a folder delete, not a member act"
- },
- "collectionsApi:moveCollection": {
-  "tool": "drive_folder (action move)"
- },
- "collectionsApi:duplicateCollection": {
-  "gap": "1"
- },
- "collectionsApi:addToCollection": {
-  "tool": "drive_folder"
- },
- "collectionsApi:removeFromCollection": {
-  "tool": "drive_folder"
- },
- "collectionsApi:addCourseNote": {
-  "gap": "1"
- },
- "collectionsApi:updateCourseNote": {
-  "gap": "1"
- },
- "collectionsApi:deleteCourseNote": {
-  "gap": "1"
- },
- "conciergeApi:ensureOpenAssessment": {
-  "gap": "1"
- },
- "conciergeApi:submitAssessment": {
-  "gap": "2"
- },
- "conciergeApi:adoptWowEntry": {
-  "gap": "1"
- },
- "conciergeApi:setWowWindowAuto": {
-  "gap": "1"
- },
- "conciergeApi:tuneWowWindow": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "conciergeApi:createCarePost": {
-  "gap": "2"
- },
- "conciergeApi:deleteCarePost": {
-  "gap": "2"
- },
- "conciergeApi:updateWowCarePost": {
-  "gap": "2"
- },
- "conciergeApi:loadOnCallRoster": {
-  "exempt": "read-only RPC"
- },
- "conciergeApi:loadMyPhone": {
-  "exempt": "read-only RPC"
- },
- "conciergeApi:resolvePreviews": {
-  "exempt": "read-only RPC"
- },
- "contactSharesApi:setContactShare": {
-  "tool": "contact_privacy"
- },
- "contactSharesApi:loadSpaceMemberContacts": {
-  "exempt": "read-only RPC"
- },
- "driveFilesApi:uploadDriveFile": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "driveFilesApi:deleteDriveFile": {
-  "gap": "1"
- },
- "eventGuestsApi:loadGuestEvent": {
-  "exempt": "read-only RPC"
- },
- "eventGuestsApi:loadOpenEvent": {
-  "exempt": "read-only RPC"
- },
- "eventGuestsApi:requestEventSpot": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "eventGuestsApi:mintEventLink": {
-  "gap": "2"
- },
- "eventGuestsApi:approveEventGuest": {
-  "gap": "3"
- },
- "eventGuestsApi:declineEventGuest": {
-  "gap": "3"
- },
- "eventGuestsApi:guestRsvp": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "eventGuestsApi:inviteEventGuest": {
-  "gap": "2"
- },
- "eventGuestsApi:inviteEventGuestByPhone": {
-  "gap": "2"
- },
- "exchangeApi:requestExchange": {
-  "gap": "2"
- },
- "exchangeApi:decideExchange": {
-  "gap": "3"
- },
- "exchangeApi:approveAsGuardian": {
-  "gap": "3"
- },
- "exchangeApi:completeExchange": {
-  "gap": "3"
- },
- "exchangeApi:cancelExchange": {
-  "gap": "3"
- },
- "exchangeApi:isClaimed": {
-  "exempt": "read-only RPC"
- },
- "guestListsApi:createGuestList": {
-  "tool": "draft_event save_guest_list_as"
- },
- "guestListsApi:updateGuestList": {
-  "tool": "draft_event save_guest_list_as"
- },
- "guestListsApi:deleteGuestList": {
-  "gap": "1"
- },
- "hiddenApi:setHidden": {
-  "tool": "save_or_hide_post"
- },
- "ledgerApi:balanceOf": {
-  "exempt": "read-only RPC"
- },
- "ledgerApi:sendCurrentcy": {
-  "tool": "send_currentcy (confirm card + Always allow, ceilings)"
- },
- "ledgerApi:mintCurrentcy": {
-  "exempt": "platform-admin desk"
- },
- "ledgerApi:setOperatingRate": {
-  "exempt": "platform-admin desk"
- },
- "ledgerApi:startLoadCheckout": {
-  "gap": "3",
-  "note": "money — confirm card + Always allow within ⚡100/⚡300, >⚡500 waits 24h"
- },
- "locationApi:loadMyHome": {
-  "exempt": "read-only RPC"
- },
- "locationApi:saveMyHome": {
-  "gap": "3"
- },
- "locationApi:upsertLocationShare": {
-  "gap": "3"
- },
- "locationApi:deleteLocationShare": {
-  "gap": "3"
- },
- "locationApi:loadMappableMembers": {
-  "exempt": "read-only RPC"
- },
- "meansApi:saveFinancialPosition": {
-  "gap": "3"
- },
- "meansApi:requestFinancialCoordinator": {
-  "gap": "2"
- },
- "meansApi:saveIdentityTags": {
-  "gap": "3"
- },
- "myceliumApi:setInWeb": {
-  "tool": "network_signal weave (confirm card)"
- },
- "myceliumApi:setVouch": {
-  "tool": "network_signal trust (confirm card)"
- },
- "myceliumApi:setRecommend": {
-  "tool": "network_signal recommend (confirm card)"
- },
- "myceliumApi:loadEndorsements": {
-  "exempt": "read-only RPC"
- },
- "notificationsApi:markNotificationRead": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "notificationsApi:markScopeReadRemote": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "postDraftsApi:savePostDraft": {
-  "tool": "draft_post, draft_event"
- },
- "postDraftsApi:deletePostDraft": {
-  "gap": "1"
- },
- "postGuestsApi:loadGuestPost": {
-  "exempt": "read-only RPC"
- },
- "postGuestsApi:requestPurchase": {
-  "gap": "3",
-  "note": "money — confirm card + Always allow within ⚡100/⚡300, >⚡500 waits 24h"
- },
- "postGuestsApi:cancelPurchase": {
-  "gap": "3",
-  "note": "money — confirm card + Always allow within ⚡100/⚡300, >⚡500 waits 24h"
- },
- "postGuestsApi:startPostCheckout": {
-  "gap": "3",
-  "note": "money — confirm card + Always allow within ⚡100/⚡300, >⚡500 waits 24h"
- },
- "postGuestsApi:addPostGuest": {
-  "gap": "2"
- },
- "postGuestsApi:emailPostGuest": {
-  "gap": "2"
- },
- "postGuestsApi:removePostGuest": {
-  "gap": "2"
- },
- "postGuestsApi:respondPostOrder": {
-  "gap": "3"
- },
- "postsApi:createPost": {
-  "tool": "draft_post, draft_event (published by the member's tap)"
- },
- "postsApi:updatePost": {
-  "tool": "update_post"
- },
- "postsApi:deletePost": {
-  "gap": "3"
- },
- "postsApi:rsvpToEvent": {
-  "tool": "rsvp"
- },
- "postsApi:unRsvp": {
-  "tool": "rsvp"
- },
- "presenceApi:presentList": {
-  "exempt": "read-only RPC"
- },
- "presenceApi:availableList": {
-  "exempt": "read-only RPC"
- },
- "presenceApi:setAlwaysPresent": {
-  "gap": "1"
- },
- "presenceApi:lightPresence": {
-  "tool": "set_candle"
- },
- "presenceApi:snuffPresence": {
-  "tool": "set_candle"
- },
- "presenceApi:spacePresentCount": {
-  "exempt": "read-only RPC"
- },
- "presenceApi:spacePresentList": {
-  "exempt": "read-only RPC"
- },
- "promptsApi:markPrompt": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "remindersApi:leaveReminder": {
-  "gap": "1"
- },
- "remindersApi:createReminder": {
-  "tool": "add_task"
- },
- "remindersApi:createShoppingList": {
-  "tool": "add_task"
- },
- "remindersApi:updateReminder": {
-  "tool": "change_task"
- },
- "remindersApi:deleteReminder": {
-  "tool": "change_task"
- },
- "remindersApi:setDone": {
-  "tool": "change_task"
- },
- "remindersApi:setTaskItemDone": {
-  "tool": "change_task"
- },
- "remindersApi:saveTaskItems": {
-  "tool": "change_task"
- },
- "resourcesApi:createResource": {
-  "gap": "1"
- },
- "resourcesApi:deleteResource": {
-  "gap": "1"
- },
- "resourcesApi:resourceBusy": {
-  "exempt": "read-only RPC"
- },
- "resourcesApi:requestResourceBooking": {
-  "gap": "2"
- },
- "resourcesApi:decideResourceBooking": {
-  "gap": "3"
- },
- "giftStayApi:requestGiftedStay": {
-  "gap": "2"
- },
- "resourcesApi:resourceSpanContact": {
-  "exempt": "read-only RPC"
- },
- "savedApi:setSaved": {
-  "tool": "save_or_hide_post, save_post_to_drive"
- },
- "snapshotApi:requestSnapshot": {
-  "tool": "read_website"
- },
- "snapshotApi:applySnapshot": {
-  "tool": "set_* profile tools + read_website"
- },
- "snapshotApi:requestHomeSummary": {
-  "tool": "set_home_summary"
- },
- "spacesApi:setSpaceLocation": {
-  "gap": "1"
- },
- "spacesApi:setMemberRole": {
-  "gap": "3"
- },
- "spacesApi:createSpaceTopicRoom": {
-  "gap": "3"
- },
- "spacesApi:deleteSpaceTopicRoom": {
-  "gap": "3"
- },
- "spacesApi:setRoomAssistantEnabled": {
-  "gap": "3"
- },
- "spacesApi:updateSpaceProfile": {
-  "tool": "set_space_* page tools"
- },
- "spacesApi:createSpaceWithLocation": {
-  "gap": "1"
- },
- "spacesApi:requestToJoin": {
-  "tool": "space_membership join (confirm card)"
- },
- "spacesApi:removeRequest": {
-  "gap": "3"
- },
- "spacesApi:inviteMember": {
-  "gap": "2"
- },
- "spacesApi:endorseSuggestion": {
-  "gap": "3"
- },
- "spacesApi:approveJoin": {
-  "gap": "3"
- },
- "spacesApi:acceptInvite": {
-  "gap": "3"
- },
- "spacesApi:leaveSpace": {
-  "tool": "space_membership leave (confirm card)"
- },
- "spacesApi:removeSpaceMember": {
-  "gap": "3"
- },
- "spacesApi:deleteSpace": {
-  "gap": "3"
- },
- "spacesApi:takeSpaceOffline": {
-  "gap": "3"
- },
- "spacesApi:restoreSpace": {
-  "gap": "3"
- },
- "spacesApi:listMyOfflineSpaces": {
-  "exempt": "read-only RPC"
- },
- "spacesApi:proposeNesting": {
-  "gap": "2"
- },
- "spacesApi:approveNesting": {
-  "gap": "3"
- },
- "spacesApi:removeNesting": {
-  "gap": "3"
- },
- "spacesApi:ejectGroup": {
-  "gap": "3"
- },
- "spacesApi:decideSectionShare": {
-  "gap": "3"
- },
- "spacesApi:createCohort": {
-  "gap": "3"
- },
- "spacesApi:decideSpaceKnock": {
-  "gap": "3"
- },
- "spacesApi:inviteKnocker": {
-  "gap": "3"
- },
- "stewardshipApi:createBeing": {
-  "gap": "1"
- },
- "tasksApi:upsertTaskShare": {
-  "gap": "3"
- },
- "tasksApi:deleteTaskShare": {
-  "gap": "3"
- },
- "tasksApi:visibleTasksOf": {
-  "exempt": "read-only RPC"
- },
- "todosApi:createTodo": {
-  "tool": "add_task"
- },
- "todosApi:setTodoDone": {
-  "tool": "change_task"
- },
- "todosApi:deleteTodo": {
-  "tool": "change_task"
- },
- "videoApi:uploadVideo": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "assistantAllowanceApi:confirmProposal": {
-  "exempt": "the person's own tap on a confirm card — never the assistant's"
- },
- "assistantAllowanceApi:cancelProposal": {
-  "exempt": "the person's own tap on a confirm card"
- },
- "assistantAllowanceApi:allowMailReplies": {
-  "exempt": "only the person's tap grants an allowance — the assistant never grants itself one (doctrine)"
- },
- "assistantAllowanceApi:revokeAllowance": {
-  "exempt": "the assistant never edits its own permissions (doctrine)"
- },
- "moneySafeguardsApi:loadMoneySafeguards": {
-  "exempt": "read-only RPC (the coach reads the same via my_money_activity)"
- },
- "moneySafeguardsApi:saveMoneySafeguards": {
-  "tool": "set_money_floor (confirm card, never Always allow); pacing switch is the member's own off-switch, like AI consent"
- },
- "calendarApi:myTimezone": {
-  "exempt": "a read of the member's own zone, not an act"
- },
- "eventGuestsApi:markGuestOpened": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "eventGuestsApi:loadGuestMessages": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "eventGuestsApi:saveMyRsvpExtras": {
-  "gap": "1"
- },
- "eventGuestsApi:sendHostMessage": {
-  "gap": "2"
- },
- "eventGuestsApi:addCohost": {
-  "gap": "3"
- },
- "eventGuestsApi:removeCohost": {
-  "gap": "3"
- },
- "eventGuestsApi:loadGuestMeetingUrl": {
-  "exempt": "plumbing / guest-token page / pipeline, not a member act"
- },
- "calendarApi:syncDraftHold": {
-  "exempt": "Plumbing of Compose's draft autosave — the hold follows the post_drafts row; draft_event writes the draft, and the hold is minted when the member opens it."
- },
- "pollApi:createPollOptions": {
-  "tool": "draft_event poll_times (Compose writes the options on the member's Post)"
- },
- "pollApi:memberPollVote": {
-  "gap": "1"
- },
- "pollApi:pollDecide": {
-  "gap": "2"
- },
- "pollApi:guestPoll": {
-  "exempt": "Off-Lichen guest page read by invitation token — no member, no assistant."
- },
- "pollApi:guestPollVote": {
-  "exempt": "Off-Lichen guest voting by invitation token — no member, no assistant."
- },
- "knockReplyApi:replyToKnock": {
-  "tool": "draft_knock_reply"
- },
- "calendarApi:carryDraftZoom": {
-  "exempt": "Plumbing inside Compose's Post — moves the draft's Zoom room to the live event; not a member-facing act of its own."
- },
- "calendarApi:setEventLinkAccess": {
-  "gap": "3"
- },
- "eventGuestsApi:joinEventByLink": {
-  "exempt": "A member coming to an event through its shareable link — the person's own tap on the guest page."
- },
- "trashApi:trashPostDraft": {
-  "tool": "delete_draft"
- },
- "trashApi:trashPost": {
-  "gap": "1"
- },
- "trashApi:trashDoc": {
-  "gap": "1"
- },
- "trashApi:trashDriveFile": {
-  "gap": "1"
- },
- "trashApi:trashFolder": {
-  "gap": "1"
- },
- "trashApi:restoreTrash": {
-  "gap": "1"
- },
- "trashApi:emptyTrash": {
-  "gap": "1"
- },
- "trashApi:restoreSpamKnock": {
-  "gap": "1"
- },
- "trashApi:emptySpamKnocks": {
-  "gap": "1"
- },
- "mailApi:saveMailSort": {
-  "tool": "sort_mail"
- },
- "mailApi:call": {
-  "exempt": "plumbing: the one edge-fn caller every Mail/Drive helper rides; each act is decided on its own"
- },
- "gdriveApi:importGDriveFile": {
-  "tool": "google_drive"
- },
- "conciergeApi:setCareFunding": {
-  "tool": "set_care_funding"
- },
- "conciergeApi:reviewCareSubsidy": {
-  "gap": "3"
- },
- "streamsApi:saveStream": {
-  "tool": "revenue_streams"
- },
- "streamsApi:deleteStream": {
-  "tool": "revenue_streams"
- },
- "assistantFeedApi:deleteConvo": {
-  "exempt": "erasing the conversation with the assistant itself is the member's own hand on its memory — the assistant never deletes its own history"
- },
- "calendarApi:createFeedShare": {
-  "tool": "share_calendar"
- },
- "calendarApi:setFeedShareDetail": {
-  "tool": "share_calendar"
- },
- "calendarApi:revokeFeedShare": {
-  "tool": "share_calendar"
- },
- "calendarApi:markFeedShareSent": {
-  "exempt": "the PERSON's send tap on the share card — the brain proposes via share_calendar, never sends"
- },
- "calendarApi:brainCanEdit": {
-  "exempt": "a read-only capability probe (does the live brain-errand take an edited message) — writes nothing"
- },
- "calendarApi:sendFeedShareByBrain": {
-  "exempt": "the PERSON's tap on Let my Brain send it — share_calendar makes the share, the Brain never sends on its own word"
- },
- "calendarApi:sendFeedShareChat": {
-  "exempt": "the PERSON's send tap on the share card — the brain proposes via share_calendar, never sends"
- },
- "calendarApi:sendFeedShareEmail": {
-  "exempt": "the PERSON's send tap on the share card — the brain proposes via share_calendar, never sends"
- },
- "contactsApi:createContact": {
-  "tool": "contacts (create)"
- },
- "contactsApi:updateContact": {
-  "tool": "contacts (update)"
- },
- "contactsApi:deleteContact": {
-  "tool": "contacts (delete)"
- },
- "contactsApi:addShare": {
-  "gap": "2",
-  "note": "sharing a contact list widens who sees other people's details — set on the Contacts screen until a confirm-card share is designed"
- },
- "contactsApi:setShareLevel": {
-  "gap": "2",
-  "note": "sharing a contact list widens who sees other people's details — set on the Contacts screen until a confirm-card share is designed"
- },
- "contactsApi:removeShare": {
-  "gap": "2",
-  "note": "sharing a contact list widens who sees other people's details — set on the Contacts screen until a confirm-card share is designed"
- },
- "contactsApi:listSharedWithMe": {
-  "exempt": "a read (the rpc call is a lookup, not a write)"
- },
- "trueValueApi:saveTrueValueFor": {
-  "gap": "1"
- },
- "trueValueApi:addManualTrueValue": {
-  "gap": "1"
- },
- "trueValueApi:deleteTrueValue": {
-  "gap": "1"
- },
- "budgetApi:saveNeedProvider": {
-  "gap": "1"
- },
- "lineageApi:nominateLineage": {
-  "gap": "2"
- },
- "lineageApi:nominateHolder": {
-  "gap": "2"
- },
- "lineageApi:approveNomination": {
-  "exempt": "platform-admin desk — Lichen stewards decide which lineages exist"
- },
- "lineageApi:declineNomination": {
-  "exempt": "platform-admin desk — Lichen stewards decide which lineages exist"
- },
- "lineageApi:answerStewardship": {
-  "exempt": "a person's own yes to stewarding a lineage — never the assistant's to give"
- },
- "connectionsApi:stopWatch": {
-  "tool": "my_watches (stop)"
- },
- "connectionsApi:connectTwilio": {
-  "exempt": "the person pastes their own service keys; the brain never handles secrets"
- },
- "connectionsApi:disconnectService": {
-  "exempt": "removing a service connection is the person's own tap, beside where they pasted the key"
- },
- "connectionsApi:suggestConnection": {
-  "tool": "suggest_connection"
- },
- "connectionsApi:decideConnectionSuggestion": {
-  "exempt": "platform-admin desk — not a member act"
- },
- "budgetApi:saveSubscription": {
-  "tool": "subscriptions (add/update)"
- },
- "couponsApi:saveCoupon": {
-  "tool": "coupons (add/update)"
- },
- "couponsApi:deleteCoupon": {
-  "tool": "coupons (remove)"
- },
- "couponsApi:scanCouponPhoto": {
-  "tool": "coupons (add — the brain reads a shared photo itself)"
- },
- "budgetApi:saveWant": {
-  "tool": "wants (add/update)"
- },
- "rewardsApi:saveReward": {
-  "tool": "rewards (add/update)"
- },
- "rewardsApi:deleteReward": {
-  "tool": "rewards (remove)"
- },
- "notebookApi:addNote": {
-  "tool": "remember"
- },
- "notebookApi:forgetNote": {
-  "tool": "my_notebook (forget)"
- },
- "connectionsApi:startImportantWatch": {
-  "tool": "watch_for (kind important)"
- },
- "extensionApi:connectExtension": {
-  "exempt": "pairing hands a key to an extension installed in THIS browser — only the person at that browser can do it"
- },
- "extensionApi:revokeExtensionToken": {
-  "exempt": "disconnecting a browser is a security act the person takes on the screen; the brain never removes a sign-in"
- },
- "remindersApi:shareTaskWith": {
-  "tool": "change_task share_with / add_task share_with"
- },
- "remindersApi:unshareTask": {
-  "tool": "change_task unshare"
- },
- "notificationPrefsApi:setNotificationChannel": {
-  "tool": "notification_settings (action=set)"
- },
- "notificationPrefsApi:resetNotificationSettings": {
-  "tool": "notification_settings (action=reset)"
- },
- "notificationPrefsApi:loadNotificationSettings": {
-  "exempt": "read-only RPC"
- },
- "libraryShelfApi:setShelfStatus": {
-  "tool": "my_shelf"
- },
- "collectionsApi:startCourseCheckout": {
-  "exempt": "moving money — the learner pays on Stripe's own page (no assistant path pays)"
- },
- "collectionsApi:payCourseWithCurrentcy": {
-  "gap": "3",
-  "why": "paying for a course from Current-cy — belongs on the confirm card with the money ceilings"
- },
- "itemUseApi:requestItemUse": {
-  "gap": "2",
-  "why": "asks another member — a draft ask the teacher sends (update_course says to ask from the lesson for now)"
- },
- "itemUseApi:answerItemUse": {
-  "exempt": "the owner's own yes/no about their content — the person taps, never the model"
- },
- "itemUseApi:revokeItemUse": {
-  "gap": "3",
-  "why": "take back / withdraw — a confirm-card act"
- },
- "itemUseApi:setContentUseDefault": {
-  "exempt": "widens who may use your content without asking — the person sets it, never the model (consent doctrine)"
- },
- "collectionsApi:claimCoursePayment": {
-  "exempt": "the learner's own word that they paid someone outside Lichen — never the model's"
- },
- "collectionsApi:confirmCoursePayment": {
-  "gap": "3",
-  "why": "confirming a payment enrolls someone — a confirm-card act for the teacher"
- },
- "collectionsApi:listPendingCoursePayments": {
-  "exempt": "read-only RPC (the teacher's own waiting list)"
- },
- "courseGuestApi:loadCourseByLink": {
-  "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
- },
- "courseGuestApi:claimGuestPayment": {
-  "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
- },
- "courseGuestApi:saveGuestNote": {
-  "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
- },
- "courseGuestApi:openCourseRoom": {
-  "exempt": "opens and seats you in a room you are already entitled to — navigation, not an act; the assistant's send_app_door / chat tools cover being in a room"
- },
- "courseGuestApi:askGuestPartner": {
-  "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
- },
- "courseGuestApi:joinCourseAsGuest": {
-  "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
- },
- "courseGuestApi:loadGuestCourse": {
-  "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
- },
- "courseGuestApi:acceptGuestCourse": {
-  "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
- },
- "courseGuestApi:tickGuestLesson": {
-  "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
- },
- "courseGuestApi:startGuestCheckout": {
-  "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
- },
- "courseGuestApi:openGuestDoc": {
-  "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
- },
- "courseGuestApi:openGuestFile": {
-  "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
- },
- "courseGuestApi:setCourseLink": {
-  "gap": "1",
-  "why": "who the course link lets in — an update_course field next"
- },
- "courseGuestApi:inviteCourseGuest": {
-  "gap": "2",
-  "why": "invites someone off Lichen — reaches another person, a draft-and-send card"
- },
- "courseGuestApi:mailCourseGuest": {
-  "gap": "2",
-  "why": "emails another person"
- },
- "courseGuestApi:decideCourseGuest": {
-  "gap": "3",
-  "why": "admits or turns away a person — a confirm-card act"
- },
- "courseGuestApi:removeCourseGuest": {
-  "gap": "3",
-  "why": "removes a person's access — a confirm-card act"
- },
- "pantryApi:addPantryItems": {
-  "tool": "pantry (add)"
- },
- "pantryApi:updatePantryItem": {
-  "gap": "1",
-  "note": "change an item's good-until date / name — pantry tool has add/used/remove, not edit"
- },
- "pantryApi:markPantryUsed": {
-  "tool": "pantry (used)"
- },
- "pantryApi:deletePantryItem": {
-  "tool": "pantry (remove)"
- },
- "pantryApi:scanReceipt": {
-  "tool": "pantry (add — the AI Partner reads a shared receipt photo itself)"
- },
- "pantryApi:saveReceipt": {
-  "gap": "1",
-  "note": "recording a receipt's TOTAL as grocery spend is the pantry screen's; the AI adds the items only"
- },
- "pantryApi:deleteReceipt": {
-  "gap": "1",
-  "note": "no screen calls it yet; a receipt-history list is next"
- },
- "pantryApi:lookupBarcode": {
-  "exempt": "a read (product lookup), nothing written"
- },
- "pantryApi:setGroceriesBudget": {
-  "tool": "pantry (set_grocery_budget)"
- },
- "pantryApi:pricesFor": {
-  "exempt": "a read (store prices), nothing written"
- },
- "budgetApi:addStanding": {
-  "tool": "budget_line"
- },
- "budgetApi:endStanding": {
-  "tool": "budget_line"
- },
- "budgetApi:removeStanding": {
-  "gap": "1"
- },
- "moneyPlacesApi:addMoneyPlace": {
-  "gap": "3",
-  "why": "a payment handle is money's address — adding one from the assistant needs a confirm card (the handle must be the member's own words)"
- },
- "moneyPlacesApi:removeMoneyPlace": {
-  "gap": "1"
- },
- "moneyPlacesApi:setPayoutPlace": {
-  "gap": "3",
-  "why": "where cash-outs are sent — a confirm-card act"
- },
- "moneyPlacesApi:loadPayoutDestination": {
-  "exempt": "admin desk read of where a payout goes — not a member write"
- },
- "bankApi:linkBank": {
-  "exempt": "Plaid's own bank sign-in — a consent screen only the person can complete"
- },
- "bankApi:syncBanks": {
-  "gap": "1"
- },
- "bankApi:disconnectBank": {
-  "gap": "3",
-  "why": "removes a linked bank — irreversible-ish, their tap"
- },
- "bankApi:hideAccount": {
-  "gap": "1"
- },
- "bankApi:listMerchantRules": {
-  "exempt": "read-only — loads the member's own merchant filing rules"
- },
- "bankApi:adoptBill": {
-  "tool": "budget_line (add — a monthly expense line for the bill)"
- },
- "bankApi:sortTxn": {
-  "gap": "1"
- },
- "bankApi:ignoreTxn": {
-  "gap": "1"
- },
- "bankApi:bankLinkAvailable": {
-  "exempt": "a read (are Plaid keys set), nothing written"
- },
- "budgetApi:watchBudgetLine": {
-  "tool": "watch_for"
- },
- "deliveryApi:askDelivery": {
-  "tool": "deliveries"
- },
- "deliveryApi:offerDelivery": {
-  "gap": "2",
-  "why": "reaches another member — a confirm card is next"
- },
- "deliveryApi:acceptOffer": {
-  "gap": "3",
-  "why": "commits a carrier — their tap"
- },
- "deliveryApi:markDelivered": {
-  "gap": "1"
- },
- "deliveryApi:cancelDelivery": {
-  "gap": "1"
- },
- "deliveryApi:withdrawOffer": {
-  "gap": "1"
- },
- "deliveryApi:payDelivery": {
-  "gap": "3",
-  "why": "moves Current-cy — the person's tap (a confirm-card money tool is the path)"
- },
- "deliveryApi:onMyRoutes": {
-  "exempt": "a read (route matches), nothing written"
- },
- "budgetApi:myWatchedLines": {
-  "exempt": "a read (which lines are watched), nothing written"
- },
- "aiEditsApi:listAiSteps": {
-  "exempt": "read-only RPC (the AI reads the same list through undo_ai_changes)"
- },
- "aiEditsApi:undoAiStep": {
-  "tool": "undo_ai_changes"
- },
- "myceliumApi:loadPostEndorsers": {
-  "exempt": "read-only RPC"
- },
- "myceliumApi:setEndorsePublic": {
-  "gap": 1
- }
+  "_doc": "THE PARITY REGISTRY — see scripts/check-parity.mjs. Every member-facing write is tool | gap (ladder rung 1 private write, 2 member-sent draft, 3 confirm card) | exempt (why). npm run check:parity -- --list prints the open ladder.",
+  "assistantApi:askAssistant": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "assistantConsentApi:setConsent": {
+    "exempt": "the assistant never flips its own consent (doctrine — the person taps)"
+  },
+  "collectionsApi:loadCourseLearners": {
+    "exempt": "read-only RPC (the AI read twin lands with Courses build g)"
+  },
+  "assistantConsentApi:careConsent": {
+    "exempt": "read-only RPC"
+  },
+  "assistantConsentApi:syncAssistantConsent": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "assistantFeedApi:markThreadRead": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "assistantFeedApi:postToAssistantFeed": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "assistantFeedApi:postAssistantHandoff": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "assistantFeedApi:renameConvo": {
+    "gap": "1"
+  },
+  "practiceApi:importPracticePayments": {
+    "exempt": "practice ledger of a provider's own clients — clinical-adjacent; assistant access waits on the founder's consent call (BUSINESS honesty rule 6)"
+  },
+  "practiceApi:savePracticeInfo": {
+    "exempt": "practice ledger — same consent hold as importPracticePayments"
+  },
+  "practiceApi:savePracticeClient": {
+    "exempt": "client key holds client names — no assistant path until the founder decides"
+  },
+  "clinicalHomeApi:saveClinicalHome": {
+    "tool": "set_clinical_home"
+  },
+  "avatarApi:uploadAvatar": {
+    "tool": "place_uploaded_photo / save_web_image (profile_photo)"
+  },
+  "avatarApi:imageFocusPct": {
+    "exempt": "read-only RPC"
+  },
+  "avatarApi:brandSchemeFromLogo": {
+    "tool": "set_space_page_colours_from_logo"
+  },
+  "bookingApi:saveBookingType": {
+    "tool": "add_booking_type, update_booking_type"
+  },
+  "bookingApi:saveMeetingLink": {
+    "tool": "add/update_booking_type video_link + unique_zoom"
+  },
+  "bookingApi:deleteBookingType": {
+    "gap": "1"
+  },
+  "bookingApi:saveTypeSpaces": {
+    "gap": "3"
+  },
+  "bookingApi:saveTypeHours": {
+    "tool": "add/update_booking_type custom_hours"
+  },
+  "bookingApi:saveTypeConditions": {
+    "gap": "3"
+  },
+  "bookingApi:loadBookingBoard": {
+    "exempt": "read-only RPC"
+  },
+  "bookingApi:nudgeAvailability": {
+    "gap": "2"
+  },
+  "bookingApi:createBooking": {
+    "gap": "2"
+  },
+  "bookingApi:rescheduleBooking": {
+    "gap": "2"
+  },
+  "bookingApi:respondBooking": {
+    "tool": "respond_booking_request"
+  },
+  "bookingApi:cancelBooking": {
+    "gap": "2"
+  },
+  "bookingApi:emailIsMember": {
+    "exempt": "read-only RPC"
+  },
+  "bookingApi:resolveBookingVanity": {
+    "exempt": "read-only RPC"
+  },
+  "bookingApi:publicBookingPage": {
+    "exempt": "read-only RPC"
+  },
+  "bookingApi:publicBookingBoard": {
+    "exempt": "read-only RPC"
+  },
+  "bookingApi:guestCreateBooking": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "bookingApi:guestRescheduleBooking": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "bookingApi:loadGuestBooking": {
+    "exempt": "read-only RPC"
+  },
+  "bookingApi:guestCancelBooking": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "bookingApi:sendBookingMail": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "bookingApi:startBookingCheckout": {
+    "gap": "3",
+    "note": "money — confirm card + Always allow within ⚡100/⚡300, >⚡500 waits 24h"
+  },
+  "bookingApi:setBookingPayChoice": {
+    "gap": "2"
+  },
+  "bookingApi:requestCashout": {
+    "gap": "3",
+    "note": "money — confirm card + Always allow within ⚡100/⚡300, >⚡500 waits 24h"
+  },
+  "bookingApi:cancelCashout": {
+    "gap": "3",
+    "note": "money — confirm card + Always allow within ⚡100/⚡300, >⚡500 waits 24h"
+  },
+  "bookingApi:markPayoutPaid": {
+    "exempt": "platform-admin desk"
+  },
+  "bookingApi:savePayoutPref": {
+    "gap": "1"
+  },
+  "budgetApi:addBudgetPost": {
+    "gap": "1"
+  },
+  "budgetApi:removeBudgetPost": {
+    "gap": "1"
+  },
+  "budgetApi:addBudgetManual": {
+    "tool": "budget_line"
+  },
+  "budgetApi:removeBudgetItem": {
+    "tool": "budget_line"
+  },
+  "budgetApi:addEntry": {
+    "tool": "budget_line"
+  },
+  "budgetApi:removeEntry": {
+    "gap": "1"
+  },
+  "budgetApi:saveNeedOffer": {
+    "gap": "3"
+  },
+  "calendarApi:createEvent": {
+    "tool": "draft_event (Compose creates it on the member's Post)"
+  },
+  "calendarApi:saveSubCalSettings": {
+    "gap": "1"
+  },
+  "calendarApi:loadCalendarSends": {
+    "exempt": "read-only view of who got a calendar invitation"
+  },
+  "calendarApi:deleteEvent": {
+    "gap": "3"
+  },
+  "calendarApi:updateEventDetails": {
+    "gap": "1"
+  },
+  "calendarApi:updateEvent": {
+    "gap": "1"
+  },
+  "calendarApi:rsvp": {
+    "tool": "rsvp"
+  },
+  "calendarApi:addAvailability": {
+    "tool": "add_hours"
+  },
+  "calendarApi:updateAvailability": {
+    "gap": "1"
+  },
+  "calendarApi:deleteAvailability": {
+    "tool": "remove_hours"
+  },
+  "calendarApi:upsertShare": {
+    "gap": "3"
+  },
+  "calendarApi:deleteEveryoneShare": {
+    "gap": "3"
+  },
+  "calendarApi:deleteShare": {
+    "gap": "3"
+  },
+  "calendarApi:freeBusy": {
+    "exempt": "read-only RPC"
+  },
+  "calendarApi:availabilityOf": {
+    "exempt": "read-only RPC"
+  },
+  "calendarApi:addExternalCalendar": {
+    "gap": "1"
+  },
+  "calendarApi:removeExternalCalendar": {
+    "gap": "1"
+  },
+  "calendarApi:syncExternalCalendars": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "calendarApi:startGoogleConnect": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "calendarApi:disconnectGoogle": {
+    "gap": "1"
+  },
+  "calendarApi:addCalendarPin": {
+    "gap": "1"
+  },
+  "calendarApi:removeCalendarPin": {
+    "gap": "1"
+  },
+  "calendarApi:mintCalendarFeedToken": {
+    "tool": "calendar_feed_link"
+  },
+  "careTeamApi:loadCareLinks": {
+    "exempt": "read-only RPC"
+  },
+  "careTeamApi:inviteCare": {
+    "gap": "2"
+  },
+  "careTeamApi:addCareCaregiverById": {
+    "gap": "2"
+  },
+  "careTeamApi:remindCareRequest": {
+    "gap": "2"
+  },
+  "careTeamApi:approveCare": {
+    "gap": "3"
+  },
+  "careTeamApi:removeCare": {
+    "gap": "3"
+  },
+  "careTeamApi:cancelCareInvite": {
+    "gap": "2"
+  },
+  "careTeamApi:sendCareInviteEmail": {
+    "gap": "2"
+  },
+  "careTeamApi:prepareCareText": {
+    "gap": "2"
+  },
+  "careTeamApi:inviteCareByPhone": {
+    "gap": "2"
+  },
+  "careTeamApi:offerCareFor": {
+    "gap": "2"
+  },
+  "chatApi:loadUnreadCounts": {
+    "exempt": "read-only RPC"
+  },
+  "chatApi:markChatRead": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "chatApi:ensureSpaceChat": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "chatApi:ensureSuggestionChat": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "chatApi:ensureDirectChat": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "chatApi:ensureSelfChat": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "chatApi:ensureHelpChat": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "chatApi:toggleReaction": {
+    "gap": "2"
+  },
+  "chatDocsApi:createChatDoc": {
+    "gap": "2"
+  },
+  "chatDocsApi:saveChatDoc": {
+    "gap": "1"
+  },
+  "chatDocsApi:setChatDocAi": {
+    "gap": "2"
+  },
+  "chatDocsApi:deleteChatDoc": {
+    "gap": "2"
+  },
+  "chatDocsApi:castVote": {
+    "gap": "3"
+  },
+  "chatDocsApi:retractVote": {
+    "gap": "3"
+  },
+  "chatDocsApi:shareDoc": {
+    "gap": "2",
+    "note": "sharing a doc reaches another person — a confirm-card share tool is the next rung (2026-11-26)"
+  },
+  "chatDocsApi:unshareDoc": {
+    "gap": "2",
+    "note": "pairs with the share tool"
+  },
+  "chatDocsApi:setDocLink": {
+    "gap": "2",
+    "note": "opening a doc's link widens who can read it — confirm-card rung"
+  },
+  "chatDocsApi:createPersonalDoc": {
+    "tool": "drive_doc (create/update personal docs, spreadsheets, presentations)"
+  },
+  "collectionsApi:createCollection": {
+    "tool": "create_course (courses), drive_folder (folders)"
+  },
+  "collectionsApi:updateCollection": {
+    "tool": "update_course (courses only)"
+  },
+  "collectionsApi:reorderItems": {
+    "gap": "1"
+  },
+  "collectionsApi:enroll": {
+    "gap": "1"
+  },
+  "collectionsApi:setLessonDone": {
+    "gap": "1"
+  },
+  "collectionsApi:suggestToCollection": {
+    "gap": "3"
+  },
+  "collectionsApi:resolveSuggestion": {
+    "exempt": "read-only RPC"
+  },
+  "collectionsApi:deleteCollection": {
+    "gap": "1"
+  },
+  "collectionsApi:liftSubfolders": {
+    "exempt": "plumbing — the step inside a folder delete, not a member act"
+  },
+  "collectionsApi:moveCollection": {
+    "tool": "drive_folder (action move)"
+  },
+  "collectionsApi:duplicateCollection": {
+    "gap": "1"
+  },
+  "collectionsApi:addToCollection": {
+    "tool": "drive_folder"
+  },
+  "collectionsApi:removeFromCollection": {
+    "tool": "drive_folder"
+  },
+  "collectionsApi:addCourseNote": {
+    "gap": "1"
+  },
+  "collectionsApi:updateCourseNote": {
+    "gap": "1"
+  },
+  "collectionsApi:deleteCourseNote": {
+    "gap": "1"
+  },
+  "conciergeApi:ensureOpenAssessment": {
+    "gap": "1"
+  },
+  "conciergeApi:submitAssessment": {
+    "gap": "2"
+  },
+  "conciergeApi:adoptWowEntry": {
+    "gap": "1"
+  },
+  "conciergeApi:setWowWindowAuto": {
+    "gap": "1"
+  },
+  "conciergeApi:tuneWowWindow": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "conciergeApi:createCarePost": {
+    "gap": "2"
+  },
+  "conciergeApi:deleteCarePost": {
+    "gap": "2"
+  },
+  "conciergeApi:updateWowCarePost": {
+    "gap": "2"
+  },
+  "conciergeApi:loadOnCallRoster": {
+    "exempt": "read-only RPC"
+  },
+  "conciergeApi:loadMyPhone": {
+    "exempt": "read-only RPC"
+  },
+  "conciergeApi:resolvePreviews": {
+    "exempt": "read-only RPC"
+  },
+  "contactSharesApi:setContactShare": {
+    "tool": "contact_privacy"
+  },
+  "contactSharesApi:loadSpaceMemberContacts": {
+    "exempt": "read-only RPC"
+  },
+  "driveFilesApi:uploadDriveFile": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "driveFilesApi:deleteDriveFile": {
+    "gap": "1"
+  },
+  "eventGuestsApi:loadGuestEvent": {
+    "exempt": "read-only RPC"
+  },
+  "eventGuestsApi:loadOpenEvent": {
+    "exempt": "read-only RPC"
+  },
+  "eventGuestsApi:requestEventSpot": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "eventGuestsApi:mintEventLink": {
+    "gap": "2"
+  },
+  "eventGuestsApi:approveEventGuest": {
+    "gap": "3"
+  },
+  "eventGuestsApi:declineEventGuest": {
+    "gap": "3"
+  },
+  "eventGuestsApi:guestRsvp": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "eventGuestsApi:inviteEventGuest": {
+    "gap": "2"
+  },
+  "eventGuestsApi:inviteEventGuestByPhone": {
+    "gap": "2"
+  },
+  "exchangeApi:requestExchange": {
+    "gap": "2"
+  },
+  "exchangeApi:decideExchange": {
+    "gap": "3"
+  },
+  "exchangeApi:approveAsGuardian": {
+    "gap": "3"
+  },
+  "exchangeApi:completeExchange": {
+    "gap": "3"
+  },
+  "exchangeApi:cancelExchange": {
+    "gap": "3"
+  },
+  "exchangeApi:isClaimed": {
+    "exempt": "read-only RPC"
+  },
+  "guestListsApi:createGuestList": {
+    "tool": "draft_event save_guest_list_as"
+  },
+  "guestListsApi:updateGuestList": {
+    "tool": "draft_event save_guest_list_as"
+  },
+  "guestListsApi:deleteGuestList": {
+    "gap": "1"
+  },
+  "hiddenApi:setHidden": {
+    "tool": "save_or_hide_post"
+  },
+  "ledgerApi:balanceOf": {
+    "exempt": "read-only RPC"
+  },
+  "ledgerApi:sendCurrentcy": {
+    "tool": "send_currentcy (confirm card + Always allow, ceilings)"
+  },
+  "ledgerApi:mintCurrentcy": {
+    "exempt": "platform-admin desk"
+  },
+  "ledgerApi:setOperatingRate": {
+    "exempt": "platform-admin desk"
+  },
+  "ledgerApi:startLoadCheckout": {
+    "gap": "3",
+    "note": "money — confirm card + Always allow within ⚡100/⚡300, >⚡500 waits 24h"
+  },
+  "locationApi:loadMyHome": {
+    "exempt": "read-only RPC"
+  },
+  "locationApi:saveMyHome": {
+    "gap": "3"
+  },
+  "locationApi:upsertLocationShare": {
+    "gap": "3"
+  },
+  "locationApi:deleteLocationShare": {
+    "gap": "3"
+  },
+  "locationApi:loadMappableMembers": {
+    "exempt": "read-only RPC"
+  },
+  "meansApi:saveFinancialPosition": {
+    "gap": "3"
+  },
+  "meansApi:requestFinancialCoordinator": {
+    "gap": "2"
+  },
+  "meansApi:saveIdentityTags": {
+    "gap": "3"
+  },
+  "myceliumApi:setInWeb": {
+    "tool": "network_signal weave (confirm card)"
+  },
+  "myceliumApi:setVouch": {
+    "tool": "network_signal trust (confirm card)"
+  },
+  "myceliumApi:setRecommend": {
+    "tool": "network_signal recommend (confirm card)"
+  },
+  "myceliumApi:loadEndorsements": {
+    "exempt": "read-only RPC"
+  },
+  "notificationsApi:markNotificationRead": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "notificationsApi:markScopeReadRemote": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "postDraftsApi:savePostDraft": {
+    "tool": "draft_post, draft_event"
+  },
+  "postDraftsApi:deletePostDraft": {
+    "gap": "1"
+  },
+  "postGuestsApi:loadGuestPost": {
+    "exempt": "read-only RPC"
+  },
+  "postGuestsApi:requestPurchase": {
+    "gap": "3",
+    "note": "money — confirm card + Always allow within ⚡100/⚡300, >⚡500 waits 24h"
+  },
+  "postGuestsApi:cancelPurchase": {
+    "gap": "3",
+    "note": "money — confirm card + Always allow within ⚡100/⚡300, >⚡500 waits 24h"
+  },
+  "postGuestsApi:startPostCheckout": {
+    "gap": "3",
+    "note": "money — confirm card + Always allow within ⚡100/⚡300, >⚡500 waits 24h"
+  },
+  "postGuestsApi:addPostGuest": {
+    "gap": "2"
+  },
+  "postGuestsApi:emailPostGuest": {
+    "gap": "2"
+  },
+  "postGuestsApi:removePostGuest": {
+    "gap": "2"
+  },
+  "postGuestsApi:respondPostOrder": {
+    "gap": "3"
+  },
+  "postsApi:createPost": {
+    "tool": "draft_post, draft_event (published by the member's tap)"
+  },
+  "postsApi:updatePost": {
+    "tool": "update_post"
+  },
+  "postsApi:deletePost": {
+    "gap": "3"
+  },
+  "postsApi:rsvpToEvent": {
+    "tool": "rsvp"
+  },
+  "postsApi:unRsvp": {
+    "tool": "rsvp"
+  },
+  "presenceApi:presentList": {
+    "exempt": "read-only RPC"
+  },
+  "presenceApi:availableList": {
+    "exempt": "read-only RPC"
+  },
+  "presenceApi:setAlwaysPresent": {
+    "gap": "1"
+  },
+  "presenceApi:lightPresence": {
+    "tool": "set_candle"
+  },
+  "presenceApi:snuffPresence": {
+    "tool": "set_candle"
+  },
+  "presenceApi:spacePresentCount": {
+    "exempt": "read-only RPC"
+  },
+  "presenceApi:spacePresentList": {
+    "exempt": "read-only RPC"
+  },
+  "promptsApi:markPrompt": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "remindersApi:leaveReminder": {
+    "gap": "1"
+  },
+  "remindersApi:createReminder": {
+    "tool": "add_task"
+  },
+  "remindersApi:createShoppingList": {
+    "tool": "add_task"
+  },
+  "remindersApi:updateReminder": {
+    "tool": "change_task"
+  },
+  "remindersApi:deleteReminder": {
+    "tool": "change_task"
+  },
+  "remindersApi:setDone": {
+    "tool": "change_task"
+  },
+  "remindersApi:setTaskItemDone": {
+    "tool": "change_task"
+  },
+  "remindersApi:saveTaskItems": {
+    "tool": "change_task"
+  },
+  "resourcesApi:createResource": {
+    "gap": "1"
+  },
+  "resourcesApi:deleteResource": {
+    "gap": "1"
+  },
+  "resourcesApi:resourceBusy": {
+    "exempt": "read-only RPC"
+  },
+  "resourcesApi:requestResourceBooking": {
+    "gap": "2"
+  },
+  "resourcesApi:decideResourceBooking": {
+    "gap": "3"
+  },
+  "giftStayApi:requestGiftedStay": {
+    "gap": "2"
+  },
+  "resourcesApi:resourceSpanContact": {
+    "exempt": "read-only RPC"
+  },
+  "savedApi:setSaved": {
+    "tool": "save_or_hide_post, save_post_to_drive"
+  },
+  "snapshotApi:requestSnapshot": {
+    "tool": "read_website"
+  },
+  "snapshotApi:applySnapshot": {
+    "tool": "set_* profile tools + read_website"
+  },
+  "snapshotApi:requestHomeSummary": {
+    "tool": "set_home_summary"
+  },
+  "spacesApi:setSpaceLocation": {
+    "gap": "1"
+  },
+  "spacesApi:setMemberRole": {
+    "gap": "3"
+  },
+  "spacesApi:createSpaceTopicRoom": {
+    "gap": "3"
+  },
+  "spacesApi:deleteSpaceTopicRoom": {
+    "gap": "3"
+  },
+  "spacesApi:setRoomAssistantEnabled": {
+    "gap": "3"
+  },
+  "spacesApi:updateSpaceProfile": {
+    "tool": "set_space_* page tools"
+  },
+  "spacesApi:createSpaceWithLocation": {
+    "gap": "1"
+  },
+  "spacesApi:requestToJoin": {
+    "tool": "space_membership join (confirm card)"
+  },
+  "spacesApi:removeRequest": {
+    "gap": "3"
+  },
+  "spacesApi:inviteMember": {
+    "gap": "2"
+  },
+  "spacesApi:endorseSuggestion": {
+    "gap": "3"
+  },
+  "spacesApi:approveJoin": {
+    "gap": "3"
+  },
+  "spacesApi:acceptInvite": {
+    "gap": "3"
+  },
+  "spacesApi:leaveSpace": {
+    "tool": "space_membership leave (confirm card)"
+  },
+  "spacesApi:removeSpaceMember": {
+    "gap": "3"
+  },
+  "spacesApi:deleteSpace": {
+    "gap": "3"
+  },
+  "spacesApi:takeSpaceOffline": {
+    "gap": "3"
+  },
+  "spacesApi:restoreSpace": {
+    "gap": "3"
+  },
+  "spacesApi:listMyOfflineSpaces": {
+    "exempt": "read-only RPC"
+  },
+  "spacesApi:proposeNesting": {
+    "gap": "2"
+  },
+  "spacesApi:approveNesting": {
+    "gap": "3"
+  },
+  "spacesApi:removeNesting": {
+    "gap": "3"
+  },
+  "spacesApi:ejectGroup": {
+    "gap": "3"
+  },
+  "spacesApi:decideSectionShare": {
+    "gap": "3"
+  },
+  "spacesApi:createCohort": {
+    "gap": "3"
+  },
+  "spacesApi:decideSpaceKnock": {
+    "gap": "3"
+  },
+  "spacesApi:inviteKnocker": {
+    "gap": "3"
+  },
+  "stewardshipApi:createBeing": {
+    "gap": "1"
+  },
+  "tasksApi:upsertTaskShare": {
+    "gap": "3"
+  },
+  "tasksApi:deleteTaskShare": {
+    "gap": "3"
+  },
+  "tasksApi:visibleTasksOf": {
+    "exempt": "read-only RPC"
+  },
+  "todosApi:createTodo": {
+    "tool": "add_task"
+  },
+  "todosApi:setTodoDone": {
+    "tool": "change_task"
+  },
+  "todosApi:deleteTodo": {
+    "tool": "change_task"
+  },
+  "videoApi:uploadVideo": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "assistantAllowanceApi:confirmProposal": {
+    "exempt": "the person's own tap on a confirm card — never the assistant's"
+  },
+  "assistantAllowanceApi:cancelProposal": {
+    "exempt": "the person's own tap on a confirm card"
+  },
+  "assistantAllowanceApi:allowMailReplies": {
+    "exempt": "only the person's tap grants an allowance — the assistant never grants itself one (doctrine)"
+  },
+  "assistantAllowanceApi:revokeAllowance": {
+    "exempt": "the assistant never edits its own permissions (doctrine)"
+  },
+  "moneySafeguardsApi:loadMoneySafeguards": {
+    "exempt": "read-only RPC (the coach reads the same via my_money_activity)"
+  },
+  "moneySafeguardsApi:saveMoneySafeguards": {
+    "tool": "set_money_floor (confirm card, never Always allow); pacing switch is the member's own off-switch, like AI consent"
+  },
+  "calendarApi:myTimezone": {
+    "exempt": "a read of the member's own zone, not an act"
+  },
+  "eventGuestsApi:markGuestOpened": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "eventGuestsApi:loadGuestMessages": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "eventGuestsApi:saveMyRsvpExtras": {
+    "gap": "1"
+  },
+  "eventGuestsApi:sendHostMessage": {
+    "gap": "2"
+  },
+  "eventGuestsApi:addCohost": {
+    "gap": "3"
+  },
+  "eventGuestsApi:removeCohost": {
+    "gap": "3"
+  },
+  "eventGuestsApi:loadGuestMeetingUrl": {
+    "exempt": "plumbing / guest-token page / pipeline, not a member act"
+  },
+  "calendarApi:syncDraftHold": {
+    "exempt": "Plumbing of Compose's draft autosave — the hold follows the post_drafts row; draft_event writes the draft, and the hold is minted when the member opens it."
+  },
+  "pollApi:createPollOptions": {
+    "tool": "draft_event poll_times (Compose writes the options on the member's Post)"
+  },
+  "pollApi:memberPollVote": {
+    "gap": "1"
+  },
+  "pollApi:pollDecide": {
+    "gap": "2"
+  },
+  "pollApi:guestPoll": {
+    "exempt": "Off-Lichen guest page read by invitation token — no member, no assistant."
+  },
+  "pollApi:guestPollVote": {
+    "exempt": "Off-Lichen guest voting by invitation token — no member, no assistant."
+  },
+  "knockReplyApi:replyToKnock": {
+    "tool": "draft_knock_reply"
+  },
+  "calendarApi:carryDraftZoom": {
+    "exempt": "Plumbing inside Compose's Post — moves the draft's Zoom room to the live event; not a member-facing act of its own."
+  },
+  "calendarApi:setEventLinkAccess": {
+    "gap": "3"
+  },
+  "eventGuestsApi:joinEventByLink": {
+    "exempt": "A member coming to an event through its shareable link — the person's own tap on the guest page."
+  },
+  "trashApi:trashPostDraft": {
+    "tool": "delete_draft"
+  },
+  "trashApi:trashPost": {
+    "gap": "1"
+  },
+  "trashApi:trashDoc": {
+    "gap": "1"
+  },
+  "trashApi:trashDriveFile": {
+    "gap": "1"
+  },
+  "trashApi:trashFolder": {
+    "gap": "1"
+  },
+  "trashApi:restoreTrash": {
+    "gap": "1"
+  },
+  "trashApi:emptyTrash": {
+    "gap": "1"
+  },
+  "trashApi:restoreSpamKnock": {
+    "gap": "1"
+  },
+  "trashApi:emptySpamKnocks": {
+    "gap": "1"
+  },
+  "mailApi:saveMailSort": {
+    "tool": "sort_mail"
+  },
+  "mailApi:call": {
+    "exempt": "plumbing: the one edge-fn caller every Mail/Drive helper rides; each act is decided on its own"
+  },
+  "gdriveApi:importGDriveFile": {
+    "tool": "google_drive"
+  },
+  "conciergeApi:setCareFunding": {
+    "tool": "set_care_funding"
+  },
+  "conciergeApi:reviewCareSubsidy": {
+    "gap": "3"
+  },
+  "streamsApi:saveStream": {
+    "tool": "revenue_streams"
+  },
+  "streamsApi:deleteStream": {
+    "tool": "revenue_streams"
+  },
+  "assistantFeedApi:deleteConvo": {
+    "exempt": "erasing the conversation with the assistant itself is the member's own hand on its memory — the assistant never deletes its own history"
+  },
+  "calendarApi:createFeedShare": {
+    "tool": "share_calendar"
+  },
+  "calendarApi:setFeedShareDetail": {
+    "tool": "share_calendar"
+  },
+  "calendarApi:revokeFeedShare": {
+    "tool": "share_calendar"
+  },
+  "calendarApi:markFeedShareSent": {
+    "exempt": "the PERSON's send tap on the share card — the brain proposes via share_calendar, never sends"
+  },
+  "calendarApi:brainCanEdit": {
+    "exempt": "a read-only capability probe (does the live brain-errand take an edited message) — writes nothing"
+  },
+  "calendarApi:sendFeedShareByBrain": {
+    "exempt": "the PERSON's tap on Let my Brain send it — share_calendar makes the share, the Brain never sends on its own word"
+  },
+  "calendarApi:sendFeedShareChat": {
+    "exempt": "the PERSON's send tap on the share card — the brain proposes via share_calendar, never sends"
+  },
+  "calendarApi:sendFeedShareEmail": {
+    "exempt": "the PERSON's send tap on the share card — the brain proposes via share_calendar, never sends"
+  },
+  "contactsApi:createContact": {
+    "tool": "contacts (create)"
+  },
+  "contactsApi:updateContact": {
+    "tool": "contacts (update)"
+  },
+  "contactsApi:deleteContact": {
+    "tool": "contacts (delete)"
+  },
+  "contactsApi:addShare": {
+    "gap": "2",
+    "note": "sharing a contact list widens who sees other people's details — set on the Contacts screen until a confirm-card share is designed"
+  },
+  "contactsApi:setShareLevel": {
+    "gap": "2",
+    "note": "sharing a contact list widens who sees other people's details — set on the Contacts screen until a confirm-card share is designed"
+  },
+  "contactsApi:removeShare": {
+    "gap": "2",
+    "note": "sharing a contact list widens who sees other people's details — set on the Contacts screen until a confirm-card share is designed"
+  },
+  "contactsApi:listSharedWithMe": {
+    "exempt": "a read (the rpc call is a lookup, not a write)"
+  },
+  "trueValueApi:saveTrueValueFor": {
+    "gap": "1"
+  },
+  "trueValueApi:addManualTrueValue": {
+    "gap": "1"
+  },
+  "trueValueApi:deleteTrueValue": {
+    "gap": "1"
+  },
+  "budgetApi:saveNeedProvider": {
+    "gap": "1"
+  },
+  "lineageApi:nominateLineage": {
+    "gap": "2"
+  },
+  "lineageApi:nominateHolder": {
+    "gap": "2"
+  },
+  "lineageApi:approveNomination": {
+    "exempt": "platform-admin desk — Lichen stewards decide which lineages exist"
+  },
+  "lineageApi:declineNomination": {
+    "exempt": "platform-admin desk — Lichen stewards decide which lineages exist"
+  },
+  "lineageApi:answerStewardship": {
+    "exempt": "a person's own yes to stewarding a lineage — never the assistant's to give"
+  },
+  "connectionsApi:stopWatch": {
+    "tool": "my_watches (stop)"
+  },
+  "connectionsApi:connectTwilio": {
+    "exempt": "the person pastes their own service keys; the brain never handles secrets"
+  },
+  "connectionsApi:disconnectService": {
+    "exempt": "removing a service connection is the person's own tap, beside where they pasted the key"
+  },
+  "connectionsApi:suggestConnection": {
+    "tool": "suggest_connection"
+  },
+  "connectionsApi:decideConnectionSuggestion": {
+    "exempt": "platform-admin desk — not a member act"
+  },
+  "budgetApi:saveSubscription": {
+    "tool": "subscriptions (add/update)"
+  },
+  "couponsApi:saveCoupon": {
+    "tool": "coupons (add/update)"
+  },
+  "couponsApi:deleteCoupon": {
+    "tool": "coupons (remove)"
+  },
+  "couponsApi:scanCouponPhoto": {
+    "tool": "coupons (add — the brain reads a shared photo itself)"
+  },
+  "budgetApi:saveWant": {
+    "tool": "wants (add/update)"
+  },
+  "rewardsApi:saveReward": {
+    "tool": "rewards (add/update)"
+  },
+  "rewardsApi:deleteReward": {
+    "tool": "rewards (remove)"
+  },
+  "notebookApi:addNote": {
+    "tool": "remember"
+  },
+  "notebookApi:forgetNote": {
+    "tool": "my_notebook (forget)"
+  },
+  "connectionsApi:startImportantWatch": {
+    "tool": "watch_for (kind important)"
+  },
+  "extensionApi:connectExtension": {
+    "exempt": "pairing hands a key to an extension installed in THIS browser — only the person at that browser can do it"
+  },
+  "extensionApi:revokeExtensionToken": {
+    "exempt": "disconnecting a browser is a security act the person takes on the screen; the brain never removes a sign-in"
+  },
+  "remindersApi:shareTaskWith": {
+    "tool": "change_task share_with / add_task share_with"
+  },
+  "remindersApi:unshareTask": {
+    "tool": "change_task unshare"
+  },
+  "notificationPrefsApi:setNotificationChannel": {
+    "tool": "notification_settings (action=set)"
+  },
+  "notificationPrefsApi:resetNotificationSettings": {
+    "tool": "notification_settings (action=reset)"
+  },
+  "notificationPrefsApi:loadNotificationSettings": {
+    "exempt": "read-only RPC"
+  },
+  "libraryShelfApi:setShelfStatus": {
+    "tool": "my_shelf"
+  },
+  "collectionsApi:startCourseCheckout": {
+    "exempt": "moving money — the learner pays on Stripe's own page (no assistant path pays)"
+  },
+  "collectionsApi:payCourseWithCurrentcy": {
+    "gap": "3",
+    "why": "paying for a course from Current-cy — belongs on the confirm card with the money ceilings"
+  },
+  "itemUseApi:requestItemUse": {
+    "gap": "2",
+    "why": "asks another member — a draft ask the teacher sends (update_course says to ask from the lesson for now)"
+  },
+  "itemUseApi:answerItemUse": {
+    "exempt": "the owner's own yes/no about their content — the person taps, never the model"
+  },
+  "itemUseApi:revokeItemUse": {
+    "gap": "3",
+    "why": "take back / withdraw — a confirm-card act"
+  },
+  "itemUseApi:setContentUseDefault": {
+    "exempt": "widens who may use your content without asking — the person sets it, never the model (consent doctrine)"
+  },
+  "collectionsApi:claimCoursePayment": {
+    "exempt": "the learner's own word that they paid someone outside Lichen — never the model's"
+  },
+  "collectionsApi:confirmCoursePayment": {
+    "gap": "3",
+    "why": "confirming a payment enrolls someone — a confirm-card act for the teacher"
+  },
+  "collectionsApi:listPendingCoursePayments": {
+    "exempt": "read-only RPC (the teacher's own waiting list)"
+  },
+  "courseGuestApi:loadCourseByLink": {
+    "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
+  },
+  "courseGuestApi:claimGuestPayment": {
+    "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
+  },
+  "courseGuestApi:saveGuestNote": {
+    "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
+  },
+  "courseGuestApi:openCourseRoom": {
+    "exempt": "opens and seats you in a room you are already entitled to — navigation, not an act; the assistant's send_app_door / chat tools cover being in a room"
+  },
+  "courseGuestApi:askGuestPartner": {
+    "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
+  },
+  "courseGuestApi:joinCourseAsGuest": {
+    "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
+  },
+  "courseGuestApi:loadGuestCourse": {
+    "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
+  },
+  "courseGuestApi:acceptGuestCourse": {
+    "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
+  },
+  "courseGuestApi:tickGuestLesson": {
+    "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
+  },
+  "courseGuestApi:startGuestCheckout": {
+    "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
+  },
+  "courseGuestApi:openGuestDoc": {
+    "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
+  },
+  "courseGuestApi:openGuestFile": {
+    "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
+  },
+  "courseGuestApi:setCourseLink": {
+    "gap": "1",
+    "why": "who the course link lets in — an update_course field next"
+  },
+  "courseGuestApi:inviteCourseGuest": {
+    "gap": "2",
+    "why": "invites someone off Lichen — reaches another person, a draft-and-send card"
+  },
+  "courseGuestApi:mailCourseGuest": {
+    "gap": "2",
+    "why": "emails another person"
+  },
+  "courseGuestApi:decideCourseGuest": {
+    "gap": "3",
+    "why": "admits or turns away a person — a confirm-card act"
+  },
+  "courseGuestApi:removeCourseGuest": {
+    "gap": "3",
+    "why": "removes a person's access — a confirm-card act"
+  },
+  "pantryApi:addPantryItems": {
+    "tool": "pantry (add)"
+  },
+  "pantryApi:updatePantryItem": {
+    "gap": "1",
+    "note": "change an item's good-until date / name — pantry tool has add/used/remove, not edit"
+  },
+  "pantryApi:markPantryUsed": {
+    "tool": "pantry (used)"
+  },
+  "pantryApi:deletePantryItem": {
+    "tool": "pantry (remove)"
+  },
+  "pantryApi:scanReceipt": {
+    "tool": "pantry (add — the AI Partner reads a shared receipt photo itself)"
+  },
+  "pantryApi:saveReceipt": {
+    "gap": "1",
+    "note": "recording a receipt's TOTAL as grocery spend is the pantry screen's; the AI adds the items only"
+  },
+  "pantryApi:deleteReceipt": {
+    "gap": "1",
+    "note": "no screen calls it yet; a receipt-history list is next"
+  },
+  "pantryApi:lookupBarcode": {
+    "exempt": "a read (product lookup), nothing written"
+  },
+  "pantryApi:setGroceriesBudget": {
+    "tool": "pantry (set_grocery_budget)"
+  },
+  "pantryApi:pricesFor": {
+    "exempt": "a read (store prices), nothing written"
+  },
+  "budgetApi:addStanding": {
+    "tool": "budget_line"
+  },
+  "budgetApi:endStanding": {
+    "tool": "budget_line"
+  },
+  "budgetApi:removeStanding": {
+    "gap": "1"
+  },
+  "moneyPlacesApi:addMoneyPlace": {
+    "gap": "3",
+    "why": "a payment handle is money's address — adding one from the assistant needs a confirm card (the handle must be the member's own words)"
+  },
+  "moneyPlacesApi:removeMoneyPlace": {
+    "gap": "1"
+  },
+  "moneyPlacesApi:setPayoutPlace": {
+    "gap": "3",
+    "why": "where cash-outs are sent — a confirm-card act"
+  },
+  "moneyPlacesApi:loadPayoutDestination": {
+    "exempt": "admin desk read of where a payout goes — not a member write"
+  },
+  "bankApi:linkBank": {
+    "exempt": "Plaid's own bank sign-in — a consent screen only the person can complete"
+  },
+  "bankApi:syncBanks": {
+    "gap": "1"
+  },
+  "bankApi:disconnectBank": {
+    "gap": "3",
+    "why": "removes a linked bank — irreversible-ish, their tap"
+  },
+  "bankApi:hideAccount": {
+    "gap": "1"
+  },
+  "bankApi:listMerchantRules": {
+    "exempt": "read-only — loads the member's own merchant filing rules"
+  },
+  "bankApi:adoptBill": {
+    "tool": "budget_line (add — a monthly expense line for the bill)"
+  },
+  "bankApi:sortTxn": {
+    "gap": "1"
+  },
+  "bankApi:ignoreTxn": {
+    "gap": "1"
+  },
+  "bankApi:bankLinkAvailable": {
+    "exempt": "a read (are Plaid keys set), nothing written"
+  },
+  "budgetApi:watchBudgetLine": {
+    "tool": "watch_for"
+  },
+  "deliveryApi:askDelivery": {
+    "tool": "deliveries"
+  },
+  "deliveryApi:offerDelivery": {
+    "gap": "2",
+    "why": "reaches another member — a confirm card is next"
+  },
+  "deliveryApi:acceptOffer": {
+    "gap": "3",
+    "why": "commits a carrier — their tap"
+  },
+  "deliveryApi:markDelivered": {
+    "gap": "1"
+  },
+  "deliveryApi:cancelDelivery": {
+    "gap": "1"
+  },
+  "deliveryApi:withdrawOffer": {
+    "gap": "1"
+  },
+  "deliveryApi:payDelivery": {
+    "gap": "3",
+    "why": "moves Current-cy — the person's tap (a confirm-card money tool is the path)"
+  },
+  "deliveryApi:onMyRoutes": {
+    "exempt": "a read (route matches), nothing written"
+  },
+  "budgetApi:myWatchedLines": {
+    "exempt": "a read (which lines are watched), nothing written"
+  },
+  "aiEditsApi:listAiSteps": {
+    "exempt": "read-only RPC (the AI reads the same list through undo_ai_changes)"
+  },
+  "aiEditsApi:undoAiStep": {
+    "tool": "undo_ai_changes"
+  },
+  "myceliumApi:loadPostEndorsers": {
+    "exempt": "read-only RPC"
+  },
+  "myceliumApi:setEndorsePublic": {
+    "gap": 1
+  },
+  "taxApi:loadTaxPicture": {
+    "status": "exempt",
+    "reason": "A read (an RPC), not a write — the AI Partner has the same read as my_tax_picture."
+  }
 }
