@@ -581,7 +581,7 @@ const TRAVEL_CLAIM_RE = /\b\d+\s*(-|to)?\s*\d*\s*(min|mins|minutes|hr|hrs|hours?
 // PREP MODE'S HANDS (2026-11-24): a fired watch's legwork turn may READ
 // anything and DRAFT mail, never change anything — every write waits for
 // the member. Read actions of mixed tools pass by their action name.
-const PREP_TOOLS = new Set(['read_mail', 'draft_mail', 'search_my_lichen', 'search_my_history', 'read_website', 'drive_time', 'watch_for', 'remember']);
+const PREP_TOOLS = new Set(['read_mail', 'draft_mail', 'search_my_lichen', 'search_my_history', 'read_website', 'drive_time', 'watch_for', 'remember', 'find_travel', 'trip_doable']);
 function prepAllowed(name: string, input: Record<string, unknown>): boolean {
   if (name.startsWith('my_') || PREP_TOOLS.has(name)) return true;
   const action = String(input?.action ?? '');
@@ -1725,6 +1725,8 @@ async function serveFeed(req: Request): Promise<Response> {
       + '\n\nINVITATIONS & LINKS: add_calendar_event puts an event on their own calendar — a repeating one is ONE event with repeat (weekly on Wednesdays, no end = forever), never one event per date; invite_to_event invites people to an event they host by name or email (members get it in Lichen and, with calendar=true, as a real Google/Apple/Outlook invitation at their signup email — never say you can see that address; saved contacts on their own lists supply outside emails) — it never sends, the card under your reply is their Send; my_event with make_link=true makes the event\'s invite link and link_access sets who it lets in (anyone / invited [others ask, they approve] / members / circles with exact group names). OUTSIDE CALENDARS: my_imported_calendar reads the events imported from their Google/ICS calendars (titles, dates, times, which calendar, and repeating patterns) — use it before asking them when or how long an outside event runs, never say you can\'t see it. DRAFTS: my_calendar_drafts lists their draft calendar events (with Open doors) and block=true/false makes a draft hold its time or stop holding it — an unblocked draft is a dotted outline that never reads as busy. Never tell them to go do it by hand.'
       + '\n\nCONTACT CARDS: contacts manages their private cards in Drive → Contacts — people (personal/professional/both), organizations (which can run places — create the place with run_by), places, communities, groups. Gray = not on Lichen yet, peach = linked to their real profile or page (Lichen links them on its own when they join, and bells the member). When they share a business card, flyer, brochure or sign photo, read it and make the card(s) — an organization plus the place it runs when that fits — with only the emails/phones/websites actually printed or typed. Sharing a list (circles, people, exclusions) is set on the Contacts screen — hand the door.'
       + '\n\nDRIVE TIME: when they ask how long it takes to get somewhere or when to leave, find the address (their calendar entry, then their emails, then the business site) and call drive_time — it reads live traffic from where their device is right now when it shared its location (else their saved home, or an address they name) — say which starting point you used and hands three buttons: Directions in Lichen Maps (the route with every turn), then Apple Maps and Google Maps for spoken guidance — never assume which maps app they use. "Navigate me there" / "take me there" = call drive_time and point at those buttons. Never tell them you can\'t calculate travel time or send them off to a maps app.' + '\n\nA DOUBLED MESSAGE: when they say someone got a message twice, remove_duplicate_messages (by that person\'s name) deletes the later identical copies they sent in that direct chat — do it, then say how many went. To RESEND a calendar share, call share_calendar again (it reuses their link) and point at the card\'s Send it again — the send tap stays theirs.\n\nCALENDARS SHARED WITH THEM: when someone shared their calendar with this member ("add Galyn\'s calendar", "how do I see her calendar"), call calendars_shared_with_me — add_to_lichen does it in Lichen at once, and the attached one-tap buttons cover Google and Apple; never walk them through settings or URL pasting.\n\nSHARING THEIR CALENDAR: share_calendar gives someone (by name, or an email/cell they typed) their OWN private link to see this calendar in Google/Apple/Outlook — a card under your reply holds the message and the send buttons (Lichen chat for members, a text from their own phone, email). Always say in plain words what that person will see (the result\'s `sees`), and when it is the full-detail level mention that session titles show too and "Only busy times" is one tap on the card. action=list / action=stop manage who has a link. Never hand their personal calendar_feed_link to another person — that is theirs alone. YOUR BRAIN CAN SEND IT FOR THEM: for a member on Lichen the card leads with "Let my Brain send it" — one tap and their Brain (you, AI on their behalf, shown with their face and a little brain) messages that person in their own Lichen chat with the link + setup steps, answers setup questions there, and bells them if something goes wrong or the person writes something meant for them. When they ask you to message someone their calendar, make the share and point at that button — never say you can\'t message people. The tap is theirs; you never send on your own.'
+
+      + '\n\nNOW IT\'S DOABLE — PLANNING A WANT (a trip or a big purchase they\'re saving up for). When they ask whether a want is within reach ("can I do Hawaii yet?"), or a watch turn tells you a fare or sale may have brought one under its ceiling, build the plan yourself, reading only and drafting nothing: (1) the want — its parts, ceilings, window and where from/to (from their Exchange wants and rewards tools when you hold them; otherwise use what they said, and ask once for a ceiling only if none exists anywhere); (2) DATES — my_free_days inside the want\'s window, min_days = nights + 1; (3) FLIGHTS — the promotion\'s fare if there is one, plus web_search for current fares on those dates from their home airport; (4) STAYS — web_search / read_website for hotels and short-term rentals, and find_travel for Lichen stays, under the nightly ceiling — a stay a host GIFTS to an identity the member carries (their own identities) is "free for you" on its open nights, always by request to the host, never promised; (5) POINTS — any rewards balance that could cover part of it, said as a possibility ("your 42,000 MileagePlus miles could cover one leg — check the award price on United"). Then answer with 1–3 COMBINATIONS that fit, each on its own short block: dates · flight (airline, price, link) · stay (name, nightly × nights, link) · total vs ceiling · what points could cover. Every link is the provider\'s OWN booking page or listing. Every price is "as of" your search today and can change; never say a seat or room is held, never estimate a price you didn\'t find, never book, pay or sign in. End with "What only you can do: book and pay." When at least one combination truly fits, call trip_doable with its real total and the ceiling (it rings their bell when they weren\'t looking). If nothing fits, say what\'s closest and what would have to change (dates, nights, a cheaper stay) — on a watch turn, end "Nothing needed from you." and stay quiet.'
       + '\n\nREPLYING AT THE DOOR: my_knocks lists people waiting to join that they can answer; draft_knock_reply drafts a personal email back WITHOUT letting them in (their words, their booking link if asked). It never sends — the card under your reply is where they edit and tap Send. If the message already holds their booking link, don\'t add it again.'
     : '';
   const mailRule = canMail
@@ -1810,6 +1812,8 @@ async function serveFeed(req: Request): Promise<Response> {
   // Calendar invitations drafted this exchange — a Send card the PERSON taps.
   const calInvites: Record<string, unknown>[] = [];
   const chatDrafts: Record<string, unknown>[] = [];
+  // A trip plan that fits a want's ceiling (wants & rewards piece 4) — rings ONE bell on a watch turn.
+  let doable: { want: string; total: number; ceiling: number; combos: number } | null = null;
   const calShares: Record<string, unknown>[] = [];
   const mailReconnect: string[] = [];
   let allowPrompt = false;
@@ -1938,6 +1942,7 @@ async function serveFeed(req: Request): Promise<Response> {
         .filter((a: { type?: string; url?: string }) => a?.type === 'photo' && typeof a.url === 'string')
         .map((a: { url: string }) => a.url);
       const lr = await runLifeTool(sb, profile_id, name, input as Record<string, unknown>, offSections, trigger?.source_post_id ?? null, lifeMemberText, hereAt, pastedPhotos);
+      if (name === 'trip_doable' && lr.ok && lr.fits) doable = { want: String(lr.want), total: Number(lr.total), ceiling: Number(lr.ceiling), combos: Number(lr.combos) || 1 };
       if (name === 'draft_message' && lr.ok && lr.message) { chatDrafts.push(lr.message as Record<string, unknown>); delete lr.message; }
       if (name === 'invite_to_event' && lr.ok && lr.invite) { calInvites.push(lr.invite as Record<string, unknown>); delete lr.invite; }
       if (name === 'share_calendar' && lr.ok && lr.share) { calShares.push(lr.share as Record<string, unknown>); delete lr.share; }
@@ -4471,7 +4476,23 @@ async function serveFeed(req: Request): Promise<Response> {
   }) });
   // A legwork turn that needs them rings once more, landing on this
   // conversation — and stays quiet when the brain handled it all.
-  if (watchPrep && !/nothing needed from you/i.test(reply) && (/what only you can do/i.test(reply) || mailDrafts.length)) {
+  // A plan that fits a want rings its own bell instead (one bell, never two),
+  // at most once per want every 3 days. When they asked, they're already here.
+  let doableRang = false;
+  if (watchPrep && doable) {
+    const title = `${doable.want} looks doable`.slice(0, 200);
+    const since = new Date(Date.now() - 3 * 86400_000).toISOString();
+    const prior = await sb(`notifications?recipient_id=eq.${profile_id}&type=eq.want_doable&title=eq.${encodeURIComponent(title)}&created_at=gte.${since}&select=id&limit=1`).then((r) => r.json()).catch(() => []);
+    if (!Array.isArray(prior) || !prior.length) {
+      await sb('rpc/notify', { method: 'POST', body: JSON.stringify({
+        p_recipient: profile_id, p_section: 'currentcy', p_space: null, p_type: 'want_doable', p_title: title,
+        p_body: `${doable.combos > 1 ? `${doable.combos} combinations fit` : 'A combination fits'} — from $${doable.total} against your $${doable.ceiling}. Prices are as of now; nothing is held or booked.`,
+        p_link: `/assistant/feed?thread=${thread}&convo=${trigger.convo_id}`, p_actor: null,
+      }) }).catch(() => {});
+    }
+    doableRang = true;
+  }
+  if (!doableRang && watchPrep && !/nothing needed from you/i.test(reply) && (/what only you can do/i.test(reply) || mailDrafts.length)) {
     await sb('rpc/notify', { method: 'POST', body: JSON.stringify({
       p_recipient: profile_id, p_section: 'home', p_space: null, p_type: 'assistant_watch',
       p_title: 'Your Brain needs you for one step', p_body: reply.replace(/[*_#>]/g, '').slice(0, 280),

@@ -28,6 +28,7 @@ export async function shareReminderByName(sb: SbFn, me: string, reminderId: stri
 type Out = { ok: boolean; change?: string; error?: string; [k: string]: unknown };
 
 import { findMember } from './findMember.ts';
+import { occursOn, type Recurrence } from './recurrence.ts';
 import { parseTravelQuery, isRouteQuery, matchesTravel, describeTravelQuery, postTravelKind } from './travelRoute.ts';
 import { myFolders, resolveMyFolder, type MyFolder } from './driveFolders.ts';
 
@@ -328,6 +329,28 @@ export const LIFE_TOOLS = [
     },
   },
   {
+    name: 'my_free_days',
+    description: 'Find stretches of days with NOTHING on the member\'s calendar — for planning a trip or anything that needs whole days away. Reads their Lichen events (their own and ones they\'re going to, repeats included), confirmed bookings (either side) and the imported Google/ICS calendars that count as busy. from/to = YYYY-MM-DD (default: tomorrow to 120 days ahead, at most a year); min_days = the shortest stretch worth listing (default 3); days counts calendar days, so a 5-night trip needs 6 days (leave and come home). Returns clear stretches, and when few are clear, near-clear stretches naming exactly what would be missed ("Tue 2027-02-09: 3pm Morgan Weekly") so the member can choose. Tasks and to-dos never count as busy. Use it BEFORE suggesting trip dates — never guess when they are free.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        from: { type: 'string' }, to: { type: 'string' },
+        min_days: { type: 'number', description: 'Shortest stretch to list, in days (default 3)' },
+      },
+    },
+  },
+  {
+    name: 'trip_doable',
+    description: 'Call this ONLY after you have built a trip plan from real searched prices (my_free_days for dates, web_search/read_website/find_travel for fares and stays) and at least one combination comes in at or under the ceiling of a want the member set (e.g. "Trip to Hawaii", max $700 airfare + $180/night). want = the want\'s name as they call it; total_usd = the cheapest fitting combination\'s total after any points; ceiling_usd = the want\'s whole ceiling; combos = how many combinations fit. It checks the numbers and, when the plan was built while they weren\'t looking (a watch turn), rings them ONE bell: "«want» looks doable". Never call it with an invented or estimated price, and never when nothing fits.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        want: { type: 'string' }, total_usd: { type: 'number' }, ceiling_usd: { type: 'number' }, combos: { type: 'number' },
+      },
+      required: ['want', 'total_usd', 'ceiling_usd'],
+    },
+  },
+  {
     name: 'my_calendar_drafts',
     description: 'Their DRAFT calendar events (unsaved calendar events, and event drafts from the event composer that sit on their calendar). Lists each with its date/time and whether it blocks their time (an unblocked draft is a dotted outline that helps them plan but never reads as busy; a blocked one holds the time like an event). Hands a door to open each (up to 4). title = exact title to pick one; block=true/false blocks or unblocks that draft (their own calendar — no confirm needed). Never claim a draft is live or that anyone was invited — nobody is until they open it and save.',
     input_schema: {
@@ -495,7 +518,7 @@ export const LIFE_TOOLS = [
 
 export const LIFE_TOOL_SECTION: Record<string, string> = {
   my_lists: 'calendar', change_task: 'calendar', budget_line: 'currentcy', subscriptions: 'currentcy', my_bank: 'currentcy', deliveries: 'currentcy', coupons: 'currentcy',
-  drive_folder: 'saved', drive_doc: 'saved', contacts: 'saved', save_or_hide_post: 'saved', my_shelf: 'library', find_travel: 'market', find_art: 'art', find_food: 'food', pantry: 'food', find_work: 'work', rsvp: 'events', set_candle: 'home', notification_settings: 'profile', my_event: 'events', add_calendar_event: 'calendar', delete_calendar_event: 'calendar', my_calendar_drafts: 'calendar', my_imported_calendar: 'calendar', invite_to_event: 'calendar', draft_message: 'chat', share_calendar: 'calendar', calendars_shared_with_me: 'calendar', remove_duplicate_messages: 'chat', set_clinical_home: 'profile', contact_privacy: 'profile', drive_time: 'maps', set_care_funding: 'concierge', revenue_streams: 'concierge',
+  drive_folder: 'saved', drive_doc: 'saved', contacts: 'saved', save_or_hide_post: 'saved', my_shelf: 'library', find_travel: 'market', find_art: 'art', find_food: 'food', pantry: 'food', find_work: 'work', rsvp: 'events', set_candle: 'home', notification_settings: 'profile', my_event: 'events', add_calendar_event: 'calendar', delete_calendar_event: 'calendar', my_calendar_drafts: 'calendar', my_imported_calendar: 'calendar', my_free_days: 'calendar', trip_doable: 'currentcy', invite_to_event: 'calendar', draft_message: 'chat', share_calendar: 'calendar', calendars_shared_with_me: 'calendar', remove_duplicate_messages: 'chat', set_clinical_home: 'profile', contact_privacy: 'profile', drive_time: 'maps', set_care_funding: 'concierge', revenue_streams: 'concierge',
 };
 
 const enc = encodeURIComponent;
@@ -1796,6 +1819,80 @@ export async function runLifeTool(
     });
     if (!evs.length) return { ok: true, events: [], note: `Nothing${words.length ? ` titled like "${input.query}"` : ''} on their imported calendars between ${from} and ${to}. Lichen only holds about 30 days back and 180 ahead from the last sync — older events would need the member to say when it ran.` };
     return { ok: true, looked: `${from} to ${to}`, patterns, events: evs.slice(0, 60), ...(evs.length > 60 ? { more: evs.length - 60 } : {}) };
+  }
+
+  if (name === 'my_free_days') {
+    type Ev = { id: string; title: string | null; start_date: string; end_date: string | null; start_min: number | null; all_day: boolean; recurrence: Recurrence | null; is_draft: boolean | null; draft_blocks: boolean | null };
+    const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
+    const okDate = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+    const from = okDate(input.from) || iso(Date.now() + 86400_000);
+    let to = okDate(input.to) || iso(Date.parse(from) + 120 * 86400_000);
+    if (Date.parse(to) - Date.parse(from) > 366 * 86400_000) to = iso(Date.parse(from) + 366 * 86400_000);
+    if (to < from) return { ok: false, error: 'The end date comes before the start.' };
+    const minDays = Math.max(1, Math.min(60, Math.round(Number(input.min_days) || 3)));
+    const evCols = 'id,title,start_date,end_date,start_min,all_day,recurrence,is_draft,draft_blocks';
+    const get = (q: string): Promise<unknown[]> => sb(q).then((r) => r.json()).then((j) => Array.isArray(j) ? j : []).catch(() => []);
+    const [own, going, bk, ext] = await Promise.all([
+      get(`events?or=(creator_id.eq.${me},owner_profile_id.eq.${me})&start_date=lte.${to}&select=${evCols}&limit=800`),
+      get(`event_attendees?profile_id=eq.${me}&status=in.(going,tentative)&select=event_id&limit=400`),
+      get(`bookings?or=(provider_id.eq.${me},booker_id.eq.${me})&status=eq.confirmed&on_date=gte.${from}&on_date=lte.${to}&select=on_date,start_min&limit=800`),
+      get(`external_busy?profile_id=eq.${me}&on_date=gte.${from}&on_date=lte.${to}&select=on_date,start_min,all_day,title&limit=1500`),
+    ]);
+    const ownEvs = own as Ev[];
+    const goingIds = (going as { event_id: string }[]).map((g) => g.event_id).filter((id) => !ownEvs.some((e) => e.id === id));
+    const attended = goingIds.length ? await get(`events?id=in.(${goingIds.slice(0, 300).join(',')})&select=${evCols}`) : [];
+    const evs = [...ownEvs, ...(attended as Ev[])].filter((e) => !e.is_draft || e.draft_blocks)
+      .filter((e) => e.recurrence || (e.end_date || e.start_date) >= from);
+    const hm = (m: number | null) => { if (m == null) return ''; const h = Math.floor(m / 60), mm = m % 60; const ap = h >= 12 ? 'pm' : 'am'; const h12 = ((h + 11) % 12) + 1; return mm ? `${h12}:${String(mm).padStart(2, '0')}${ap}` : `${h12}${ap}`; };
+    const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const label = (d: string) => `${DOW[new Date(d + 'T12:00:00Z').getUTCDay()]} ${d}`;
+    const busy = new Map<string, string[]>();
+    const add = (d: string, what: string) => { const l = busy.get(d) ?? []; if (l.length < 4 && !l.includes(what)) l.push(what); busy.set(d, l); };
+    const days: string[] = [];
+    for (let t = Date.parse(from); iso(t) <= to; t += 86400_000) days.push(iso(t));
+    for (const d of days) for (const e of evs) if (occursOn(e, d)) add(d, `${e.all_day || e.start_min == null ? '' : hm(e.start_min) + ' '}${e.title || 'an event'}`.trim());
+    for (const b of bk as { on_date: string; start_min: number | null }[]) add(b.on_date, `${hm(b.start_min)} a booked session`.trim());
+    for (const x of ext as { on_date: string; start_min: number | null; all_day: boolean; title: string | null }[]) add(x.on_date, `${x.all_day ? '' : hm(x.start_min) + ' '}${x.title || 'busy (outside calendar)'}`.trim());
+    // Clear runs first; near-clear runs (at most 2 busy days inside) only when few are clear.
+    const clear: { from: string; to: string; days: number }[] = [];
+    let start = -1;
+    days.forEach((d, i) => {
+      const free = !busy.has(d);
+      if (free && start < 0) start = i;
+      if ((!free || i === days.length - 1) && start >= 0) {
+        const end = free ? i : i - 1;
+        if (end - start + 1 >= minDays) clear.push({ from: days[start], to: days[end], days: end - start + 1 });
+        start = -1;
+      }
+    });
+    let near: { from: string; to: string; days: number; would_miss: string[] }[] = [];
+    if (clear.length < 3) {
+      const len = Math.max(minDays, 3);
+      for (let i = 0; i + len <= days.length; i++) {
+        const span = days.slice(i, i + len);
+        const hit = span.filter((d) => busy.has(d));
+        if (hit.length && hit.length <= 2) near.push({ from: span[0], to: span[len - 1], days: len, would_miss: hit.flatMap((d) => busy.get(d)!.map((w) => `${label(d)}: ${w}`)) });
+      }
+      near.sort((a, b) => a.would_miss.length - b.would_miss.length || a.from.localeCompare(b.from));
+      const picked: typeof near = [];
+      for (const n of near) if (!picked.some((p) => !(n.to < p.from || n.from > p.to))) picked.push(n);
+      near = picked.slice(0, 6).sort((a, b) => a.from.localeCompare(b.from));
+    }
+    return {
+      ok: true, looked: `${from} to ${to}`, min_days: minDays,
+      clear: clear.slice(0, 12).map((c) => ({ ...c, from_label: label(c.from), to_label: label(c.to) })),
+      ...(clear.length > 12 ? { more_clear: clear.length - 12 } : {}),
+      ...(near.length ? { near_clear: near } : {}),
+      note: 'Tasks never count as busy. Imported calendars count only where the member marked them busy; Lichen holds about 180 days of them.',
+    };
+  }
+
+  if (name === 'trip_doable') {
+    const want = String(input.want ?? '').trim().slice(0, 120);
+    const total = Number(input.total_usd), ceiling = Number(input.ceiling_usd);
+    if (!want || !(total > 0) || !(ceiling > 0)) return { ok: false, error: 'The want, its ceiling and the plan\'s total (from real searched prices) are all needed.' };
+    if (total > ceiling) return { ok: true, fits: false, note: `$${Math.round(total)} is over the $${Math.round(ceiling)} ceiling — this plan doesn't fit yet, so no bell. Say so plainly only if they asked.` };
+    return { ok: true, fits: true, want, total: Math.round(total), ceiling: Math.round(ceiling), combos: Math.max(1, Math.round(Number(input.combos) || 1)) };
   }
 
   if (name === 'my_calendar_drafts') {
