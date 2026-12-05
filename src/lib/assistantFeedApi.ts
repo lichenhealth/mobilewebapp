@@ -626,6 +626,25 @@ export async function deleteConvo(group: ConvoGroup): Promise<string[]> {
   return ids;
 }
 
+/** A GUESSED NAME, LIKE GOOGLE DOCS (founder 2026-12-05, superseding the
+ *  2026-10-12 Untitled filler: "auto name the conversation as a guess…
+ *  the first line or two of what you type in if you don't create a
+ *  title"): the member's first message, its first line, trimmed to a few
+ *  words. Untitled «Thread» N stays only when they haven't written yet. */
+export function guessTitle(g: { entries: FeedPostRow[] }): string | null {
+  const first = g.entries.find((e) => e.author === 'member' && (e.body || '').trim());
+  if (!first) return null;
+  const line = first.body.trim().split(/\n+/)[0].replace(/\s+/g, ' ').replace(/^(hey|hi|hello|ok|okay|so|um+|uh+)[,!.\s]+/i, '').trim();
+  if (!line) return null;
+  const words = line.split(' ');
+  let out = '';
+  for (const w of words) { if ((out + ' ' + w).trim().length > 52) break; out = (out + ' ' + w).trim(); }
+  if (!out) out = line.slice(0, 52);
+  out = out.replace(/[,;:\-–—\s]+$/, '');
+  const cut = out.length < line.length;
+  return out.charAt(0).toUpperCase() + out.slice(1) + (cut ? '…' : '');
+}
+
 /** Group feed rows into conversations, newest activity first — the ONE
  *  grouping both the feed's list and the brief's history log render.
  *  `names` overlays the member's chosen titles (loadConvoNames). */
@@ -676,7 +695,7 @@ export function groupConvos(rows: FeedPostRow[], names?: Record<string, string>)
     list.forEach((g) => {
       if (isSummaryReply(g)) return;
       n += 1;
-      g.title = names?.[g.id] ?? `Untitled ${threadLabel(g.thread)} ${n}`;
+      g.title = names?.[g.id] ?? guessTitle(g) ?? `Untitled ${threadLabel(g.thread)} ${n}`;
     });
   });
   return groups.sort((a, b) => +new Date(b.last.created_at) - +new Date(a.last.created_at));

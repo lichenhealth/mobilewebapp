@@ -543,6 +543,24 @@
   font-family: inherit; font-size: 12px; color: var(--ink-faint);
 }
 .afeed__convohead-btn:hover { color: var(--peach-deep); }
+.afeed__convohead--sticky {
+  position: sticky; top: var(--top-h); z-index: 5;
+  background: var(--bone); padding: 8px 0;
+  border-bottom: 1px solid var(--bone-edge);
+}
+.afeed__convohead-all {
+  flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--bone-warm); border: 1px solid var(--bone-edge);
+  color: var(--ink-soft); cursor: pointer; padding: 0;
+}
+.afeed__convohead-all:hover { color: var(--peach-deep); border-color: var(--peach); }
+.afeed__convohead-icons { margin-left: auto; display: inline-flex; gap: 4px; flex-shrink: 0; }
+.afeed__convohead-icon {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--peach-tint); border: 1px solid var(--peach); color: var(--peach-deep);
+}
 .afeed__convohead-input {
   flex: 1; min-width: 0; font: inherit; font-size: 15px; color: var(--ink);
   padding: 6px 10px; background: var(--bone-warm);

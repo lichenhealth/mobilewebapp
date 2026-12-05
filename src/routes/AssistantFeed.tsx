@@ -1342,13 +1342,29 @@ export default function AssistantFeed() {
           wears its title — the chosen name, or its own first words — with a
           quiet Rename beside it. A name is organization enough: the list
           sorts by freshness and the sections wear their icons. */}
-      {!listMode && personal && openConvo && openConvo !== 'new' && !loading && (() => {
-        const cur = convos.find((c) => c.id === openConvo);
-        const canName = /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(openConvo);
-        const title = convoNames[openConvo] ?? cur?.title ?? '';
+      {!listMode && personal && openConvo && !loading && (() => {
+        const fresh = openConvo === 'new';
+        const cur = fresh ? undefined : convos.find((c) => c.id === openConvo);
+        const canName = !fresh && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(openConvo);
+        const title = fresh ? 'New conversation' : (convoNames[openConvo] ?? cur?.title ?? '');
         if (!title && !nameEdit) return null;
+        // WHERE THIS CONVERSATION HAS BEEN (founder 2026-12-05: "I would
+        // have the event icon in the upper right. And then if it goes to
+        // Marketplace or other places, then you'll pull in all of those
+        // icons"): the filing thread or the section it came from, plus
+        // every section its replies touched — the list's icon set, here.
+        const icons: string[] = [...(cur?.sections ?? [])];
+        const origin = litSec || (thread !== 'general' ? thread : '');
+        if (origin && !icons.includes(origin)) icons.unshift(origin);
         return (
-          <div className="afeed__convohead">
+          <div className="afeed__convohead afeed__convohead--sticky">
+            {/* THE OLD CONVERSATIONS ARE ONE TAP AWAY (founder 2026-12-05: "I
+                don't know where the historical conversations went") — the
+                section's brief lists every one. */}
+            <button className="afeed__convohead-all" title="All conversations" aria-label="All conversations"
+              onClick={() => navigate(`/assistant?section=${litSec || (thread === 'general' ? 'home' : thread)}#conversations`)}>
+              <Icon name="queue" size={15} />
+            </button>
             {nameEdit ? (
               <input
                 className="afeed__convohead-input"
@@ -1371,6 +1387,15 @@ export default function AssistantFeed() {
                   </button>
                 )}
               </>
+            )}
+            {icons.length > 0 && !nameEdit && (
+              <span className="afeed__convohead-icons" aria-label={'In this conversation: ' + icons.map(sectionLabel).join(', ')}>
+                {icons.slice(0, 6).map((sx) => (
+                  <span key={sx} className="afeed__convohead-icon" title={sectionLabel(sx)}>
+                    <Icon name={sectionIcon(sx) as IconName} size={15} />
+                  </span>
+                ))}
+              </span>
             )}
           </div>
         );

@@ -458,3 +458,5 @@ get a short welcome flight and a guided tour.
 
 ## Your AI Partner can open things for you
 Ask — typed or spoken, from anywhere — "open the draft you made", "pull up that email from Katie", "show me my shopping list", and your AI Partner opens it on your screen, the way a browser assistant opens a tab. It can open any part of Lichen it can look up: drafts, emails, docs, tasks, events, bookings, chats, contacts, folders, people's and groups' pages, any section. It only moves the screen on the device you asked from. Sending, publishing and paying still wait for your own tap.
+
+An open AI Partner conversation keeps a small header pinned at the top: a list button (all your conversations), the conversation's name, and on the right the icons of every section it has touched (Events if it started from the event builder, Marketplace if a paid post went there…). An unnamed conversation is named from the first line the member typed, like Google Docs; Rename changes it.

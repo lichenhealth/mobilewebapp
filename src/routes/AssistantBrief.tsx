@@ -38,6 +38,7 @@ import { loadMyWeb, loadMyRecommendations } from '../lib/myceliumApi';
 import { listBookableTypes } from '../lib/bookingApi';
 import { listBudget, wantPartsLine, wantWhenLine } from '../lib/budgetApi';
 import { listRewards } from '../lib/rewardsApi';
+import { useHashScroll } from '../lib/useHashScroll';
 import { listGiftedStays, myIdentityTags, readStayGift, giftQualifies, giftAudience } from '../lib/giftStayApi';
 
 // The assistant on every page (founder 2026-07-28): tap the brain, get the
@@ -136,6 +137,7 @@ function timeAgo(at: number): string {
 
 export default function AssistantBrief() {
   const navigate = useNavigate();
+  useHashScroll();
   const [params] = useSearchParams();
   // Entities the brief may name, with where they live. Built from what the
   // CLIENT already gathered — never from the model — so a link can't be
@@ -1628,7 +1630,7 @@ export default function AssistantBrief() {
           own. Each row opens the real exchange in the feed. Not the retired
           generic pills — this is the member's own history, in context. */}
       {briefConvos.length > (lastConvo && !clean ? 1 : 0) && (
-        <div className="afeed__convos abrief__convos">
+        <div id="conversations" className="afeed__convos abrief__convos">
           <p className="abrief__convos-h">{clean ? 'Your conversations' : 'Earlier conversations'}</p>
           {briefConvos.filter((c) => clean || c.id !== lastConvo?.id).map((c) => {
             const renaming = briefRename === c.id;
