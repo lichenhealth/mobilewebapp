@@ -102,6 +102,7 @@ Section agents: build these, then delete your line. (Written by the nightly upgr
 
 ## Active claims
 
+- Current-cy agent · tax picture (estimates + CPA-style AI read) · new migration, src/components/TaxCard.*, src/lib/taxApi.ts, src/routes/Currentcy.tsx, lifeTools tax tool, assistant-feed small hunk, CLAUDE.md/MEMBER_GUIDE/parity small hunks · 2026-12-05 12:10 Denver
 - AI Partner agent · conversation-mode words bubble (collapsed/expanded, frosted, tail) · src/components/BrainCompanion.tsx/.css, CLAUDE.md + docs/MEMBER_GUIDE.md small hunks · 2026-12-05 11:52 Denver
 
 
