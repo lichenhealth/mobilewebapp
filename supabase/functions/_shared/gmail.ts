@@ -360,6 +360,77 @@ export async function labelNames(profileId: string, accountId: string): Promise<
   return new Map(all.map((l) => [l.id, l.name]));
 }
 
+/** Gmail's search form of a label name: lowercase, spaces and slashes as
+ *  hyphens ("Business Expenses" → label:business-expenses). */
+export function labelQuery(name: string): string {
+  return `label:${name.trim().toLowerCase().replace(/[\s/]+/g, '-')}`;
+}
+/** A filter's criteria as one Gmail search. */
+export function criteriaQuery(c: Record<string, unknown>): string {
+  const str = (k: string) => (typeof c[k] === 'string' ? (c[k] as string).trim() : '');
+  const parts: string[] = [];
+  if (str('from')) parts.push(`from:(${str('from')})`);
+  if (str('to')) parts.push(`to:(${str('to')})`);
+  if (str('subject')) parts.push(`subject:(${str('subject')})`);
+  if (str('query')) parts.push(`(${str('query')})`);
+  if (str('negatedQuery')) parts.push(`-(${str('negatedQuery')})`);
+  if (c.hasAttachment === true) parts.push('has:attachment');
+  return parts.join(' ');
+}
+
+/** RETROACTIVE FILTERS (founder 2026-12-05: "apply filters retroactively to
+ *  mail across all linked google inboxes and then move them into the filter
+ *  on lichen's app that I created"). Gmail filters only touch NEW mail; this
+ *  runs a filter's own actions over mail already in the account. The search
+ *  skips what's already done (already labeled / no longer in the inbox…), so
+ *  calling it again carries on where a capped run stopped. Spam and Trash are
+ *  never searched. Trash moves go one by one (recoverable 30 days). */
+export async function applyToExisting(profileId: string, accountId: string, criteria: Record<string, unknown>,
+  action: { addLabelIds?: string[]; removeLabelIds?: string[] }, opts: { labelName?: string; cap?: number } = {}): Promise<{ moved: number; more: boolean }> {
+  const base = criteriaQuery(criteria);
+  if (!base) throw new Error('That filter has nothing to match on.');
+  const add = action.addLabelIds ?? []; const remove = action.removeLabelIds ?? [];
+  const toTrash = add.includes('TRASH');
+  let todo = '';
+  if (toTrash) { /* trashed mail drops out of the search on its own */ }
+  else if (opts.labelName) todo = `-${labelQuery(opts.labelName)}`;
+  else if (remove.includes('INBOX')) todo = 'in:inbox';
+  else if (remove.includes('UNREAD')) todo = 'is:unread';
+  else if (add.includes('STARRED')) todo = '-is:starred';
+  const q = `${base} ${todo}`.trim();
+  const cap = Math.min(opts.cap ?? 1000, toTrash ? 200 : 2000);
+  const token = await accessTokenFor(profileId, accountId);
+  const ids: string[] = []; let page = ''; let more = false;
+  while (ids.length < cap) {
+    const r = await gm(token, `messages?q=${encodeURIComponent(q)}&maxResults=500${page ? `&pageToken=${page}` : ''}`) as { messages?: { id: string }[]; nextPageToken?: string };
+    ids.push(...(r.messages ?? []).map((m) => m.id));
+    if (!r.nextPageToken) break;
+    page = r.nextPageToken;
+  }
+  if (ids.length > cap) { ids.length = cap; more = true; }
+  else if (page && ids.length >= cap) more = true;
+  if (toTrash) {
+    for (const id of ids) await gm(token, `messages/${encodeURIComponent(id)}/trash`, { method: 'POST' });
+  } else {
+    const a = add.filter((l) => l !== 'TRASH');
+    if (a.length || remove.length) {
+      for (let i = 0; i < ids.length; i += 1000) {
+        await gm(token, 'messages/batchModify', { method: 'POST', body: JSON.stringify({ ids: ids.slice(i, i + 1000), addLabelIds: a, removeLabelIds: remove }) });
+      }
+    }
+  }
+  return { moved: ids.length, more };
+}
+
+/** The labels a member's filters file mail into, on one inbox — the "folders"
+ *  Lichen Mail shows as bubbles. Empty when the inbox lacks filter permission. */
+export async function filterLabels(profileId: string, accountId: string): Promise<string[]> {
+  const [fs, names] = await Promise.all([listFilters(profileId, accountId), labelNames(profileId, accountId)]);
+  const out = new Set<string>();
+  for (const f of fs) for (const id of f.action?.addLabelIds ?? []) if (id.startsWith('Label_') && names.get(id)) out.add(names.get(id)!);
+  return [...out];
+}
+
 /** Move a thread to the account's Trash — recoverable there for 30 days
  *  (gmail.modify allows trash, never permanent delete). */
 export async function trashThread(profileId: string, accountId: string, threadId: string) {

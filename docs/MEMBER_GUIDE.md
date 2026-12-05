@@ -205,7 +205,10 @@ behalf say so plainly.
 **Mail** (testers only for now) — connected Gmail inboxes in one list,
 Lichen's own sorting (Primary / Subscriptions / Promotions / Updates, which
 learns from corrections), filters, unsubscribe, drafts the AI writes that
-the member sends.
+the member sends. The AI Partner can make a filter on one inbox or all of
+them and file the mail ALREADY there too ("put the old WestFax receipts in
+Business Expenses") — every label a filter files into shows on the Mail
+screen as its own bubble under "Your filters".
 
 **Drive** — everything that's theirs: saved posts, things they created,
 drafts, folders (nestable), personal docs, spreadsheets (real formulas,

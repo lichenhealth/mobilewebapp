@@ -7,8 +7,9 @@
 //   modify { accountId, threadId, add?, remove? } → archive / unread / star
 //   send   { accountId, threadId?, to, cc?, subject, body }
 //   draft  { ...same }                         → a Gmail draft
+//   labels {}                                  → the labels their filters file into, across inboxes
 // Every account is checked against the CALLER's own mail_accounts row.
-import { mailTester, mailAccountsOf, listThreads, mailSortRules, readThread, attachmentData, modifyThread, trashThread, unsubscribeThread, sendMail, draftMail, sendDraft, updateDraft, discardDraft, type ThreadSummary } from '../_shared/gmail.ts';
+import { mailTester, mailAccountsOf, listThreads, mailSortRules, readThread, attachmentData, modifyThread, trashThread, unsubscribeThread, sendMail, draftMail, sendDraft, updateDraft, discardDraft, filterLabels, type ThreadSummary } from '../_shared/gmail.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
@@ -44,6 +45,21 @@ Deno.serve(async (req) => {
         })));
         const threads = lists.flat().sort((x, y) => y.date.localeCompare(x.date));
         return json({ threads, errors });
+      }
+      case 'labels': {
+        // The labels the member's filters file mail into (founder 2026-12-05) —
+        // shown on Mail as bubbles. An inbox without filter permission is skipped.
+        const accts = await mailAccountsOf(me);
+        const byName = new Map<string, { name: string; accounts: string[] }>();
+        await Promise.all(accts.map(async (a) => {
+          const names = await filterLabels(me, a.id).catch(() => [] as string[]);
+          for (const n of names) {
+            const k = n.toLowerCase();
+            const row = byName.get(k) ?? { name: n, accounts: [] };
+            row.accounts.push(a.id); byName.set(k, row);
+          }
+        }));
+        return json({ labels: [...byName.values()].sort((x, y) => x.name.localeCompare(y.name)) });
       }
       case 'thread': {
         const t = await readThread(me, s('accountId'), s('threadId'));

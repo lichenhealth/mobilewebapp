@@ -71,6 +71,15 @@ export async function loadInbox(accountIds: string[], q: string, max?: number): 
   return call('mail-api', { action: 'inbox', accountIds, q, max });
 }
 
+/** The labels the member's filters file mail into, across inboxes. */
+export async function loadFilterLabels(): Promise<{ name: string; accounts: string[] }[]> {
+  try { return (await call<{ labels: { name: string; accounts: string[] }[] }>('mail-api', { action: 'labels' })).labels ?? []; }
+  catch { return []; }
+}
+/** Gmail's search form of a label name ("Business Expenses" → label:business-expenses). */
+export function labelOp(name: string): string {
+  return `label:${name.trim().toLowerCase().replace(/[\s/]+/g, '-')}`;
+}
 export async function loadMailThread(accountId: string, threadId: string): Promise<MailThread> {
   return call('mail-api', { action: 'thread', accountId, threadId });
 }

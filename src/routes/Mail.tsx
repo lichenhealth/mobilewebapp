@@ -10,7 +10,7 @@ import { useTopBackFor } from '../lib/topBack';
 import {
   mailEnabled, listMailAccounts, connectMail, disconnectMail, loadInbox, loadMailThread,
   modifyMailThread, trashMailThread, unsubscribeMailThread, sendMail, saveMailDraft, senderName, senderAddress, rowSender,
-  sendMailDraft, updateMailDraft, discardMailDraft, saveMailSort, type MailMessage, type MailKind,
+  sendMailDraft, updateMailDraft, discardMailDraft, saveMailSort, loadFilterLabels, labelOp, type MailMessage, type MailKind,
   type MailAccount, type ThreadSummary, type MailThread,
 } from '../lib/mailApi';
 import './Mail.css';
@@ -59,6 +59,10 @@ export default function Mail() {
   const [msg, setMsg] = useState<string | null>(null);
   const [sure, setSure] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  // YOUR FILTERS' LABELS ARE PLACES (founder 2026-12-05: "move them into the
+  // filter on lichen's app that I created") — every label a filter files into,
+  // across inboxes, is a bubble here; tapping it shows what's filed there.
+  const [fLabels, setFLabels] = useState<{ name: string; accounts: string[] }[]>([]);
 
   const openKey = params.get('thread'); // "<accountId>:<threadId>"
   // A DOOR INTO ONE EMAIL LANDS IN THE INBOX ON DESKTOP (founder
@@ -79,6 +83,16 @@ export default function Mail() {
   useEffect(() => { void mailEnabled(user?.id).then(setAllowed); }, [user?.id]);
   const refreshAccounts = useCallback(() => listMailAccounts().then(setAccounts), []);
   useEffect(() => { if (allowed) void refreshAccounts(); }, [allowed, refreshAccounts]);
+  useEffect(() => { if (allowed && accounts.length) void loadFilterLabels().then(setFLabels); }, [allowed, accounts.length]);
+  // A door from the AI Partner (?label=Business Expenses) lights that label.
+  useEffect(() => {
+    const l = params.get('label');
+    if (!l) return;
+    setFilters((f) => (f.includes(labelOp(l)) ? f : [...f, labelOp(l)]));
+    const next = new URLSearchParams(params); next.delete('label');
+    setParams(next, { replace: true });
+  }, [params, setParams]);
+  const labelName = (op: string) => fLabels.find((l) => labelOp(l.name) === op)?.name;
 
   // The Google round trip lands here with ?mail=…
   useEffect(() => {
@@ -322,7 +336,7 @@ export default function Mail() {
           {(filters.length > 0 || cat.length > 0) && (
             <div className="mail__bubbles" aria-label="Filters on">
               {cat.map((id) => <span key={id} className="mail__bubble">{CATS.find((c) => c.id === id)?.label}<button aria-label="Remove" onClick={() => setCat(cat.filter((x) => x !== id))}>×</button></span>)}
-              {filters.map((f) => <span key={f} className="mail__bubble">{prettyOp(f)}<button aria-label={`Remove ${prettyOp(f)}`} onClick={() => toggleFilter(f)}>×</button></span>)}
+              {filters.map((f) => <span key={f} className="mail__bubble">{labelName(f) ?? prettyOp(f)}<button aria-label={`Remove ${labelName(f) ?? prettyOp(f)}`} onClick={() => toggleFilter(f)}>×</button></span>)}
             </div>
           )}
           {accounts.length > 0 && (
@@ -338,6 +352,19 @@ export default function Mail() {
                 onClick={() => { setBusy('connect'); void connectMail().catch((e) => { setMsg(e.message); setBusy(null); }); }}>
                 {busy === 'connect' ? 'Opening Google…' : '+ Add mail'}
               </button>
+            </div>
+          )}
+          {fLabels.length > 0 && (
+            <div className="mail__lenses mail__flabels" aria-label="Your filters">
+              <span className="mail__flabels-lbl">Your filters</span>
+              {fLabels.map((l) => {
+                const op = labelOp(l.name); const on = filters.includes(op);
+                return (
+                  <button key={l.name} className={'mail__lens' + (on ? ' is-on' : '')} aria-pressed={on} onClick={() => toggleFilter(op)}>
+                    <Icon name="tag" size={12} /> {l.name}
+                  </button>
+                );
+              })}
             </div>
           )}
           {!openKey && composer}
@@ -541,7 +568,8 @@ function toggleIn<T>(list: T[], v: T, total: number): T[] {
 }
 function composeQuery(text: string, filters: string[]): string {
   const parts: string[] = [];
-  const scoped = filters.some((f) => /^in:/i.test(f));
+  // A label holds filed mail, which is usually archived — search all of it.
+  const scoped = filters.some((f) => /^(in|label):/i.test(f));
   if (!text.trim() && !scoped) parts.push('in:inbox');
   parts.push(...filters);
   if (text.trim()) parts.push(text.trim());

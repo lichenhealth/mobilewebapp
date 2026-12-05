@@ -90,3 +90,8 @@
 .mail__sortas-lbl strong { color: var(--ink-soft); font-weight: 500; }
 .mail__sortas-dom { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .mail__sortas .mail__fine, .mail__sortas .mail__err { flex-basis: 100%; margin: 2px 0 0; }
+
+/* Your filters' labels (2026-12-05) — the places filed mail lives. */
+.mail__flabels { align-items: center; }
+.mail__flabels-lbl { font-family: var(--font-mono, monospace); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); margin-right: 2px; }
+.mail__flabels .mail__lens { display: inline-flex; align-items: center; gap: 5px; }

@@ -4,7 +4,7 @@
 // account itself (Gmail and Lichen Mail both show it) and the person sends.
 // Every account resolves against the SENDER's own mail_accounts rows; a
 // thread id only ever reaches their own mailbox through their own token.
-import { mailAccountsOf, listThreads, mailSortRules, saveMailSortRule, readThread, draftMail, sendMail, trashThread, modifyThread, unsubscribeThread, unsubscribeLinks, type UnsubResult, listFilters, createFilter, deleteFilter, labelIdFor, labelNames, type MailAccount } from './gmail.ts';
+import { mailAccountsOf, listThreads, mailSortRules, saveMailSortRule, readThread, draftMail, sendMail, trashThread, modifyThread, unsubscribeThread, unsubscribeLinks, type UnsubResult, listFilters, createFilter, deleteFilter, labelIdFor, labelNames, applyToExisting, type MailAccount } from './gmail.ts';
 
 type Out = { ok: boolean; [k: string]: unknown };
 
@@ -80,17 +80,18 @@ export const MAIL_TOOLS = [
   },
   {
     name: 'mail_filters',
-    description: 'Gmail FILTERS (standing rules for future mail) on one of their inboxes. op "list" shows them; op "create" makes one — match by from / to / subject / query (Gmail search grammar), then any of: skip_inbox (archive it on arrival), mark_read, star, trash, label (a label name, created if missing), never_spam; op "delete" removes one by filter_id from list. Create or delete ONLY a rule the member asked for in their own words, and say plainly what it now does to future mail. A filter never forwards. If Gmail refuses for missing permission, a Reconnect card is attached automatically — tell them to tap it here and say when they\'re back.',
+    description: 'Gmail FILTERS on their inboxes — and filing mail that is ALREADY there. account = one address, or empty/"all" for EVERY connected inbox at once. op "list" shows the filters (filter_id, which inbox, what it matches, labels it files into). op "create" makes a filter — match by from / to / subject / query (Gmail search grammar), then any of: skip_inbox (archive), mark_read, star, trash, label (a label name, created if missing), never_spam — and with apply_to_existing (default true unless it trashes) it ALSO files every matching email already in that inbox the same way. op "apply" runs filing on existing mail without making a new rule: either label = the name of a label their filters already file into (runs every filter that files there, on every inbox you named) — this is how "put the old WestFax mail in Business Expenses too" works — or filter_id from list, or match fields + actions given directly. The labels show on Lichen\'s Mail screen as their own bubbles, so filed mail is findable there. op "delete" removes one by filter_id (needs the one account). Up to ~1000 emails per inbox per call; if the result says more remain, call apply again (it skips what is already filed). Create, apply or delete ONLY what the member asked for in their own words, and say plainly how many emails were filed where. A filter never forwards. If Gmail refuses for missing permission, a Reconnect card is attached automatically — tell them to tap it here and say when they\'re back.',
     input_schema: {
       type: 'object',
       properties: {
-        account: { type: 'string' }, op: { type: 'string', enum: ['list', 'create', 'delete'] },
+        account: { type: 'string' }, op: { type: 'string', enum: ['list', 'create', 'apply', 'delete'] },
         from: { type: 'string' }, to: { type: 'string' }, subject: { type: 'string' }, query: { type: 'string' },
         skip_inbox: { type: 'boolean' }, mark_read: { type: 'boolean' }, star: { type: 'boolean' },
         trash: { type: 'boolean' }, label: { type: 'string' }, never_spam: { type: 'boolean' },
+        apply_to_existing: { type: 'boolean' },
         filter_id: { type: 'string' },
       },
-      required: ['account', 'op'],
+      required: ['op'],
     },
   },
 ];
@@ -139,6 +140,7 @@ export async function runMailTool(profileId: string, name: string, input: Record
       if (!chosen.length) return { ok: false, error: `Not one of their inboxes. Connected: ${list}.` };
       return { ok: true, reconnect: chosen.map((a) => a.email), note: 'A Reconnect card with one button per inbox is attached to this reply.' };
     }
+    if (name === 'mail_filters') return await runFilters(profileId, accts, input);
     const acct = pick(accts, s('account'));
     if (!acct) return { ok: false, error: `Name the inbox by its exact address. Connected: ${list}.` };
     if (name === 'read_mail') {
@@ -235,39 +237,6 @@ export async function runMailTool(profileId: string, name: string, input: Record
         door: { path: '/mail', label: 'Open Mail' },
       };
     }
-    if (name === 'mail_filters') {
-      const scopeHint = (e: unknown) => {
-        const m = e instanceof Error ? e.message : String(e);
-        return /403|insufficient|scope/i.test(m)
-          ? { ok: false, error: `${acct.email} needs one Reconnect before filters work (a new Google permission). A Reconnect card is already on its way to them in this reply — tell them to tap it and say when they're back, then you'll finish.`, reconnect: [acct.email] }
-          : { ok: false, error: m };
-      };
-      const b = (k: string) => input[k] === true;
-      try {
-        if (s('op') === 'list') {
-          const [fs, names] = await Promise.all([listFilters(profileId, acct.id), labelNames(profileId, acct.id)]);
-          return { ok: true, filters: fs.map((f) => ({ filter_id: f.id, matches: f.criteria, adds: (f.action?.addLabelIds ?? []).map((x) => names.get(x) ?? x), removes: (f.action?.removeLabelIds ?? []).map((x) => names.get(x) ?? x) })) };
-        }
-        if (s('op') === 'delete') {
-          if (!s('filter_id')) return { ok: false, error: 'Which filter? List them first.' };
-          await deleteFilter(profileId, acct.id, s('filter_id'));
-          return { ok: true, note: `Filter removed from ${acct.email}. Mail already sorted stays where it is.` };
-        }
-        const criteria: Record<string, unknown> = {};
-        for (const k of ['from', 'to', 'subject', 'query']) if (s(k).trim()) criteria[k] = s(k).trim();
-        if (!Object.keys(criteria).length) return { ok: false, error: 'What should the filter match — a sender, a subject, words?' };
-        const add: string[] = []; const remove: string[] = [];
-        if (b('skip_inbox')) remove.push('INBOX');
-        if (b('mark_read')) remove.push('UNREAD');
-        if (b('star')) add.push('STARRED');
-        if (b('trash')) add.push('TRASH');
-        if (b('never_spam')) remove.push('SPAM');
-        if (s('label').trim()) add.push(await labelIdFor(profileId, acct.id, s('label').trim()));
-        if (!add.length && !remove.length) return { ok: false, error: 'What should it do — skip the inbox, mark read, label, star, trash?' };
-        const f = await createFilter(profileId, acct.id, criteria, { addLabelIds: add, removeLabelIds: remove });
-        return { ok: true, filter_id: f.id, note: `Filter made on ${acct.email}. It applies to NEW mail from now on; mail already there is untouched (tidy_mail can move it).`, door: { path: '/mail', label: 'Open Mail' } };
-      } catch (e) { return scopeHint(e); }
-    }
     return { ok: false, error: 'Unknown mail tool.' };
   } catch (e) {
     const m = e instanceof Error ? e.message : String(e);
@@ -276,4 +245,128 @@ export async function runMailTool(profileId: string, name: string, input: Record
     }
     return { ok: false, error: m };
   }
+}
+
+// ── FILTERS, ACROSS EVERY INBOX, BACKWARDS TOO (founder 2026-12-05) ──
+type FilterAction = { addLabelIds: string[]; removeLabelIds: string[] };
+async function runFilters(profileId: string, accts: MailAccount[], input: Record<string, unknown>): Promise<Out & { door?: { path: string; label: string } }> {
+  const s = (k: string) => (typeof input[k] === 'string' ? (input[k] as string).trim() : '');
+  const b = (k: string) => input[k] === true;
+  const list = accts.map((a) => a.email).join(', ');
+  const who = s('account').toLowerCase();
+  const targets = !who || who === 'all' ? accts : accts.filter((a) => a.email.toLowerCase() === who);
+  if (!targets.length) return { ok: false, error: `Not one of their inboxes. Connected: ${list}.` };
+  const op = s('op');
+  const needReconnect: string[] = []; const problems: string[] = [];
+  const caught = (a: MailAccount, e: unknown) => {
+    const m = e instanceof Error ? e.message : String(e);
+    if (/403|insufficient|scope|reconnect/i.test(m)) needReconnect.push(a.email); else problems.push(`${a.email}: ${m.slice(0, 160)}`);
+  };
+  const tail = () => ({
+    ...(needReconnect.length ? { reconnect: needReconnect, note_reconnect: `${needReconnect.join(', ')} need one Reconnect before filters work there (a new Google permission). A Reconnect card is attached — they tap it and say when they're back, then you finish those.` } : {}),
+    ...(problems.length ? { problems } : {}),
+  });
+  const criteria: Record<string, unknown> = {};
+  for (const k of ['from', 'to', 'subject', 'query']) if (s(k)) criteria[k] = s(k);
+
+  if (op === 'list') {
+    const out: unknown[] = [];
+    for (const a of targets) {
+      try {
+        const [fs, names] = await Promise.all([listFilters(profileId, a.id), labelNames(profileId, a.id)]);
+        for (const f of fs) out.push({ account: a.email, filter_id: f.id, matches: f.criteria, adds: (f.action?.addLabelIds ?? []).map((x) => names.get(x) ?? x), removes: (f.action?.removeLabelIds ?? []).map((x) => names.get(x) ?? x) });
+      } catch (e) { caught(a, e); }
+    }
+    return { ok: out.length > 0 || !needReconnect.length, filters: out, ...tail() };
+  }
+  if (op === 'delete') {
+    if (targets.length !== 1) return { ok: false, error: 'Deleting needs the one inbox the filter is on — list them first.' };
+    if (!s('filter_id')) return { ok: false, error: 'Which filter? List them first.' };
+    try { await deleteFilter(profileId, targets[0].id, s('filter_id')); }
+    catch (e) { caught(targets[0], e); return { ok: false, ...tail() }; }
+    return { ok: true, note: `Filter removed from ${targets[0].email}. Mail already filed stays where it is.` };
+  }
+
+  // The actions asked for directly (create, or apply with match fields).
+  const directAction = async (a: MailAccount): Promise<FilterAction> => {
+    const add: string[] = []; const remove: string[] = [];
+    if (b('skip_inbox')) remove.push('INBOX');
+    if (b('mark_read')) remove.push('UNREAD');
+    if (b('star')) add.push('STARRED');
+    if (b('trash')) add.push('TRASH');
+    if (b('never_spam')) remove.push('SPAM');
+    if (s('label')) add.push(await labelIdFor(profileId, a.id, s('label')));
+    return { addLabelIds: add, removeLabelIds: remove };
+  };
+  const hasDirect = b('skip_inbox') || b('mark_read') || b('star') || b('trash') || b('never_spam') || !!s('label');
+  const report: string[] = []; let anyMore = false; let total = 0;
+  const run = async (a: MailAccount, c: Record<string, unknown>, act: FilterAction, labelName?: string) => {
+    // Never-spam is a future-only promise; existing spam is never searched.
+    const r = await applyToExisting(profileId, a.id, c, { addLabelIds: act.addLabelIds, removeLabelIds: act.removeLabelIds.filter((x) => x !== 'SPAM') }, { labelName });
+    total += r.moved; if (r.more) anyMore = true;
+    return r;
+  };
+
+  if (op === 'create') {
+    if (!Object.keys(criteria).length) return { ok: false, error: 'What should the filter match — a sender, a subject, words?' };
+    if (!hasDirect) return { ok: false, error: 'What should it do — skip the inbox, mark read, label, star, trash?' };
+    const backwards = typeof input.apply_to_existing === 'boolean' ? (input.apply_to_existing as boolean) : !b('trash');
+    const made: string[] = [];
+    for (const a of targets) {
+      try {
+        const act = await directAction(a);
+        await createFilter(profileId, a.id, criteria, act);
+        made.push(a.email);
+        if (backwards) { const r = await run(a, criteria, act, s('label') || undefined); report.push(`${a.email}: ${r.moved} existing email${r.moved === 1 ? '' : 's'} filed${r.more ? ' (more remain)' : ''}`); }
+      } catch (e) { caught(a, e); }
+    }
+    return {
+      ok: made.length > 0,
+      note: made.length
+        ? `Filter made on ${made.join(', ')} for new mail.${backwards ? ` Mail already there: ${total} email${total === 1 ? '' : 's'} filed${anyMore ? ' — more remain; call op "apply" with the same match to carry on' : ''}.` : ' Mail already there was left alone (op "apply" can file it).'}${s('label') ? ` "${s('label')}" shows as its own bubble on their Mail screen.` : ''}`
+        : 'No filter was made.',
+      ...(report.length ? { per_inbox: report } : {}), ...tail(),
+      door: { path: s('label') ? `/mail?label=${encodeURIComponent(s('label'))}` : '/mail', label: s('label') ? `Open “${s('label')}” in Mail` : 'Open Mail' },
+    };
+  }
+
+  if (op === 'apply') {
+    for (const a of targets) {
+      try {
+        if (s('filter_id')) {
+          const f = (await listFilters(profileId, a.id)).find((x) => x.id === s('filter_id'));
+          if (!f) continue;
+          const names = await labelNames(profileId, a.id);
+          const lab = (f.action?.addLabelIds ?? []).map((x) => names.get(x)).find((n) => n && !/^[A-Z_]+$/.test(n));
+          const r = await run(a, f.criteria ?? {}, { addLabelIds: f.action?.addLabelIds ?? [], removeLabelIds: f.action?.removeLabelIds ?? [] }, lab);
+          report.push(`${a.email}: ${r.moved} filed${r.more ? ' (more remain)' : ''}`);
+        } else if (Object.keys(criteria).length) {
+          if (!hasDirect) return { ok: false, error: 'File them how — into a label, out of the inbox, marked read, starred?' };
+          const r = await run(a, criteria, await directAction(a), s('label') || undefined);
+          report.push(`${a.email}: ${r.moved} filed${r.more ? ' (more remain)' : ''}`);
+        } else if (s('label')) {
+          // Every filter that files into this label, on this inbox.
+          const [fs, names] = await Promise.all([listFilters(profileId, a.id), labelNames(profileId, a.id)]);
+          const id = [...names.entries()].find(([, n]) => n.toLowerCase() === s('label').toLowerCase())?.[0];
+          const hits = id ? fs.filter((f) => (f.action?.addLabelIds ?? []).includes(id)) : [];
+          let n = 0; let more = false;
+          for (const f of hits) {
+            const r = await run(a, f.criteria ?? {}, { addLabelIds: f.action?.addLabelIds ?? [], removeLabelIds: f.action?.removeLabelIds ?? [] }, names.get(id!));
+            n += r.moved; more = more || r.more;
+          }
+          if (hits.length) report.push(`${a.email}: ${n} filed by ${hits.length} filter${hits.length === 1 ? '' : 's'}${more ? ' (more remain)' : ''}`);
+        } else return { ok: false, error: 'Name the label their filter files into, a filter_id, or what to match.' };
+      } catch (e) { caught(a, e); }
+    }
+    if (!report.length && !needReconnect.length) {
+      return { ok: false, error: s('label') ? `No filter on ${targets.map((a) => a.email).join(', ')} files into "${s('label')}". List the filters, or create one (with apply_to_existing).` : 'Nothing matched a filter on those inboxes.' };
+    }
+    return {
+      ok: report.length > 0,
+      note: `Filed ${total} existing email${total === 1 ? '' : 's'}.${anyMore ? ' More remain — call apply again to carry on.' : ''}${s('label') ? ` They're under the "${s('label')}" bubble on their Mail screen.` : ''}`,
+      per_inbox: report, ...tail(),
+      door: { path: s('label') ? `/mail?label=${encodeURIComponent(s('label'))}` : '/mail', label: s('label') ? `Open “${s('label')}” in Mail` : 'Open Mail' },
+    };
+  }
+  return { ok: false, error: 'op must be list, create, apply or delete.' };
 }
