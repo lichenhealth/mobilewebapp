@@ -94,6 +94,7 @@ collides.
    A claim older than 6 hours is stale and anyone may remove it.
 
 ## Active claims
+- **Courses agent** — 2026-12-05 ~10:00 Denver: guest learners get Venmo & other ways to pay, notes, the AI Partner; their course comes with them when they join; guest info is deleted after a quiet period. Files: new migration `*_course_guest_trial.sql`, `src/routes/GuestCourse.*`, `src/lib/courseGuestApi.ts`, `supabase/functions/course-guest/*`, `src/components/CourseGuestsPanel.*`; SMALL edits: `docs/parity.json`, CLAUDE.md, docs/MEMBER_GUIDE.md, docs/COURSES_EVENTS.md.
 - **Food agent** — 2026-12-05 ~09:00 Denver: pantry + receipts + barcode, smarter shopping lists, groceries budget, Market view, grocery prices. Files: `src/routes/Food.tsx`, `src/components/food/*` (new), `src/components/RecipeIngredients.*`, `src/lib/pantryApi.ts` (new), `supabase/functions/food/*` (new), new migration `*_food_pantry.sql`; SMALL edits: `src/routes/TaskPage.tsx` (one helper panel), `supabase/functions/_shared/lifeTools.ts` (pantry tool), `supabase/functions/assistant-watch` (wish watch reads Food), `docs/parity.json`, CLAUDE.md, docs/MEMBER_GUIDE.md.
 
 
