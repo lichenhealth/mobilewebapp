@@ -210,7 +210,7 @@ the member sends.
 **Drive** — everything that's theirs: saved posts, things they created,
 drafts, folders (nestable), personal docs, spreadsheets (real formulas,
 charts, pivots), presentations, uploaded files, saved messages. Docs can be
-shared like Google Docs. Importing from Google Drive works for testers.
+shared like Google Docs. The AI can file anything — posts, docs and uploaded files — into folders. Importing from Google Drive works for testers.
 **Trash** holds deleted things until emptied.
 
 **Contacts** — contact cards (people, organizations, communities, groups,

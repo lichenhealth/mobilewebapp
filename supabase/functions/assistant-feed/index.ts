@@ -586,6 +586,11 @@ function prepAllowed(name: string, input: Record<string, unknown>): boolean {
 
 const ROUTE_ASK_RE = /\b(directions?|navigat\w*|drive time|driving time|travel time|commute|eta|traffic|how (long|far)\b[^?]*\b(to|from|get|drive|take|is|away)|how far|route to|take me (to|there)|get me (to|there)|get there|when (should|do|must) (i|we) (leave|head out|go)|leave (by|at) what time|what time (should|do) (i|we) leave)\b/i;
 const DEFLECT_RE = /\b(manually|by hand)\b|\b(tap|press|hit|use) (the )?(\+|plus\b)|\bwhere you(?:'d|’d| would| can) (create|make|set|add|fill)|\b(head|go) (over )?to [^.\n]{0,40}\b(and|to) (create|fill|make|set up|add)\b|\byou(?:'ll|’ll| will) (need|have) to (create|make|set|add|fill)|(?:^|\n)\s*(?:\d+[.)]|step \d+:?)\s*(?:open|go|tap|click|select|navigate|choose|head)\b|\b(?:open|go to|navigate to|head to) (?:your |the )?[^.\n]{0,30}\b(?:settings|tab|menu|screen|page)\b[^.\n]{0,40}\b(?:and|then) (?:tap|click|select|choose|turn|toggle|press)\b/i;
+// "Nothing further for you to set up by hand" / "no need to do it manually"
+// is the OPPOSITE of a deflection — strip negated mentions before testing
+// (a [parity-guard] false positive, dev report c8a2b784, 2026-12-04).
+const NEGATED_MANUAL_RE = /\b(?:no|nothing|without|never|don['’]?t|won['’]?t|not|no need)\b[^.\n]{0,50}\b(?:manually|by hand)\b/gi;
+const deflects = (t: string) => DEFLECT_RE.test(t.replace(NEGATED_MANUAL_RE, ''));
 
 const POST_TOOLS = [
   {
@@ -4278,7 +4283,7 @@ Deno.serve(async (req) => {
         messages.push({ role: 'user', content: '[System check, not the member:] They asked for directions or travel time. Never answer that from memory or an earlier route — call drive_time now for exactly what they asked (their words for the place; "home" when no start is given), then write the reply from its result. Its buttons ride under your reply. No mention of this check.' });
         continue;
       }
-      if (anyToolsArmed && DEFLECT_RE.test(text) && !deflectRetried && !askedForManual) {
+      if (anyToolsArmed && deflects(text) && !deflectRetried && !askedForManual) {
         deflectRetried = true;
         vb?.reset();
         console.error('parity-deflect-retry', JSON.stringify({ feed_post_id, thread }));
@@ -4286,7 +4291,7 @@ Deno.serve(async (req) => {
         messages.push({ role: 'user', content: '[System check, not the member:] Your draft reply sends them to do it by hand. Lichen\'s rule: anything a member can do manually, you do from their words with your tools — fill the draft/rows as far as they have said, leave undecided parts blank, and hand the review button; their tap is only for publishing, sending to others, or money. Re-check your tools and use the one that fits. If truly none fits, say plainly that you can\'t do that part yet, and call file_dev_report naming the missing tool. Write the reply to the member now (no mention of this check).' });
         continue;
       }
-      if (anyToolsArmed && DEFLECT_RE.test(text) && deflectRetried && !askedForManual && !parityFiled) {
+      if (anyToolsArmed && deflects(text) && deflectRetried && !askedForManual && !parityFiled) {
         parityFiled = true;
         await fileDevReport(sb, profile_id, `assistant:${thread} [parity-guard]`, {
           summary: 'Parity gap: assistant sent the member to do it by hand',

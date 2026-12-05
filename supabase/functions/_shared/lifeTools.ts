@@ -124,7 +124,7 @@ export const LIFE_TOOLS = [
   },
   {
     name: 'drive_folder',
-    description: 'Their private Drive folders, which NEST (a folder can sit inside another, like Google Drive). Name a folder by its name, or by its path ("Photos / Lisa\'s Farm") when names repeat. create (name; inside = an existing folder to put it in), rename (new_name), move (folder into another folder named by into, or into "" for the top of Drive), add a post (by its exact title — one of their own posts, a post they saved, or the post shared into this conversation), or remove a post. Folders hold posts by reference — to put a document, spreadsheet or presentation in a folder use drive_doc op add_to_folder. my_lists folders shows each folder with its path.',
+    description: 'Their private Drive folders, which NEST (a folder can sit inside another, like Google Drive). Name a folder by its name, or by its path ("Photos / Lisa\'s Farm") when names repeat. create (name; inside = an existing folder to put it in), rename (new_name), move (folder into another folder named by into, or into "" for the top of Drive), add a post (by its exact title — one of their own posts, a post they saved, or the post shared into this conversation), or remove a post, or add/remove an uploaded Drive FILE (a photo, video, audio, PDF or Word file they uploaded or imported) named by file_title. Folders hold posts and files by reference — to put a document, spreadsheet or presentation in a folder use drive_doc op add_to_folder. my_lists folders shows each folder with its path.',
     input_schema: {
       type: 'object',
       properties: {
@@ -134,6 +134,7 @@ export const LIFE_TOOLS = [
         into: { type: 'string', description: 'move only: the folder (name or path) to move it into; empty = the top of Drive.' },
         new_name: { type: 'string', description: 'rename only: the new name.' },
         post_title: { type: 'string' },
+        file_title: { type: 'string', description: 'add/remove only: the exact title of one of their own uploaded Drive files (instead of post_title). Only the name is read, never the contents.' },
       },
       required: ['action', 'folder'],
     },
@@ -889,8 +890,28 @@ export async function runLifeTool(
       }
       return { ok: true, change: target ? `moved the folder "${f1.name}" inside "${target.path}"` : `moved the folder "${f1.name}" to the top of their Drive` };
     }
+    const ft = String(input.file_title ?? '').trim();
+    if (ft && (input.action === 'add' || input.action === 'remove')) {
+      // An uploaded Drive file, by its exact title among the member's OWN
+      // files (founder parity ask 2026-11-19: KJ's .docx superbills). Only
+      // the title is read — never the file's contents.
+      const fr = await sb(`drive_files?profile_id=eq.${me}&title=ilike.${encodeURIComponent(ft.replace(/[%_*]/g, ''))}&select=id,title&limit=5`);
+      const files = fr.ok ? await fr.json() as { id: string; title: string }[] : [];
+      if (!files.length) return { ok: false, error: `No uploaded file titled "${ft}" in their Drive.` };
+      if (files.length > 1) return { ok: false, error: `Several uploaded files are titled "${ft}" — do this one from Drive.` };
+      const file = files[0];
+      if (input.action === 'remove') {
+        await sb(`collection_items?collection_id=eq.${fl[0].id}&target_type=eq.file&target_id=eq.${file.id}`, { method: 'DELETE' });
+        return { ok: true, change: `took the file "${file.title}" out of "${fl[0].name}"` };
+      }
+      const cntf = await sb(`collection_items?collection_id=eq.${fl[0].id}&select=target_id`, { headers: { Prefer: 'count=exact' } });
+      const posf = Number(cntf.headers.get('content-range')?.split('/')[1] ?? '0');
+      const resf = await sb('collection_items', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ collection_id: fl[0].id, target_type: 'file', target_id: file.id, position: posf }) });
+      if (!resf.ok) return { ok: false, error: `It would not add: ${(await resf.text()).slice(0, 100)}` };
+      return { ok: true, change: `filed "${file.title}" in the folder "${fl[0].name}"` };
+    }
     const pt = String(input.post_title ?? '').trim();
-    if (!pt) return { ok: false, error: 'Which post? Give its exact title.' };
+    if (!pt) return { ok: false, error: 'Which post (post_title) or uploaded file (file_title)? Give its exact title.' };
     const post = await findPost(sb, me, pt, sharedPostId, false);
     if (post === 'many') return { ok: false, error: `Several posts are titled "${pt}" — do this one from the post's own page.` };
     if (!post) return { ok: false, error: `No post titled "${pt}" among their own, their saved, or the one shared here.` };
