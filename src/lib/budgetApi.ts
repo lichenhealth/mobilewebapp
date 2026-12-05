@@ -17,7 +17,7 @@ export type BudgetCadence = 'once' | 'monthly' | 'yearly';
  *  acupuncture case: not an expense, because the funds aren't there — its
  *  door is "Ask the network", the gift/ISO matcher). `direction` stays
  *  underneath (expense/need out, income/gift in). */
-export type BudgetBucket = 'expense' | 'income' | 'gift' | 'need';
+export type BudgetBucket = 'expense' | 'income' | 'gift' | 'need' | 'want';
 export const bucketDirection = (b: BudgetBucket): BudgetDirection =>
   b === 'income' || b === 'gift' ? 'in' : 'out';
 
@@ -34,6 +34,8 @@ export interface BudgetItem {
    *  every view — legacy rows and bolt-added listings). */
   on_date: string | null;
   created_at: string;
+  /** A WANT's shape (bucket 'want' — founder 2026-12-05, docs/WANTS_AND_REWARDS.md). */
+  want?: WantShape | null;
   /** THE GIFT ECONOMY (founder 2026-11-16: "Gifts flow to need. Giving earns
    *  no claim on receiving."): a NEED may say what its holder can offer for
    *  it, and whether Lichen's matcher may see it (off by default — a budget
@@ -71,7 +73,7 @@ export function priceCents(text: string | undefined | null): number | null {
 
 export async function listBudget(me: string): Promise<BudgetItem[]> {
   const { data, error } = await supabase.from('budget_items')
-    .select('id, post_id, label, amount_cents, direction, bucket, cadence, on_date, created_at, offer_kind, offer_cents, offer_trade, matchable, gift_offered_post_id, gift_offered_at, provider_profile_id, provider_space_id, provider_name, funded_cents, funded_at')
+    .select('id, post_id, label, amount_cents, direction, bucket, cadence, on_date, created_at, want, offer_kind, offer_cents, offer_trade, matchable, gift_offered_post_id, gift_offered_at, provider_profile_id, provider_space_id, provider_name, funded_cents, funded_at')
     .eq('profile_id', me)
     .order('created_at', { ascending: false });
   if (error) { console.warn('listBudget:', error.message); return []; }
@@ -502,4 +504,52 @@ export async function watchBudgetLine(id: string, on: boolean): Promise<boolean>
 export async function myWatchedLines(): Promise<Set<string>> {
   const { data } = await supabase.rpc('my_watched_budget_lines');
   return new Set(((data ?? []) as string[]).map((s) => s.toLowerCase()));
+}
+
+// ─── WANTS (founder 2026-12-05: "I want to go on a trip to Hawaii, you can
+// put in the max budget for hotel and airfare… a promotion that makes it
+// possible"). A want is a budget line for something not yet affordable:
+// parts with ceilings, a flexible date window, from/to — watched by default
+// (the insert trigger opens the wish watch). Never spent from; nothing moves.
+export type WantPart = { label: string; cents: number; per: 'total' | 'night' };
+export type WantShape = {
+  parts?: WantPart[]; nights_min?: number | null; nights_max?: number | null;
+  window_start?: string | null; window_end?: string | null; from?: string | null; to?: string | null;
+  watch?: boolean;
+};
+
+/** The whole ceiling: totals plus nightly parts × the most nights. */
+export function wantCeiling(w: WantShape, fallback = 0): number {
+  const parts = w.parts ?? [];
+  if (!parts.length) return fallback;
+  const nights = w.nights_max ?? w.nights_min ?? 1;
+  return parts.reduce((s, p) => s + (p.per === 'night' ? p.cents * nights : p.cents), 0);
+}
+
+/** "Airfare up to $700 · Hotel up to $180/night" */
+export const usd = (c: number) => '$' + (c / 100).toLocaleString(undefined, { maximumFractionDigits: c % 100 ? 2 : 0 });
+export function wantPartsLine(w: WantShape): string {
+  return (w.parts ?? []).map((p) => `${p.label} up to ${usd(p.cents)}${p.per === 'night' ? '/night' : ''}`).join(' · ');
+}
+export function wantWhenLine(w: WantShape): string {
+  const day = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  const nights = w.nights_min || w.nights_max
+    ? `${w.nights_min ?? w.nights_max}${w.nights_min && w.nights_max && w.nights_max !== w.nights_min ? '–' + w.nights_max : ''} nights` : '';
+  const when = w.window_start || w.window_end
+    ? `${w.window_start ? day(w.window_start) : 'now'} – ${w.window_end ? day(w.window_end) : 'whenever'}` : '';
+  const where = [w.from && `from ${w.from}`, w.to && `to ${w.to}`].filter(Boolean).join(' ');
+  return [nights, when, where].filter(Boolean).join(' · ');
+}
+
+export async function saveWant(me: string, label: string, w: WantShape, totalCents: number, id?: string): Promise<void> {
+  const clean = label.trim().slice(0, 120);
+  if (!clean) throw new Error('Name what you want.');
+  const amount = wantCeiling(w, totalCents);
+  if (amount <= 0) throw new Error('Give it a ceiling — one total, or a most-you\'d-pay for each part.');
+  if (w.window_start && w.window_end && w.window_end < w.window_start) throw new Error('The window ends before it starts.');
+  const row = { label: clean, amount_cents: amount, want: w, bucket: 'want', direction: 'out', cadence: 'once', on_date: null };
+  const { error } = id
+    ? await supabase.from('budget_items').update(row).eq('id', id).eq('profile_id', me)
+    : await supabase.from('budget_items').insert({ ...row, profile_id: me });
+  if (error) throw new Error(error.message);
 }

@@ -1,0 +1,18 @@
+/* SAVING UP FOR — rides the Subscriptions card grammar (.subs__*), plus: */
+.wants__empty { font-size: var(--t-xs); color: var(--ink-muted); margin: 0; text-wrap: pretty; }
+.wants__top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-2); flex-wrap: wrap; }
+.wants__ceiling { font-size: var(--t-sm); color: var(--ink); white-space: nowrap; }
+.wants__watch { align-self: flex-start; font-size: var(--t-xs); color: var(--ink-faint); }
+.wants__watch.is-on { color: var(--peach-deep); }
+.wants__watch.is-on::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--peach); margin-right: 6px; vertical-align: 1px; }
+.wants__form { gap: var(--s-2); }
+.wants__mode, .wants__quick { display: flex; gap: 6px; flex-wrap: wrap; }
+.wants__part { flex-wrap: nowrap; }
+.wants__partname { flex: 1 1 120px; }
+.wants__partamt { width: 96px; flex-shrink: 0; }
+.wants__part select { flex-shrink: 0; }
+.wants__x { flex-shrink: 0; background: none; border: none; color: var(--ink-faint); font-size: 18px; cursor: pointer; padding: 0 4px; }
+.wants__n { width: 64px; }
+.wants__place { flex: 1 1 140px; }
+.wants__preview { margin: 0; font-size: var(--t-sm); color: var(--ink-soft); }
+@media (max-width: 380px) { .wants__part { flex-wrap: wrap; } }

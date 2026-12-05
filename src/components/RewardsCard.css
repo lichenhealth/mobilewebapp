@@ -1,0 +1,8 @@
+/* REWARDS & POINTS — rides the Subscriptions card grammar (.subs__*), plus: */
+.rew__kinds { display: flex; gap: 6px; flex-wrap: wrap; }
+.rew__top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-2); flex-wrap: wrap; }
+.rew__bal { font-size: var(--t-sm); color: var(--ink); white-space: nowrap; }
+.rew__mask { font-family: var(--font-mono, monospace); font-size: var(--t-xs); color: var(--ink-faint); font-weight: 400; }
+.rew__keep { margin: 0; font-size: var(--t-xs); color: var(--peach-deep); text-wrap: pretty; }
+.rew__last4 { width: 150px; font-family: var(--font-mono, monospace); }
+.rew__grow { flex: 1 1 160px; }

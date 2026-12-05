@@ -191,8 +191,8 @@ Every new member-facing write gets its parity entry in the same commit. Doctrine
 
 ## Checklist (each agent ticks its own line)
 
-- [ ] Exchange: wants on budget lines (parts, ceilings, window, watched) + AI tool
-- [ ] Exchange: `rewards_programs` + Rewards & points card + expiry tick + `rewards` tool + read helpers for Mail/AI
+- [x] Exchange: wants on budget lines (parts, ceilings, window, watched) + AI tool — 2026-12-05: bucket `want` + `budget_items.want` jsonb, Saving up for in the Budget card, `wants` tool
+- [x] Exchange: `rewards_programs` + Rewards & points card + expiry tick + `rewards` tool + read helpers for Mail/AI — 2026-12-05: service-role RPCs `my_wants(p_profile)`, `my_rewards(p_profile)`, `upsert_reward_from_mail(...)` (see CLAUDE.md → WANTS & REWARDS)
 - [ ] Inbox & Mail: rewards mail → `rewards_programs`; never unsubscribed or tidied
 - [ ] Inbox & Mail: promotions read against wants + coupons; want-match note + hand-off; corrections remembered
 - [ ] Travel: gifted unbooked nights for chosen identities (host switch, lead time, limits, approve-by-default with an optional instant-booking setting, free-for-you view, value record)

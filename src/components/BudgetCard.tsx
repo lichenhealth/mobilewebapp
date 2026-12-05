@@ -8,6 +8,7 @@ import {
   listMyMarketplaceTexts, passiveIncome, saveNeedOffer, saveNeedProvider, searchProviders,
 } from '../lib/budgetApi';
 import { Bolt } from './CurrentcyCard';
+import WantsSection from './WantsSection';
 import BudgetTracker from './BudgetTracker';
 import { Icon } from './Icon';
 import './BudgetCard.css';
@@ -101,6 +102,7 @@ export default function BudgetCard() {
   const income = visible.filter((i) => i.bucket === 'income');
   const gifts = visible.filter((i) => i.bucket === 'gift');
   const needs = visible.filter((i) => i.bucket === 'need');
+  const wants = items.filter((i) => i.bucket === 'want');
 
   const cents = (i: BudgetItem) => i.post_id ? (i.postPriceCents ?? null) : i.amount_cents;
   /** A recurring line's amount in the CHOSEN period's terms. */
@@ -307,6 +309,8 @@ export default function BudgetCard() {
           </p>
         </div>
       )}
+
+      <WantsSection me={me} wants={wants} onChanged={() => void load()} />
 
       {items.length === 0 && (
         <p className="budg__empty">

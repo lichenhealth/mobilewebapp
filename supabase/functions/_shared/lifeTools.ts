@@ -157,6 +157,48 @@ export const LIFE_TOOLS = [
     },
   },
   {
+    // WANTS (founder 2026-12-05, docs/WANTS_AND_REWARDS.md: "I want to go on
+    // a trip to Hawaii, you can put in the max budget for hotel and airfare").
+    name: 'wants',
+    description: 'What they are SAVING UP FOR — budget lines for something not yet affordable (Exchange → Budget → Saving up for), each with ceilings and watched by their AI Partner by default (a standing watch rings when a stay, ride, trade or gift could bring it under the ceilings; Lichen Mail also reads promotions against it). Never spent from; nothing books or pays. list: each want with its ceilings, window and whether it is watched. add: label ("Trip to Hawaii") + parts [{label, amount (dollars, the most they\'d pay), per: total|night}] OR total (one ceiling); nights_min/nights_max; window_start/window_end (YYYY-MM-DD — a flexible window, or the exact dates); from (home airport or town) and to; watch (default true). "I want to go to Hawaii, max $700 airfare and $180 a night for 5–7 nights in Feb–Apr" -> add with two parts. Use only numbers they said; ask for a ceiling if they gave none. update: by exact label — any field (parts replace the old parts). remove: by exact label. watch: by label + on true/false.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['list', 'add', 'update', 'remove', 'watch'] },
+        label: { type: 'string' },
+        new_label: { type: 'string' },
+        parts: { type: 'array', items: { type: 'object', properties: { label: { type: 'string' }, amount: { type: 'number' }, per: { type: 'string', enum: ['total', 'night'] } }, required: ['label', 'amount'] } },
+        total: { type: 'number', description: 'One ceiling in dollars, when there are no parts.' },
+        nights_min: { type: 'number' }, nights_max: { type: 'number' },
+        window_start: { type: 'string' }, window_end: { type: 'string' },
+        from: { type: 'string' }, to: { type: 'string' },
+        on: { type: 'boolean', description: 'watch only.' },
+      },
+      required: ['action'],
+    },
+  },
+  {
+    // REWARDS & POINTS (founder 2026-12-05, same spec).
+    name: 'rewards',
+    description: 'Their REWARDS programs (Exchange → Rewards & points): airline miles, hotel/card points, cash back, status. Lichen bells 30 and 7 days before points expire. list: each program with balance, as-of date, expiry and status. add: program ("United MileagePlus") + kind (miles|points|cashback|status) + balance + as_of (YYYY-MM-DD the balance was true; default today) + expires_on + last4 (ONLY the last 4 characters of the member number — never store the whole number, never a password) + status_level + url (the program\'s https site); from a statement email you read, a photo they shared, or their words — numbers never invented. A same-named program is updated, never doubled. update: by program — any field. remove: by program. When points are close to expiring, tell them the simplest way to keep them (usually any earning or spending activity — check the program\'s own site). When they plan a trip or a want, mention points that could cover part of it.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['list', 'add', 'update', 'remove'] },
+        program: { type: 'string' },
+        kind: { type: 'string', enum: ['miles', 'points', 'cashback', 'status'] },
+        balance: { type: 'number' },
+        as_of: { type: 'string' },
+        expires_on: { type: 'string' },
+        last4: { type: 'string' },
+        status_level: { type: 'string' },
+        url: { type: 'string' },
+        note: { type: 'string' },
+      },
+      required: ['action'],
+    },
+  },
+  {
     name: 'drive_folder',
     description: 'Their private Drive folders, which NEST (a folder can sit inside another, like Google Drive). Name a folder by its name, or by its path ("Photos / Lisa\'s Farm") when names repeat. create (name; inside = an existing folder to put it in), rename (new_name), move (folder into another folder named by into, or into "" for the top of Drive), add a post (by its exact title — one of their own posts, a post they saved, or the post shared into this conversation), or remove a post, or add/remove an uploaded Drive FILE (a photo, video, audio, PDF or Word file they uploaded or imported) named by file_title. Folders hold posts and files by reference — to put a document, spreadsheet or presentation in a folder use drive_doc op add_to_folder. my_lists folders shows each folder with its path.',
     input_schema: {
@@ -517,7 +559,7 @@ export const LIFE_TOOLS = [
 ];
 
 export const LIFE_TOOL_SECTION: Record<string, string> = {
-  my_lists: 'calendar', change_task: 'calendar', budget_line: 'currentcy', subscriptions: 'currentcy', my_bank: 'currentcy', deliveries: 'currentcy', coupons: 'currentcy',
+  my_lists: 'calendar', change_task: 'calendar', budget_line: 'currentcy', subscriptions: 'currentcy', my_bank: 'currentcy', deliveries: 'currentcy', coupons: 'currentcy', wants: 'currentcy', rewards: 'currentcy',
   drive_folder: 'saved', drive_doc: 'saved', contacts: 'saved', save_or_hide_post: 'saved', my_shelf: 'library', find_travel: 'market', find_art: 'art', find_food: 'food', pantry: 'food', find_work: 'work', rsvp: 'events', set_candle: 'home', notification_settings: 'profile', my_event: 'events', add_calendar_event: 'calendar', delete_calendar_event: 'calendar', my_calendar_drafts: 'calendar', my_imported_calendar: 'calendar', my_free_days: 'calendar', trip_doable: 'currentcy', invite_to_event: 'calendar', draft_message: 'chat', share_calendar: 'calendar', calendars_shared_with_me: 'calendar', remove_duplicate_messages: 'chat', set_clinical_home: 'profile', contact_privacy: 'profile', drive_time: 'maps', set_care_funding: 'concierge', revenue_streams: 'concierge',
 };
 
@@ -775,6 +817,128 @@ export async function runLifeTool(
     await sb(`coupons?id=eq.${hit.id}&profile_id=eq.${me}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(patch) });
     return { ok: true, change: `updated the ${merchant} coupon`, saved: patch, door };
   }
+  if (name === 'wants') {
+    const action = String(input.action ?? 'list');
+    const door = { path: '/currentcy#wants', label: 'Open Saving up for' };
+    const money = (c: number) => '$' + (c / 100).toFixed(c % 100 ? 2 : 0);
+    const rows = await (await sb(`budget_items?profile_id=eq.${me}&bucket=eq.want&select=id,label,amount_cents,want&order=created_at.desc`)).json();
+    const list = (Array.isArray(rows) ? rows : []) as { id: string; label: string; amount_cents: number | null; want: Record<string, unknown> | null }[];
+    const watchesRes = await (await sb(`assistant_watches?profile_id=eq.${me}&kind=eq.wish&status=eq.active&label=like.${enc('Budget · *')}&select=label`)).json();
+    const watched = new Set((Array.isArray(watchesRes) ? watchesRes : []).map((w: { label: string }) => w.label.toLowerCase()));
+    const keyOf = (label: string) => `Budget · ${label}`.slice(0, 200);
+    const view = (r: typeof list[number]) => {
+      const w = (r.want ?? {}) as { parts?: { label: string; cents: number; per: string }[]; nights_min?: number; nights_max?: number; window_start?: string; window_end?: string; from?: string; to?: string };
+      return {
+        label: r.label, ceiling: money(r.amount_cents ?? 0),
+        parts: (w.parts ?? []).map((p) => `${p.label} up to ${money(p.cents)}${p.per === 'night' ? '/night' : ''}`),
+        nights: w.nights_min || w.nights_max ? `${w.nights_min ?? w.nights_max}${w.nights_max && w.nights_min && w.nights_max !== w.nights_min ? '–' + w.nights_max : ''}` : null,
+        window: w.window_start || w.window_end ? `${w.window_start ?? 'now'} to ${w.window_end ?? 'whenever'}` : null,
+        from: w.from ?? null, to: w.to ?? null,
+        watched: watched.has(keyOf(r.label).toLowerCase()),
+      };
+    };
+    if (action === 'list') return { ok: true, door, wants: list.map(view) };
+    const label = String(input.label ?? '').trim().slice(0, 120);
+    if (!label) return { ok: false, error: 'Name the want (label).' };
+    const hit = list.find((r) => r.label.toLowerCase() === label.toLowerCase());
+    const setWatch = async (lbl: string, on: boolean, query?: string) => {
+      if (!on) { await sb(`assistant_watches?profile_id=eq.${me}&kind=eq.wish&status=eq.active&label=eq.${enc(keyOf(lbl))}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'cancelled' }) }); return; }
+      if (watched.has(keyOf(lbl).toLowerCase())) return;
+      await sb('assistant_watches', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({
+        profile_id: me, kind: 'wish', label: keyOf(lbl), query: (query ?? lbl).slice(0, 500),
+        then_note: 'This is something I\'m saving up for, with ceilings on what each part may cost. Only ring when something could bring it under those ceilings — a stay, a ride, a trade or a gift. Say the price, the dates and how it compares to the ceiling.',
+        expires_at: new Date(Date.now() + 365 * 86400_000).toISOString(),
+      }) });
+    };
+    if (action === 'remove') {
+      if (!hit) return { ok: false, error: `No want is labeled "${label}".`, wants: list.map((r) => r.label) };
+      await setWatch(hit.label, false);
+      await sb(`budget_items?id=eq.${hit.id}&profile_id=eq.${me}`, { method: 'DELETE' });
+      return { ok: true, change: `removed "${hit.label}" from Saving up for`, door };
+    }
+    if (action === 'watch') {
+      if (!hit) return { ok: false, error: `No want is labeled "${label}".`, wants: list.map((r) => r.label) };
+      const on = input.on !== false;
+      await setWatch(hit.label, on, hit.label);
+      return { ok: true, change: on ? `your AI Partner is watching for a way to "${hit.label}"` : `stopped watching for "${hit.label}"`, door };
+    }
+    // add / update — build the shape from what was passed (update merges)
+    const prev = (hit?.want ?? {}) as Record<string, unknown>;
+    const w: Record<string, unknown> = action === 'update' ? { ...prev } : {};
+    if (Array.isArray(input.parts)) {
+      w.parts = (input.parts as { label?: string; amount?: number; per?: string }[])
+        .filter((p) => String(p.label ?? '').trim() && Number(p.amount) > 0)
+        .slice(0, 8)
+        .map((p) => ({ label: String(p.label).trim().slice(0, 60), cents: Math.round(Number(p.amount) * 100), per: p.per === 'night' ? 'night' : 'total' }));
+    }
+    for (const k of ['nights_min', 'nights_max'] as const) if (input[k] != null && Number(input[k]) > 0) w[k] = Math.min(365, Math.round(Number(input[k])));
+    for (const k of ['window_start', 'window_end'] as const) if (/^\d{4}-\d{2}-\d{2}$/.test(String(input[k] ?? ''))) w[k] = String(input[k]);
+    for (const k of ['from', 'to'] as const) if (String(input[k] ?? '').trim()) w[k] = String(input[k]).trim().slice(0, 80);
+    const parts = (w.parts ?? []) as { cents: number; per: string }[];
+    const nights = Number(w.nights_max ?? w.nights_min ?? 1) || 1;
+    const fromParts = parts.reduce((s2, p) => s2 + (p.per === 'night' ? p.cents * nights : p.cents), 0);
+    const total = input.total != null && Number(input.total) > 0 ? Math.round(Number(input.total) * 100) : 0;
+    if (total && !Array.isArray(input.parts)) w.parts = [];
+    const amount = (w.parts as unknown[] | undefined)?.length ? fromParts : (total || (action === 'update' ? (hit?.amount_cents ?? 0) : 0));
+    if (amount <= 0) return { ok: false, error: 'A want needs a ceiling — parts with a most-they\'d-pay each, or one total. Ask them for it.' };
+    if (w.window_start && w.window_end && String(w.window_end) < String(w.window_start)) return { ok: false, error: 'The window ends before it starts.' };
+    if (action === 'add') {
+      if (hit) return { ok: false, error: `They already have a want called "${hit.label}" — update it instead.` };
+      if (input.watch === false) w.watch = false;
+      const res = await sb('budget_items', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({
+        profile_id: me, label, amount_cents: amount, want: w, bucket: 'want', direction: 'out', cadence: 'once', on_date: null,
+      }) });
+      if (!res.ok) return { ok: false, error: `It would not save: ${(await res.text()).slice(0, 120)}` };
+      return { ok: true, change: `added "${label}" to Saving up for — ceiling ${money(amount)}${input.watch === false ? '' : ', and your AI Partner is watching for a way'}`, door };
+    }
+    if (!hit) return { ok: false, error: `No want is labeled "${label}".`, wants: list.map((r) => r.label) };
+    const newLabel = String(input.new_label ?? '').trim().slice(0, 120);
+    const wasWatched = watched.has(keyOf(hit.label).toLowerCase());
+    if (newLabel && newLabel !== hit.label && wasWatched) await setWatch(hit.label, false);
+    await sb(`budget_items?id=eq.${hit.id}&profile_id=eq.${me}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ amount_cents: amount, want: w, ...(newLabel ? { label: newLabel } : {}) }) });
+    if (newLabel && newLabel !== hit.label && wasWatched) { watched.delete(keyOf(hit.label).toLowerCase()); await setWatch(newLabel, true, newLabel); }
+    return { ok: true, change: `updated "${newLabel || hit.label}" — ceiling ${money(amount)}`, door };
+  }
+
+  if (name === 'rewards') {
+    const action = String(input.action ?? 'list');
+    const door = { path: '/currentcy#rewards', label: 'Open Rewards & points' };
+    const rows = await (await sb(`rewards_programs?profile_id=eq.${me}&select=id,program,kind,balance,balance_as_of,expires_on,member_last4,status_level,url,source&order=expires_on.asc.nullslast`)).json();
+    const list = (Array.isArray(rows) ? rows : []) as { id: string; program: string; kind: string; balance: number | null; balance_as_of: string | null; expires_on: string | null; member_last4: string | null; status_level: string | null; url: string | null; source: string }[];
+    const view = (r: typeof list[number]) => ({ program: r.program, kind: r.kind, balance: r.balance, as_of: r.balance_as_of, expires_on: r.expires_on, member_ending: r.member_last4, status: r.status_level, url: r.url, from_mail: r.source === 'mail' });
+    if (action === 'list') return { ok: true, door, today: today(), rewards: list.map(view) };
+    const program = String(input.program ?? '').trim().slice(0, 120);
+    if (!program) return { ok: false, error: 'Name the program.' };
+    const hit = list.find((r) => r.program.toLowerCase() === program.toLowerCase());
+    if (action === 'remove') {
+      if (!hit) return { ok: false, error: `No program named "${program}".`, rewards: list.map((r) => r.program) };
+      await sb(`rewards_programs?id=eq.${hit.id}&profile_id=eq.${me}`, { method: 'DELETE' });
+      return { ok: true, change: `removed ${hit.program}`, door };
+    }
+    const patch: Record<string, unknown> = {};
+    if (['miles', 'points', 'cashback', 'status'].includes(String(input.kind))) patch.kind = String(input.kind);
+    if (input.balance != null && Number.isFinite(Number(input.balance)) && Number(input.balance) >= 0) {
+      patch.balance = Number(input.balance);
+      patch.balance_as_of = /^\d{4}-\d{2}-\d{2}$/.test(String(input.as_of ?? '')) ? String(input.as_of) : today();
+    }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(input.expires_on ?? ''))) patch.expires_on = String(input.expires_on);
+    const last4 = String(input.last4 ?? '').replace(/[^0-9A-Za-z]/g, '').slice(-4);
+    if (last4) patch.member_last4 = last4;
+    if (String(input.status_level ?? '').trim()) patch.status_level = String(input.status_level).trim().slice(0, 60);
+    const url = String(input.url ?? '').trim();
+    if (url) { if (!/^https:\/\/\S+$/.test(url)) return { ok: false, error: 'url has to be an https link.' }; patch.url = url.slice(0, 600); }
+    if (String(input.note ?? '').trim()) patch.note = String(input.note).trim().slice(0, 500);
+    if (hit) {
+      if (!Object.keys(patch).length) return { ok: true, unchanged: hit.program, door };
+      await sb(`rewards_programs?id=eq.${hit.id}&profile_id=eq.${me}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(patch) });
+      return { ok: true, change: `updated ${hit.program}`, saved: patch, door };
+    }
+    if (action === 'update') return { ok: false, error: `No program named "${program}" — add it instead.`, rewards: list.map((r) => r.program) };
+    const res = await sb('rewards_programs', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ profile_id: me, program, kind: 'points', source: 'ai', ...patch }) });
+    if (!res.ok) return { ok: false, error: `It would not save: ${(await res.text()).slice(0, 120)}` };
+    return { ok: true, change: `added ${program} to Rewards & points`, saved: patch, door };
+  }
+
   if (name === 'my_bank') {
     const days = Math.max(1, Math.min(365, Math.round(Number(input.days ?? 30)) || 30));
     const since = new Date(Date.now() - days * 86400_000).toISOString().slice(0, 10);

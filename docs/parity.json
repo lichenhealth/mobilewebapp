@@ -976,6 +976,15 @@
  "couponsApi:scanCouponPhoto": {
   "tool": "coupons (add — the brain reads a shared photo itself)"
  },
+ "budgetApi:saveWant": {
+  "tool": "wants (add/update)"
+ },
+ "rewardsApi:saveReward": {
+  "tool": "rewards (add/update)"
+ },
+ "rewardsApi:deleteReward": {
+  "tool": "rewards (remove)"
+ },
  "notebookApi:addNote": {
   "tool": "remember"
  },

@@ -314,6 +314,8 @@ can offer; the asker chooses a carrier, marks it arrived and pays with their
 own tap. An accepted exchange has "Ask someone heading this way to carry it".
 Towns only — the exact hand-off is set in a message. Lichen isn't a party to a delivery: the two people are responsible for the hand-off's safety and for anything lost or damaged (Terms → Deliveries between members). Bank linking goes through Plaid, read-only, seen only by the member; disconnecting deletes what was brought over (Privacy → Linking a bank or credit card).
 
+**Saving up for** (Exchange → Budget): something a member would love but can't afford yet — "Trip to Hawaii, airfare up to $700, hotel up to $180 a night, 5–7 nights, Feb–Apr, from Denver". Each want has a ceiling (per part or one total), an optional date window and from/to, and their AI Partner watches for a way to make it fit by default; "Plan it with my AI Partner" asks for a plan. Nothing is ever booked or paid without them. **Rewards & points** (Exchange, after Coupons): miles, points, cash back and status in one place — balance, when they expire, a bell a month and a week before they do. Only the last 4 characters of a member number are kept. The AI Partner can add, change and list both from their words.
+
 **Maps** — layers for events, travel, places, members' shared locations and
 the member's own contact cards; directions with stops, and live turn-by-turn
 navigation in Lichen Maps (or hand off to Google/Apple Maps). Maps and Places
