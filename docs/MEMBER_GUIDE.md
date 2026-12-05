@@ -69,7 +69,8 @@ sees the photos on screen (the one you tapped first), and on a computer it can
 ask once per visit to see the tab itself — that picture is used for one reply
 and deleted. The bubble shows one line; its arrow opens the last few exchanges
 (and folds back). The × hides the words only — it keeps listening; tap the mic
-to stop.
+to stop. It sends a complete sentence after a short breath, but if you pause
+mid-thought (ending on "the", "and", "to"…) it waits a few seconds for the rest.
 The first time you tap any mic, a small card says where to set the microphone
 to Allow on your device, so it stops asking — once, and you can skip it. The
 install steps include it too.

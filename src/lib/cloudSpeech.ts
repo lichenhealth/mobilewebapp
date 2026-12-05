@@ -115,6 +115,32 @@ const MAX_SESSION_MS = 15 * 60_000;
 
 export interface CloudSession { stop: () => void; abort: () => void }
 
+/** DOES IT READ FINISHED? (founder 2026-12-05, via Main: conversation mode
+ *  sent "Will you look up the Lakewood" on a breath mid-sentence.) A quick
+ *  pause sends only a sentence that reads complete; one that ends on a little
+ *  joining word, a comma, or a bare request ("look up the Lakewood" with no
+ *  ending mark) waits for a longer pause. Deterministic, words only. */
+const JOINERS = new Set(('the a an and or but so of to for with in on at from by about into onto '
+  + 'my your our their his her its this that these those some any no '
+  + 'is are was were be been am will would could should can may might must do does did have has had '
+  + 'i you we they he she it if then than because when while where which who what how like as '
+  + 'up out over after before just also really please um uh hmm well').split(' '));
+const DANGLING = new Set('the a an and or but of my your our their um uh'.split(' '));
+export function phraseReadsDone(text: string): 'done' | 'unfinished' | 'unsure' {
+  const t = text.trim();
+  if (!t) return 'unfinished';
+  if (/[,;:\-–—]$/.test(t) || /\.\.\.$|…$/.test(t)) return 'unfinished';
+  const words = t.toLowerCase().replace(/[^a-z0-9'\s]/g, ' ').split(/\s+/).filter(Boolean);
+  const last = words[words.length - 1] ?? '';
+  // An ending mark settles it, unless it lands on a word nothing can end on
+  // ("look up the." is still mid-thought; "what time is it?" is done).
+  if (/[.?!]$/.test(t)) return DANGLING.has(last) ? 'unfinished' : 'done';
+  return JOINERS.has(last) ? 'unfinished' : 'unsure';
+}
+const HOLD_DONE_MS = 700;      // a breath after a complete sentence
+const HOLD_UNSURE_MS = 1400;   // after the 1.2s utterance end: ~2.6s of quiet
+const HOLD_UNFINISHED_MS = 3200; // a dangling word: ~4.4s of quiet
+
 export function startCloudListening(opts: {
   onPhrase: (phrase: string) => void;
   onEnd: () => void;
@@ -144,11 +170,30 @@ export function startCloudListening(opts: {
   let speaking = false;
   const started = Date.now();
   let timer = 0;
+  let hold = 0;
   live++;
 
   const phrase = () => finals.join(' ').replace(/\s+/g, ' ').trim();
+  // One utterance (continuous off): a sentence that reads done sends after a
+  // breath; one that reads unfinished waits longer. Only new WORDS cancel a
+  // wait (Deepgram's SpeechStarted also fires on noise, and would strand it).
+  const maybeEnd = (why: 'final' | 'utterance') => {
+    const p = phrase();
+    if (!p) return;
+    const read = phraseReadsDone(p);
+    if (read === 'done' && why === 'utterance') { end(); return; }
+    // Deepgram marks a sentence done after only 0.3s — a breath. A sentence
+    // that reads done gets a short grace (talking again cancels it); anything
+    // else waits for the utterance end at least.
+    if (why === 'final' && read !== 'done') return;
+    window.clearTimeout(hold);
+    const wait = read === 'done' ? HOLD_DONE_MS : read === 'unfinished' ? HOLD_UNFINISHED_MS : HOLD_UNSURE_MS;
+    vlog('cloud:hold', { read, wait, text: cut(p) });
+    hold = window.setTimeout(() => { if (!ended) end(); }, wait);
+  };
   const cleanup = () => {
     window.clearInterval(timer);
+    window.clearTimeout(hold);
     try { proc?.disconnect(); } catch { /* */ }
     letGo(stream); stream = null;
     releasedAt = Date.now();
@@ -247,16 +292,16 @@ export function startCloudListening(opts: {
       }
       if (m.type === 'UtteranceEnd') {
         if (speaking) { speaking = false; opts.onSound?.(false); }
-        if (!opts.continuous && phrase()) end();
+        if (!opts.continuous) maybeEnd('utterance');
         return;
       }
       if (m.type !== 'Results') return;
       const t = (m.channel?.alternatives?.[0]?.transcript ?? '').trim();
-      if (t) lastSpeech = Date.now();
+      if (t) { lastSpeech = Date.now(); window.clearTimeout(hold); }
       if (m.is_final) {
         if (t) { finals.push(t); opts.onPhrase(phrase()); }
         if (rough) { rough = ''; opts.onInterim?.(''); }
-        if (m.speech_final && !opts.continuous && phrase()) end();
+        if (m.speech_final && !opts.continuous) maybeEnd('final');
       } else if (t !== rough) {
         rough = t;
         opts.onInterim?.(t);

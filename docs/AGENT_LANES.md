@@ -102,7 +102,6 @@ Section agents: build these, then delete your line. (Written by the nightly upgr
 
 ## Active claims
 
-- AI Partner agent — conversation mode waits when a sentence reads unfinished — src/lib/cloudSpeech.ts, src/lib/conversationMode.ts — 2026-12-05 12:20 Denver
 
 
 ## Needs attention
