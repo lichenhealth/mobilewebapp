@@ -102,6 +102,7 @@ Section agents: build these, then delete your line. (Written by the nightly upgr
 
 ## Active claims
 
+- Current-cy agent · WANTS_AND_REWARDS piece 6 (monthly costs by kind, sticky bank filing, bills we noticed) · new migration *_bank_merchant_rules.sql, src/lib/envelopes.ts, src/lib/bankApi.ts, src/lib/budgetApi.ts (select), src/components/BudgetTracker.tsx/.css, docs/BUILD_PLAN.md (Waiting on Galyn line) · 2026-12-05 Denver
 - Profile agent · one Connections list (WANTS_AND_REWARDS piece 6) · src/components/Connections.tsx/.css, docs/WANTS_AND_REWARDS.md (my checklist line), CLAUDE.md + docs/MEMBER_GUIDE.md (one line each) · uses bankApi as-is, no change to Exchange's files · 2026-12-05 Denver
 - Travel agent · gifted stays (WANTS_AND_REWARDS piece 5) · new migration *_gifted_stays.sql, src/lib/giftStayApi.ts (new), src/components/GiftNights*.tsx (new), src/components/StayDates.tsx/.css, src/components/TravelGifts.tsx (new), src/routes/PostPage.tsx (StayDates props), src/routes/Compose.tsx (small stay-field hunks), src/App.tsx (travel topSlot, one hunk), src/components/ValueFlowCard.tsx + src/lib/trueValueApi.ts (a 'stay' source, small), _shared/lifeTools.ts (find_travel hunk), assistant-feed draft_post (gift fields hunk), docs/parity.json, docs/WANTS_AND_REWARDS.md (my checklist line) · 2026-12-05 Denver
 
