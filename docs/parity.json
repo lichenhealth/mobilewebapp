@@ -1049,6 +1049,9 @@
  "courseGuestApi:saveGuestNote": {
   "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
  },
+ "courseGuestApi:openCourseRoom": {
+  "exempt": "opens and seats you in a room you are already entitled to — navigation, not an act; the assistant's send_app_door / chat tools cover being in a room"
+ },
  "courseGuestApi:askGuestPartner": {
   "exempt": "a guest-door call by someone with no Lichen account on the public /c/ page — no assistant on their side"
  },

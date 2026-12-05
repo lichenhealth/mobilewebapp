@@ -8,9 +8,10 @@ import { FileMedia, NO_TAKE_NOTE } from '../components/LessonMaterials';
 import type { FolderFile } from '../lib/collectionsApi';
 import {
   loadCourseByLink, joinCourseAsGuest, loadGuestCourse, acceptGuestCourse, tickGuestLesson, startGuestCheckout,
-  openGuestDoc, openGuestFile, claimGuestPayment, saveGuestNote, askGuestPartner, type CoursePublic, type GuestCourseInfo, type GuestLesson, type GuestDoc, type GuestFile,
+  openGuestDoc, openGuestFile, claimGuestPayment, saveGuestNote, askGuestPartner, openCourseRoom, type CoursePublic, type GuestCourseInfo, type GuestLesson, type GuestDoc, type GuestFile,
 } from '../lib/courseGuestApi';
 import { PAY_METHOD_KINDS, payMethodDoor } from '../lib/bookingApi';
+import GuestSignIn from '../components/GuestSignIn';
 import './GuestEvent.css';
 import './GuestCourse.css';
 
@@ -161,7 +162,31 @@ function groupLessons<T extends { id: string }>(lessons: T[], modules: { title: 
   return groups.filter((g) => g.items.length);
 }
 
-function JoinFoot({ teacher }: { teacher: string }) {
+/** The course's own group chat — open to a guest once they sign in with their guest login. */
+function CourseRoom({ collection, teacher, signedIn, hasEmail }: { collection: string; teacher: string; signedIn: boolean; hasEmail: boolean }) {
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const open = async () => {
+    setBusy(true); setErr('');
+    try { navigate(`/chat/${await openCourseRoom(collection)}`); }
+    catch (e) { setErr(e instanceof Error ? e.message : 'The room didn’t open just now — please try again.'); setBusy(false); }
+  };
+  return (
+    <section className="gcrs__panel">
+      <div className="gev__label">The course room</div>
+      <p className="gev__muted">A group chat with <span className="nobr">{teacher}</span> and everyone taking this course.</p>
+      {signedIn
+        ? <button type="button" className="gev__btn" disabled={busy} onClick={() => void open()}>{busy ? 'Opening…' : 'Open the course room'}</button>
+        : hasEmail
+          ? <p className="gev__muted">To talk there, get a guest sign-in — we email you a one-tap link, no password. Use the link at the foot of this page.</p>
+          : <p className="gev__muted">The room needs a guest sign-in, which goes to an email. Ask <span className="nobr">{teacher}</span> to add your email to your invitation.</p>}
+      {err && <p className="gev__muted gcrs__err">{err}</p>}
+    </section>
+  );
+}
+
+function JoinFoot({ teacher, token }: { teacher: string; token?: string }) {
   return (
     <footer className="gev__join">
       <p>
@@ -169,6 +194,7 @@ function JoinFoot({ teacher }: { teacher: string }) {
         Membership is an investment in that shared utility, and it&rsquo;s free while Lichen is in alpha.{' '}
         <a className="gev__joinlink" href="/intro">Request to join Lichen</a>
       </p>
+      <GuestSignIn kind="course" token={token} />
     </footer>
   );
 }
@@ -176,7 +202,7 @@ function JoinFoot({ teacher }: { teacher: string }) {
 /** /c/join/:link — the course a teacher shared with the open web. */
 export function GuestCourseJoin() {
   const { link = '' } = useParams();
-  const { user } = useAuth();
+  const { user, isGuest: guestAcct } = useAuth();
   const navigate = useNavigate();
   const [c, setC] = useState<CoursePublic | null>(null);
   const [ready, setReady] = useState(false);
@@ -210,7 +236,7 @@ export function GuestCourseJoin() {
   return (
     <div className="gev gcrs">
       <div className="gev__brand"><LichenMark size={40} /><span>Lichen</span></div>
-      {user && <p className="gev__member">You&rsquo;re signed in to Lichen — <button className="gev__joinlink" onClick={() => navigate(`/collections/${c.id}`)}>open this course inside</button> to take it as yourself.</p>}
+      {user && !guestAcct && <p className="gev__member">You&rsquo;re signed in to Lichen — <button className="gev__joinlink" onClick={() => navigate(`/collections/${c.id}`)}>open this course inside</button> to take it as yourself.</p>}
       <CourseHead c={c} eyebrow="A course on Lichen" />
 
       <section className="gcrs__panel">
@@ -251,7 +277,7 @@ export function GuestCourseJoin() {
 export default function GuestCourse() {
   const { token = '' } = useParams();
   const [params] = useSearchParams();
-  const { user } = useAuth();
+  const { user, isGuest: guestAcct } = useAuth();
   const navigate = useNavigate();
   const [info, setInfo] = useState<GuestCourseInfo | null>(null);
   const [ready, setReady] = useState(false);
@@ -330,7 +356,7 @@ export default function GuestCourse() {
   return (
     <div className="gev gcrs">
       <div className="gev__brand"><LichenMark size={40} /><span>Lichen</span></div>
-      {user && <p className="gev__member">You&rsquo;re signed in to Lichen — <button className="gev__joinlink" onClick={() => navigate(`/collections/${info.id}`)}>open this course inside</button>.</p>}
+      {user && !guestAcct && <p className="gev__member">You&rsquo;re signed in to Lichen — <button className="gev__joinlink" onClick={() => navigate(`/collections/${info.id}`)}>open this course inside</button>.</p>}
       {!user && member && (
         <p className="gev__member">That email already has a Lichen account — <a className="gev__joinlink" href={`/login?next=${encodeURIComponent(`/collections/${info.id}`)}`}>sign in</a> to keep this course with it. Taking it here works too.</p>
       )}
@@ -467,6 +493,8 @@ export default function GuestCourse() {
 
           <GuestPartner token={token} open={info.ai_open !== false} teacher={info.teacher} />
 
+          <CourseRoom collection={info.id} teacher={info.teacher} signedIn={!!user} hasEmail={!!info.has_email} />
+
           <section className="gcrs__panel gcrs__member">
             <p className="gev__muted">
               {permits?.used ? `This is your ${ordinal(Math.min(permits.used, 9))} of ${permits.of} free courses as a guest — everything here is open to you while you try Lichen. ` : 'Everything here is open to you while you try Lichen. '}
@@ -503,7 +531,7 @@ export default function GuestCourse() {
         </div>
       )}
 
-      <JoinFoot teacher={info.teacher} />
+      <JoinFoot teacher={info.teacher} token={token} />
     </div>
   );
 }

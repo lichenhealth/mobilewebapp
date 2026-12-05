@@ -200,7 +200,7 @@ any surface that reuses Drive items inherit it. Commit as "platform rule:".
 
 ## 12. Guest learners — off-Lichen enrollment (founder 2026-12-04)
 
-**BUILT 2026-12-05** (token-link version; founder: "They can pay for courses as well as do free courses") — see CLAUDE.md "GUEST LEARNERS". **2026-12-05 (later):** guests also pay the teacher's own ways, keep notes, ask an AI Partner, carry everything over on joining, and are deleted after a quiet period (founder: "don't gate anything to joining for the 3 free trials"). Still open: the cohort chat (§13a) needs the restricted guest sign-in, which goes to Main before any auth change; guest seats on session events wait for step 3.
+**2026-12-05 (latest): the course room is built — guests sign in with Main's guest login and join it; see CLAUDE.md "THE COURSE ROOM".** **BUILT 2026-12-05** (token-link version; founder: "They can pay for courses as well as do free courses") — see CLAUDE.md "GUEST LEARNERS". **2026-12-05 (later):** guests also pay the teacher's own ways, keep notes, ask an AI Partner, carry everything over on joining, and are deleted after a quiet period (founder: "don't gate anything to joining for the 3 free trials"). Still open: the cohort chat (§13a) needs the restricted guest sign-in, which goes to Main before any auth change; guest seats on session events wait for step 3.
 
 "People outside of Lichen should be able to enroll… courses should be viewable
 outside of Lichen, just like the public view of a profile… they shouldn't have

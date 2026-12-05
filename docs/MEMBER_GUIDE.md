@@ -384,8 +384,13 @@ get a short welcome flight and a guided tour.
   nothing is held back during those three. If they join Lichen, their course,
   progress and notes come with them. If a guest goes quiet (90 days; 30 once
   their three free courses are used; a year if they paid), they're emailed
-  and their guest details are deleted two weeks later. The course's group
-  chat is still members-only for now.
+  and their guest details are deleted two weeks later. Every course has a
+  COURSE ROOM — one group chat for the teacher and everyone taking it
+  (members tap the chat circle beside Start/Continue on the course page). A
+  guest gets in by tapping "Get one sign-in for all of it" at the foot of
+  their course page (a one-tap email link, no password), then "Open the course
+  room". Guests talk inside the room; messaging someone directly needs
+  membership.
   ASKING TO USE SOMEONE ELSE'S CONTENT: a doc shared with a teacher can go in
   their course only with its owner's yes — the teacher taps it under Add
   material → From your Drive → Shared with you, the owner gets a chat message

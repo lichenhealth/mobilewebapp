@@ -173,3 +173,10 @@ export function courseGuestSmsHref(phone: string, courseName: string, token: str
   const body = `${teacher} invited you to take "${courseName}" on Lichen — no account needed: ${guestCourseUrl(token)}`;
   return `sms:${phone.replace(/[^\d+]/g, '')}?&body=${encodeURIComponent(body)}`;
 }
+
+/** The course's group chat — opens (and seats you in) it; teacher, members taking it, and signed-in guests. */
+export async function openCourseRoom(collection: string): Promise<string> {
+  const { data, error } = await supabase.rpc('ensure_course_room', { p_collection: collection });
+  if (error) throw new Error(error.message);
+  return data as string;
+}

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { PageHead } from '../components/PageHead';
 import { Icon } from '../components/Icon';
+import { openCourseRoom } from '../lib/courseGuestApi';
 import CollapsibleSection from '../components/CollapsibleSection';
 import AssistantDoor from '../components/AssistantDoor';
 import SiteHeader from '../components/SiteHeader';
@@ -719,6 +720,12 @@ export default function CollectionPage() {
               <button className="btn btn-primary colp__start" onClick={() => void act(startOrContinue)} disabled={busy}>
                 {!enrolled ? (mustPay ? `Enroll · ${dollarsLabel(priceCents!)}` : meta.kind === 'course' ? 'Start course' : 'Start') : pct === 100 ? 'Revisit' : 'Continue'}
               </button>
+              {(enrolled || canEdit) && (
+                <button type="button" className="colp__room" data-tip="Course room" aria-label="Open the course room"
+                  onClick={() => void openCourseRoom(id).then((c) => navigate(`/chat/${c}`)).catch((e) => alert(e instanceof Error ? e.message : String(e)))}>
+                  <Icon name="chat" size={16} />
+                </button>
+              )}
             </div>
           )}
         </div>
