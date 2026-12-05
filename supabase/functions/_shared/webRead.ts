@@ -268,3 +268,40 @@ export function joinReplyText(content: { type: string; text?: string }[]): strin
   }
   return out;
 }
+
+// FIND A PICTURE AND BRING IT IN (founder 2026-12-05: "the AI partner be
+// able to scour the web for images and content and bring it in to the
+// platform based on the instructions of the person" — after it told her to
+// download the Elf picture herself). Two tools:
+//   find_photos   — free-to-use photos from Unsplash (credited);
+//   bring_in_image — copies ONE found image into Lichen storage and hands
+//                    back a photo number every photo slot accepts (an
+//                    invitation's two photos, a post or event draft, a doc).
+// The guard is save_web_image's: only an image read_website or find_photos
+// listed this exchange, or one on a host the member wrote. Never an
+// invented address; always a copy in Lichen, never a hotlink.
+export const FIND_PHOTOS_TOOL = {
+  name: 'find_photos',
+  description: 'Search Unsplash\'s library of FREE-TO-USE photos (credit the photographer, which this gives you). Best for a public page, a Marketplace listing, a cover, or any time a picture of something general will do ("a cozy winter table", "horses at sunset"). For a specific picture — a movie still, a meme, a famous image, a particular product — search the open web instead (web_search, then read_website on a result page to list its images). Returns photos with a url, a description and a credit; then bring_in_image the one that fits.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      query: { type: 'string', description: 'What the photo should show, in a few words.' },
+      orientation: { type: 'string', enum: ['landscape', 'portrait', 'squarish'] },
+    },
+    required: ['query'],
+  },
+};
+
+export const BRING_IN_IMAGE_TOOL = {
+  name: 'bring_in_image',
+  description: 'Copy ONE image you found this exchange (from read_website\'s images_on_page, find_photos, or an address the member wrote) into Lichen, so it can be placed. Returns photo_number — pass it to design_invite (card_front_image / inside_image), draft_post or draft_event (photos), or drive_doc (photos), exactly like a photo the member attached. Use it whenever they ask you to find or add a picture: find it, bring it in, place it — never tell them to download it themselves. Describe the picture you chose in one short line so they can ask for a different one.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      url: { type: 'string', description: 'The image address, exactly as read_website or find_photos listed it.' },
+      what: { type: 'string', description: 'A few words on what the picture shows.' },
+    },
+    required: ['url'],
+  },
+};
