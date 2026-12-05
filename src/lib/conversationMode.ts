@@ -216,6 +216,10 @@ async function openMic(fromTap = false): Promise<boolean> {
     // an iPhone refuses a second capture ("The microphone didn't start").
     mic = borrowWarmMic();
     if (mic) vlog('convo:mic-borrowed');
+    // An iPhone refuses a NEW microphone while its audio is in playback mode
+    // (left there by the reply just spoken) — InvalidStateError, every time
+    // (founder's Home Screen app, 2026-12-05). Ask for record mode first.
+    if (!mic) setAudioSession('play-and-record');
     else try { mic = await navigator.mediaDevices.getUserMedia(MIC_OPTS); }
     catch (err) {
       let n = errName(err);
@@ -223,8 +227,9 @@ async function openMic(fromTap = false): Promise<boolean> {
       if (n !== 'NotAllowedError' && n !== 'SecurityError' && fromTap) {
         // One quiet retry — a mic still letting go of an earlier session.
         // Let go of anything else holding the mic first, then try once more.
-        dropWarmMic(); hushAllListening();
+        dropWarmMic(); hushAllListening(); setAudioSession('auto');
         await new Promise((r) => setTimeout(r, 600));
+        setAudioSession('play-and-record');
         try { mic = await navigator.mediaDevices.getUserMedia(MIC_OPTS); vlog('convo:mic-retry-ok'); }
         catch (e2) { n = errName(e2); vlog('convo:mic-error', { n, tap: true, retry: true }); }
       }

@@ -95,7 +95,7 @@ function takeWarm(): MediaStream | null {
   warm = null;
   if (!w) return null;
   const tracks = w.getAudioTracks();
-  if (!tracks.length || tracks.some((t) => t.readyState !== 'live')) { w.getTracks().forEach((t) => t.stop()); return null; }
+  if (!tracks.length || tracks.some((t) => t.readyState !== 'live')) { vlog('cloud:warm-ended'); w.getTracks().forEach((t) => t.stop()); return null; }
   tracks.forEach((t) => { t.enabled = true; });
   vlog('cloud:mic-reused');
   return w;
@@ -223,6 +223,7 @@ export function startCloudListening(opts: {
     void ctx.resume().catch(() => {});
   } catch { /* fail below */ }
   const reused = opts.stream ?? takeWarm();
+  if (!reused) setAudioSession('play-and-record'); // playback mode refuses a new mic on iPhone
   (reused ? Promise.resolve(reused) : navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })).then((s) => {
     if (ended) { letGo(s); return; }
     stream = s;
