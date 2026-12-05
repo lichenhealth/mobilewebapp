@@ -144,6 +144,9 @@ guests; schedule invitations; let guests vote on the time; and give each
 event its own Zoom room (for hosts Lichen's Zoom serves). Off-Lichen guests
 RSVP on their own invitation page. Draft events can hold time on the
 calendar (dotted, not busy until "Block").
+People off Lichen get 3 free uses of each kind — events, bookings,
+purchases, courses — and their page says "your 2nd of 3". Booking again with
+someone they've already booked never counts. During alpha nothing is blocked.
 
 **Calendar** — Day / 3-day / Week / Month / Schedule views; to-dos and
 reminders (shareable, assignable, checklists you tick in the store);

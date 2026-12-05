@@ -15,6 +15,7 @@ import { readInvite, resolveInvite, formAsks } from '../lib/inviteDesign';
 import { guestPoll, guestPollVote, type GuestPollRow } from '../lib/pollApi';
 import { pollOptionLabel } from '../components/EventPoll';
 import './GuestEvent.css';
+import GuestPermitLine from '../components/GuestPermitLine';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -48,6 +49,7 @@ export default function GuestEvent() {
   const [open, setOpen] = useState<OpenEventInfo | null>(null);
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState<string>('invited');
+  const permitNonce = status; // re-read the guest-permit line after they act
   const [busy, setBusy] = useState(false);
   const [oName, setOName] = useState('');
   const [oContact, setOContact] = useState('');
@@ -376,6 +378,7 @@ export default function GuestEvent() {
           host's name whole [.nobr], the CTA inline; "free to try" retired
           with the alpha-copy sweep). */}
       <footer className="gev__join">
+        <GuestPermitLine kind="event" token={token} nonce={permitNonce} />
         <p>
           Lichen is a community for healing, growing and creating — <span className="nobr">{ev.host_name}</span> is a member.{' '}
           <a className="gev__joinlink" href="/signup">Request to join Lichen</a>

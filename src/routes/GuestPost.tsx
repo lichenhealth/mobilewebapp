@@ -7,6 +7,7 @@ import {
   type GuestPostInfo,
 } from '../lib/postGuestsApi';
 import './GuestEvent.css';
+import GuestPermitLine from '../components/GuestPermitLine';
 
 /** A listing shared privately with someone off Lichen (/p/:token —
  *  founder 2026-11-06: "they shouldn't have to join lichen to engage in the
@@ -18,6 +19,7 @@ export default function GuestPost() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [info, setInfo] = useState<GuestPostInfo | null>(null);
+  const permitNonce = info; // re-read the guest-permit line after they act
   const [ready, setReady] = useState(false);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -207,6 +209,7 @@ export default function GuestPost() {
       )}
 
       <footer className="gev__join">
+        <GuestPermitLine kind="post" token={token} nonce={permitNonce} />
         <p>
           Lichen is a community for healing, growing and creating — <span className="nobr">{seller}</span> is a member.{' '}
           <a className="gev__joinlink" href="/signup">Request to join Lichen</a>

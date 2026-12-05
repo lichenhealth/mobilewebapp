@@ -15,6 +15,7 @@ import { Icon } from '../components/Icon';
 import PayDoors from '../components/PayDoors';
 import './GuestEvent.css';
 import './Bookings.css';
+import GuestPermitLine from '../components/GuestPermitLine';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -35,6 +36,7 @@ const STATUS_LINE: Record<string, { head: string; sub: string }> = {
 export default function GuestBooking() {
   const { token = '' } = useParams();
   const [row, setRow] = useState<GuestBookingView | null>(null);
+  const permitNonce = row?.status; // re-read the guest-permit line after they act
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   // Reschedule in place (founder 2026-10-03, the Calendly audit's #1 gap):
@@ -353,6 +355,7 @@ export default function GuestBooking() {
           old button row: the name never splits [.nobr] and the CTA rides
           INLINE in the sentence — the BookPublic shape, missed here). */}
       <footer className="gev__join">
+        <GuestPermitLine kind="booking" token={token} nonce={permitNonce} />
         <p>
           Lichen is a community for healing, growing and creating — <span className="nobr">{row.provider_name}</span> is a member.{' '}
           <a className="gev__joinlink" href="/signup">Request to join Lichen</a>
