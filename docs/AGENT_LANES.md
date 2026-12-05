@@ -102,7 +102,6 @@ Section agents: build these, then delete your line. (Written by the nightly upgr
 
 ## Active claims
 
-- AI Partner agent — find & place web images (Elf invite ask) + Unsplash search: `supabase/functions/_shared/webRead.ts`, `_shared/unsplash.ts` (new), `assistant-feed/index.ts` (image tools, design_invite/draft_event/post photo slots, rules), small hunk in `_shared/lifeTools.ts` (drive_doc image), MEMBER_GUIDE.md — 2026-12-05 14:05 Denver
 
 
 ## Needs attention
