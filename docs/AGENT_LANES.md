@@ -102,7 +102,6 @@ Section agents: build these, then delete your line. (Written by the nightly upgr
 
 ## Active claims
 
-- **AI Partner** — Unsplash compliance (hotlink + credit line on photos) — `assistant-feed/index.ts`, `_shared/unsplash.ts`, `_shared/inviteDesign.ts`, `src/lib/inviteDesign.ts`, `InviteCard.tsx`, `FeedCard.tsx` (small hunk), new `PhotoCredit.tsx`, `lifeTools.ts` (one hunk) — 2026-12-05 Denver afternoon
 
 
 
