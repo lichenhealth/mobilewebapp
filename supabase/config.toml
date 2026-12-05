@@ -96,3 +96,6 @@ verify_jwt = true
 
 [functions.calendar-replies]
 verify_jwt = false
+
+[functions.guest-signin]
+verify_jwt = false

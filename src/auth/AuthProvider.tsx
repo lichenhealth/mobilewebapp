@@ -16,19 +16,22 @@ type AuthState = {
    *  retrying. Chrome must not show them the door on this. */
   reconnecting: boolean;
   onboarded: boolean | null;   // null = not yet known
+  /** A passwordless GUEST account (guest-signin): kept to its own trials. */
+  isGuest: boolean;
   isAdmin: boolean;
   markOnboarded: () => void;
 };
 
 const AuthContext = createContext<AuthState>({
   session: null, user: null, loading: true, reconnecting: false,
-  onboarded: null, isAdmin: false, markOnboarded: () => {},
+  onboarded: null, isAdmin: false, isGuest: false, markOnboarded: () => {},
 });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [onboarded, setOnboarded] = useState<boolean | null>(null);
+  const [isGuest, setIsGuest] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
 
   // ── SESSIONS THAT SURVIVE A BAD MOMENT ─────────────────────────────────────
@@ -119,14 +122,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [userId]);
 
   useEffect(() => {
-    if (!userId) { setOnboarded(null); setIsAdmin(false); return; }
+    if (!userId) { setOnboarded(null); setIsAdmin(false); setIsGuest(false); return; }
     let active = true;
-    supabase.from('profiles').select('onboarded, is_admin').eq('id', userId).single()
+    supabase.from('profiles').select('onboarded, is_admin, is_guest').eq('id', userId).single()
       .then(
         ({ data, error }) => {
           if (!active) return;
           if (error) { setOnboarded(false); setIsAdmin(false); return; }
-          const row = data as { onboarded: boolean; is_admin: boolean } | null;
+          const row = data as { onboarded: boolean; is_admin: boolean; is_guest?: boolean } | null;
+          setIsGuest(Boolean(row?.is_guest));
           setOnboarded(Boolean(row?.onboarded));
           setIsAdmin(Boolean(row?.is_admin));
         },
@@ -180,7 +184,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const markOnboarded = useCallback(() => setOnboarded(true), []);
 
   return (
-    <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, reconnecting, onboarded, isAdmin, markOnboarded }}>
+    <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, reconnecting, onboarded, isAdmin, isGuest, markOnboarded }}>
       {children}
     </AuthContext.Provider>
   );

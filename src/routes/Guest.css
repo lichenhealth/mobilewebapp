@@ -1,0 +1,15 @@
+/* A signed-in guest's home (/guest) — the guest pages' paper and grammar. */
+.guesth { max-width: 560px; margin: 0 auto; padding: var(--s-6) var(--s-5) var(--s-8); }
+.guesth__sec { margin-top: var(--s-6); }
+.guesth__h { font-family: var(--font-mono, monospace); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-muted); margin: 0 0 var(--s-2); }
+.guesth__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
+.guesth__row { display: flex; flex-direction: column; gap: 2px; padding: var(--s-3) var(--s-4); background: #fff; border: 1px solid var(--bone-edge); border-radius: 14px; color: var(--ink); text-decoration: none; }
+.guesth__row:hover { border-color: var(--peach); }
+.guesth__title { font-weight: 500; }
+.guesth__meta { font-size: 13px; color: var(--ink-muted); }
+.guesth__join { margin-top: var(--s-7); padding: var(--s-5); background: var(--peach-tint); border: 1px solid var(--peach); border-radius: 16px; }
+.guesth__join p { line-height: 1.5; text-wrap: pretty; }
+.guesth__story { width: 100%; box-sizing: border-box; margin: var(--s-2) 0 var(--s-3); padding: var(--s-3); border: 1px solid var(--bone-edge); border-radius: 12px; font: inherit; background: #fff; }
+.guesth__foot { margin-top: var(--s-6); font-size: 13px; color: var(--ink-muted); text-align: center; }
+.gev__guestsignin { margin: var(--s-3) 0 0; font-size: 13px; color: var(--ink-muted); text-wrap: pretty; }
+.gev__linkbtn { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }

@@ -8,6 +8,7 @@ import {
 } from '../lib/postGuestsApi';
 import './GuestEvent.css';
 import GuestPermitLine from '../components/GuestPermitLine';
+import GuestSignIn from '../components/GuestSignIn';
 
 /** A listing shared privately with someone off Lichen (/p/:token —
  *  founder 2026-11-06: "they shouldn't have to join lichen to engage in the
@@ -210,6 +211,7 @@ export default function GuestPost() {
 
       <footer className="gev__join">
         <GuestPermitLine kind="post" token={token} nonce={permitNonce} />
+        <GuestSignIn kind="post" token={token} />
         <p>
           Lichen is a community for healing, growing and creating — <span className="nobr">{seller}</span> is a member.{' '}
           <a className="gev__joinlink" href="/signup">Request to join Lichen</a>

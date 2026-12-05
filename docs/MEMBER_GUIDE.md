@@ -400,3 +400,5 @@ get a short welcome flight and a guided tour.
   the subsidy fund's automatic payments.
 
 **Undo what the AI changed** — anything the AI Partner changes for a member (tasks, calendar items, session types, hours, budget lines, folders, docs, contacts, guest lists, drafts, posts, coupons, care entries…) can be put back for 30 days: they say "undo that" or "go back two changes", or tap Undo in Profile → Privacy → "What your AI Partner changed". Public-page wording has its own version history.
+
+**Guest sign-in** — someone who joined a course, event, booking or purchase as a guest can ask for one sign-in (an emailed one-tap link, no password) that shows everything they've joined in one place. Guests can't browse members or post. If they're invited to join, the same sign-in becomes their membership and their invitations, bookings and courses come with them. Guest sign-ins that go quiet are deleted, and guest details on old bookings and purchases are cleared after a year.

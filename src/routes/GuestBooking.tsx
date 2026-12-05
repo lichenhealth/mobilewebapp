@@ -16,6 +16,7 @@ import PayDoors from '../components/PayDoors';
 import './GuestEvent.css';
 import './Bookings.css';
 import GuestPermitLine from '../components/GuestPermitLine';
+import GuestSignIn from '../components/GuestSignIn';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -356,6 +357,7 @@ export default function GuestBooking() {
           INLINE in the sentence — the BookPublic shape, missed here). */}
       <footer className="gev__join">
         <GuestPermitLine kind="booking" token={token} nonce={permitNonce} />
+        <GuestSignIn kind="booking" token={token} />
         <p>
           Lichen is a community for healing, growing and creating — <span className="nobr">{row.provider_name}</span> is a member.{' '}
           <a className="gev__joinlink" href="/signup">Request to join Lichen</a>

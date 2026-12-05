@@ -101,7 +101,6 @@ collides.
 Section agents: build these, then delete your line. (Written by the nightly upgrades audit when the founder ticks an idea.)
 
 ## Active claims
-- **Main agent** — 2026-12-05 ~11:15 Denver: guest login (passwordless guest accounts, guest carry-over/deletion for /e /b /p). Files: new migration `*_guest_accounts.sql`, new `supabase/functions/guest-signin/*`, new `src/routes/Guest.tsx` + `src/components/GuestSignIn.*`, `src/auth/AuthProvider.tsx`, small edits `src/App.tsx`, `src/routes/GuestEvent.tsx`, `src/routes/GuestBooking.tsx`, `src/routes/GuestPost.tsx`, CLAUDE.md, docs/MEMBER_GUIDE.md.
 
 
 

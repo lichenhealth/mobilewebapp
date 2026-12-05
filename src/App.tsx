@@ -1,3 +1,4 @@
+import GuestHome from './routes/Guest';
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Home from './routes/Home';
@@ -123,7 +124,7 @@ function BookGate() {
     : <BookPublic />;
 }
 
-const GATE_EXEMPT = ['/login', '/signup', '/intro', '/invite/decline', '/reset-password', '/onboarding', '/membership', '/help', '/voice-check', '/privacy', '/terms', '/donate', '/e', '/b', '/p', '/c', '/d', '/handoff', '/book', '/about'];
+const GATE_EXEMPT = ['/login', '/signup', '/intro', '/invite/decline', '/reset-password', '/onboarding', '/membership', '/help', '/voice-check', '/privacy', '/terms', '/donate', '/e', '/b', '/p', '/c', '/d', '/handoff', '/book', '/about', '/guest'];
 
 /** PLACES OPENS MAPS (founder 2026-12-04, the Maps + Places merge): one
  *  screen, two ways to look — /places lands on Maps' list with the Places
@@ -174,7 +175,7 @@ export default function App() {
   // bottom with drive highlighted") — it keeps the TopBar + bottom nav.
   const isChatThread = /^\/chat\/[^/]+/.test(pathname) && !/^\/chat\/[^/]+\/drive/.test(pathname);
   const isAuth = pathname === '/login' || pathname === '/signup' || pathname === '/intro' || pathname === '/onboarding' || pathname === '/invite/decline';
-  const isGuest = pathname.startsWith('/e/') || pathname.startsWith('/b/') || pathname.startsWith('/p/') || pathname.startsWith('/c/') || pathname.startsWith('/d/');   // external guest landing — no app chrome
+  const isGuest = pathname.startsWith('/e/') || pathname.startsWith('/b/') || pathname.startsWith('/p/') || pathname.startsWith('/c/') || pathname.startsWith('/d/') || pathname === '/guest';   // external guest landing — no app chrome
   // A NAKED-SITE rendering — embed pane, ?preview=1, or a colour trial (one
   // shared decision, src/lib/siteView.ts — founder 2026-09-09 after the
   // builder's Preview showed the side nav and bone ground). The chrome
@@ -187,7 +188,7 @@ export default function App() {
   const isAbout = pathname === '/about';         // About page has its own header
   const isMaps = pathname === '/maps';   // full-bleed map, no scroll padding
   const navigate = useNavigate();
-  const { user, loading, onboarded, isAdmin, reconnecting } = useAuth();
+  const { user, loading, onboarded, isAdmin, isGuest: guestAcct, reconnecting } = useAuth();
   // THE COMPANION'S FRAME stays on the brain: any door the brain hands out
   // (a draft, a doc, an event) opens in the MAIN window, where the member
   // is, and the frame steps back to the conversation it was showing. It also
@@ -205,12 +206,21 @@ export default function App() {
     tellParent({ type: 'lichen:navigate', path: here });
     navigate(lastBrainUrl.current || '/assistant/feed?thread=general&convo=new', { replace: true });
   }, [companionFrame, pathname, search, hash, navigate]);
+  // A GUEST account (founder 2026-12-05) stays on its own trials: the guest
+  // pages, its course pages and rooms, and the basics. Everything else lands
+  // on /guest — never onboarding (joining is what makes a member).
   useEffect(() => {
-    if (loading || onboarded === null) return;
+    if (!user || !guestAcct) return;
+    const ok = pathname === '/guest' || pathname === '/login' || pathname === '/signup' || pathname === '/intro'
+      || /^\/(e|b|p|c|d|collections|chat|docs|privacy|terms|help|about|voice-check)(\/|$)/.test(pathname);
+    if (!ok) navigate('/guest', { replace: true });
+  }, [user, guestAcct, pathname, navigate]);
+  useEffect(() => {
+    if (loading || onboarded === null || guestAcct) return;
     if (user && onboarded === false && !isAuth) {
       navigate('/onboarding', { replace: true });
     }
-  }, [user, loading, onboarded, isAuth, pathname, navigate]);
+  }, [user, loading, onboarded, isAuth, pathname, navigate, guestAcct]);
 
   // Signed-out visitors are readers, not app users (founder 2026-07-30):
   // the desktop sidebar hides on EVERY page for them (CSS scopes to >=1024;
@@ -219,9 +229,10 @@ export default function App() {
     // RECONNECTING IS NOT SIGNED OUT (2026-08-14): stripping the app's chrome
     // from a member whose session is merely unreachable is what made them
     // think they'd been logged out.
-    document.documentElement.classList.toggle('is-signed-out', !loading && !user && !reconnecting);
+    // A GUEST account wears the visitor's chrome too (no member side menu).
+    document.documentElement.classList.toggle('is-signed-out', (!loading && !user && !reconnecting) || guestAcct);
     return () => document.documentElement.classList.remove('is-signed-out');
-  }, [user, loading, reconnecting]);
+  }, [user, loading, reconnecting, guestAcct]);
 
   // MEMBERSHIP GATE (2026-07-15, founder): Lichen is a membership — every
   // non-admin needs an active subscription (Stripe, or gifted — either from
@@ -249,10 +260,15 @@ export default function App() {
     const invTok = localStorage.getItem('lichen-invite-token');
     if (!invTok) return;
     void supabase.rpc('claim_invite', { p_token: invTok }).then(
-      () => localStorage.removeItem('lichen-invite-token'),
+      ({ error }) => {
+        localStorage.removeItem('lichen-invite-token');
+        // A guest who claims an invitation is a member now — reload so the
+        // whole app (and onboarding) follows the new standing.
+        if (!error && guestAcct) window.location.assign('/onboarding');
+      },
       () => {},
     );
-  }, [user]);
+  }, [user, guestAcct]);
 
   useEffect(() => {
     if (memberOk.current || loading || !user || onboarded !== true || isAdmin) return;
@@ -584,6 +600,7 @@ export default function App() {
           <Route path="/handoff" element={<Handoff />} />
           <Route path="/p/:token" element={<GuestPost />} />
           <Route path="/c/join/:link" element={<GuestCourseJoin />} />
+          <Route path="/guest" element={<GuestHome />} />
           <Route path="/c/:token" element={<GuestCourse />} />
           <Route path="/about" element={<StaticAboutRedirect />} />
           {/* OFFLINE WHILE THEY'RE MADE BETTER (founder 2026-08-25: "don't
