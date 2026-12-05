@@ -82,6 +82,26 @@ export const LIFE_TOOLS = [
     },
   },
   {
+    // LINKED BANKS & CARDS (founder 2026-12-05) — read-only, through Plaid.
+    name: 'my_bank',
+    description: 'Read their LINKED bank and credit-card accounts (Exchange page → Where your money lives; linked through Plaid, read-only). Returns each account\'s balance (credit cards: what they owe) and their transactions from the last N days (default 30): date, merchant, amount (positive = money out, negative = money in), Plaid category. Card bills and moves between their own accounts are transfers, not spending. Use it to answer "what did I spend on groceries", "how much is in checking", or to help them budget. You can\'t move money or link a bank — linking is their tap on Plaid\'s own screen.',
+    input_schema: { type: 'object', properties: { days: { type: 'number', description: '1–365, default 30.' }, words: { type: 'string', description: 'Optional: only transactions whose merchant/name contains these words.' } } },
+  },
+  {
+    // DELIVERIES ALONG ROUTES (founder 2026-12-05, "DoorDash, but for everything").
+    name: 'deliveries',
+    description: 'Deliveries on Lichen: something carried town to town by a member already heading that way, paid in Current-cy by the requester\'s own tap when it arrives. list: their requests (and offers waiting), what they\'re carrying, and open requests that fit THEIR travel posts\' routes. ask: post a request — what, from (a town), to (a town), by (YYYY-MM-DD, optional), pay (Current-cy, optional), note; towns only, never a street address. Choosing a carrier, offering to carry and paying stay their taps on the Exchange page (#deliveries) — hand them that door.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['list', 'ask'] },
+        what: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' },
+        by: { type: 'string' }, pay: { type: 'number' }, note: { type: 'string' },
+      },
+      required: ['action'],
+    },
+  },
+  {
     // SUBSCRIPTIONS (founder 2026-11-24: "manage subscriptions better… a lot
     // of wasted money with auto renews"). Each is an expense line on their
     // Budget that also knows when it renews and where to manage it; a bell
@@ -459,7 +479,7 @@ export const LIFE_TOOLS = [
 ];
 
 export const LIFE_TOOL_SECTION: Record<string, string> = {
-  my_lists: 'calendar', change_task: 'calendar', budget_line: 'currentcy', subscriptions: 'currentcy', coupons: 'currentcy',
+  my_lists: 'calendar', change_task: 'calendar', budget_line: 'currentcy', subscriptions: 'currentcy', my_bank: 'currentcy', deliveries: 'currentcy', coupons: 'currentcy',
   drive_folder: 'saved', drive_doc: 'saved', contacts: 'saved', save_or_hide_post: 'saved', my_shelf: 'library', find_travel: 'market', find_art: 'art', find_food: 'food', pantry: 'food', find_work: 'work', rsvp: 'events', set_candle: 'home', notification_settings: 'profile', my_event: 'events', add_calendar_event: 'calendar', delete_calendar_event: 'calendar', my_calendar_drafts: 'calendar', my_imported_calendar: 'calendar', invite_to_event: 'calendar', draft_message: 'chat', share_calendar: 'calendar', calendars_shared_with_me: 'calendar', remove_duplicate_messages: 'chat', set_clinical_home: 'profile', contact_privacy: 'profile', drive_time: 'maps', set_care_funding: 'concierge', revenue_streams: 'concierge',
 };
 
@@ -712,6 +732,66 @@ export async function runLifeTool(
     if (!Object.keys(patch).length) return { ok: true, unchanged: merchant, door };
     await sb(`coupons?id=eq.${hit.id}&profile_id=eq.${me}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(patch) });
     return { ok: true, change: `updated the ${merchant} coupon`, saved: patch, door };
+  }
+  if (name === 'my_bank') {
+    const days = Math.max(1, Math.min(365, Math.round(Number(input.days ?? 30)) || 30));
+    const since = new Date(Date.now() - days * 86400_000).toISOString().slice(0, 10);
+    const [items, accts] = await Promise.all([
+      (await sb(`bank_items?profile_id=eq.${me}&select=id,institution_name,status,last_synced_at`)).json(),
+      (await sb(`bank_accounts?profile_id=eq.${me}&hidden=eq.false&select=id,item_id,name,mask,type,balance_current_cents,balance_available_cents`)).json(),
+    ]);
+    if (!Array.isArray(items) || !items.length) return { ok: true, linked: false, note: 'No bank or card is linked yet. They can link one on the Exchange page (Where your money lives → Link a bank or credit card) — Plaid\'s own sign-in, their tap.' };
+    const words = String(input.words ?? '').trim().toLowerCase();
+    const tx = await (await sb(`bank_transactions?profile_id=eq.${me}&ignored=eq.false&on_date=gte.${since}&select=on_date,merchant,name,amount_cents,category,pending,account_id&order=on_date.desc&limit=400`)).json();
+    const m = (c: number | null) => c == null ? '?' : (c / 100).toFixed(2);
+    const list = (Array.isArray(tx) ? tx : []).filter((t: { merchant: string | null; name: string | null }) => !words || `${t.merchant ?? ''} ${t.name ?? ''}`.toLowerCase().includes(words));
+    return {
+      ok: true,
+      banks: items.map((b: { institution_name: string | null; status: string; last_synced_at: string | null }) => `${b.institution_name ?? 'Bank'} · ${b.status === 'ok' ? 'up to date ' + (b.last_synced_at ?? '').slice(0, 10) : 'needs them to sign in again'}`),
+      accounts: (Array.isArray(accts) ? accts : []).map((a: { name: string | null; mask: string | null; type: string | null; balance_current_cents: number | null; balance_available_cents: number | null }) =>
+        `${a.name ?? 'Account'}${a.mask ? ' ··' + a.mask : ''} (${a.type ?? 'account'}): ${a.type === 'credit' ? 'owes $' + m(a.balance_current_cents) : '$' + m(a.balance_available_cents ?? a.balance_current_cents)}`),
+      transactions: list.slice(0, 200).map((t: { on_date: string; merchant: string | null; name: string | null; amount_cents: number; category: string | null; pending: boolean }) =>
+        `${t.on_date} · ${t.merchant || t.name} · ${t.amount_cents > 0 ? '-' : '+'}$${m(Math.abs(t.amount_cents))}${t.category ? ' · ' + t.category : ''}${t.pending ? ' · pending' : ''}`),
+    };
+  }
+  if (name === 'deliveries') {
+    if (input.action === 'ask') {
+      const what = String(input.what ?? '').trim().slice(0, 160), from = String(input.from ?? '').trim().slice(0, 80), to = String(input.to ?? '').trim().slice(0, 80);
+      if (!what || from.length < 2 || to.length < 2) return { ok: false, error: 'A delivery needs what, a from town and a to town.' };
+      const by = /^\d{4}-\d{2}-\d{2}$/.test(String(input.by ?? '')) ? String(input.by) : null;
+      const pay = Math.round(Number(input.pay ?? 0) * 100);
+      const res = await sb('delivery_requests', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({
+        requester_id: me, what, pickup_place: from, dropoff_place: to, by_date: by, pay_cents: pay > 0 ? pay : null,
+        note: String(input.note ?? '').trim().slice(0, 500) || null,
+      }) });
+      if (!res.ok) return { ok: false, error: `It would not save: ${(await res.text()).slice(0, 120)}` };
+      return { ok: true, change: `asked for ${what} to be carried ${from} → ${to}${by ? ` by ${by}` : ''}${pay > 0 ? `, paying ⚡${pay / 100}` : ''} — people with both towns on their route get a bell`, door: '/currentcy#deliveries' };
+    }
+    const mine = await (await sb(`delivery_requests?or=(requester_id.eq.${me},carrier_id.eq.${me})&status=neq.cancelled&select=id,what,pickup_place,dropoff_place,by_date,pay_cents,status,requester_id&order=created_at.desc&limit=30`)).json();
+    const rows = Array.isArray(mine) ? mine : [];
+    const asked = rows.filter((r: { requester_id: string }) => r.requester_id === me);
+    const offers = asked.length ? await (await sb(`delivery_offers?request_id=in.(${asked.map((r: { id: string }) => r.id).join(',')})&status=eq.offered&select=request_id`)).json() : [];
+    const nOff = (id: string) => (Array.isArray(offers) ? offers : []).filter((o: { request_id: string }) => o.request_id === id).length;
+    const fmt = (r: { what: string; pickup_place: string; dropoff_place: string; by_date: string | null; pay_cents: number | null; status: string }) =>
+      `${r.what} · ${r.pickup_place} → ${r.dropoff_place}${r.by_date ? ' by ' + r.by_date : ''}${r.pay_cents ? ' · ⚡' + r.pay_cents / 100 : ''} · ${r.status}`;
+    // Routes: their own travel posts vs open requests (town words on the route).
+    const posts = await (await sb(`posts?author_id=eq.${me}&service_areas=cs.{travel}&select=details,title&order=created_at.desc&limit=20`)).json();
+    const routeWords = new Set<string>();
+    for (const p of (Array.isArray(posts) ? posts : []) as { details: Record<string, string> | null; title: string | null }[]) {
+      `${p.details?.routeFrom ?? ''} ${p.details?.routeTo ?? ''}`.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 3).forEach((w) => routeWords.add(w));
+    }
+    let onRoute: string[] = [];
+    if (routeWords.size) {
+      const open = await (await sb(`delivery_requests?status=eq.open&requester_id=neq.${me}&select=what,pickup_place,dropoff_place,by_date,pay_cents,status&order=created_at.desc&limit=60`)).json();
+      onRoute = (Array.isArray(open) ? open : []).filter((r: { pickup_place: string; dropoff_place: string }) =>
+        `${r.pickup_place} ${r.dropoff_place}`.toLowerCase().split(/[^a-z0-9]+/).some((w) => routeWords.has(w))).slice(0, 10).map(fmt);
+    }
+    return {
+      ok: true, door: '/currentcy#deliveries',
+      asked: asked.map((r: { id: string; what: string; pickup_place: string; dropoff_place: string; by_date: string | null; pay_cents: number | null; status: string }) => fmt(r) + (r.status === 'open' ? ` · ${nOff(r.id)} offer(s)` : '')),
+      carrying: rows.filter((r: { requester_id: string }) => r.requester_id !== me).map(fmt),
+      on_your_routes: routeWords.size ? onRoute : 'They have no travel posts with a route — suggest posting their next trip in Travel.',
+    };
   }
   if (name === 'subscriptions') {
     const action = String(input.action ?? 'list');

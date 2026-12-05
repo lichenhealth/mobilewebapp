@@ -1,0 +1,31 @@
+/* DELIVERIES (founder 2026-12-05) — the MoneyPlaces card's paper. */
+.dlv { background: #fff; border: 1px solid var(--bone-edge); border-radius: var(--r-lg); padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-3); scroll-margin-top: calc(var(--top-h, 64px) + 10px); }
+.dlv__h2 { margin: 0; font-family: var(--font-display, serif); font-size: 22px; font-weight: 500; color: var(--ink); }
+.dlv__sub { margin: -6px 0 0; font-size: 13.5px; color: var(--ink-muted); line-height: 1.45; text-wrap: pretty; }
+.dlv__h3 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); font-weight: 500; }
+.dlv__group { display: flex; flex-direction: column; gap: 8px; }
+.dlv__card { border: 1px solid var(--bone-edge); border-radius: var(--r-md); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.dlv__card.is-onroute { border-color: var(--peach); background: var(--peach-tint); }
+.dlv__onroute { margin: 0; font-size: 12px; color: var(--peach-deep); display: flex; align-items: center; gap: 5px; }
+.dlv__what { margin: 0; display: flex; justify-content: space-between; gap: 10px; font-size: 14.5px; color: var(--ink); }
+.dlv__what strong { font-weight: 500; overflow-wrap: anywhere; }
+.dlv__pay { font-family: var(--font-mono); font-size: 13.5px; white-space: nowrap; display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; color: var(--green-deep); }
+.dlv__route, .dlv__note, .dlv__wait { margin: 0; font-size: 13px; color: var(--ink-muted); }
+.dlv__note { color: var(--ink-soft); }
+.dlv__done { margin: 0; font-size: 13px; color: var(--green-deep); }
+.dlv__offer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; font-size: 13px; padding: 6px 0; border-top: 1px solid var(--bone-edge); }
+.dlv__acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 16px; align-items: center; border-top: 1px solid var(--bone-edge); padding-top: 6px; margin-top: 4px; }
+.dlv__link { background: none; border: 0; padding: 0; font: inherit; font-size: 13px; color: var(--peach-deep); cursor: pointer; }
+.dlv__link:hover { text-decoration: underline; }
+.dlv__link--quiet { color: var(--ink-muted); }
+.dlv__go { padding: 7px 14px; font-size: 13px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.dlv__addbtn { align-self: flex-start; background: #fff; border: 1px dashed var(--peach); color: var(--peach-deep); border-radius: var(--r-full); padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+.dlv__form { display: flex; flex-direction: column; gap: 8px; background: var(--bone-warm); border-radius: var(--r-md); padding: var(--s-3); }
+.dlv__row { display: flex; flex-wrap: wrap; gap: 8px; }
+.dlv__in { flex: 1 1 150px; min-width: 0; padding: 9px 11px; border: 1px solid var(--bone-edge); border-radius: var(--r-md); background: #fff; font: inherit; font-size: 14px; color: var(--ink); }
+.dlv__in--date { flex: 0 0 auto; padding: 7px 9px; font-size: 13px; }
+.dlv__in--amt { flex: 0 0 80px; }
+.dlv__lab { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-muted); }
+.dlv__fine { margin: 0; font-size: 12.5px; color: var(--ink-muted); line-height: 1.45; text-wrap: pretty; }
+.dlv__ok { margin: 0; font-size: 13px; color: var(--green-deep); }
+.dlv__err { margin: 0; font-size: 13px; color: var(--red-deep); }

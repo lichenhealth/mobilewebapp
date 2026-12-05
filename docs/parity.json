@@ -1148,5 +1148,60 @@
  },
  "moneyPlacesApi:loadPayoutDestination": {
   "exempt": "admin desk read of where a payout goes — not a member write"
+ },
+ "bankApi:linkBank": {
+  "exempt": "Plaid's own bank sign-in — a consent screen only the person can complete"
+ },
+ "bankApi:syncBanks": {
+  "gap": "1"
+ },
+ "bankApi:disconnectBank": {
+  "gap": "3",
+  "why": "removes a linked bank — irreversible-ish, their tap"
+ },
+ "bankApi:hideAccount": {
+  "gap": "1"
+ },
+ "bankApi:sortTxn": {
+  "gap": "1"
+ },
+ "bankApi:ignoreTxn": {
+  "gap": "1"
+ },
+ "bankApi:bankLinkAvailable": {
+  "exempt": "a read (are Plaid keys set), nothing written"
+ },
+ "budgetApi:watchBudgetLine": {
+  "tool": "watch_for"
+ },
+ "deliveryApi:askDelivery": {
+  "tool": "deliveries"
+ },
+ "deliveryApi:offerDelivery": {
+  "gap": "2",
+  "why": "reaches another member — a confirm card is next"
+ },
+ "deliveryApi:acceptOffer": {
+  "gap": "3",
+  "why": "commits a carrier — their tap"
+ },
+ "deliveryApi:markDelivered": {
+  "gap": "1"
+ },
+ "deliveryApi:cancelDelivery": {
+  "gap": "1"
+ },
+ "deliveryApi:withdrawOffer": {
+  "gap": "1"
+ },
+ "deliveryApi:payDelivery": {
+  "gap": "3",
+  "why": "moves Current-cy — the person's tap (a confirm-card money tool is the path)"
+ },
+ "deliveryApi:onMyRoutes": {
+  "exempt": "a read (route matches), nothing written"
+ },
+ "budgetApi:myWatchedLines": {
+  "exempt": "a read (which lines are watched), nothing written"
  }
 }

@@ -53,3 +53,4 @@
 .xch__trip-pick { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); font-size: 13px; color: var(--ink-soft); }
 .xch__trip-pick label { display: flex; flex-direction: column; gap: 4px; }
 .xch__trip-pick input { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--bone-edge); border-radius: 8px; background: var(--white, #fff); color: var(--ink); }
+.xch__deliver { display: inline-block; margin-top: 8px; font-size: 13px; color: var(--ink); }

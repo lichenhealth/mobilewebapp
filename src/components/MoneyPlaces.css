@@ -43,3 +43,19 @@
 .mplaces__save { padding: 8px 16px; font-size: 13.5px; }
 .mplaces__fine { margin: 0; font-size: 12.5px; color: var(--ink-muted); line-height: 1.45; text-wrap: pretty; }
 .mplaces__err { margin: 0; font-size: 13px; color: var(--red-deep); }
+.mplaces__icon--live { background: var(--peach-tint); color: var(--peach-deep); }
+.mbank { display: flex; flex-direction: column; gap: 10px; }
+.mbank__item { border: 1px solid var(--bone-edge); border-radius: var(--r-md); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.mbank__head { display: flex; gap: 10px; align-items: flex-start; }
+.mbank__warn { color: var(--red-deep); }
+.mbank__accts { list-style: none; margin: 0; padding: 0 0 0 40px; display: flex; flex-direction: column; gap: 4px; }
+.mbank__acct { display: flex; align-items: baseline; gap: 8px; font-size: 13.5px; }
+.mbank__acct.is-hidden { opacity: .5; }
+.mbank__acctname { flex: 1; min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
+.mbank__bal { font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
+.mbank__hide { font-size: 12px; flex-shrink: 0; }
+.mbank__acts { display: flex; justify-content: flex-end; gap: 16px; align-items: center; flex-wrap: wrap; font-size: 13px; border-top: 1px solid var(--bone-edge); padding-top: 6px; }
+.mbank__ok { margin: 0; font-size: 13px; color: var(--green-deep); }
+.mbank__soon { display: flex; gap: 6px; align-items: flex-start; }
+.mbank__soon svg { flex-shrink: 0; margin-top: 3px; }
+@media (max-width: 1023px) { .mbank__accts { padding-left: 0; } }

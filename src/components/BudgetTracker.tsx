@@ -5,11 +5,13 @@ import { numericAmount } from '../lib/ledgerApi';
 import {
   BudgetItem, BudgetEntry, MetManner, Received, FitPost, Standing, StandingCadence,
   listEntries, addEntry, removeEntry, listUncountedReceived, listOpenOfferings, mannerOfMode,
-  listStanding, addStanding, receiptsAsEntries, endStanding, removeStanding, standingAsEntries, standingDates, cadenceWord,
+  listStanding, addStanding, receiptsAsEntries, watchBudgetLine, myWatchedLines, endStanding, removeStanding, standingAsEntries, standingDates, cadenceWord,
 } from '../lib/budgetApi';
 import { envelopeKind, bestEnvelope } from '../lib/envelopes';
 import { loadMyHome } from '../lib/locationApi';
 import { Bolt } from './CurrentcyCard';
+import SwapMatches from './SwapMatches';
+import { BankTxn, listBankTxns, listBanks, txnsAsEntries, lineForTxn, isTransfer, isIncome, sortTxn, ignoreTxn, money } from '../lib/bankApi';
 import './BudgetTracker.css';
 
 /** THE TRACKER (founder 2026-12-04: "what is your budget for each month? What
@@ -49,6 +51,11 @@ export default function BudgetTracker({
   const [entries, setEntries] = useState<BudgetEntry[] | null>(null);
   const [standing, setStanding] = useState<Standing[]>([]);
   const [receipts, setReceipts] = useState<BudgetEntry[]>([]);
+  const [txns, setTxns] = useState<BankTxn[]>([]);
+  const [hiddenAccts, setHiddenAccts] = useState<Set<string>>(new Set());
+  const [hasBank, setHasBank] = useState(false);
+  const [watched, setWatched] = useState<Set<string>>(new Set());
+  useEffect(() => { void myWatchedLines().then(setWatched); }, [me]);
   const [received, setReceived] = useState<Received[]>([]);
   const [offerings, setOfferings] = useState<FitPost[]>([]);
   const [open, setOpen] = useState<string | null>(null);
@@ -63,6 +70,12 @@ export default function BudgetTracker({
     const groc = items.find((i) => i.bucket === 'expense' && i.cadence === 'monthly' && !i.post_id && /grocer/i.test(i.label ?? ''))?.id ?? null;
     const [e, st, rc] = await Promise.all([listEntries(me, fromDate, toDate), listStanding(me), receiptsAsEntries(me, fromDate, toDate, groc)]);
     setStanding(st); setReceipts(rc); setEntries(e);
+    const banks = await listBanks(me);
+    setHasBank(banks.length > 0);
+    if (banks.length) {
+      setHiddenAccts(new Set(banks.flatMap((b) => b.accounts.filter((a) => a.hidden).map((a) => a.id))));
+      setTxns(await listBankTxns(me, fromDate, toDate));
+    } else setTxns([]);
   };
   useEffect(() => { void reload(); /* eslint-disable-line react-hooks/exhaustive-deps */ }, [me, fromDate, toDate, items.length]);
   useEffect(() => {
@@ -84,7 +97,12 @@ export default function BudgetTracker({
     list.filter((e) => e.kind === kind).reduce((s, e) => s + e.cents, 0);
 
   // Logged entries plus every delivery of a standing gift that lands in the period.
-  const all = useMemo(() => [...(entries ?? []), ...receipts, ...standingAsEntries(standing, fromDate, toDate)], [entries, receipts, standing, fromDate, toDate]);
+  const all = useMemo(() => [
+    ...(entries ?? []), ...receipts, ...txnsAsEntries(txns, envelopes, hiddenAccts), ...standingAsEntries(standing, fromDate, toDate),
+  ], [entries, receipts, txns, envelopes, hiddenAccts, standing, fromDate, toDate]);
+  const unsorted = useMemo(() => txns.filter((t) => !t.ignored && t.amount_cents > 0 && !isTransfer(t) && !hiddenAccts.has(t.account_id) && !lineForTxn(t, envelopes))
+    .sort((a, b) => b.amount_cents - a.amount_cents), [txns, hiddenAccts, envelopes]);
+  const bankIn = useMemo(() => txns.filter((t) => !t.ignored && !hiddenAccts.has(t.account_id) && isIncome(t)).reduce((s, t) => s - t.amount_cents, 0), [txns, hiddenAccts]);
   const isStandingEntry = (x: BudgetEntry) => x.id.startsWith('standing:');
   const planned = envelopes.reduce((s, i) => s + planOf(i), 0);
   const spent = sumOf(all, 'spent');
@@ -172,7 +190,13 @@ export default function BudgetTracker({
       <FlowStatement
         all={all} planned={planned} items={items} view={view} fromDate={fromDate} toDate={toDate}
         periodName={periodName} isCurrent={isCurrent} currentcyInCents={currentcyInCents} onAddIncome={onAddIncome}
+        bankInCents={hasBank ? bankIn : null}
       />
+
+      {/* FROM YOUR BANK — spending that didn't sort itself onto a line. */}
+      {unsorted.length > 0 && (
+        <UnsortedBank txns={unsorted} envelopes={envelopes} onDone={() => void reload()} />
+      )}
 
       {/* RECEIVED — COUNT IT? (Rocket Money's review step, for the gift economy). */}
       {received.length > 0 && (
@@ -223,10 +247,30 @@ export default function BudgetTracker({
                   {mine.some((x) => !isStandingEntry(x)) && (
                     <ul className="btrk__entries">
                       {mine.filter((x) => !isStandingEntry(x)).map((x) => <EntryRow key={x.id} x={x}
-                        onRemove={x.id.startsWith('receipt:') ? undefined : async () => { await removeEntry(x.id); void reload(); }} />)}
+                        onRemove={x.id.startsWith('receipt:') || x.id.startsWith('bank:') ? undefined : async () => { await removeEntry(x.id); void reload(); }} />)}
                     </ul>
                   )}
                   <LogForm me={me} envelopes={envelopes} defaultItem={e.id} onDone={() => void reload()} />
+                  <div className="btrk__watchrow">
+                    {(() => {
+                      const on = watched.has((e.label ?? '').toLowerCase());
+                      return (
+                        <button className={'btrk__watch' + (on ? ' is-on' : '')} aria-pressed={on}
+                          onClick={async () => {
+                            const now = await watchBudgetLine(e.id, !on);
+                            setWatched((cur) => { const n = new Set(cur); const k = (e.label ?? '').toLowerCase(); if (now) n.add(k); else n.delete(k); return n; });
+                          }}>
+                          <Icon name="brain" size={14} />
+                          {on ? 'Your AI Partner is watching for this ✓' : 'Have my AI Partner watch for this'}
+                        </button>
+                      );
+                    })()}
+                    <button className="btrk__link"
+                      onClick={() => navigate('/assistant/feed?thread=currentcy&convo=new&ask=' + encodeURIComponent(
+                        `Find me the most cost-effective way to cover my ${e.label} this month (about ${usd(l > 0 ? l : p)} left). Check Lichen first — gifts, trades and loans near me, and anything I could swap for — then my coupons, then stores near me on the open web with today's prices. Tell me the cheapest path and what you'd do next.`))}>
+                      Find the cheapest way ›
+                    </button>
+                  </div>
                   <div className="btrk__envacts">
                     <button className="btrk__link"
                       onClick={() => navigate(`/compose?area=marketplace&title=${encodeURIComponent('ISO: ' + (e.label ?? ''))}&body=${encodeURIComponent('In search of ' + (e.label ?? '').toLowerCase() + ' — gifts, trades or loans welcome.')}`)}>
@@ -255,6 +299,8 @@ export default function BudgetTracker({
           );
         })()}
       </div>
+
+      {isCurrent && <SwapMatches me={me} lines={items} />}
 
       {/* COULD FILL YOUR PLAN — offerings near you that fit an envelope. */}
       {fits.length > 0 && (
@@ -300,7 +346,9 @@ function EntryRow({ x, onRemove }: { x: BudgetEntry; onRemove?: () => void }) {
       <span className="btrk__entryamt">{usd(x.cents)}</span>
       {onRemove
         ? <button className="btrk__x" aria-label="Remove" onClick={onRemove}>×</button>
-        : <Link className="btrk__link btrk__link--quiet" to="/food?view=pantry" title="Snapped in Food — change it there">Food ›</Link>}
+        : x.id.startsWith('bank:')
+          ? <BankMove id={x.id.slice(5)} />
+          : <Link className="btrk__link btrk__link--quiet" to="/food?view=pantry" title="Snapped in Food — change it there">Food ›</Link>}
     </li>
   );
 }
@@ -500,10 +548,10 @@ function StandingRow({ x, fromDate, toDate, onChange }: { x: Standing; fromDate:
  *  gift, everything that's coming in via exchange of your time and energy.
  *  And then the remainder is like what you need to pay for and what money's
  *  coming in for the goods and services that you're rendering"). */
-function FlowStatement({ all, planned, items, view, fromDate, toDate, periodName, isCurrent, currentcyInCents, onAddIncome }: {
+function FlowStatement({ all, planned, items, view, fromDate, toDate, periodName, isCurrent, currentcyInCents, onAddIncome, bankInCents }: {
   all: BudgetEntry[]; planned: number; items: BudgetItem[]; view: 'month' | 'year';
   fromDate: string; toDate: string; periodName: string; isCurrent: boolean;
-  currentcyInCents: number | null; onAddIncome: () => void;
+  currentcyInCents: number | null; onAddIncome: () => void; bankInCents: number | null;
 }) {
   const scale = (i: BudgetItem) => {
     const c = i.amount_cents ?? 0;
@@ -544,6 +592,9 @@ function FlowStatement({ all, planned, items, view, fromDate, toDate, periodName
         {plannedIncome > 0 && currentcyInCents != null && currentcyInCents > 0 && (
           <p className="btrk__flowsub"><Bolt small />{usd(currentcyInCents).slice(1)} Current-cy has arrived{isCurrent ? ' so far' : ''}, from your real statement</p>
         )}
+        {bankInCents != null && bankInCents > 0 && (
+          <p className="btrk__flowsub">{money(bankInCents)} has landed in your bank{isCurrent ? ' so far' : ''}</p>
+        )}
         <div className={'is-total ' + (room >= 0 ? 'is-room' : 'is-short')}>
           <dt>{room >= 0 ? 'Room to spare' : 'Short by'}</dt><dd>{usd(Math.abs(room))}</dd>
         </div>
@@ -551,6 +602,47 @@ function FlowStatement({ all, planned, items, view, fromDate, toDate, periodName
       {plannedIncome <= 0 && (
         <button className="btrk__link" onClick={onAddIncome}>+ Add what comes in each month for your work ›</button>
       )}
+    </div>
+  );
+}
+
+/** A bank transaction on a line: the × becomes "move" (back to the unsorted list). */
+function BankMove({ id }: { id: string }) {
+  const [gone, setGone] = useState(false);
+  if (gone) return <span className="btrk__entrykind">left out</span>;
+  return (
+    <button className="btrk__link btrk__link--quiet" title="Leave this purchase out of your budget"
+      onClick={async () => { await ignoreTxn(id, true); setGone(true); }}>Leave out</button>
+  );
+}
+
+function UnsortedBank({ txns, envelopes, onDone }: { txns: BankTxn[]; envelopes: BudgetItem[]; onDone: () => void }) {
+  const [all, setAll] = useState(false);
+  const shown = all ? txns : txns.slice(0, 6);
+  const total = txns.reduce((s, t) => s + t.amount_cents, 0);
+  return (
+    <div className="btrk__bank">
+      <h3 className="btrk__h3">From your bank — which line?</h3>
+      <p className="btrk__fitlead">{txns.length} purchase{txns.length === 1 ? '' : 's'} ({money(total)}) didn&rsquo;t sort themselves. File them once — they stay filed.</p>
+      <ul className="btrk__entries">
+        {shown.map((t) => (
+          <li key={t.id} className="btrk__entry btrk__banktxn">
+            <span className="btrk__entrylabel">{t.merchant || t.name}<em> · {new Date(t.on_date + 'T00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}{t.pending ? ' · pending' : ''}</em></span>
+            <span className="btrk__entryamt">{money(t.amount_cents)}</span>
+            <select className="btrk__in btrk__sel btrk__banksel" value="" aria-label="Which line?"
+              onChange={async (e) => {
+                const v = e.target.value;
+                if (v === '__no') await ignoreTxn(t.id, true); else if (v) await sortTxn(t.id, v);
+                onDone();
+              }}>
+              <option value="">File on…</option>
+              {envelopes.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
+              <option value="__no">Not part of my budget</option>
+            </select>
+          </li>
+        ))}
+      </ul>
+      {txns.length > 6 && <button className="btrk__link" onClick={() => setAll((v) => !v)}>{all ? 'Show fewer' : `Show all ${txns.length}`}</button>}
     </div>
   );
 }

@@ -7,6 +7,7 @@ import SubscriptionsCard from '../components/SubscriptionsCard';
 import CouponsCard from '../components/CouponsCard';
 import CashOutCard from '../components/CashOutCard';
 import MoneyPlaces from '../components/MoneyPlaces';
+import Deliveries from '../components/Deliveries';
 import MoneySafeguards from '../components/MoneySafeguards';
 import './Concierge.css';
 import './Mycelium.css';   // shares the myc__ centered-header vocabulary (Drive's shape)
@@ -57,6 +58,7 @@ export default function Currentcy() {
           drawer stays the compact card, deliberately. */}
       <MoneySafeguards />
       <BudgetCard />
+      <Deliveries />
       <SubscriptionsCard />
       <CouponsCard />
       <ValueFlowCard />

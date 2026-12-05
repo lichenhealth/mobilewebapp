@@ -491,3 +491,15 @@ export async function receiptsAsEntries(me: string, from: string, to: string, gr
       post_id: null, exchange_id: null, created_at: r.bought_on,
     }));
 }
+
+/** Your AI Partner watches Lichen for things that would cover a line
+ *  (a standing wish watch — assistant-watch rings on a fit). */
+export async function watchBudgetLine(id: string, on: boolean): Promise<boolean> {
+  const { data, error } = await supabase.rpc('watch_budget_line', { p_item: id, p_on: on });
+  if (error) throw new Error(error.message);
+  return !!data;
+}
+export async function myWatchedLines(): Promise<Set<string>> {
+  const { data } = await supabase.rpc('my_watched_budget_lines');
+  return new Set(((data ?? []) as string[]).map((s) => s.toLowerCase()));
+}

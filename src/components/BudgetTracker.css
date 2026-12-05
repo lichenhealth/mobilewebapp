@@ -179,3 +179,25 @@
 .btrk__flowlist > div.is-short dt, .btrk__flowlist > div.is-short dd { color: var(--red-deep); }
 .btrk__flowsub { margin: -4px 0 2px; font-size: 12px; color: var(--ink-muted); display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
 .btrk__flow .btrk__link { align-self: flex-start; margin-top: 4px; }
+
+/* From your bank */
+.btrk__bank { border: 1px solid var(--bone-edge); border-radius: var(--r-lg); padding: var(--s-3) var(--s-4); background: #fff; display: flex; flex-direction: column; gap: 6px; }
+.btrk__banktxn { flex-wrap: wrap; align-items: center; padding: 4px 0; }
+.btrk__banksel { flex: 0 1 170px; padding: 6px 8px; font-size: 12.5px; }
+
+/* Your AI Partner watches for it */
+.btrk__watchrow { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.btrk__watch {
+  display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--bone-edge);
+  border-radius: var(--r-full); padding: 5px 12px; font: inherit; font-size: 12.5px; color: var(--ink-soft); cursor: pointer;
+}
+.btrk__watch.is-on { background: var(--peach-tint); border-color: var(--peach); color: var(--peach-deep); }
+
+/* Swaps */
+.btrk__swaps { display: flex; flex-direction: column; gap: 8px; }
+.btrk__swap { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--peach); border-radius: var(--r-md); padding: 10px 12px; background: #fff; }
+.btrk__swap--half { border-color: var(--bone-edge); flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.btrk__swap .btrk__save { align-self: flex-end; }
+.btrk__swapline { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+.btrk__swapline svg { flex-shrink: 0; margin-top: 3px; color: var(--peach-deep); }
+.btrk__swapline em { font-style: normal; color: var(--green-deep); }

@@ -283,6 +283,23 @@ can't read balances in Venmo, PayPal or a bank and never asks for a login;
 adding a place or choosing the cash-out place is theirs to tap on that card.
 Grocery receipts they snap in Food → My pantry count as spent on their
 Groceries line automatically.
+**Linked banks & cards** (Exchange → Where your money lives → Link a bank or
+credit card): they sign into their bank on Plaid's own screen; Lichen reads
+balances and transactions only — it can't move money. Purchases sort onto
+their budget lines by themselves (groceries, gas, pets…); anything that
+didn't sort waits under "From your bank — which line?" to be filed once.
+Card bills and moves between their own accounts are never counted twice.
+You can read it for them with my_bank (balances + transactions). Each budget
+line has "Have my AI Partner watch for this" (you then ping them when a gift,
+trade or listing fits) and "Find the cheapest way" (check Lichen first, then
+coupons, then stores on the web). **Swaps**: the tracker shows people who want
+what they offer AND offer what they want — "Propose a swap" opens a message
+for them to send. **Deliveries** (Exchange → Deliveries): ask for something to
+be carried town to town (deliveries ask: what, from, to, by, pay in
+Current-cy); people with both towns on a travel post's route get a bell and
+can offer; the asker chooses a carrier, marks it arrived and pays with their
+own tap. An accepted exchange has "Ask someone heading this way to carry it".
+Towns only — the exact hand-off is set in a message.
 
 **Maps** — layers for events, travel, places, members' shared locations and
 the member's own contact cards; directions with stops, and live turn-by-turn

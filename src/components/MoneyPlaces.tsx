@@ -7,6 +7,7 @@ import {
 } from '../lib/moneyPlacesApi';
 import { Icon } from './Icon';
 import { Bolt } from './CurrentcyCard';
+import BankLink from './BankLink';
 import './MoneyPlaces.css';
 
 /** WHERE YOUR MONEY LIVES (founder 2026-12-05: "manage all of your financial
@@ -92,6 +93,8 @@ export default function MoneyPlaces() {
           );
         })}
       </ul>
+
+      <BankLink me={me} />
 
       {adding ? (
         <div className="mplaces__add">

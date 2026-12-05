@@ -8,6 +8,7 @@ import {
   type Exchange,
 } from '../lib/exchangeApi';
 import TripToCalendar from './TripToCalendar';
+import { Link } from 'react-router-dom';
 import { postAreas } from '../lib/postsApi';
 import './ExchangePanel.css';
 
@@ -170,6 +171,14 @@ export default function ExchangePanel({ post, me }: { post: FeedPost; me: string
       )}
       {(x.status === 'accepted' || x.status === 'completed') && postAreas(post).includes('work') && !postAreas(post).includes('travel') && (
         <TripToCalendar post={post} me={me} work />
+      )}
+      {x.status === 'accepted' && !postAreas(post).includes('travel') && !postAreas(post).includes('work') && (
+        // DELIVERIES (founder 2026-12-05, "DoorDash, but for everything"):
+        // a physical thing can ride along with someone already heading that way.
+        <Link className="link-cue xch__deliver"
+          to={`/currentcy?deliver=${x.id}&post=${post.id}&what=${encodeURIComponent(post.title ?? 'This')}#deliveries`}>
+          Ask someone heading this way to carry it ›
+        </Link>
       )}
       {msg && <p className="xch__msg">{msg}</p>}
     </div>
