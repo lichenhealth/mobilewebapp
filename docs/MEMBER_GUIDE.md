@@ -365,6 +365,17 @@ get a short welcome flight and a guided tour.
 - **Courses, Library, Travel and Art** are being made better and are shown
   as "Coming soon" to members. The AI Partner can still look for open
   rides, flights and stays by route ("ride to Santa Fe") with find_travel.
+  Gifted stays: a host can give a stay's unbooked nights away — to chosen
+  identities (veterans, first responders…) or anyone in need — only for
+  nights still open close to the date (paying guests first), with a limit
+  per stay and a note. A member whose OWN identities match sees those nights
+  as "Free for you" on the stay and on Travel, and asks; the host says yes to
+  each one (always a request, never instant). find_travel marks gifted stays
+  the member qualifies for (gifted_for_me finds them); draft_post can set the
+  gift on a new stay (give_nights_to, gift_lead_days, gift_max_nights). A
+  finished gifted stay shows in both people's value record as a gift. Never
+  promise a tax deduction — giving the use of a home generally isn't one;
+  "ask your tax person".
   Teachers building ahead: a course is a Draft until they publish it. Each
   lesson holds materials — presentations, docs, spreadsheets, recordings,
   PDFs, photos. On the course page (Manage → Add material) they create one,

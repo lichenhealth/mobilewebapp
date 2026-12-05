@@ -7,3 +7,26 @@
 .staydates__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
 .staydates__pick { font-size: 13px; color: var(--ink-soft); }
 .staydates__note, .staydates__msg { margin: 0; font-size: 13px; color: var(--ink-soft); }
+
+/* Gifted nights (founder 2026-12-05) — green means free, the platform's
+   availability colour; the band shows only to members the gift is for. */
+.staydates__gift { display: flex; gap: var(--s-3); align-items: flex-start; margin-top: var(--s-3); padding: var(--s-3); border-radius: 12px; background: color-mix(in srgb, var(--green) 12%, transparent); border: 1px solid color-mix(in srgb, var(--green) 40%, transparent); color: var(--green-deep, var(--ink)); }
+.staydates__gift > svg { flex-shrink: 0; margin-top: 2px; }
+.staydates__gift-title { margin: 0; font-size: 14px; font-weight: 600; }
+.staydates__gift-text, .staydates__gift-note, .staydates__gift-pending { margin: 2px 0 0; font-size: 13px; color: var(--ink-soft); text-wrap: pretty; }
+.staydates__gift-note { font-style: italic; }
+.staydates__gift-pending { color: var(--green-deep, var(--ink)); font-weight: 500; }
+.staydates__note--gift { display: flex; gap: 6px; align-items: flex-start; margin-top: var(--s-3); text-wrap: pretty; }
+.staydates__note--gift svg { flex-shrink: 0; margin-top: 2px; color: var(--green-deep, var(--ink)); }
+.staydates .cal__cell.is-marked:not(.is-start):not(.is-end) { box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--green) 70%, transparent); }
+.staydates__legend { margin: -4px 0 0; font-size: 12px; color: var(--ink-muted); display: flex; align-items: center; gap: 6px; }
+.staydates__dot { width: 14px; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--green) 70%, transparent); }
+.staydates__queue { margin-top: var(--s-4); padding-top: var(--s-3); border-top: 1px solid var(--bone-edge); display: flex; flex-direction: column; gap: var(--s-3); }
+.staydates__qtitle { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.staydates__req { padding: var(--s-3); border: 1px solid var(--bone-edge); border-radius: 12px; }
+.staydates__req.is-gift { border-color: color-mix(in srgb, var(--green) 45%, transparent); }
+.staydates__req-who { margin: 0; font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.staydates__req-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--green-deep, var(--ink)); }
+.staydates__req-note { margin: 4px 0 0; font-size: 13px; color: var(--ink-soft); font-style: italic; text-wrap: pretty; }
+.staydates__req-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); margin-top: var(--s-3); padding-top: var(--s-2); border-top: 1px solid var(--bone-edge); }
+.staydates__req-actions .btn { white-space: nowrap; }

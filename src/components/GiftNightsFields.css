@@ -1,0 +1,4 @@
+/* Give unbooked nights away (founder 2026-12-05) — the host's switch on a stay. */
+.cmp__giftnights { display: flex; flex-direction: column; gap: var(--s-2); margin: var(--s-2) 0; padding: var(--s-3); border: 1px dashed var(--bone-edge); border-radius: 12px; }
+.cmp__giftnights .cmp__gnight-check { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; cursor: pointer; text-wrap: pretty; }
+.cmp__giftnights .cmp__gnight-check input { margin-top: 3px; accent-color: var(--peach); }

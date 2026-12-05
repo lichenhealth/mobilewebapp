@@ -9,6 +9,8 @@ import { supabase } from '../lib/supabase';
 import { loadSpaceMembers } from '../lib/spacesApi';
 import { listMyResources } from '../lib/resourcesApi';
 import FitSelect from '../components/FitSelect';
+import GiftNightsFields from '../components/GiftNightsFields';
+import { blankGift, readStayGift, giftForDetails, type StayGift } from '../lib/giftStayApi';
 import { InviteCard } from '../components/InviteCard';
 import { InviteStudio, InvitePreview } from '../components/InviteStudio';
 import { readInvite, invitePhotos, type InviteDesign } from '../lib/inviteDesign';
@@ -306,6 +308,8 @@ export default function Compose() {
   // A stay's linked bookable room (builder shift 2026-12-04, Travel build d)
   // — its booking page then shows only open nights.
   const [stayResource, setStayResource] = useState('');
+  // Gifted nights on that stay (founder 2026-12-05) → details.gift.
+  const [stayGift, setStayGift] = useState<StayGift>(blankGift);
   // A piece's facts + Open to commissions (builder shift 2026-12-04, Art
   // build c — Artsy's medium · size · year, Saatchi's commission door).
   const [artMedium, setArtMedium] = useState('');
@@ -842,7 +846,7 @@ export default function Compose() {
       giftTo, forIdents, rootedIn, modeNotes, tradeFor,
       condition: [...condition], availFrom, availTo, fulfillment: [...fulfillment],
       deliverRadius, paymentPlan, currentcyOnly, catTags, inviteDesign, invSendAt, evTz, evZoom, evHold, evShare, evPoll, pollOpts, pollDeadline, pollWaitAll, pollAuto, pollRules,
-      travelKind, routeFrom, routeTo, vehicle, seats, sleeps, stayResource,
+      travelKind, routeFrom, routeTo, vehicle, seats, sleeps, stayResource, stayGift,
       artMedium, artSize, artYear, artCommissions,
       recipeServes, recipeTime, recipeIngr, pickupBy,
       workKind, workWhere, workWhen, workSkills, workPay,
@@ -955,6 +959,7 @@ export default function Compose() {
       if (Array.isArray(d.catTags)) setCatTags(d.catTags);
       s(d.travelKind, setTravelKind); s(d.routeFrom, setRouteFrom); s(d.routeTo, setRouteTo);
       s(d.vehicle, setVehicle); s(d.seats, setSeats); s(d.sleeps, setSleeps); s(d.stayResource, setStayResource);
+      if (d.stayGift && typeof d.stayGift === 'object') setStayGift({ ...blankGift(), ...(d.stayGift as Partial<StayGift>) });
       s(d.artMedium, setArtMedium); s(d.artSize, setArtSize); s(d.artYear, setArtYear);
       if (d.artCommissions === true) setArtCommissions(true);
       s(d.recipeServes, setRecipeServes); s(d.recipeTime, setRecipeTime); s(d.recipeIngr, setRecipeIngr); s(d.pickupBy, setPickupBy);
@@ -1104,6 +1109,7 @@ export default function Compose() {
       if (d.seats != null) setSeats(String(d.seats));
       if (d.sleeps != null) setSleeps(String(d.sleeps));
       if (typeof d.resourceId === 'string') setStayResource(d.resourceId);
+      { const g = readStayGift(d); if (g) setStayGift(g); }
       if (typeof d.artMedium === 'string') setArtMedium(d.artMedium);
       if (typeof d.artSize === 'string') setArtSize(d.artSize);
       if (typeof d.artYear === 'string') setArtYear(d.artYear);
@@ -1589,6 +1595,7 @@ export default function Compose() {
             const nSleeps = Number(sleeps);
             if (travelKind === 'stay' && Number.isFinite(nSleeps) && nSleeps > 0) details.sleeps = nSleeps;
             if (travelKind === 'stay' && stayResource) details.resourceId = stayResource;
+            { const g = travelKind === 'stay' && stayResource ? giftForDetails(stayGift) : null; if (g) details.gift = g; }
           }
           if (isArt) {
             if (artMedium.trim()) details.artMedium = artMedium.trim();
@@ -2999,6 +3006,7 @@ export default function Compose() {
                   </FitSelect>
                 </div>
               )}
+              {stayResource && <GiftNightsFields value={stayGift} onChange={setStayGift} />}
               <p className="cmp__hint-ev">
                 Check <strong>In person</strong> below and give the town or address — a stay
                 with a pin shows on Maps. A home swap is just the <strong>Trade</strong> mode

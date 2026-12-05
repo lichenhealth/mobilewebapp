@@ -387,7 +387,8 @@ export default function PostPage(props: { postId?: string } = {}) {
           a door forward that isn't a pasted URL: ask for it, then a live strip
           showing what it's waiting on. */}
       {isTravel && d.travelKind === 'stay' && typeof d.resourceId === 'string' && me && (
-        <StayDates resourceId={d.resourceId} isHost={p.author_id === me} />
+        <StayDates resourceId={d.resourceId} isHost={p.author_id === me} postId={p.id} details={d} me={me}
+          hostName={p.author_space?.name ?? p.author?.full_name ?? null} />
       )}
 
       {/* OPEN TO COMMISSIONS (Art build c — Saatchi/Etsy made-to-order): the

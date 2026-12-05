@@ -11,11 +11,13 @@ const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
  *  the end; clicking earlier restarts. A single day = start === end. Mouse/pen can
  *  also press-and-DRAG across days to paint the stretch in one gesture (touch
  *  keeps tap-tap so the page still scrolls). No deps. */
-export default function DateRangeCalendar({ value, onChange, blocked }: {
+export default function DateRangeCalendar({ value, onChange, blocked, marked }: {
   value: DateRange; onChange: (r: DateRange) => void;
   /** Days that can't be picked (taken nights, the past) — a range never
    *  spans one (builder shift 2026-12-04, Airbnb's open-nights-only rule). */
   blocked?: (iso: string) => boolean;
+  /** Days worth calling out (a stay's gifted nights — "free for you"). */
+  marked?: (iso: string) => boolean;
 }) {
   const base = value.start ? localDate(value.start) : new Date();
   const [view, setView] = useState({ y: base.getFullYear(), m: base.getMonth() });
@@ -95,7 +97,8 @@ export default function DateRangeCalendar({ value, onChange, blocked }: {
               + (iso === value.end ? ' is-end' : '')
               + (inRange(iso) ? ' is-in-range' : '')
               + (iso === today ? ' is-today' : '')
-              + (blocked?.(iso) ? ' is-blocked' : '')}
+              + (blocked?.(iso) ? ' is-blocked' : '')
+              + (marked?.(iso) ? ' is-marked' : '')}
             disabled={blocked?.(iso) || undefined}
             onClick={() => pick(iso)}
             onPointerDown={(e) => dragStart(iso, e)}

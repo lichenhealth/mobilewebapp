@@ -629,6 +629,11 @@ const POST_TOOLS = [
         avail_from: { type: 'string', description: 'YYYY-MM-DD the ride/stay is available from (a ride: the day it leaves).' },
         avail_to: { type: 'string', description: 'YYYY-MM-DD it is available until.' },
         bookable_area: { type: 'string', description: 'Stay only: the EXACT name of one of their own bookable areas (or one in a space they steward) — the stay then shows real open nights from its calendar.' },
+        give_nights_to: { type: 'array', items: { type: 'string' }, description: 'Stay with a bookable_area only — GIFTED NIGHTS (founder 2026-12-05): the identities (EXACT names from Lichen\'s identity vocabulary, e.g. "Veteran", "Firefighter") they want to give unbooked nights to, in their own words. Members whose own identities match see those nights as free and ASK; the host says yes to each. Paid/ordinary bookings are untouched.' },
+        give_nights_anyone: { type: 'boolean', description: 'Gifted nights for anyone in need instead of named identities.' },
+        gift_lead_days: { type: 'integer', description: 'Gifted nights: only nights still open this many days out are gifts (paying guests first). Default 14.' },
+        gift_max_nights: { type: 'integer', description: 'Gifted nights: the most nights one guest may ask for. Default 7.' },
+        gift_note: { type: 'string', description: 'Gifted nights: a short note from them ("for rest and recovery").' },
         art_medium: { type: 'string', description: 'Art posts only (areas art): the medium, their words ("oil on linen", "song", "hand-thrown clay").' },
         art_size: { type: 'string', description: 'Art: size or length, their words ("18 × 24 in", "4 min").' },
         art_year: { type: 'string', description: 'Art: the year it was made.' },
@@ -3542,6 +3547,24 @@ async function serveFeed(req: Request): Promise<Response> {
           const hits = Array.isArray(rr) ? rr as { id: string; name: string }[] : [];
           if (hits.length !== 1) return { ok: false, error: hits.length ? `Several of their bookable areas are named "${areaName}" — ask which.` : `None of their bookable areas is named "${areaName}". Leave bookable_area out, or ask for the exact name.` };
           draft.stayResource = hits[0].id;
+        }
+        // Gifted nights (founder 2026-12-05) in Compose's own stayGift key.
+        const wantNames = Array.isArray(input.give_nights_to) ? (input.give_nights_to as unknown[]).map((x) => str(x, 60)).filter(Boolean).slice(0, 12) : [];
+        if (tk === 'stay' && (wantNames.length || input.give_nights_anyone === true)) {
+          if (!draft.stayResource) return { ok: false, error: 'Gifted nights need real dates — name the stay\'s bookable_area (one of their own bookable areas) first.' };
+          const names: string[] = [];
+          for (const n of wantNames) {
+            const cr = await (await sb(`categories?domain=eq.identity&name=ilike.${encodeURIComponent(n)}&select=name&limit=1`)).json();
+            const hit = Array.isArray(cr) && cr[0]?.name ? String(cr[0].name) : '';
+            if (!hit) return { ok: false, error: `"${n}" isn't an identity on Lichen yet. Use an existing one (find it on /identities), or they can suggest it there.` };
+            names.push(hit);
+          }
+          const clampInt = (v: unknown, lo: number, hi: number, dflt: number) => (Number.isFinite(Number(v)) ? Math.min(hi, Math.max(lo, Math.round(Number(v)))) : dflt);
+          draft.stayGift = {
+            on: true, forIdentities: input.give_nights_anyone === true ? [] : names, anyone: input.give_nights_anyone === true,
+            leadDays: clampInt(input.gift_lead_days, 0, 365, 14), maxNights: clampInt(input.gift_max_nights, 1, 90, 7),
+            note: str(input.gift_note, 200),
+          };
         }
       }
       // The piece's facts (builder shift 2026-12-04, Art build d) in Compose's

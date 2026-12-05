@@ -88,6 +88,7 @@ import Art from './routes/Art';
 import Food from './routes/Food';
 import Work from './routes/Work';
 import AreaFeed from './routes/AreaFeed';
+import TravelGifts from './components/TravelGifts';
 import Courses from './routes/Courses';
 import Library from './routes/Library';
 import CourseStudio from './routes/CourseStudio';
@@ -347,7 +348,8 @@ export default function App() {
               <AreaFeed area="travel" icon="plane" crumb="Travel"
                 title="Lichen" italic="Travel."
                 sub="Rides, hauls, flights and stays — exchanged between people your web knows."
-                addLabel="Offer or seek" emptyHint="Be the first — offer a stay, a ride, or say where you're headed." browse travelLenses />
+                addLabel="Offer or seek" emptyHint="Be the first — offer a stay, a ride, or say where you're headed." browse travelLenses
+                topSlot={<TravelGifts />} />
             </>
     ),
     courses: (

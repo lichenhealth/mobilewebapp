@@ -14,7 +14,7 @@ import './BudgetCard.css';
 // balance: "Gifts flow to need. Giving earns no claim on receiving."
 
 type Row = { at: string; direction: 'given' | 'received'; manner: 'gift' | 'trade' | 'lend' | 'sale';
-  title: string; other_name: string | null; value_cents: number | null; source: 'exchange' | 'session' | 'order'; source_id: string };
+  title: string; other_name: string | null; value_cents: number | null; source: 'exchange' | 'session' | 'order' | 'stay'; source_id: string };
 
 const MANNER: Record<Row['manner'], string> = { gift: 'Gifts', trade: 'Trades', lend: 'Lending', sale: 'Sales' };
 const dollars = (c: number) => '$' + (c % 100 ? (c / 100).toFixed(2) : (c / 100).toLocaleString());

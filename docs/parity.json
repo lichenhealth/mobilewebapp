@@ -631,6 +631,9 @@
  "resourcesApi:decideResourceBooking": {
   "gap": "3"
  },
+ "giftStayApi:requestGiftedStay": {
+  "gap": "2"
+ },
  "resourcesApi:resourceSpanContact": {
   "exempt": "read-only RPC"
  },

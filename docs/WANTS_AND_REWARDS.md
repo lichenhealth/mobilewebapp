@@ -195,7 +195,7 @@ Every new member-facing write gets its parity entry in the same commit. Doctrine
 - [x] Exchange: `rewards_programs` + Rewards & points card + expiry tick + `rewards` tool + read helpers for Mail/AI — 2026-12-05: service-role RPCs `my_wants(p_profile)`, `my_rewards(p_profile)`, `upsert_reward_from_mail(...)` (see CLAUDE.md → WANTS & REWARDS)
 - [ ] Inbox & Mail: rewards mail → `rewards_programs`; never unsubscribed or tidied
 - [ ] Inbox & Mail: promotions read against wants + coupons; want-match note + hand-off; corrections remembered
-- [ ] Travel: gifted unbooked nights for chosen identities (host switch, lead time, limits, approve-by-default with an optional instant-booking setting, free-for-you view, value record)
+- [x] Travel: gifted unbooked nights for chosen identities (host switch, lead time, limits, approve-by-default with an optional instant-booking setting, free-for-you view, value record)
 - [ ] Exchange: envelopes by kind (Housing, Utilities, Food…) filled from linked accounts; bills suggested as monthly lines; bank list + disconnect exposed for Connections
 - [x] Profile: Connections lists every outside connection (banks/cards, mail, Twilio, extension, Google Drive, calendars) with status + Disconnect; + Connect gains Bank or card
 - [ ] Travel: the Travel brief speaks as a travel agent (trips, travel wants, expiring miles, gifted stays)

@@ -6,7 +6,7 @@ import { supabase } from './supabase';
 // elements)"). Each row is ONE person's private note — owner-only RLS. A
 // record, never a balance: nothing here entitles anyone to anything.
 
-export type TrueValueSource = 'exchange' | 'session' | 'order' | 'manual';
+export type TrueValueSource = 'exchange' | 'session' | 'order' | 'stay' | 'manual';
 export interface TrueValue {
   id: string;
   source: TrueValueSource;
