@@ -223,6 +223,7 @@ export function IdentitiesDirectory() {
         <h1 className="dir__title"><span className="display-italic">Identities</span></h1>
       </header>
       <IdentityHatNote />
+      {!hatted && <p className="idn__gifts">Some members gift stays, goods and services to identities, so adding yours lets those gifts find you.</p>}
 
       <IconRow
         className="icon-row--tools idn__tools"
@@ -455,6 +456,7 @@ export default function IdentityPage() {
             </button>
           )}
         </div>}
+        {actor.type === 'self' && <p className="idn__gifts">Some members gift stays, goods and services to identities, so adding yours lets those gifts find you.</p>}
         {/* The doors row — only rooms with something behind them, and each
             opens the REAL section scoped to this identity (founder
             2026-08-21: "marketplace with the filter of first responder

@@ -96,7 +96,7 @@ organizations, communities, groups and places. Search spans it all.
 Joining is declaring: "I identify as X". Identities aren't communities —
 nobody stewards them. A post can be aimed "for an identity". New identities
 are suggested to the admins, who approve, edit, merge or decline (the
-suggester hears either way). Identities belong to people, never to a space.
+suggester hears either way). Identities belong to people, never to a space. Some members gift stays, goods and services to identities, so adding yours lets those gifts find you.
 
 **Communities, Groups, Organizations, Places** — each has a page (with an
 optional public website), members with roles (super admin, admin, member),

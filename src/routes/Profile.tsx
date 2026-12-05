@@ -979,7 +979,7 @@ export default function Profile() {
               ))}
             </div>
           )}
-          <p className="prof__hint">Shown on your public profile. Offers gifted to an identity (&ldquo;Gift to First Responders&rdquo;) will find you through these.</p>
+          <p className="prof__hint">Shown on your public profile. Some members gift stays, goods and services to identities, so adding yours lets those gifts find you.</p>
         </div>
         <div className="prof__save-row">
           <button className="btn btn-primary" onClick={saveProfile} disabled={savingProfile}>

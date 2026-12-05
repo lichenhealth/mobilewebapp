@@ -200,5 +200,5 @@ Every new member-facing write gets its parity entry in the same commit. Doctrine
 - [ ] Profile: Connections lists every outside connection (banks/cards, mail, Twilio, extension, Google Drive, calendars) with status + Disconnect; + Connect gains Bank or card
 - [ ] Travel: the Travel brief speaks as a travel agent (trips, travel wants, expiring miles, gifted stays)
 - [ ] AI Partner: the travel conversation rule (plans with Exchange in view; never books)
-- [ ] Communities & places: the quiet identity nudge where identities are set
+- [x] Communities & places: the quiet identity nudge where identities are set
 - [ ] AI Partner: the "now it's doable" plan (includes gifted stays the member qualifies for)

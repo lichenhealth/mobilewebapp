@@ -83,3 +83,6 @@
 /* The capsule carries focus, never a box inside it (the brain-search lesson). */
 .idn .dir__search-input:focus, .idn .dir__search-input:focus-visible { outline: none; box-shadow: none; }
 .idn .dir__search:focus-within { border-color: var(--peach); }
+
+/* The quiet gifts line (gifted stays, 2026-12-05) — personal, hidden under a hat. */
+.idn__gifts { margin: var(--s-2) 0 0; font-size: var(--t-sm); color: var(--ink-muted); text-wrap: pretty; }
