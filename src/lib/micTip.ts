@@ -35,7 +35,9 @@ export async function micTipToShow(): Promise<MicTip | null> {
 export function micDeniedWords(again = 'tap the mic again'): string {
   const ua = navigator.userAgent;
   if (isIosDevice()) {
-    if (isStandaloneApp()) return `Your iPhone blocked the microphone for Lichen. Open Settings → Apps → Safari → Microphone and choose Ask or Allow, then ${again}.`;
+    // A refused or dismissed prompt in the Home Screen app keeps refusing, with no
+    // prompt, until the app is closed — so reopening comes first.
+    if (isStandaloneApp()) return `Close Lichen completely (swipe it away in the app switcher) and open it again, then ${again} — your iPhone will ask once more. If it still won’t ask: Settings → Apps → Safari → Microphone → Ask.`;
     if (/CriOS|FxiOS|EdgiOS/.test(ua)) return `Your iPhone blocked the microphone here. Open Settings → Apps → ${/CriOS/.test(ua) ? 'Chrome' : /FxiOS/.test(ua) ? 'Firefox' : 'Edge'} → turn Microphone on, then ${again}.`;
     return `Safari blocked the microphone for Lichen. Tap aA in the address bar → Website Settings → Microphone → Allow, then ${again}.`;
   }

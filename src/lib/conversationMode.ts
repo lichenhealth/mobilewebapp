@@ -387,7 +387,9 @@ export async function startConversationMode() {
   unlockSpeech();
   if (!voiceOn()) setVoiceOn(true);
   // The screen ask must sit inside the tap too; the mic opens right after.
-  await askForScreen();
+  // Where there's no screen to share (phones), never await before the mic —
+  // getUserMedia must start inside the tap itself.
+  if (canShareScreen()) await askForScreen();
   await resume();
 }
 export function stopConversationMode() {
