@@ -95,6 +95,7 @@ collides.
 
 ## Active claims
 
+- Courses agent — guest learners (off-Lichen enroll, free + paid) · 2026-12-04 18:15 Denver · supabase/migrations/2026120515*_guest_permits.sql (SHARED counter, Main notified) + 2026120516*_course_guests.sql, supabase/functions/course-guest/, course-checkout/, stripe-webhook/ (course branch only), src/routes/GuestCourse.tsx(+css), src/lib/courseGuestApi.ts, src/lib/guestPermitsApi.ts, CollectionPage.tsx, App.tsx (one route), vercel.json (one exclusion)
 
 
 ## Needs attention
