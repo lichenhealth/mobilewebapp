@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   listAllPayouts, markPayoutPaid, cancelCashout, type PayoutRequest,
 } from '../lib/bookingApi';
+import { loadPayoutDestination } from '../lib/moneyPlacesApi';
 
 /** THE PAYOUTS DESK (founder 2026-10-29, the cash-out half of "Let's do
  *  both"): every cash-out request, waiting first. The Current already burned
@@ -15,6 +16,7 @@ export default function PayoutsDesk() {
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
+  const [dests, setDests] = useState<Record<string, string | null>>({});
   // The cash-out bells deep-link here (#payouts — founder 2026-10-29,
   // "Just seems confusing" when a bell landed at the top of the invite
   // page): answer the anchor even when nothing waits, and scroll to it
@@ -32,6 +34,11 @@ export default function PayoutsDesk() {
   }, [called, loaded]);
 
   const waiting = rows.filter((r) => r.status === 'requested');
+  useEffect(() => {
+    const ids = [...new Set(rows.filter((r) => r.status === 'requested').map((r) => r.profile_id))];
+    void Promise.all(ids.map(async (id) => [id, await loadPayoutDestination(id)] as const))
+      .then((pairs) => setDests(Object.fromEntries(pairs)));
+  }, [rows]);
   const paid = rows.filter((r) => r.status === 'paid');
 
   // This year's dollars paid per member — the 1099 ledger at a glance.
@@ -74,6 +81,7 @@ export default function PayoutsDesk() {
           <span>
             <strong>{r.member?.full_name ?? 'A member'}</strong> · ${r.amount}
             {' · '}requested {when(r.requested_at)}{r.source === 'auto' ? ' · automatic' : ''}
+            {' · '}{dests[r.profile_id] ? <>send to <strong>{dests[r.profile_id]}</strong></> : 'no payout place chosen — ask them'}
           </span>
           <input
             className="curc__input"

@@ -1125,5 +1125,28 @@
  },
  "pantryApi:pricesFor": {
   "exempt": "a read (store prices), nothing written"
+ },
+ "budgetApi:addStanding": {
+  "tool": "budget_line"
+ },
+ "budgetApi:endStanding": {
+  "tool": "budget_line"
+ },
+ "budgetApi:removeStanding": {
+  "gap": "1"
+ },
+ "moneyPlacesApi:addMoneyPlace": {
+  "gap": "3",
+  "why": "a payment handle is money's address — adding one from the assistant needs a confirm card (the handle must be the member's own words)"
+ },
+ "moneyPlacesApi:removeMoneyPlace": {
+  "gap": "1"
+ },
+ "moneyPlacesApi:setPayoutPlace": {
+  "gap": "3",
+  "why": "where cash-outs are sent — a confirm-card act"
+ },
+ "moneyPlacesApi:loadPayoutDestination": {
+  "exempt": "admin desk read of where a payout goes — not a member write"
  }
 }

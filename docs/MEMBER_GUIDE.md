@@ -265,6 +265,22 @@ which line it filled. They can step back through past months. You can log
 for them: "June gave me apples, about $3" → budget_line log, kind met, on
 their Groceries line. Store prices are their number or a guess you say out
 loud. Nothing here moves money.
+Something that KEEPS coming (a weekly produce box until February, a monthly
+trade of time) is set once — "It keeps coming" on the log form, or "This keeps
+coming" when counting a received exchange — and every delivery counts as met
+in its month; "It stopped" ends it. You can do it for them: budget_line
+standing (what, line, amount each time at the store price, weekly/biweekly/
+monthly, first date, until, from whom) and budget_line stop. Under the hero,
+"«Month», all together" adds it up: what they need (expense lines + needs) −
+what the network covers (gifts, trades of time & goods, loans, Current-cy) −
+what they already paid = still to pay with money; then money coming in for
+their work (their income lines) and the room to spare or how short they are.
+**Where your money lives** (Exchange page): their Current-cy wallet, card &
+bank through Lichen (Stripe), and the addresses they keep — Venmo, PayPal,
+Cash App, Zelle handles, a bank by nickname and last four digits only — with
+one picked as where cash-outs go (the payouts desk sees only that). Lichen
+can't read balances in Venmo, PayPal or a bank and never asks for a login;
+adding a place or choosing the cash-out place is theirs to tap on that card.
 
 **Maps** — layers for events, travel, places, members' shared locations and
 the member's own contact cards; directions with stops, and live turn-by-turn

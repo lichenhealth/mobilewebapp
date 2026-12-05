@@ -94,7 +94,6 @@ collides.
    A claim older than 6 hours is stale and anyone may remove it.
 
 ## Active claims
-- **Current-cy agent** — 2026-12-05 ~11:00 Denver: gifts that repeat (weekly produce counts off Groceries each month), a this-month flow statement (needed − covered by the network = left to pay vs money coming in), and "Where your money lives" (Current-cy, Stripe, Venmo/PayPal/Cash App/Zelle handles, bank nickname, payout destination). Files: `src/components/BudgetTracker.*`, `src/components/BudgetCard.*`, `src/lib/budgetApi.ts`, new `src/components/MoneyPlaces.*`, new `src/lib/moneyPlacesApi.ts`, new migration `*_standing_gifts_money_places.sql`, `src/components/CashOutCard.tsx`, `src/components/PayoutsDesk.tsx`, `src/routes/Currentcy.tsx`; SMALL edits: `supabase/functions/_shared/lifeTools.ts` (budget_line standing + money_places tool), `docs/parity.json`, CLAUDE.md, docs/MEMBER_GUIDE.md.
 
 
 

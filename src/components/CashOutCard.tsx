@@ -6,6 +6,7 @@ import {
   type PayoutRequest,
 } from '../lib/bookingApi';
 import { Bolt } from './CurrentcyCard';
+import { listMoneyPlaces, placeLine } from '../lib/moneyPlacesApi';
 import './CashOutCard.css';
 
 /** CASH OUT — the dollars half of "you can choose to have it be cash out,
@@ -30,11 +31,15 @@ export default function CashOutCard() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
+  const [dest, setDest] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!me) return;
     const [bal, p, list] = await Promise.all([myBalance(me), loadPayoutPref(me), listMyPayouts(me)]);
     setBalance(bal); setPref(p); setRows(list);
+    const places = await listMoneyPlaces(me);
+    const pay = places.find((x) => x.is_payout);
+    setDest(pay ? placeLine(pay) : null);
   }, [me]);
   useEffect(() => { void load(); }, [load]);
 
@@ -102,7 +107,8 @@ export default function CashOutCard() {
           {busy ? 'One moment…' : 'Cash out ›'}
         </button>
       </div>
-      {balance != null && <p className="cashout__bal">You hold <Bolt small />{balance}.</p>}
+      {balance != null && <p className="cashout__bal">You hold <Bolt small />{balance}.{' '}
+        {dest ? <>Cash-outs go to <strong>{dest}</strong>.</> : <a className="link-cue" href="#money-places">Choose where cash-outs go ›</a>}</p>}
       {note && <p className="cashout__note">{note}</p>}
 
       {open.length > 0 && (

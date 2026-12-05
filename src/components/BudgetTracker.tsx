@@ -3,11 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from './Icon';
 import { numericAmount } from '../lib/ledgerApi';
 import {
-  BudgetItem, BudgetEntry, MetManner, Received, FitPost,
+  BudgetItem, BudgetEntry, MetManner, Received, FitPost, Standing, StandingCadence,
   listEntries, addEntry, removeEntry, listUncountedReceived, listOpenOfferings, mannerOfMode,
+  listStanding, addStanding, endStanding, removeStanding, standingAsEntries, standingDates, cadenceWord,
 } from '../lib/budgetApi';
 import { envelopeKind, bestEnvelope } from '../lib/envelopes';
 import { loadMyHome } from '../lib/locationApi';
+import { Bolt } from './CurrentcyCard';
 import './BudgetTracker.css';
 
 /** THE TRACKER (founder 2026-12-04: "what is your budget for each month? What
@@ -28,7 +30,7 @@ import './BudgetTracker.css';
  *    envelope it filled (Rocket Money's "review new transactions").
  *  Private, planning only — nothing here moves money. */
 export default function BudgetTracker({
-  me, items, view, fromDate, toDate, periodName, isCurrent, onRemoveLine, onStarter,
+  me, items, view, fromDate, toDate, periodName, isCurrent, onRemoveLine, onStarter, currentcyInCents, onAddIncome,
 }: {
   me: string;
   items: BudgetItem[];
@@ -39,9 +41,13 @@ export default function BudgetTracker({
   isCurrent: boolean;
   onRemoveLine: (id: string) => void;
   onStarter: (label: string) => void;
+  /** Current-cy that came in this period, from the real statement. */
+  currentcyInCents: number | null;
+  onAddIncome: () => void;
 }) {
   const navigate = useNavigate();
   const [entries, setEntries] = useState<BudgetEntry[] | null>(null);
+  const [standing, setStanding] = useState<Standing[]>([]);
   const [received, setReceived] = useState<Received[]>([]);
   const [offerings, setOfferings] = useState<FitPost[]>([]);
   const [open, setOpen] = useState<string | null>(null);
@@ -52,7 +58,10 @@ export default function BudgetTracker({
     [items],
   );
 
-  const reload = async () => setEntries(await listEntries(me, fromDate, toDate));
+  const reload = async () => {
+    const [e, st] = await Promise.all([listEntries(me, fromDate, toDate), listStanding(me)]);
+    setStanding(st); setEntries(e);
+  };
   useEffect(() => { void reload(); /* eslint-disable-line react-hooks/exhaustive-deps */ }, [me, fromDate, toDate]);
   useEffect(() => {
     if (!isCurrent) { setReceived([]); return; }
@@ -72,7 +81,9 @@ export default function BudgetTracker({
   const sumOf = (list: BudgetEntry[], kind: 'spent' | 'met') =>
     list.filter((e) => e.kind === kind).reduce((s, e) => s + e.cents, 0);
 
-  const all = entries ?? [];
+  // Logged entries plus every delivery of a standing gift that lands in the period.
+  const all = useMemo(() => [...(entries ?? []), ...standingAsEntries(standing, fromDate, toDate)], [entries, standing, fromDate, toDate]);
+  const isStandingEntry = (x: BudgetEntry) => x.id.startsWith('standing:');
   const planned = envelopes.reduce((s, i) => s + planOf(i), 0);
   const spent = sumOf(all, 'spent');
   const met = sumOf(all, 'met');
@@ -154,6 +165,13 @@ export default function BudgetTracker({
         )}
       </div>
 
+      {/* ALL TOGETHER — what you need, what the network covers, what's left to
+          pay with money, and what money comes in for the work you render. */}
+      <FlowStatement
+        all={all} planned={planned} items={items} view={view} fromDate={fromDate} toDate={toDate}
+        periodName={periodName} isCurrent={isCurrent} currentcyInCents={currentcyInCents} onAddIncome={onAddIncome}
+      />
+
       {/* RECEIVED — COUNT IT? (Rocket Money's review step, for the gift economy). */}
       {received.length > 0 && (
         <div className="btrk__received">
@@ -170,6 +188,7 @@ export default function BudgetTracker({
         <h3 className="btrk__h3">Each month</h3>
         {envelopes.map((e) => {
           const mine = all.filter((x) => x.budget_item_id === e.id);
+          const keeps = standing.filter((x) => x.budget_item_id === e.id && (!x.ends_on || x.ends_on >= fromDate));
           const p = planOf(e), s = sumOf(mine, 'spent'), m = sumOf(mine, 'met');
           const l = p - s - m;
           const kind = envelopeKind(e.label);
@@ -194,9 +213,14 @@ export default function BudgetTracker({
               </p>
               {isOpen && (
                 <div className="btrk__envbody">
-                  {mine.length > 0 && (
+                  {keeps.length > 0 && (
+                    <ul className="btrk__entries btrk__keeps">
+                      {keeps.map((x) => <StandingRow key={x.id} x={x} fromDate={fromDate} toDate={toDate} onChange={() => void reload()} />)}
+                    </ul>
+                  )}
+                  {mine.some((x) => !isStandingEntry(x)) && (
                     <ul className="btrk__entries">
-                      {mine.map((x) => <EntryRow key={x.id} x={x} onRemove={async () => { await removeEntry(x.id); void reload(); }} />)}
+                      {mine.filter((x) => !isStandingEntry(x)).map((x) => <EntryRow key={x.id} x={x} onRemove={async () => { await removeEntry(x.id); void reload(); }} />)}
                     </ul>
                   )}
                   <LogForm me={me} envelopes={envelopes} defaultItem={e.id} onDone={() => void reload()} />
@@ -213,7 +237,7 @@ export default function BudgetTracker({
           );
         })}
         {(() => {
-          const loose = all.filter((x) => !x.budget_item_id || !envelopes.some((e) => e.id === x.budget_item_id));
+          const loose = all.filter((x) => !isStandingEntry(x) && (!x.budget_item_id || !envelopes.some((e) => e.id === x.budget_item_id)));
           if (!loose.length) return null;
           return (
             <div className="btrk__env">
@@ -286,6 +310,10 @@ function LogForm({ me, envelopes, defaultItem, onDone }: {
   const [label, setLabel] = useState('');
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [repeat, setRepeat] = useState(false);
+  const [cadence, setCadence] = useState<StandingCadence>('weekly');
+  const [until, setUntil] = useState('');
+  const [from, setFrom] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const save = async () => {
@@ -293,10 +321,19 @@ function LogForm({ me, envelopes, defaultItem, onDone }: {
     if (!amount || !Number.isFinite(n) || n <= 0) {
       setErr(kind === 'met' ? 'What would it have cost at the store?' : 'How much did it cost?'); return;
     }
+    if (kind === 'met' && repeat && !label.trim()) { setErr('What keeps coming? e.g. "Organic produce box"'); return; }
+    if (kind === 'met' && repeat && until && until < date) { setErr('It can\u2019t end before it starts.'); return; }
     setBusy(true); setErr('');
     try {
-      await addEntry(me, { budgetItemId: itemId || null, kind, manner, label, cents: n * 100, onDate: date });
-      setLabel(''); setAmount(''); onDone();
+      if (kind === 'met' && repeat) {
+        await addStanding(me, {
+          budget_item_id: itemId || null, label, from_name: from || null, manner,
+          cents: n * 100, cadence, starts_on: date, ends_on: until || null,
+        });
+      } else {
+        await addEntry(me, { budgetItemId: itemId || null, kind, manner, label, cents: n * 100, onDate: date });
+      }
+      setLabel(''); setAmount(''); setFrom(''); setUntil(''); setRepeat(false); onDone();
     } catch (e) { setErr((e as Error).message); }
     setBusy(false);
   };
@@ -320,6 +357,25 @@ function LogForm({ me, envelopes, defaultItem, onDone }: {
           placeholder={kind === 'met' ? '$ at the store' : '$ spent'}
           value={amount} onChange={(e) => setAmount(numericAmount(e.target.value))} />
       </div>
+      {kind === 'met' && (
+        <label className="btrk__check">
+          <input type="checkbox" checked={repeat} onChange={(e) => setRepeat(e.target.checked)} />
+          <span>It keeps coming — a weekly box, a monthly trade</span>
+        </label>
+      )}
+      {kind === 'met' && repeat && (
+        <div className="btrk__logrow">
+          <select className="btrk__in btrk__sel" value={cadence} onChange={(e) => setCadence(e.target.value as StandingCadence)} aria-label="How often?">
+            <option value="weekly">Every week</option>
+            <option value="biweekly">Every two weeks</option>
+            <option value="monthly">Every month</option>
+          </select>
+          <input className="btrk__in" placeholder="From whom? (optional)" value={from} maxLength={120} onChange={(e) => setFrom(e.target.value)} />
+          <label className="btrk__until">Until
+            <input className="btrk__in btrk__in--date" type="date" value={until} aria-label="Until (optional)" onChange={(e) => setUntil(e.target.value)} />
+          </label>
+        </div>
+      )}
       <div className="btrk__logrow">
         {!defaultItem && envelopes.length > 0 && (
           <select className="btrk__in btrk__sel" value={itemId} onChange={(e) => setItemId(e.target.value)} aria-label="Which line?">
@@ -327,10 +383,12 @@ function LogForm({ me, envelopes, defaultItem, onDone }: {
             <option value="">Not on a line</option>
           </select>
         )}
-        <input className="btrk__in btrk__in--date" type="date" value={date} aria-label="When?" onChange={(e) => setDate(e.target.value)} />
+        <input className="btrk__in btrk__in--date" type="date" value={date} aria-label={repeat ? 'First one' : 'When?'} onChange={(e) => setDate(e.target.value)} />
         <button className="btn btn-primary btrk__save" disabled={busy} onClick={() => void save()}>{busy ? 'Saving…' : 'Log it'}</button>
       </div>
-      {kind === 'met' && <p className="btrk__hint">Use what you&rsquo;d usually pay where you shop — that&rsquo;s the money it frees.</p>}
+      {kind === 'met' && <p className="btrk__hint">{repeat
+        ? 'The amount is each time it comes, at what you\u2019d pay where you shop. Leave Until empty if it has no end yet.'
+        : <>Use what you&rsquo;d usually pay where you shop — that&rsquo;s the money it frees.</>}</p>}
       {err && <p className="btrk__err">{err}</p>}
     </div>
   );
@@ -341,12 +399,27 @@ function CountReceived({ me, r, envelopes, onDone }: { me: string; r: Received; 
   const start = r.listed_cents ?? (r.amount != null ? Math.round(r.amount * 100) : null);
   const [itemId, setItemId] = useState(guess);
   const [amount, setAmount] = useState(start ? String(start / 100) : '');
+  const [repeat, setRepeat] = useState(false);
+  const [cadence, setCadence] = useState<StandingCadence>('weekly');
+  const [until, setUntil] = useState('');
   const [err, setErr] = useState('');
   const manner = mannerOfMode(r.mode);
   const count = async (skip: boolean) => {
     const n = Number(amount);
     if (!skip && (!amount || !Number.isFinite(n) || n <= 0)) { setErr('What would it have cost at the store?'); return; }
     try {
+      if (!skip && repeat) {
+        // The standing gift counts this delivery and every one after; a skip
+        // row with the exchange id stops this prompt from asking again.
+        const day = r.completed_at.slice(0, 10);
+        if (until && until < day) { setErr('It can\u2019t end before it started.'); return; }
+        await addStanding(me, {
+          budget_item_id: itemId || null, label: r.title, from_name: r.from_name, manner,
+          cents: n * 100, cadence, starts_on: day, ends_on: until || null, post_id: r.post_id, exchange_id: r.exchange_id,
+        });
+        await addEntry(me, { budgetItemId: null, kind: 'skip', cents: 0, onDate: day, postId: r.post_id, exchangeId: r.exchange_id });
+        onDone(); return;
+      }
       await addEntry(me, {
         budgetItemId: skip ? null : (itemId || null), kind: skip ? 'skip' : 'met', manner,
         label: r.title + (r.from_name ? ` from ${r.from_name}` : ''), cents: skip ? 0 : n * 100,
@@ -371,7 +444,108 @@ function CountReceived({ me, r, envelopes, onDone }: { me: string; r: Received; 
         <button className="btn btn-primary btrk__save" onClick={() => void count(false)}>Count it</button>
         <button className="btrk__link btrk__link--quiet" onClick={() => void count(true)}>Not a budget thing</button>
       </div>
+      <label className="btrk__check">
+        <input type="checkbox" checked={repeat} onChange={(e) => setRepeat(e.target.checked)} />
+        <span>This keeps coming</span>
+      </label>
+      {repeat && (
+        <div className="btrk__logrow">
+          <select className="btrk__in btrk__sel" value={cadence} onChange={(e) => setCadence(e.target.value as StandingCadence)} aria-label="How often?">
+            <option value="weekly">Every week</option>
+            <option value="biweekly">Every two weeks</option>
+            <option value="monthly">Every month</option>
+          </select>
+          <label className="btrk__until">Until
+            <input className="btrk__in btrk__in--date" type="date" value={until} aria-label="Until (optional)" onChange={(e) => setUntil(e.target.value)} />
+          </label>
+        </div>
+      )}
       {err && <p className="btrk__err">{err}</p>}
+    </div>
+  );
+}
+
+/** A gift or trade that keeps coming — how often, until when, how many land
+ *  in this period, and the two ways to change it. */
+function StandingRow({ x, fromDate, toDate, onChange }: { x: Standing; fromDate: string; toDate: string; onChange: () => void }) {
+  const [confirm, setConfirm] = useState(false);
+  const n = standingDates(x, fromDate, toDate).length;
+  const today = new Date().toISOString().slice(0, 10);
+  const ended = !!x.ends_on && x.ends_on < today;
+  const fmt = (d: string) => new Date(d + 'T00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return (
+    <li className="btrk__entry btrk__keep">
+      <span className="btrk__entrykind is-met"><Icon name="repeat" size={11} /> {MANNER_WORD[x.manner]}</span>
+      <span className="btrk__entrylabel">
+        {x.post_id ? <Link className="link-cue" to={`/posts/${x.post_id}`}>{x.label}</Link> : x.label}
+        {x.from_name ? ` from ${x.from_name}` : ''}
+        <em> · {usd(x.cents)} {cadenceWord(x.cadence)}{x.ends_on ? `${ended ? ', ended' : ' until'} ${fmt(x.ends_on)}` : ''}{n > 0 ? ` · ${n} this period` : ''}</em>
+      </span>
+      <span className="btrk__entryamt">{usd(x.cents * n)}</span>
+      {!ended && !x.ends_on && (
+        <button className="btrk__link btrk__link--quiet btrk__stop" onClick={async () => { await endStanding(x.id, today); onChange(); }}>It stopped</button>
+      )}
+      <button className="btrk__x" aria-label={confirm ? 'Remove it for good' : 'Remove'} title={confirm ? 'Tap again to remove it from every month' : 'Remove'}
+        onClick={async () => { if (!confirm) { setConfirm(true); return; } await removeStanding(x.id); onChange(); }}>{confirm ? '✓' : '×'}</button>
+    </li>
+  );
+}
+
+/** ALL TOGETHER (founder 2026-12-05: "blend everything that's coming in via
+ *  gift, everything that's coming in via exchange of your time and energy.
+ *  And then the remainder is like what you need to pay for and what money's
+ *  coming in for the goods and services that you're rendering"). */
+function FlowStatement({ all, planned, items, view, fromDate, toDate, periodName, isCurrent, currentcyInCents, onAddIncome }: {
+  all: BudgetEntry[]; planned: number; items: BudgetItem[]; view: 'month' | 'year';
+  fromDate: string; toDate: string; periodName: string; isCurrent: boolean;
+  currentcyInCents: number | null; onAddIncome: () => void;
+}) {
+  const scale = (i: BudgetItem) => {
+    const c = i.amount_cents ?? 0;
+    if (i.cadence === 'once') return i.on_date && i.on_date >= fromDate && i.on_date < toDate ? c : 0;
+    if (view === 'month') return i.cadence === 'monthly' ? c : c / 12;
+    return i.cadence === 'monthly' ? c * 12 : c;
+  };
+  const needs = items.filter((i) => i.bucket === 'need' && !i.post_id).reduce((s, i) => s + scale(i), 0);
+  const incomeLines = items.filter((i) => i.bucket === 'income' && (i.amount_cents ?? 0) > 0);
+  const plannedIncome = incomeLines.reduce((s, i) => s + scale(i), 0);
+  const needed = planned + needs;
+  const by = (m: MetManner[]) => all.filter((e) => e.kind === 'met' && m.includes(e.manner ?? 'other')).reduce((s, e) => s + e.cents, 0);
+  const gifts = by(['gift', 'other']);
+  const trades = by(['trade']);
+  const loans = by(['lend']);
+  const cc = by(['currentcy']);
+  const covered = gifts + trades + loans + cc;
+  const spent = all.filter((e) => e.kind === 'spent').reduce((s, e) => s + e.cents, 0);
+  const toPay = Math.max(0, needed - covered - spent);
+  const income = plannedIncome > 0 ? plannedIncome : (currentcyInCents ?? 0);
+  const room = income - spent - toPay;
+  if (needed <= 0) return null;
+  const parts = [
+    gifts > 0 && `gifts ${usd(gifts)}`, trades > 0 && `trades of time & goods ${usd(trades)}`,
+    loans > 0 && `loans ${usd(loans)}`, cc > 0 && `Current-cy ${usd(cc)}`,
+  ].filter(Boolean).join(' · ');
+  return (
+    <div className="btrk__flow">
+      <h3 className="btrk__h3">{periodName}, all together</h3>
+      <dl className="btrk__flowlist">
+        <div><dt>What you need</dt><dd>{usd(needed)}</dd></div>
+        {needs > 0 && <p className="btrk__flowsub">includes {usd(needs)} of needs you can&rsquo;t fund yet</p>}
+        <div className="is-met"><dt>The network covers</dt><dd>−{usd(covered)}</dd></div>
+        {parts && <p className="btrk__flowsub">{parts}</p>}
+        {spent > 0 && <div><dt>Already paid with money</dt><dd>−{usd(spent)}</dd></div>}
+        <div className="is-total"><dt>Still to pay with money</dt><dd>{usd(toPay)}</dd></div>
+        <div className="is-in"><dt>{plannedIncome > 0 ? 'Money coming in for your work' : `Current-cy in${isCurrent ? ' so far' : ''}`}</dt><dd>{usd(income)}</dd></div>
+        {plannedIncome > 0 && currentcyInCents != null && currentcyInCents > 0 && (
+          <p className="btrk__flowsub"><Bolt small />{usd(currentcyInCents).slice(1)} Current-cy has arrived{isCurrent ? ' so far' : ''}, from your real statement</p>
+        )}
+        <div className={'is-total ' + (room >= 0 ? 'is-room' : 'is-short')}>
+          <dt>{room >= 0 ? 'Room to spare' : 'Short by'}</dt><dd>{usd(Math.abs(room))}</dd>
+        </div>
+      </dl>
+      {plannedIncome <= 0 && (
+        <button className="btrk__link" onClick={onAddIncome}>+ Add what comes in each month for your work ›</button>
+      )}
     </div>
   );
 }

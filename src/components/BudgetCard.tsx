@@ -248,6 +248,8 @@ export default function BudgetCard() {
         me={me} items={visible} view={view}
         fromDate={ymd(pStart)} toDate={ymd(pEnd)} periodName={periodName} isCurrent={offset === 0}
         onRemoveLine={(id) => void remove(id)}
+        currentcyInCents={flows ? Math.round(flows.inAmt * 100) : null}
+        onAddIncome={() => { setLabel(''); setBucket('income'); setCad('monthly'); setErr(''); setTimeout(() => { amtRef.current?.focus(); amtRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 0); }}
         onStarter={(l) => { setLabel(l); setBucket('expense'); setCad('monthly'); setErr(''); setTimeout(() => { amtRef.current?.focus(); amtRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 0); }}
       />
 

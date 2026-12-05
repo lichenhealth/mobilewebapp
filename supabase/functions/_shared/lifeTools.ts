@@ -61,11 +61,14 @@ export const LIFE_TOOLS = [
   },
   {
     name: 'budget_line',
-    description: 'Add or remove a line on their private Budget (Current-cy page — planning only, no money ever moves). add: label + amount + bucket (expense, income, gift = offered freely, need = something they cannot fund) + cadence (once, monthly, yearly; once may carry a date). remove: by exact label from my_lists budget. log: record what happened against a monthly line — kind=met when the network covered it (a gift, trade, loan or Current-cy; amount = what it would have cost at the store where they shop, their number or a fair guess you SAY out loud) or kind=spent when they bought it; label = the line (exact, from my_lists budget, e.g. Groceries; empty = not on a line), what = the thing ("Apples from June"). "June gave me a bag of apples" -> log met gift on Groceries. The money it frees shows on their Budget as Met by the network.',
+    description: 'Add or remove a line on their private Budget (Current-cy page — planning only, no money ever moves). add: label + amount + bucket (expense, income, gift = offered freely, need = something they cannot fund) + cadence (once, monthly, yearly; once may carry a date). remove: by exact label from my_lists budget. log: record what happened against a monthly line — kind=met when the network covered it (a gift, trade, loan or Current-cy; amount = what it would have cost at the store where they shop, their number or a fair guess you SAY out loud) or kind=spent when they bought it; label = the line (exact, from my_lists budget, e.g. Groceries; empty = not on a line), what = the thing ("Apples from June"). "June gave me a bag of apples" -> log met gift on Groceries. The money it frees shows on their Budget as Met by the network. standing: something that KEEPS coming ("June brings us a produce box every week until February") — label = the line, what, manner, amount = each delivery at the store price, repeat = weekly|biweekly|monthly, date = the first one (default today), until = last date or empty, from = who; every delivery then counts as met in its month. stop: end a standing one by its what (from my_lists budget) as of today.',
     input_schema: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: ['add', 'remove', 'log'] },
+        action: { type: 'string', enum: ['add', 'remove', 'log', 'standing', 'stop'] },
+        repeat: { type: 'string', enum: ['weekly', 'biweekly', 'monthly'], description: 'standing only.' },
+        until: { type: 'string', description: 'standing only: YYYY-MM-DD of the last delivery, or empty for no end yet.' },
+        from: { type: 'string', description: 'standing only: who it comes from, in their words.' },
         kind: { type: 'string', enum: ['met', 'spent'], description: 'log only.' },
         manner: { type: 'string', enum: ['gift', 'trade', 'lend', 'currentcy', 'other'], description: 'log + met only: how the network covered it.' },
         what: { type: 'string', description: 'log only: what it was, in their words.' },
@@ -541,7 +544,12 @@ export async function runLifeTool(
         const t = byLine.get(r.id);
         const track = t && r.bucket === 'expense' && r.cadence !== 'once' ? ` · this month: ${money(t.spent)} spent, ${money(t.met)} met by the network` : '';
         return `"${r.label}" ${money(r.amount_cents ?? 0)} · ${r.bucket} · ${r.cadence}${r.on_date ? ` on ${r.on_date}` : ''}${track}`;
-      }) };
+      }), keeps_coming: await (async () => {
+        const st = await (await sb(`budget_standing?profile_id=eq.${me}&select=label,from_name,manner,cents,cadence,starts_on,ends_on,budget_item_id&order=starts_on.desc&limit=40`)).json();
+        const names = new Map((Array.isArray(rows) ? rows : []).map((r: { id: string; label: string }) => [r.id, r.label]));
+        return (Array.isArray(st) ? st : []).map((x: { label: string; from_name: string | null; manner: string; cents: number; cadence: string; starts_on: string; ends_on: string | null; budget_item_id: string | null }) =>
+          `"${x.label}"${x.from_name ? ` from ${x.from_name}` : ''} · ${x.manner} · ${money(x.cents)} ${x.cadence} · from ${x.starts_on}${x.ends_on ? ` until ${x.ends_on}` : ' (no end yet)'}${x.budget_item_id && names.get(x.budget_item_id) ? ` · on ${names.get(x.budget_item_id)}` : ''}`);
+      })() };
     }
     if (which === 'folders') {
       const rows = await (await sb(`collections?owner_id=eq.${me}&space_id=is.null&select=id,name,kind,is_public,parent_id&order=created_at.desc&limit=200`)).json();
@@ -754,6 +762,43 @@ export async function runLifeTool(
     }) });
     if (!res.ok) return { ok: false, error: 'Couldn’t add it — try again.' };
     return { ok: true, change: `added ${service} to their subscriptions`, saved: { ...patch, cadence: patch.cadence ?? 'monthly' }, door };
+  }
+  if (name === 'budget_line' && input.action === 'stop') {
+    const what = String(input.what ?? input.label ?? '').trim().slice(0, 160);
+    if (!what) return { ok: false, error: 'Which one stopped? Name it as my_lists budget shows it.' };
+    const rows = await (await sb(`budget_standing?profile_id=eq.${me}&ends_on=is.null&label=ilike.${enc(what)}&select=id,label&limit=2`)).json();
+    const list = Array.isArray(rows) ? rows : [];
+    if (!list.length) return { ok: false, error: `Nothing open that keeps coming is called "${what}" — read my_lists budget.` };
+    if (list.length > 1) return { ok: false, error: `Several are called "${what}".` };
+    const today = new Date().toISOString().slice(0, 10);
+    await sb(`budget_standing?id=eq.${list[0].id}&profile_id=eq.${me}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ ends_on: today }) });
+    return { ok: true, change: `ended "${list[0].label}" as of today — past months still count it` };
+  }
+  if (name === 'budget_line' && input.action === 'standing') {
+    const label = String(input.label ?? '').trim().slice(0, 120);
+    const what = String(input.what ?? '').trim().slice(0, 160);
+    if (!what) return { ok: false, error: 'What keeps coming? e.g. "Organic produce box".' };
+    const manner = ['gift', 'trade', 'lend', 'currentcy', 'other'].includes(String(input.manner)) ? String(input.manner) : 'gift';
+    const repeat = ['weekly', 'biweekly', 'monthly'].includes(String(input.repeat)) ? String(input.repeat) : 'weekly';
+    const cents = Math.round(Number(input.amount ?? 0) * 100);
+    if (!(cents > 0)) return { ok: false, error: 'What would each one cost at the store? Ask, or give a fair guess and say so.' };
+    let itemId: string | null = null;
+    if (label) {
+      const rows = await (await sb(`budget_items?profile_id=eq.${me}&post_id=is.null&bucket=eq.expense&label=ilike.${enc(label)}&select=id&limit=2`)).json();
+      const list = Array.isArray(rows) ? rows : [];
+      if (!list.length) return { ok: false, error: `No expense line is labeled "${label}" — read my_lists budget, or leave the label empty.` };
+      if (list.length > 1) return { ok: false, error: `Several lines are labeled "${label}".` };
+      itemId = list[0].id;
+    }
+    const starts = /^\d{4}-\d{2}-\d{2}$/.test(String(input.date ?? '')) ? String(input.date) : new Date().toISOString().slice(0, 10);
+    const until = /^\d{4}-\d{2}-\d{2}$/.test(String(input.until ?? '')) ? String(input.until) : null;
+    if (until && until < starts) return { ok: false, error: 'It can\'t end before it starts.' };
+    const from = String(input.from ?? '').trim().slice(0, 120) || null;
+    const res = await sb('budget_standing', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({
+      profile_id: me, budget_item_id: itemId, label: what, from_name: from, manner, cents, cadence: repeat, starts_on: starts, ends_on: until,
+    }) });
+    if (!res.ok) return { ok: false, error: `It would not save: ${(await res.text()).slice(0, 120)}` };
+    return { ok: true, change: `${what}${from ? ` from ${from}` : ''} now counts $${(cents / 100).toFixed(2)} ${repeat === 'weekly' ? 'every week' : repeat === 'biweekly' ? 'every two weeks' : 'every month'} as met${label ? ` on ${label}` : ''}, from ${starts}${until ? ` until ${until}` : ' with no end yet'}` };
   }
   if (name === 'budget_line' && input.action === 'log') {
     const label = String(input.label ?? '').trim().slice(0, 120);

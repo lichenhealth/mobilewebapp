@@ -6,6 +6,7 @@ import BudgetCard from '../components/BudgetCard';
 import SubscriptionsCard from '../components/SubscriptionsCard';
 import CouponsCard from '../components/CouponsCard';
 import CashOutCard from '../components/CashOutCard';
+import MoneyPlaces from '../components/MoneyPlaces';
 import MoneySafeguards from '../components/MoneySafeguards';
 import './Concierge.css';
 import './Mycelium.css';   // shares the myc__ centered-header vocabulary (Drive's shape)
@@ -50,6 +51,7 @@ export default function Currentcy() {
       {/* MONEY OUT (founder 2026-10-29: "you can choose to have it be cash
           out, current-cy or either") — the wallet-level door covers earnings
           from anywhere: sessions, Marketplace, gifts. */}
+      <MoneyPlaces />
       <CashOutCard />
       {/* Budget (founder 2026-10-02) — wallet page only for now; Profile's
           drawer stays the compact card, deliberately. */}

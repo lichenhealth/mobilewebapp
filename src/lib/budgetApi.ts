@@ -373,3 +373,102 @@ export async function listOpenOfferings(me: string, home: { lat: number; lng: nu
   }
   return out.sort((a, b) => (a.miles ?? 999) - (b.miles ?? 999));
 }
+
+// ─── Standing gifts & trades (founder 2026-12-05: "someone is giving you
+// organic produce every month or every week for 2 months. It should be smart
+// enough to know like, okay, that's off your grocery list") ──────────────────
+// Each delivery counts as MET on its line at the store price, in whichever
+// month it lands. Computed from the row, never copied into budget_entries.
+export type StandingCadence = 'weekly' | 'biweekly' | 'monthly';
+export interface Standing {
+  id: string;
+  budget_item_id: string | null;
+  label: string;
+  from_name: string | null;
+  manner: MetManner;
+  cents: number;
+  cadence: StandingCadence;
+  starts_on: string;
+  ends_on: string | null;
+  post_id: string | null;
+  exchange_id: string | null;
+}
+const STANDING_COLS = 'id, budget_item_id, label, from_name, manner, cents, cadence, starts_on, ends_on, post_id, exchange_id';
+
+export async function listStanding(me: string): Promise<Standing[]> {
+  const { data, error } = await supabase.from('budget_standing').select(STANDING_COLS)
+    .eq('profile_id', me).order('starts_on', { ascending: false });
+  if (error) { console.warn('listStanding:', error.message); return []; }
+  return (data ?? []) as Standing[];
+}
+
+export async function addStanding(me: string, s: Omit<Standing, 'id' | 'post_id' | 'exchange_id'> & { post_id?: string | null; exchange_id?: string | null }): Promise<void> {
+  const { error } = await supabase.from('budget_standing').insert({
+    profile_id: me, budget_item_id: s.budget_item_id, label: s.label.trim().slice(0, 160),
+    from_name: s.from_name?.trim().slice(0, 120) || null, manner: s.manner,
+    cents: Math.max(1, Math.round(s.cents)), cadence: s.cadence,
+    starts_on: s.starts_on, ends_on: s.ends_on || null,
+    post_id: s.post_id ?? null, exchange_id: s.exchange_id ?? null,
+  });
+  if (error) throw new Error(error.message);
+}
+
+/** It stopped coming — end it today (past months keep counting it). */
+export async function endStanding(id: string, endsOn: string): Promise<void> {
+  const { error } = await supabase.from('budget_standing').update({ ends_on: endsOn }).eq('id', id);
+  if (error) throw new Error(error.message);
+}
+
+export async function removeStanding(id: string): Promise<void> {
+  const { error } = await supabase.from('budget_standing').delete().eq('id', id);
+  if (error) throw new Error(error.message);
+}
+
+const toDay = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const ymdOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** The delivery dates of a standing gift inside [from, to) — YYYY-MM-DD. */
+export function standingDates(s: Pick<Standing, 'cadence' | 'starts_on' | 'ends_on'>, from: string, to: string): string[] {
+  const start = toDay(s.starts_on);
+  const last = s.ends_on ? toDay(s.ends_on) : null;
+  const lo = toDay(from), hi = toDay(to);
+  const out: string[] = [];
+  if (s.cadence === 'monthly') {
+    const day = start.getDate();
+    for (let y = lo.getFullYear(), m = lo.getMonth(); new Date(y, m, 1) < hi && out.length < 400; m++) {
+      const dim = new Date(y, m + 1, 0).getDate();
+      const d = new Date(y, m, Math.min(day, dim));
+      if (d >= start && d >= lo && d < hi && (!last || d <= last)) out.push(ymdOf(d));
+    }
+    return out;
+  }
+  const step = s.cadence === 'weekly' ? 7 : 14;
+  let d = new Date(start);
+  if (d < lo) { const k = Math.ceil((lo.getTime() - d.getTime()) / (step * 86400000) - 1e-9); d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + k * step); }
+  while (d < hi && out.length < 400) {
+    if (last && d > last) break;
+    if (d >= lo) out.push(ymdOf(d));
+    d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + step);
+  }
+  return out;
+}
+
+/** A standing gift's deliveries in a period, as met entries (read-only, so the
+ *  envelopes and the hero sum them exactly like logged ones). */
+export function standingAsEntries(list: Standing[], from: string, to: string): BudgetEntry[] {
+  const out: BudgetEntry[] = [];
+  for (const s of list) {
+    for (const d of standingDates(s, from, to)) {
+      out.push({
+        id: `standing:${s.id}:${d}`, budget_item_id: s.budget_item_id, kind: 'met', manner: s.manner,
+        label: s.label + (s.from_name ? ` from ${s.from_name}` : ''), cents: s.cents, on_date: d,
+        post_id: s.post_id, exchange_id: null, created_at: d,
+      });
+    }
+  }
+  return out;
+}
+
+export function cadenceWord(c: StandingCadence): string {
+  return c === 'weekly' ? 'every week' : c === 'biweekly' ? 'every two weeks' : 'every month';
+}
