@@ -42,6 +42,7 @@ import ClinicalHomeField from '../components/ClinicalHomeField';
 import AssistantDoor, { aiWorkHint } from '../components/AssistantDoor';
 import AssistantConsentList from '../components/AssistantConsentList';
 import AssistantAllowances from '../components/AssistantAllowances';
+import AiChanges from '../components/AiChanges';
 import VoiceSettings from '../components/VoiceSettings';
 import { ContactSharesList } from '../components/ContactShares';
 import DownloadMyLichen from '../components/DownloadMyLichen';
@@ -1303,6 +1304,8 @@ export default function Profile() {
         <AssistantConsentList />
         <p className="prof__privacy-sub">What Claude may do without asking</p>
         <AssistantAllowances />
+        <p className="prof__privacy-sub" id="ai-changes">What your AI Partner changed — undo any of it</p>
+        <AiChanges />
         <p className="prof__privacy-sub" id="voice">Talking with the brain — on this device</p>
         <VoiceSettings />
 

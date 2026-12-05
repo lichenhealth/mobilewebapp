@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 // Supabase Edge Function: assistant-feed
 //
 // The assistant's voice in a member's Claude feed (supersedes claude-chat for
@@ -56,11 +57,18 @@ const DAILY_CAP = Number(Deno.env.get('ASSISTANT_FEED_CAP') ?? '100');
 
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'Content-Type': 'application/json' } });
 
-const sb = (path: string, init?: RequestInit) =>
-  fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+// UNDO ANYTHING THE AI CHANGES (founder 2026-12-05): every write this
+// function makes for a member carries who it's for and which reply made it,
+// so the ai_edit_history triggers can record the row as it was before.
+const aiCtx = new AsyncLocalStorage<{ actor?: string; batch?: string }>();
+const sb = (path: string, init?: RequestInit) => {
+  const ctx = aiCtx.getStore();
+  const ai: Record<string, string> = ctx?.actor ? { 'x-lichen-ai-actor': ctx.actor, ...(ctx.batch ? { 'x-lichen-ai-batch': ctx.batch } : {}) } : {};
+  return fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     ...init,
-    headers: { apikey: SERVICE_KEY!, Authorization: `Bearer ${SERVICE_KEY!}`, 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+    headers: { apikey: SERVICE_KEY!, Authorization: `Bearer ${SERVICE_KEY!}`, 'Content-Type': 'application/json', ...ai, ...(init?.headers ?? {}) },
   });
+};
 
 const BASE_RULES = `Ground rules, always:
 - DO IT, DON'T DESCRIBE IT (the founder's standing rule): when the member asks for something your tools can do, do it yourself — never answer with steps for them to follow. Stop only for what must be theirs: typing a password or code, pasting a secret, a consent screen, or a yes before sending something on their behalf, moving money, or deleting for good. Then name just the remaining click. If a tool is genuinely missing, say so plainly and file it with file_dev_report.
@@ -880,7 +888,9 @@ const OPEN_TREASURY_TOOL = {
  *  writes and then says nothing (a write with no report is a bug). */
 type ToolOutcome = { ok: boolean; change?: string; [k: string]: unknown };
 
-Deno.serve(async (req) => {
+Deno.serve((req) => aiCtx.run({}, () => serveFeed(req)));
+
+async function serveFeed(req: Request): Promise<Response> {
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (!WEBHOOK_SECRET || req.headers.get('x-webhook-secret') !== WEBHOOK_SECRET) return json({ error: 'Unauthorized' }, 401);
   if (!ANTHROPIC_API_KEY || !SUPABASE_URL || !SERVICE_KEY) return json({ error: 'Not configured' }, 500);
@@ -889,6 +899,7 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ error: 'Invalid body' }, 400); }
   const { feed_post_id, profile_id } = body;
   if (!feed_post_id || !profile_id) return json({ error: 'Missing fields' }, 400);
+  { const st = aiCtx.getStore(); if (st && /^[0-9a-f-]{36}$/i.test(profile_id)) { st.actor = profile_id; st.batch = feed_post_id; } }
 
   // ONE REPLY PER MESSAGE (2026-11-09): claim the triggering row first; a
   // second invocation for the same message stands down (it used to answer
@@ -1893,6 +1904,28 @@ Deno.serve(async (req) => {
     if (KNOCK_TOOL_NAMES.has(name)) {
       return await runKnockTool(sb, profile_id, isPlatformAdmin, name, input as Record<string, unknown>, knockDrafts);
     }
+    if (name === 'undo_ai_changes') {
+      // UNDO (founder 2026-12-04): put back what this AI changed, one reply
+      // ("step") at a time, newest first. Only this member's own history.
+      const ui = input as Record<string, unknown>;
+      const lr = await sb('rpc/my_ai_edits', { method: 'POST', body: JSON.stringify({ p_profile: profile_id, p_limit: 15 }) });
+      const steps = (lr.ok ? await lr.json() : []) as { batch: string | null; at: string; changes: number; labels: string[] | null; tables: string[]; undone: boolean }[];
+      // This very reply's own changes are not "earlier" — leave them out.
+      const earlier = steps.filter((st) => st.batch !== feed_post_id);
+      if (ui.action !== 'undo') {
+        return { ok: true, recent_changes: earlier.slice(0, 10).map((st, i) => ({ step: i + 1, when: st.at, what: (st.labels ?? []).join(', ') || st.tables.join(', '), places: st.tables, changes: st.changes, already_undone: st.undone })) } as ToolOutcome;
+      }
+      const n = Math.min(3, Math.max(1, Number(ui.steps ?? 1) || 1));
+      const pick = typeof ui.step === 'number' ? [earlier[Number(ui.step) - 1]].filter(Boolean) : earlier.filter((st) => !st.undone).slice(0, n);
+      if (!pick.length) return { ok: false, error: 'There is nothing of mine left to undo in the last 30 days.' };
+      const done: string[] = []; const failed: string[] = [];
+      for (const st of pick) {
+        const r = await sb('rpc/undo_ai_batch', { method: 'POST', body: JSON.stringify({ p_profile: profile_id, p_batch: st.batch }) });
+        const out = r.ok ? await r.json() : { undone: [], failed: [`could not undo: ${(await r.text()).slice(0, 120)}`] };
+        done.push(...(out.undone ?? [])); failed.push(...(out.failed ?? []));
+      }
+      return { ok: failed.length === 0, change: done.length ? `put back what I had changed: ${done.join(', ')}` : 'nothing changed', ...(failed.length ? { error: failed.join('; ') } : {}) } as ToolOutcome;
+    }
     if (name === 'search_my_lichen') {
       const out = await searchMyLichen(sb, profile_id, String((input as Record<string, unknown>).query ?? ''), offSections);
       if (out.ok) noteHosts(JSON.stringify(out));
@@ -1901,7 +1934,10 @@ Deno.serve(async (req) => {
     if (name in LIFE_TOOL_SECTION) {
       const lifeMemberText = rows.filter((p: { author: string }) => p.author !== 'claude')
         .map((p: { body?: string }) => p.body ?? '').join(' ');
-      const lr = await runLifeTool(sb, profile_id, name, input as Record<string, unknown>, offSections, trigger?.source_post_id ?? null, lifeMemberText, hereAt);
+      const pastedPhotos: string[] = (Array.isArray(trigger?.attachments) ? trigger.attachments : [])
+        .filter((a: { type?: string; url?: string }) => a?.type === 'photo' && typeof a.url === 'string')
+        .map((a: { url: string }) => a.url);
+      const lr = await runLifeTool(sb, profile_id, name, input as Record<string, unknown>, offSections, trigger?.source_post_id ?? null, lifeMemberText, hereAt, pastedPhotos);
       if (name === 'draft_message' && lr.ok && lr.message) { chatDrafts.push(lr.message as Record<string, unknown>); delete lr.message; }
       if (name === 'invite_to_event' && lr.ok && lr.invite) { calInvites.push(lr.invite as Record<string, unknown>); delete lr.invite; }
       if (name === 'share_calendar' && lr.ok && lr.share) { calShares.push(lr.share as Record<string, unknown>); delete lr.share; }
@@ -4451,4 +4487,4 @@ Deno.serve(async (req) => {
   }) });
 
   return json({ ok: true, replied: true });
-});
+}

@@ -1203,5 +1203,17 @@
  },
  "budgetApi:myWatchedLines": {
   "exempt": "a read (which lines are watched), nothing written"
+ },
+ "aiEditsApi:listAiSteps": {
+  "exempt": "read-only RPC (the AI reads the same list through undo_ai_changes)"
+ },
+ "aiEditsApi:undoAiStep": {
+  "tool": "undo_ai_changes"
+ },
+ "myceliumApi:loadPostEndorsers": {
+  "exempt": "read-only RPC"
+ },
+ "myceliumApi:setEndorsePublic": {
+  "gap": 1
  }
 }

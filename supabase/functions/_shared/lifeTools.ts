@@ -33,6 +33,19 @@ import { myFolders, resolveMyFolder, type MyFolder } from './driveFolders.ts';
 
 export const LIFE_TOOLS = [
   {
+    name: 'undo_ai_changes',
+    description: 'UNDO — like Ctrl+Z for anything you (the AI) changed for them in the last 30 days: calendar items, session types, hours, tasks, budget lines, folders, docs, contacts, guest lists, drafts, posts, events, coupons, care entries and more. A "step" is everything one of your replies changed. action list = your recent changes, newest first (step 1 = the most recent). action undo = put back the most recent `steps` (1–3) not yet undone, or one specific `step` from the list. Use it whenever they say "undo that", "go back", "put it back how it was", "go back two changes". Their public page has its own history (list_space_page_versions / the page builder) — use those for page wording. Say plainly what you put back.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['list', 'undo'] },
+        steps: { type: 'number', description: 'undo only: how many recent steps to put back, 1–3 (default 1).' },
+        step: { type: 'number', description: 'undo only: one specific step number from the list instead.' },
+      },
+      required: ['action'],
+    },
+  },
+  {
     name: 'my_lists',
     description: 'Read their own lists before changing one: which = tasks (open to-dos and upcoming reminders), budget (their budget lines), folders (their Drive folders), rsvps (events they are invited to or going to, upcoming). Use the exact names it returns.',
     input_schema: { type: 'object', properties: { which: { type: 'string', enum: ['tasks', 'budget', 'folders', 'rsvps'] } }, required: ['which'] },
@@ -436,6 +449,8 @@ export const LIFE_TOOLS = [
         charts: { type: 'array', items: { type: 'object', properties: { type: { type: 'string', enum: ['column', 'bar', 'line', 'pie'] }, range: { type: 'string' }, title: { type: 'string' } } } },
         rules: { type: 'array', items: { type: 'object', properties: { range: { type: 'string' }, op: { type: 'string' }, value: { type: 'string' }, value2: { type: 'string' }, style: { type: 'string', enum: ['green', 'red', 'yellow', 'peach', 'bold'] } } } },
         append_slides: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, body: { type: 'string' }, body2: { type: 'string' }, layout: { type: 'string' }, notes: { type: 'string' } } } },
+        photos: { type: 'array', items: { type: 'number' }, description: 'DOCS only (create or update): put photos the member attached to THIS message into the doc, by their number (1 = the first photo they sent). The photo is stored privately with the doc. Use with body/append_text when they ask to keep the photo, e.g. a scanned certificate turned into a doc. Photos cannot be edited (no shadow removal or cleanup) — say so if asked.' },
+        photo_place: { type: 'string', enum: ['top', 'end'], description: 'Where the photos go: top (above the words — the default) or end.' },
         edit_slides: { type: 'array', description: 'Change SOME slides of a presentation in place, by slide number (1 = the first): title, body, notes (replace) or append_notes (adds under what is there — "put these notes under slide 1"). Only the fields you pass change; every other slide stays as it is. Read first.', items: { type: 'object', properties: { slide: { type: 'number' }, title: { type: 'string' }, body: { type: 'string' }, notes: { type: 'string' }, append_notes: { type: 'string' } }, required: ['slide'] } },
       },
       required: ['op'],
@@ -518,6 +533,10 @@ export async function runLifeTool(
    *  "ping your current location and give directions from that by default").
    *  Only ever their own phone/computer's answer, never stored. */
   here: [number, number] | null = null,
+  /** Photos pasted into the member's message that started this reply (our own
+   *  storage URLs), for drive_doc's `photos` (founder 2026-11-25 dev report
+   *  46f8bcd0: "translate this photo into a document - keep the photo"). */
+  photoUrls: string[] = [],
 ): Promise<Out> {
   const sec = LIFE_TOOL_SECTION[name];
   const which = name === 'my_lists' ? String(input.which ?? '') : '';
@@ -1010,6 +1029,7 @@ export async function runLifeTool(
   }
 
   if (name === 'drive_doc') {
+    let photoNote = '';
     type Tab = { name: string; cells: string[][]; fmt?: Record<string, unknown>; frozen?: number; charts?: unknown[]; cond?: unknown[] };
     // Charts and color rules (founder 2026-11-14 — Sheets' second floor), the
     // same shapes the sheet editor stores.
@@ -1032,6 +1052,33 @@ export async function runLifeTool(
       if (r.op === 'scale') return [{ id: rid(), range, op: 'scale', lo: '#ffffff', hi: r.style === 'red' ? '#e8866d' : '#7fb685' }];
       return [{ id: rid(), range, op: r.op, a: r.value != null ? String(r.value).slice(0, 60) : undefined, b: r.value2 != null ? String(r.value2).slice(0, 60) : undefined, ...(STY[String(r.style)] ?? STY.green) }];
     });
+    // Photos from the member's own message, copied into their private Drive
+    // storage and placed as <img data-store="drive/…"> — the doc editor's own
+    // image shape (src/lib/officeMedia.ts), signed for whoever may open the doc.
+    const photoHtml = async (): Promise<{ html: string; n: number; note?: string }> => {
+      const nums = (Array.isArray(input.photos) ? input.photos : []).map(Number).filter((x) => x >= 1 && x <= 20);
+      if (!nums.length) return { html: '', n: 0 };
+      const base = Deno.env.get('SUPABASE_URL') ?? ''; const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+      const out: string[] = []; let missing = 0;
+      for (const k of [...new Set(nums)].slice(0, 8)) {
+        const url = photoUrls[k - 1];
+        if (!url || !url.startsWith(`${base}/storage/v1/object/`)) { missing++; continue; }
+        try {
+          const r = await fetch(url);
+          if (!r.ok) { missing++; continue; }
+          const type = r.headers.get('content-type') ?? 'image/jpeg';
+          if (!/^image\//.test(type)) { missing++; continue; }
+          const bytes = new Uint8Array(await r.arrayBuffer());
+          if (bytes.length > 12_000_000) { missing++; continue; }
+          const ext = type.includes('png') ? 'png' : type.includes('webp') ? 'webp' : 'jpg';
+          const path = `${me}/office-ai-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+          const up = await fetch(`${base}/storage/v1/object/drive/${path}`, { method: 'POST', headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': type }, body: bytes });
+          if (!up.ok) { missing++; continue; }
+          out.push(`<p><img data-store="drive/${path}" alt="Photo ${k}" style="width: 100%"></p>`);
+        } catch { missing++; }
+      }
+      return { html: out.join(''), n: out.length, ...(missing ? { note: `${missing} photo${missing === 1 ? '' : 's'} could not be placed (only photos attached to this very message can be).` } : {}) };
+    };
     type SlideT = { title: string; body: string; body2?: string; layout?: string; notes?: string };
     type DocRow = { id: string; kind: string; title: string; body: string | null; data: { cells?: string[][]; sheets?: Tab[]; slides?: SlideT[]; html?: string; theme?: string } | null; updated_at: string };
     const KIND_WORD: Record<string, string> = { doc: 'doc', sheet: 'spreadsheet', slides: 'presentation' };
@@ -1107,7 +1154,10 @@ export async function runLifeTool(
         data = { theme: THEMES.includes(String(input.theme)) ? input.theme : 'paper', slides: sl.length ? sl : [{ title, body: '', layout: 'title' }] };
       } else {
         const md = String(input.body ?? '').slice(0, 60000);
-        body = plain(md); data = { html: mdToHtml(md) };
+        const ph = await photoHtml();
+        body = plain(md); data = { html: input.photo_place === 'end' ? mdToHtml(md) + ph.html : ph.html + mdToHtml(md) };
+        if (ph.n) photoNote = `with ${ph.n} photo${ph.n === 1 ? '' : 's'} placed`;
+        if (ph.note) photoNote = [photoNote, ph.note].filter(Boolean).join('; ');
       }
       const r = await sb('chat_docs', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({
         chat_id: null, kind, title, body, data, created_by: me, updated_by: me,
@@ -1115,7 +1165,7 @@ export async function runLifeTool(
       const row = (await r.json().catch(() => null)) as DocRow[] | null;
       if (!r.ok || !row?.[0]) return { ok: false, error: 'Drive didn\'t take it — try again.' };
       const filed = input.folder ? await toFolder(row[0].id, String(input.folder)) : null;
-      return { ok: true, change: `created the ${KIND_WORD[kind]} "${title}" in their Drive${filed ? `, ${filed}` : ''}`, door: door(row[0]) };
+      return { ok: true, change: `created the ${KIND_WORD[kind]} "${title}" in their Drive${photoNote ? ` (${photoNote})` : ''}${filed ? `, ${filed}` : ''}`, door: door(row[0]) };
     }
     const t0 = String(input.title ?? '').trim();
     if (!t0) return { ok: false, error: 'Which file? Give its exact title (op list shows them).' };
@@ -1148,6 +1198,15 @@ export async function runLifeTool(
         patch.body = `${(d.body ?? '').trimEnd()}\n\n${plain(input.append_text)}`.trimStart().slice(0, 60000);
         patch.data = { ...(d.data ?? {}), html: html0 + mdToHtml(input.append_text) };
         did.push('added to the end');
+      }
+      if (Array.isArray(input.photos) && input.photos.length) {
+        const ph = await photoHtml();
+        if (ph.n) {
+          const cur = ((patch.data as { html?: string } | undefined)?.html) ?? html0;
+          patch.data = { ...(d.data ?? {}), ...((patch.data as object) ?? {}), html: input.photo_place === 'end' ? cur + ph.html : ph.html + cur };
+          did.push(`placed ${ph.n} photo${ph.n === 1 ? '' : 's'}`);
+        }
+        if (ph.note) did.push(ph.note);
       }
     } else if (d.kind === 'sheet') {
       const tabs = tabsOf(d.data).map((t) => ({ ...t, cells: t.cells.map((r) => [...r]) }));

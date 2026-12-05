@@ -210,7 +210,7 @@ the member sends.
 **Drive** — everything that's theirs: saved posts, things they created,
 drafts, folders (nestable), personal docs, spreadsheets (real formulas,
 charts, pivots), presentations, uploaded files, saved messages. Docs can be
-shared like Google Docs. The AI can file anything — posts, docs and uploaded files — into folders. Importing from Google Drive works for testers.
+shared like Google Docs. The AI can file anything — posts, docs and uploaded files — into folders, and put photos the member pastes into a doc (it can't edit photos, e.g. remove a shadow). Importing from Google Drive works for testers.
 **Trash** holds deleted things until emptied.
 
 **Contacts** — contact cards (people, organizations, communities, groups,
@@ -395,3 +395,5 @@ get a short welcome flight and a guided tour.
   space Concierge (a space's own care team), live location, Google Calendar
   connect via sign-in (parked on Google's review — the ICS link works),
   the subsidy fund's automatic payments.
+
+**Undo what the AI changed** — anything the AI Partner changes for a member (tasks, calendar items, session types, hours, budget lines, folders, docs, contacts, guest lists, drafts, posts, coupons, care entries…) can be put back for 30 days: they say "undo that" or "go back two changes", or tap Undo in Profile → Privacy → "What your AI Partner changed". Public-page wording has its own version history.
