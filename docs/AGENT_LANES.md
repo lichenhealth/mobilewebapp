@@ -102,6 +102,7 @@ Section agents: build these, then delete your line. (Written by the nightly upgr
 
 ## Active claims
 
+- AI Partner agent · conversation-mode words bubble (collapsed/expanded, frosted, tail) · src/components/BrainCompanion.tsx/.css, CLAUDE.md + docs/MEMBER_GUIDE.md small hunks · 2026-12-05 11:52 Denver
 
 
 ## Needs attention
