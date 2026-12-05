@@ -26,6 +26,7 @@ const clean = (s: string | undefined) => (s ?? '').replace(/[^\x21-\x7E]/g, '');
 const PLAID_CLIENT_ID = clean(Deno.env.get('PLAID_CLIENT_ID'));
 const PLAID_SECRET = clean(Deno.env.get('PLAID_SECRET'));
 const PLAID_ENV = clean(Deno.env.get('PLAID_ENV')) || 'production';
+const REDIRECT_URI = clean(Deno.env.get('PLAID_REDIRECT_URI')) || 'https://lichen.health/currentcy/bank-return';
 const PLAID = `https://${PLAID_ENV === 'sandbox' ? 'sandbox' : 'production'}.plaid.com`;
 
 const cors = {
@@ -161,11 +162,24 @@ Deno.serve(async (req) => {
         const s = await (await svc(`bank_secrets?item_id=eq.${encodeURIComponent(body.item_id)}&select=access_token`)).json();
         access_token = s?.[0]?.access_token;
       }
-      const d = await plaid('/link/token/create', {
+      const base = {
         user: { client_user_id: me }, client_name: 'Lichen', language: 'en', country_codes: ['US'],
         ...(access_token ? { access_token } : { products: ['transactions'], transactions: { days_requested: 365 } }),
-      });
-      return json({ link_token: d.link_token });
+      };
+      // Big banks (Chase, Wells Fargo, Bank of America, Capital One…) sign
+      // you in on their own site and send you back here. Plaid only accepts a
+      // return address registered in its dashboard (Developers → API →
+      // Allowed redirect URIs); until it is, open Link without one so every
+      // other bank still works.
+      try {
+        const d = await plaid('/link/token/create', { ...base, redirect_uri: REDIRECT_URI });
+        return json({ link_token: d.link_token, oauth: true });
+      } catch (e) {
+        if (!(e instanceof PlaidError) || !/INVALID_FIELD|redirect/i.test(`${e.code} ${e.message}`)) throw e;
+        console.warn('bank-link: redirect_uri not registered in Plaid yet —', e.message);
+        const d = await plaid('/link/token/create', base);
+        return json({ link_token: d.link_token, oauth: false });
+      }
     }
 
     if (mode === 'exchange') {

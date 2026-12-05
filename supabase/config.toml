@@ -119,3 +119,8 @@ verify_jwt = false
 # gdrive-api: Google Drive import for signed-in members (shares Mail's Google link).
 [functions.gdrive-api]
 verify_jwt = true
+
+# bank-link: Plaid bank linking — checks the member's JWT itself (and the
+# webhook secret for the nightly sync), so the gateway lets it through.
+[functions.bank-link]
+verify_jwt = false

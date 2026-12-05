@@ -58,14 +58,27 @@ function loadPlaidScript(): Promise<void> {
   });
 }
 
-/** Open Plaid's own bank sign-in. Resolves 'linked' | 'closed'. Pass an item
- *  id to sign back into a bank that needs reconnecting. */
-export async function linkBank(itemId?: string): Promise<'linked' | 'closed'> {
-  const [{ link_token }] = await Promise.all([call<{ link_token: string }>({ mode: 'link_token', item_id: itemId }), loadPlaidScript()]);
+/** A big bank (Chase, Wells Fargo…) signs you in on its own site and sends
+ *  you back to /currentcy/bank-return; what Link needs to carry on rides in
+ *  localStorage across that trip (try/catch — storage can be off). */
+const RESUME_KEY = 'lichen.plaidResume';
+type Resume = { token: string; itemId?: string; at: number };
+function saveResume(r: Resume) { try { localStorage.setItem(RESUME_KEY, JSON.stringify(r)); } catch { /* storage off */ } }
+function readResume(): Resume | null {
+  try {
+    const r = JSON.parse(localStorage.getItem(RESUME_KEY) || 'null') as Resume | null;
+    return r && Date.now() - r.at < 30 * 60_000 ? r : null;
+  } catch { return null; }
+}
+function clearResume() { try { localStorage.removeItem(RESUME_KEY); } catch { /* storage off */ } }
+
+function runLink(token: string, itemId: string | undefined, receivedRedirectUri?: string): Promise<'linked' | 'closed'> {
   return new Promise((resolve, reject) => {
     const h = window.Plaid!.create({
-      token: link_token,
+      token,
+      ...(receivedRedirectUri ? { receivedRedirectUri } : {}),
       onSuccess: async (public_token: string, meta: { institution?: { name?: string; institution_id?: string } }) => {
+        clearResume();
         try {
           if (itemId) await call({ mode: 'sync' });
           else await call({ mode: 'exchange', public_token, institution: meta?.institution ?? null });
@@ -73,12 +86,29 @@ export async function linkBank(itemId?: string): Promise<'linked' | 'closed'> {
         } catch (e) { reject(e); } finally { h.destroy(); }
       },
       onExit: (err: { display_message?: string } | null) => {
-        h.destroy();
+        clearResume(); h.destroy();
         if (err?.display_message) reject(new Error(err.display_message)); else resolve('closed');
       },
     });
     h.open();
   });
+}
+
+/** Open Plaid's own bank sign-in. Resolves 'linked' | 'closed'. Pass an item
+ *  id to sign back into a bank that needs reconnecting. */
+export async function linkBank(itemId?: string): Promise<'linked' | 'closed'> {
+  const [{ link_token }] = await Promise.all([call<{ link_token: string }>({ mode: 'link_token', item_id: itemId }), loadPlaidScript()]);
+  saveResume({ token: link_token, itemId, at: Date.now() });
+  return runLink(link_token, itemId);
+}
+
+/** Back from a bank's own sign-in page: finish the same Link session.
+ *  Returns null when there's nothing to resume (expired or another device). */
+export async function resumeBankLink(receivedRedirectUri: string): Promise<'linked' | 'closed' | null> {
+  const r = readResume();
+  if (!r) return null;
+  await loadPlaidScript();
+  return runLink(r.token, r.itemId, receivedRedirectUri);
 }
 
 export async function syncBanks(): Promise<{ added: number; problems: string[] }> {

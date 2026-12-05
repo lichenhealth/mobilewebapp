@@ -102,7 +102,6 @@ Section agents: build these, then delete your line. (Written by the nightly upgr
 
 ## Active claims
 
-- Current-cy agent · 2026-12-05 · Plaid OAuth return for big banks (Chase etc.) before production · supabase/functions/bank-link, src/lib/bankApi.ts, src/routes/BankReturn.tsx (new), src/App.tsx (one route line)
 
 
 ## Needs attention
