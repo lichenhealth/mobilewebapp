@@ -125,7 +125,8 @@ export async function runMailTool(profileId: string, name: string, input: Record
         const err = (x as { error?: string }).error;
         return err && /reconnect/i.test(err) ? [err.split(':')[0]] : [];
       });
-      return { ok: true, inboxes: list, threads: flat.slice(0, 40), ...(stale.length ? { reconnect: stale, note: 'Some inboxes need reconnecting; a Reconnect card is attached to this reply.' } : {}) };
+      const withOpen = (flat.slice(0, 40) as { account_id?: string; thread_id?: string }[]).map((x) => (x.account_id && x.thread_id ? { ...x, open: `/mail?thread=${x.account_id}:${encodeURIComponent(x.thread_id)}` } : x));
+      return { ok: true, inboxes: list, threads: withOpen, ...(stale.length ? { reconnect: stale, note: 'Some inboxes need reconnecting; a Reconnect card is attached to this reply.' } : {}) };
     }
     if (name === 'sort_mail') {
       const raw = s('sender').trim().toLowerCase();

@@ -446,6 +446,12 @@ async function hereForRouteAsk(body: string): Promise<[number, number] | null> {
   });
 }
 
+/** When THIS tab last sent the AI Partner a message — the app only lets a
+ *  reply's "open it for you" walk the screen on the device that asked
+ *  (founder 2026-12-05). Never another phone or a background watch. */
+let lastSentAt = 0;
+export function sentToPartnerRecently(ms = 5 * 60_000): boolean { return Date.now() - lastSentAt < ms; }
+
 export async function postToAssistantFeed(
   body: string, sourcePostId?: string, thread = 'general', images?: string[],
   /** The conversation to continue. Omit to START a fresh conversation (an
@@ -502,6 +508,7 @@ export async function postToAssistantFeed(
     sections: sections?.length ? sections : null,
   }).select('id, author, body, source_post_id, thread, convo_id, created_at, attachments, sections').single();
   if (error) throw error;
+  lastSentAt = Date.now();
   return data as FeedPostRow;
 }
 

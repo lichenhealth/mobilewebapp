@@ -487,6 +487,37 @@ const SEND_APP_DOOR_TOOL = {
   },
 };
 
+// OPEN IT FOR THEM (founder 2026-12-05: "just like my Claude browser can act
+// in my Gmail… open up a draft it had created or open up an email for me…
+// open any part of Lichen and take action for me"). The reply carries a
+// {type:'go'} attachment and the member's app WALKS THEM THERE the moment it
+// lands (only on the device they sent from, only while they're there). The
+// path is an in-app route — never a scheme, never another site — and its
+// first segment must be one of Lichen's own rooms; what it opens is still
+// read through the member's own RLS, so a wrong id just lands on "not found".
+const OPEN_ROOTS = new Set(['compose', 'mail', 'chat', 'docs', 'tasks', 'posts', 'events', 'calendar', 'collections',
+  'members', 'spaces', 'contacts', 'bookings', 'drive', 'currentcy', 'profile', 'concierge', 'caregiver', 'market',
+  'travel', 'food', 'art', 'work', 'library', 'courses', 'maps', 'assistant', 'home', 'mycelium', 'directory',
+  'practice', 'trash', 'invite', 'search', 'identities', 'book', 'organize', 'groups', 'communities', 'organizations', 'places']);
+function safeAppPath(raw: unknown): string | null {
+  const p = String(raw ?? '').trim();
+  if (!p.startsWith('/') || p.startsWith('//') || p.length > 400 || /[\\\s<>"']/.test(p) || /^\/[a-z]+:/i.test(p)) return null;
+  const root = p.slice(1).split(/[/?#]/)[0].toLowerCase();
+  return OPEN_ROOTS.has(root) ? p : null;
+}
+const OPEN_IN_LICHEN_TOOL = {
+  name: 'open_in_lichen',
+  description: 'OPEN a part of Lichen FOR them — their app walks there as your reply lands, the way a browser assistant opens a tab: a draft you made, an email, a doc, a task list, an event, a booking, a chat, a contact card, any section. Use it whenever they say "open it", "show me", "take me to", "pull up", or when what you just did is best seen on its screen. Paths you can use: /compose?draft=<post draft id> · /mail?thread=<account id>:<thread id> (ids from my_mail) · /docs/<id> · /tasks/<id> · /posts/<id> · /events/<post id> · /calendar?d=YYYY-MM-DD (add &e=<event id> to open one) · /calendar/edit/<event id> · /bookings?b=<id> · /chat/<chat id> · /contacts?card=<id> · /collections/<folder id> · /members/<id> · /spaces/<id> · or any APP door path (/currentcy#coupons, /profile#privacy…). Most lookups hand an `open` path (my_mail, my_post_drafts) or a door — use it as-is. Take ids ONLY from your tools’ results or doors in this conversation — never guess one; look it up first (my_mail, my_post_drafts, drive_doc list, my_lists, my_event…). One open per reply. Then keep acting with your tools as usual — opening a screen is not a substitute for doing the work, and sending, publishing and paying stay their own tap.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      path: { type: 'string', description: 'The in-app path, starting with "/".' },
+      label: { type: 'string', description: 'A few words naming what opens, e.g. "your draft to Morgahn".' },
+    },
+    required: ['path', 'label'],
+  },
+};
+
 const COURSE_TOOLS = [
   {
     name: 'my_learning',
@@ -1070,7 +1101,7 @@ async function serveFeed(req: Request): Promise<Response> {
       triggerImages.unshift(...shown);
       lines.push(`${screenShot ? 'After it come' : 'The images are'} ${shown.length} photo${shown.length > 1 ? 's' : ''} in view on their screen${sc.last_tap?.label ? ' — the first is the one they tapped, if it was a photo' : ''}.`);
     }
-    briefContext += `\n\n[CONVERSATION MODE — they SPOKE this from anywhere in Lichen, without opening you; you're following along like someone beside them, watching where their eyes go. ${lines.join(' ')} Use the screen like following their eyes: when their words fit what's in front of them ("make the background darker gray" while an invitation's design is open), that's what they mean — act on it with your tools. When their words don't fit the screen, the screen is only background — never assume they're talking about it. If you truly can't tell what "this" or "it" means, ask one short question. VOICE: your reply is READ ALOUD and shown in a small bubble while they keep using the app — answer in one to three short spoken sentences, the result first. No lists, headings, links or symbols; when there's somewhere to go, hand a door (send_app_door) and say so in a few words.]`;
+    briefContext += `\n\n[CONVERSATION MODE — they SPOKE this from anywhere in Lichen, without opening you; you're following along like someone beside them, watching where their eyes go. ${lines.join(' ')} Use the screen like following their eyes: when their words fit what's in front of them ("make the background darker gray" while an invitation's design is open), that's what they mean — act on it with your tools. When their words don't fit the screen, the screen is only background — never assume they're talking about it. If you truly can't tell what "this" or "it" means, ask one short question. VOICE: your reply is READ ALOUD and shown in a small bubble while they keep using the app — answer in one to three short spoken sentences, the result first. No lists, headings, links or symbols; when they ask you to open, show or pull up something (a draft, an email, a doc), OPEN it for them with open_in_lichen — their screen moves there while you keep talking — and say what's opening in a few words.]`;
   }
 
   // A DOC ATTACHED FROM THE DOC ITSELF (founder 2026-11-26: "i want to be
@@ -1824,6 +1855,8 @@ async function serveFeed(req: Request): Promise<Response> {
   // In-app doors this reply hands over (founder 2026-10-07, the transfer):
   // composed ONLY from the fixed APP_DOORS table, never model-written paths.
   const appDoors: { path: string; label: string }[] = [];
+  // open_in_lichen's one destination this reply (the app walks there).
+  let goTo: { path: string; label: string } | null = null;
   const mapLinks: { url: string; label: string }[] = [];
   let driveTimeCalled = false;
   // Post drafts minted this exchange — each becomes a Review-&-post button
@@ -2051,6 +2084,14 @@ async function serveFeed(req: Request): Promise<Response> {
     // ── Hand a real in-app door (founder 2026-10-07: "Claude can just
     // transfer you to that manual section"). The enum is the whole surface —
     // a destination outside the table simply doesn't exist.
+    if (name === 'open_in_lichen') {
+      const path = safeAppPath(input.path);
+      if (!path) return { ok: false, error: 'That isn\'t a Lichen path — it must start with "/" and name one of Lichen\'s own rooms (see the tool description). Look up the real id first.' };
+      const label = String(input.label ?? '').trim().slice(0, 80) || 'Open it';
+      goTo = { path, label: /^open\b/i.test(label) ? label : 'Open ' + label };
+      if (!appDoors.some((d) => d.path === path)) appDoors.push(goTo);
+      return { ok: true, note: `Their app opens ${path} as your reply lands (a button stays under your reply too). Say in a few words what's opening — never describe how to get there.` };
+    }
     if (name === 'send_app_door') {
       const door = APP_DOORS[String(input.destination ?? '')];
       if (!door) return { ok: false, error: 'No such door — pick one of the listed destinations.' };
@@ -3438,12 +3479,12 @@ async function serveFeed(req: Request): Promise<Response> {
     // ── Post tools (founder 2026-10-15: "draft, post and edit posts") ────
     if (name === 'my_post_drafts') {
       if (!canReadPostDrafts) return { ok: false, error: 'They have AI switched off for Marketplace, so their drafts stay unread.' };
-      const rows = await (await sb(`post_drafts?profile_id=eq.${profile_id}&select=draft,updated_at&order=updated_at.desc&limit=15`)).json();
-      const list = (Array.isArray(rows) ? rows : []) as { draft: Record<string, unknown>; updated_at: string }[];
+      const rows = await (await sb(`post_drafts?profile_id=eq.${profile_id}&select=id,draft,updated_at&order=updated_at.desc&limit=15`)).json();
+      const list = (Array.isArray(rows) ? rows : []) as { id: string; draft: Record<string, unknown>; updated_at: string }[];
       if (!list.length) return { ok: true, drafts: 'none — nothing unpublished is waiting' };
       return {
         ok: true,
-        drafts: list.map(({ draft: d, updated_at }) => {
+        drafts: list.map(({ id, draft: d, updated_at }) => {
           const areas = Array.isArray(d.areas) ? (d.areas as unknown[]).join(', ') : '';
           const modes = Array.isArray(d.modes) ? (d.modes as unknown[]).join('/') : '';
           const price = typeof d.price === 'string' ? d.price : '';
@@ -3454,6 +3495,7 @@ async function serveFeed(req: Request): Promise<Response> {
             sections: areas || 'just the feeds',
             manners: modes, price, attachments: media,
             saved: updated_at.slice(0, 16).replace('T', ' '),
+            open: `/compose?draft=${id}`,
           };
         }),
       };
@@ -4297,7 +4339,7 @@ async function serveFeed(req: Request): Promise<Response> {
                      ...(canGDrive ? GDRIVE_TOOLS : []),
                      ...(canReadPostDrafts ? [READ_POST_DRAFTS_TOOL] : []),
                      ...(canReadIntake ? [READ_INTAKE_DRAFT_TOOL] : []),
-                     ...(!spaceId ? [SEND_APP_DOOR_TOOL, SEARCH_HISTORY_TOOL, SEARCH_LICHEN_TOOL] : [])],
+                     ...(!spaceId ? [SEND_APP_DOOR_TOOL, OPEN_IN_LICHEN_TOOL, SEARCH_HISTORY_TOOL, SEARCH_LICHEN_TOOL] : [])],
              ...(round >= MAX_TOOL_ROUNDS ? { tool_choice: { type: 'none' } } : {}) },
       }),
     });
@@ -4482,6 +4524,7 @@ async function serveFeed(req: Request): Promise<Response> {
   if (treasuryDoor) replyAttachments.push({ type: 'space_thread', room: 'currentcy', ...treasuryDoor });
   if (consentDoor) replyAttachments.push({ type: 'space_consent', room: 'currentcy', ...consentDoor });
   for (const d of appDoors) replyAttachments.push({ type: 'app_link', ...d });
+  if (goTo) replyAttachments.push({ type: 'go', ...goTo });
   for (const m of mapLinks) replyAttachments.push({ type: 'map_link', ...m });
   // A minted post draft hangs its Review-&-post button under the reply —
   // the person's tap in the composer is what publishes (founder 2026-10-15).

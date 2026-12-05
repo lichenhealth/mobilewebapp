@@ -451,3 +451,7 @@ get a short welcome flight and a guided tour.
 **Undo what the AI changed** — anything the AI Partner changes for a member (tasks, calendar items, session types, hours, budget lines, folders, docs, contacts, guest lists, drafts, posts, coupons, care entries…) can be put back for 30 days: they say "undo that" or "go back two changes", or tap Undo in Profile → Privacy → "What your AI Partner changed". Public-page wording has its own version history.
 
 **Guest sign-in** — someone who joined a course, event, booking or purchase as a guest can ask for one sign-in (an emailed one-tap link, no password) that shows everything they've joined in one place. Guests can't browse members or post. If they're invited to join, the same sign-in becomes their membership and their invitations, bookings and courses come with them. Guest sign-ins that go quiet are deleted, and guest details on old bookings and purchases are cleared after a year.
+
+
+## Your AI Partner can open things for you
+Ask — typed or spoken, from anywhere — "open the draft you made", "pull up that email from Katie", "show me my shopping list", and your AI Partner opens it on your screen, the way a browser assistant opens a tab. It can open any part of Lichen it can look up: drafts, emails, docs, tasks, events, bookings, chats, contacts, folders, people's and groups' pages, any section. It only moves the screen on the device you asked from. Sending, publishing and paying still wait for your own tap.

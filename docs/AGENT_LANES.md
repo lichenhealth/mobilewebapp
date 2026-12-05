@@ -102,7 +102,6 @@ Section agents: build these, then delete your line. (Written by the nightly upgr
 
 ## Active claims
 
-- Main agent — 2026-12-05 13:40 MST — "open it for me": AI Partner opens any part of Lichen (open_in_lichen tool + app-wide go listener). Files: supabase/functions/assistant-feed/index.ts (small, tool + attachment only), src/components/AssistantGo.tsx (new), src/App.tsx (mount), docs/MEMBER_GUIDE.md.
 
 
 ## Needs attention

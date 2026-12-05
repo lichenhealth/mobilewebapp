@@ -96,6 +96,7 @@ import CourseStudio from './routes/CourseStudio';
 import BottomNav from './components/BottomNav';
 import GuideCompanion from './components/GuideCompanion';
 import BrainCompanion from './components/BrainCompanion';
+import AssistantGo from './components/AssistantGo';
 import { inCompanion, tellParent } from './lib/companion';
 import GuestGate from './components/GuestGate';
 import AccountMismatch from './components/AccountMismatch';
@@ -642,6 +643,8 @@ export default function App() {
       {!isEmbed && <InstallGuide />}
       {!isEmbed && !isAuth && <MicAllowStep />}
       {!isEmbed && !isGuest && <GlobalWake />}
+      {/* The AI Partner can OPEN a part of Lichen for you (founder 2026-12-05). */}
+      {!isAuth && !isGuest && user && (!isEmbed || companionFrame) && <AssistantGo />}
       {/* The panel's frame needs the voice choice too — without it, voice there waited forever. */}
       {(!isEmbed || companionFrame) && <LocalSpeechChoice />}
       {!isGuest && !isEmbed && <AccountMismatch />}
