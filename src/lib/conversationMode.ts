@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { supabase } from './supabase';
 import { askMicAllow, micDeniedWords } from './micTip';
 import { postToAssistantFeed, type ScreenCtx } from './assistantFeedApi';
-import { borrowWarmMic, dropWarmMic, cloudSpeechOn, startCloudListening, setAudioSession, type CloudSession } from './cloudSpeech';
+import { borrowWarmMic, dropWarmMic, parkMic, cloudSpeechOn, startCloudListening, setAudioSession, type CloudSession } from './cloudSpeech';
 import { foregroundListening, hushAllListening, type DictationSession } from './dictation';
 import { canListen, heardOwnWords, listenOnce, setVoiceOn, stopSpeaking, unlockSpeech, voiceOn, voiceReply } from './voice';
 import { isIosDevice, isStandaloneApp } from './topWindow';
@@ -35,6 +35,19 @@ export interface Exchange { you: string; partner?: string; doors: { path: string
 const KEY = 'lichen.convoMode';
 const CONVO_KEY = 'lichen.convoMode.convo';
 const GAP_MS = 6 * 3600_000;
+// THE MIC FOLLOWS YOU OUT OF A CONVERSATION (founder 2026-12-05: "you have
+// to click through to the AI partner to start a conversation, but you can
+// navigate away… and have the listening follow me and have the partner
+// conversation continue so that when I click back in… everything we've
+// said… is recorded"). Conversation mode never starts from nowhere now: it
+// starts when someone who had voice on in an AI Partner conversation walks
+// out of it, and every word goes into THAT conversation, in its thread.
+const FOLLOW_KEY = 'lichen.convoMode.follow';
+interface Follow { id: string; thread: string; sec?: string; at: number }
+function readFollow(): Follow | null {
+  try { const f = JSON.parse(localStorage.getItem(FOLLOW_KEY) || 'null') as Follow | null; return f && Date.now() - f.at < GAP_MS ? f : null; } catch { return null; }
+}
+export const followingConvo = () => readFollow();
 
 let state: ConvoState = 'off';
 let note = '';
@@ -332,15 +345,20 @@ async function send(said: string) {
   emit();
   if (!canBargeIn()) quietMic();
   let convo: string | undefined;
-  try { const c = JSON.parse(localStorage.getItem(CONVO_KEY) || 'null'); if (c && Date.now() - c.at < GAP_MS) convo = c.id; } catch { /* */ }
+  const follow = readFollow();
+  if (follow) convo = follow.id;
+  else try { const c = JSON.parse(localStorage.getItem(CONVO_KEY) || 'null'); if (c && Date.now() - c.at < GAP_MS) convo = c.id; } catch { /* */ }
   try {
     if (!voiceOn()) setVoiceOn(true);
     const scr = readScreen();
     const shot = await snapScreen();
     if (shot) scr.shot = shot;
-    const row = await postToAssistantFeed(said, undefined, 'general', undefined, convo, undefined, undefined, undefined, undefined, scr);
+    const row = await postToAssistantFeed(said, undefined, follow?.thread ?? 'general', undefined, convo, follow?.sec ? [follow.sec] : undefined, undefined, undefined, undefined, scr);
     const id = row.convo_id ?? null;
-    try { localStorage.setItem(CONVO_KEY, JSON.stringify({ id, at: Date.now() })); } catch { /* */ }
+    try {
+      if (follow) localStorage.setItem(FOLLOW_KEY, JSON.stringify({ ...follow, at: Date.now() }));
+      else localStorage.setItem(CONVO_KEY, JSON.stringify({ id, at: Date.now() }));
+    } catch { /* */ }
     if (last) last.convoId = id;
     emit();
     const reply = await waitForReply(id, row.created_at);
@@ -430,15 +448,30 @@ export async function startConversationMode() {
   if (canShareScreen()) await askForScreen();
   await resume(true);
 }
+/** Walking out of a voice conversation: keep listening, into it. No tap
+ *  here — the mic the conversation's box just parked is borrowed; if the
+ *  phone refuses, it waits as "tap the mic to keep talking". */
+export async function followConversation(id: string, thread: string, sec?: string) {
+  try { localStorage.setItem(FOLLOW_KEY, JSON.stringify({ id, thread, sec: sec || undefined, at: Date.now() })); } catch { /* */ }
+  vlog('convo:follow', { thread });
+  if (wanted && state !== 'off') return;
+  if (!cloudSpeechOn() && !canListen()) return;
+  wanted = true;
+  try { localStorage.setItem(KEY, '1'); } catch { /* */ }
+  if (!voiceOn()) setVoiceOn(true);
+  await resume(false);
+}
 export function stopConversationMode() {
   wanted = false;
-  try { localStorage.setItem(KEY, '0'); } catch { /* */ }
+  try { localStorage.setItem(KEY, '0'); localStorage.removeItem(FOLLOW_KEY); } catch { /* */ }
   try { (session as CloudSession | null)?.abort?.() ?? session?.stop(); } catch { /* */ }
   session = null;
   stopSpeaking();
   quietMic();
   dropScreen();
-  if (mic) { mic.getTracks().forEach((t) => t.stop()); mic = null; }
+  // Hand the mic back parked (the Home Screen app reuses it without a new
+  // question — the conversation's own box picks it up), else close it.
+  if (mic) { parkMic(mic); mic = null; }
   void ctx?.close().catch(() => {}); ctx = null;
   set('off');
 }

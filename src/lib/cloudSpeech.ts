@@ -89,6 +89,8 @@ if (typeof document !== 'undefined') {
  *  than asking for a second one an iPhone refuses (2026-12-05). */
 export function borrowWarmMic(): MediaStream | null { return takeWarm(); }
 export function dropWarmMic() { dropWarm(); }
+/** Park a mic another door held (muted, reusable in the Home Screen app; closed elsewhere). */
+export function parkMic(s: MediaStream) { releaseMic(s); }
 function takeWarm(): MediaStream | null {
   const w = warm;
   window.clearTimeout(warmTimer);

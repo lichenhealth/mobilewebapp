@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { aiOffEverywhere } from '../lib/assistantConsentApi';
+import { voiceOn } from '../lib/voice';
 import { Icon } from './Icon';
 import {
   convoLive, holdConversationMode, noteScreen, restoreConversationMode,
-  convoWanted as convoWantedNow, startConversationMode, stopConversationMode, useConvoExchange, useConvoNote, useConvoState, useConvoWanted,
+  convoWanted as convoWantedNow, followConversation, followingConvo, startConversationMode, stopConversationMode, useConvoExchange, useConvoNote, useConvoState, useConvoWanted,
 } from '../lib/conversationMode';
 import './BrainCompanion.css';
 
@@ -62,11 +63,10 @@ function briefFor(pathname: string): string {
   return '/assistant?section=home';
 }
 
-// THE FLOATING MIC IS PAUSED (founder 2026-12-05, after repeated iPhone
-// failures: "we just don't have this, and we always tap into the
-// conversation for now because it's so buggy"). Voice lives inside a
-// conversation; the code stays, switched off. Flip to true to bring it back.
-const FLOATING_VOICE = false;
+// THE FLOATING MIC ONLY FOLLOWS YOU (founder 2026-12-05): it never starts
+// from nowhere ("so buggy"); it appears when you walk OUT of an AI Partner
+// conversation where talk was on, keeps listening into that conversation,
+// and stops when you walk back in (the conversation's own box takes over).
 
 export default function BrainCompanion() {
   const navigate = useNavigate();
@@ -99,7 +99,23 @@ export default function BrainCompanion() {
   // take you into the conversation"). Remembered on this device.
   const [quiet, setQuiet] = useState(() => { try { return localStorage.getItem(QUIET_KEY) === '1'; } catch { return false; } });
   useEffect(() => { noteScreen(pathname + search); }, [pathname, search]);
-  useEffect(() => { if (FLOATING_VOICE) restoreConversationMode(); else if (convoWantedNow()) stopConversationMode(); }, []);
+  useEffect(() => {
+    if (convoWantedNow() && followingConvo()) restoreConversationMode();
+    else if (convoWantedNow()) stopConversationMode();
+  }, []);
+  // Leaving a voice conversation hands it to the mic; coming back takes it back.
+  const prevLoc = useRef<{ pathname: string; search: string } | null>(null);
+  useEffect(() => {
+    const prev = prevLoc.current;
+    prevLoc.current = { pathname, search };
+    const inside = pathname.startsWith('/assistant');
+    if (inside) { if (convoWantedNow()) stopConversationMode(); return; }
+    if (!prev || !prev.pathname.startsWith('/assistant/feed') || !voiceOn()) return;
+    const q = new URLSearchParams(prev.search);
+    const id = q.get('convo') || '';
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(id)) return;
+    void followConversation(id, q.get('thread') || 'general', q.get('sec') || undefined);
+  }, [pathname, search]);
   // A brain screen has its own voice; a hidden tab shouldn't listen.
   useEffect(() => {
     const f = () => holdConversationMode(pathname.startsWith('/assistant') || document.visibilityState !== 'visible');
@@ -135,6 +151,10 @@ export default function BrainCompanion() {
   // While conversation mode runs, the brain opens the running conversation,
   // at its newest words, like reopening any conversation.
   const runningConvo = cWanted ? (ex?.convoId ?? storedConvo()) : null;
+  const fol = cWanted ? followingConvo() : null;
+  const convoPath = (id: string) => fol && fol.id === id
+    ? `/assistant/feed?thread=${encodeURIComponent(fol.thread)}&convo=${id}${fol.sec ? `&sec=${encodeURIComponent(fol.sec)}` : ''}`
+    : `/assistant/feed?thread=general&convo=${id}`;
   const talking = cWanted && quiet && (cState === 'thinking' || cState === 'speaking');
   const pos = (chatThread ? ' brainc__dock--high' : '') + (deskChat ? ' brainc__dock--deskchat' : '');
   return (
@@ -179,7 +199,7 @@ export default function BrainCompanion() {
                     <button key={d.path} type="button" className="brainc__say-door" onClick={() => { navigate(d.path); }}>{d.label} ›</button>
                   ))}
                   {ex.convoId && (
-                    <button type="button" className="brainc__say-link" onClick={() => navigate(`/assistant/feed?thread=general&convo=${ex.convoId}`)}>Open the conversation ›</button>
+                    <button type="button" className="brainc__say-link" onClick={() => navigate(convoPath(ex.convoId!))}>Open the conversation ›</button>
                   )}
                 </div>
               )}
@@ -197,7 +217,7 @@ export default function BrainCompanion() {
           besides clicking on the brain, get me back into seeing the text once
           I X out of it, that isn't clunky"). A small speech-bubble beside the
           mic, there only while voice is on and the words are hidden. */}
-      {FLOATING_VOICE && cWanted && quiet && !bubble && (
+      {cWanted && quiet && !bubble && (
         <button type="button" className="brainc__words" aria-label="Show the words" title="Show the words"
           onClick={() => {
             setQuiet(false); try { localStorage.removeItem(QUIET_KEY); } catch { /* */ }
@@ -206,7 +226,7 @@ export default function BrainCompanion() {
           <Icon name="chat" size={13} />
         </button>
       )}
-      {FLOATING_VOICE && <button type="button"
+      {cWanted && <button type="button"
         className={'brainc__mic is-' + (cWanted ? cState : 'off') + (live ? ' is-live' : '')}
         aria-pressed={cWanted} aria-label={micTip} title={micTip}
         onClick={() => {
@@ -217,7 +237,7 @@ export default function BrainCompanion() {
         {cWanted && cState === 'hearing' && <span className="brainc__mic-ring" aria-hidden />}
       </button>}
     <button type="button" className={'brainc__fab' + (chatThread ? ' brainc__fab--high' : '') + (deskChat ? ' brainc__fab--deskchat' : '') + (allOff ? ' is-off' : '') + (talking ? ' is-talking is-' + cState : '')}
-      onClick={() => navigate(runningConvo ? `/assistant/feed?thread=general&convo=${runningConvo}` : briefFor(pathname))}
+      onClick={() => navigate(runningConvo ? convoPath(runningConvo) : briefFor(pathname))}
       aria-label={allOff ? 'Open your AI Partner — AI is off everywhere' : runningConvo ? 'Open the conversation you are having' : 'Open your AI Partner here'}
       title={allOff ? 'AI is off everywhere — open your AI Partner to turn it on' : runningConvo ? 'Open the conversation — see everything said so far' : 'Your AI Partner — opens on this section'}>
       {/* THE BRAIN ITSELF IS THE DOOR (founder 2026-12-03: "instead of having

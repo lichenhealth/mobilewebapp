@@ -59,11 +59,12 @@ tab on a lit circle walks into that section. The floating AI Partner (bottom
 right) opens the AI landed on whatever screen the member is on; the "AI"
 switch at the top left of a section turns AI on or off for that section.
 
-Conversation mode is PAUSED (founder 2026-12-05 — too unreliable on iPhone):
-there is no mic above the floating AI Partner right now. To talk by voice,
-tap the AI Partner to open a conversation and use the voice button in its
-box. When it returns: tap the mic once
-and you can just talk from any screen — the AI Partner listens, sees what's
+Conversation mode now FOLLOWS you out of a conversation: open an AI Partner
+conversation and turn on talk; when you walk away to another screen, a small
+mic above the floating AI Partner keeps listening and everything said lands in
+that same conversation (tapping the AI Partner opens it). Coming back into the
+AI Partner hands listening back to the conversation's own box. The mic never
+appears on its own. While it follows, you can just talk from any screen — the AI Partner listens, sees what's
 on your screen (the page, what you last tapped, what's open), answers out
 loud in a little bubble, and keeps listening while you move around. It only
 connects to the speech service while someone is actually talking. Tap the mic
