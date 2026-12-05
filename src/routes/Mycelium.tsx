@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon, type IconName } from '../components/Icon';
 import FeedCard, { FeedCardProps } from '../components/FeedCard';
-import FilterRow from '../components/FilterRow';
 import type { MyceliumSignals } from '../components/EngagementFooter';
 import { loadFeed, deletePost, postAreas, type FeedPost } from '../lib/postsApi';
 import { postOpenPath, postToCard, weaveProps } from '../lib/feedMapping';
@@ -37,7 +36,6 @@ import { loadSpaceNames } from '../lib/postsApi';
 // ⚠ The AREA filtering that used to live here stays gone: it required every
 // post to carry a service area, so a plain social post from your web never
 // appeared in My-celium at all.
-const FILTERS = ['All', 'Social', 'Actionable'];
 
 // Your web's own tools, then the sections as FEED LENSES — mirrors Home
 // exactly (founder 2026-10-12, one vocabulary: tools first, sections below
@@ -75,7 +73,6 @@ export default function Mycelium() {
     catch (e) { console.error(e); alert('Could not open the chat: ' + (e instanceof Error ? e.message : String(e))); }
   }
 
-  const [tab, setTab] = useState('All');
   // The lit lenses — empty = Feed/All (founder 2026-10-12, multi-select).
   const [areaSel, setAreaSel] = useState<Set<string>>(new Set());
   const [spaceNames, setSpaceNames] = useState<Map<string, string>>(new Map());
@@ -170,9 +167,8 @@ export default function Mycelium() {
 
   const visible = useMemo(
     () => items.filter((it) =>
-      (tab === 'All' || (tab === 'Actionable' ? it.actionable : !it.actionable))
-      && (areaSel.size === 0 || it.areas.some((a) => areaSel.has(a)))),
-    [items, tab, areaSel]
+      (areaSel.size === 0 || it.areas.some((a) => areaSel.has(a)))),
+    [items, areaSel]
   );
 
   return (
@@ -231,7 +227,6 @@ export default function Mycelium() {
       />
 
       {/* The lit section owns the band beneath it. */}
-      <FilterRow options={FILTERS} value={tab} onChange={setTab} />
 
       <p className="myc__count">
         <span className="myc__count-n">{visible.length}</span>{' '}

@@ -1,7 +1,6 @@
 import { trashPost } from '../lib/trashApi';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import FilterRow from '../components/FilterRow';
 import IconRow, { IconRowItem } from '../components/IconRow';
 import FeedCard from '../components/FeedCard';
 import type { MyceliumSignals } from '../components/EngagementFooter';
@@ -25,16 +24,6 @@ import { loadSpaceNames } from '../lib/postsApi';
 import { useActing } from '../acting/ActingProvider';
 import { spacePresentCount, availableList } from '../lib/presenceApi';
 
-// THE FEED'S OWN BAND (founder 2026-08-08, restoring the trio deliberately:
-// "we may replace that later with more or different filters"). It sits under
-// the section switcher — the lit icon owns the row beneath it — and unlike
-// every version before this one it actually FILTERS: it was uncontrolled and
-// purely decorative from the day it shipped until 2026-08-07, which is why
-// nobody noticed it did nothing. Legacy creative/educational/qa read as
-// Social; only 'actionable' is its own side.
-const FILTERS = ['All', 'Social', 'Actionable'];
-const matchesTab = (tab: string, ct: string): boolean =>
-  tab === 'All' || (tab === 'Actionable' ? ct === 'actionable' : ct !== 'actionable');
 
 // The greeting tells the truth now (founder, 2026-07-16): a time-aware
 // salutation + the real count of network members active in the last 12 hours.
@@ -125,7 +114,6 @@ export default function Home() {
   }
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [shareTarget, setShareTarget] = useState<FeedPost | null>(null);
-  const [tab, setTab] = useState('All');
   // The lit lenses — empty = Feed/All (founder 2026-10-12, multi-select).
   const [areaSel, setAreaSel] = useState<Set<string>>(new Set());
   const [spaceNames, setSpaceNames] = useState<Map<string, string>>(new Map());
@@ -239,9 +227,6 @@ export default function Home() {
         }}
       />
 
-      {/* The lit section owns the band beneath it. */}
-      <FilterRow options={FILTERS} value={tab} onChange={setTab} />
-
       <section className="home__greeting">
         <h1 className="home__title">
           <span className="display-italic">{salutation()}</span>{' '}
@@ -279,8 +264,7 @@ export default function Home() {
       <section className="home__feed">
         {/* The lenses narrow by service_areas — several lit means ANY of
             them (founder 2026-10-12); no lenses lit means the whole river. */}
-        {posts.filter((p) => matchesTab(tab, p.content_type)
-          && (areaSel.size === 0 || postAreas(p).some((a) => areaSel.has(a)))).map((p) => (
+        {posts.filter((p) => (areaSel.size === 0 || postAreas(p).some((a) => areaSel.has(a)))).map((p) => (
           <FeedCard
             key={p.id}
             {...postToCard(p, user?.id, spaceNames)}
