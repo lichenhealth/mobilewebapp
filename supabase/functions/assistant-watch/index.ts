@@ -163,7 +163,7 @@ async function wishTick(ws: Watch[]): Promise<number> {
   const startedAt = new Date().toISOString();
   const since = ws.map((w) => w.last_checked_at ?? w.created_at).sort()[0];
   const stampAll = () => Promise.all(ws.map((w) => svc(`assistant_watches?id=eq.${w.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ last_checked_at: startedAt }) })));
-  const pr = await svc(`posts?created_at=gt.${encodeURIComponent(since)}&is_public=eq.true&service_areas=ov.{marketplace,travel,events}&author_id=neq.${profileId}&select=id,title,body,details,image_url,service_areas,created_at,slug,author:profiles!posts_author_id_fkey(full_name,handle),author_space:spaces!posts_author_space_id_fkey(name,handle),event:events!posts_linked_event_id_fkey(start_date,start_min,location)&order=created_at.desc&limit=40`);
+  const pr = await svc(`posts?created_at=gt.${encodeURIComponent(since)}&is_public=eq.true&service_areas=ov.{marketplace,travel,events,food}&author_id=neq.${profileId}&select=id,title,body,details,image_url,service_areas,created_at,slug,author:profiles!posts_author_id_fkey(full_name,handle),author_space:spaces!posts_author_space_id_fkey(name,handle),event:events!posts_linked_event_id_fkey(start_date,start_min,location)&order=created_at.desc&limit=40`);
   const rows = ((await pr.json().catch(() => [])) as Record<string, unknown>[]);
   const todayIso = new Date().toISOString().slice(0, 10);
   const isEvent = (r: Record<string, unknown>) => Array.isArray(r.service_areas) && (r.service_areas as string[]).includes('events');

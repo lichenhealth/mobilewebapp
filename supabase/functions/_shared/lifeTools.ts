@@ -173,6 +173,23 @@ export const LIFE_TOOLS = [
     input_schema: { type: 'object', properties: { query: { type: 'string' }, recipes: { type: 'boolean' }, to_share: { type: 'boolean' } } },
   },
   {
+    // THE PANTRY (founder 2026-12-05: "recipes that use what they have in the
+    // fridge based on when they got it… the budgeting piece"). The member's
+    // OWN pantry_items + food_receipts — the same rows Food → My pantry shows.
+    name: 'pantry',
+    description: 'Their own pantry/fridge (Food → My pantry): what they have and WHEN they got it, plus this month\'s grocery spend against their grocery budget. action=list returns every open item oldest first with its age and "good until" date (cook from the oldest first; say which items are near or past their date). action=add puts items in — from their words, or a photo of their fridge/groceries/receipt they shared in this message (read it yourself; one item per thing; category one of produce|dairy|meat|seafood|bakery|pantry|frozen|drinks|household|other; got_on YYYY-MM-DD if they said when, else today; use_by only if known — otherwise it\'s guessed from the category). action=used marks items used up by name (when they say they finished or cooked with something); action=remove takes out items added by mistake. action=grocery_month reads this month\'s receipts total vs their monthly "Groceries" budget line (in Exchange). action=set_grocery_budget sets that monthly amount (budget_usd). When building a shopping list from a recipe, check list first and leave off what they already have (say so). A receipt is best snapped in Food → My pantry (that also records the spend); a receipt photo shared here can be added as items, but only the pantry screen records the spend.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['list', 'add', 'used', 'remove', 'grocery_month', 'set_grocery_budget'] },
+        items: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, qty: { type: 'string' }, category: { type: 'string' }, got_on: { type: 'string' }, use_by: { type: 'string' } }, required: ['name'] } },
+        names: { type: 'array', items: { type: 'string' }, description: 'For used/remove: item names as they appear in the pantry.' },
+        budget_usd: { type: 'number' },
+      },
+      required: ['action'],
+    },
+  },
+  {
     name: 'find_work',
     description: 'Look through the Work room — help wanted and help offered (hourly jobs, projects, ongoing roles, apprenticeships, volunteering). query is their own words (a skill, a kind of work, a place, a person\'s name; may be empty for the newest); wanted=true keeps only help wanted (posts In search of help), offering=true keeps only people/places offering their work; kind = hourly|project|ongoing|apprenticeship|volunteer; remote=true keeps work that can be done remotely; pay = gift|salary|hourly|trade keeps work paid that way (Gifted = offered freely, e.g. free piano lessons). Reads public work posts, never their own. Returns each match with title, who, kind, where, when, skills, manner/pay and a door. Nothing is applied for — offer to open the post (its I can help / Ask about it door opens a chat) or draft a message; if nothing matches, offer to draft a help-wanted or offering post with draft_post (areas work).',
     input_schema: { type: 'object', properties: { query: { type: 'string' }, wanted: { type: 'boolean' }, offering: { type: 'boolean' }, kind: { type: 'string', enum: ['hourly', 'project', 'ongoing', 'apprenticeship', 'volunteer'] }, remote: { type: 'boolean' }, pay: { type: 'string', enum: ['gift', 'salary', 'hourly', 'trade'] } } },
@@ -439,7 +456,7 @@ export const LIFE_TOOLS = [
 
 export const LIFE_TOOL_SECTION: Record<string, string> = {
   my_lists: 'calendar', change_task: 'calendar', budget_line: 'currentcy', subscriptions: 'currentcy', coupons: 'currentcy',
-  drive_folder: 'saved', drive_doc: 'saved', contacts: 'saved', save_or_hide_post: 'saved', my_shelf: 'library', find_travel: 'market', find_art: 'art', find_food: 'food', find_work: 'work', rsvp: 'events', set_candle: 'home', notification_settings: 'profile', my_event: 'events', add_calendar_event: 'calendar', delete_calendar_event: 'calendar', my_calendar_drafts: 'calendar', my_imported_calendar: 'calendar', invite_to_event: 'calendar', draft_message: 'chat', share_calendar: 'calendar', calendars_shared_with_me: 'calendar', remove_duplicate_messages: 'chat', set_clinical_home: 'profile', contact_privacy: 'profile', drive_time: 'maps', set_care_funding: 'concierge', revenue_streams: 'concierge',
+  drive_folder: 'saved', drive_doc: 'saved', contacts: 'saved', save_or_hide_post: 'saved', my_shelf: 'library', find_travel: 'market', find_art: 'art', find_food: 'food', pantry: 'food', find_work: 'work', rsvp: 'events', set_candle: 'home', notification_settings: 'profile', my_event: 'events', add_calendar_event: 'calendar', delete_calendar_event: 'calendar', my_calendar_drafts: 'calendar', my_imported_calendar: 'calendar', invite_to_event: 'calendar', draft_message: 'chat', share_calendar: 'calendar', calendars_shared_with_me: 'calendar', remove_duplicate_messages: 'chat', set_clinical_home: 'profile', contact_privacy: 'profile', drive_time: 'maps', set_care_funding: 'concierge', revenue_streams: 'concierge',
 };
 
 const enc = encodeURIComponent;
@@ -1274,6 +1291,88 @@ export async function runLifeTool(
       }),
       door: { label: 'Open Food', path: '/food' },
     };
+  }
+
+  if (name === 'pantry') {
+    const action = String(input.action ?? 'list');
+    const CATS = ['produce', 'dairy', 'meat', 'seafood', 'bakery', 'pantry', 'frozen', 'drinks', 'household', 'other'];
+    const KEEP: Record<string, number> = { produce: 6, dairy: 10, meat: 3, seafood: 2, bakery: 6, pantry: 240, frozen: 120, drinks: 60, household: 0, other: 30 };
+    const day = (iso: string, n: number) => { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+    const gap = (a: string, b: string) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86400000);
+    const door = { label: 'Open My pantry', path: '/food?view=pantry' };
+    type PRow = { id: string; name: string; qty: string | null; category: string | null; got_on: string; use_by: string | null; store: string | null };
+    const open = async (): Promise<PRow[]> => {
+      const r = await (await sb(`pantry_items?profile_id=eq.${me}&used_at=is.null&select=id,name,qty,category,got_on,use_by,store&order=use_by.asc.nullslast,got_on.asc&limit=300`)).json();
+      return Array.isArray(r) ? r as PRow[] : [];
+    };
+    const t = today();
+    if (action === 'list') {
+      const rows = await open();
+      if (!rows.length) return { ok: true, items: [], note: 'Their pantry is empty in Lichen. Offer to add what they tell you, or suggest snapping their next grocery receipt in Food → My pantry.', door };
+      return {
+        ok: true,
+        items: rows.map((r) => {
+          const age = gap(r.got_on, t);
+          const left = r.use_by ? gap(t, r.use_by) : null;
+          return [r.name + (r.qty ? ` (${r.qty})` : ''), r.category ?? '', age <= 0 ? 'got today' : `got ${age} day${age === 1 ? '' : 's'} ago`,
+            left == null ? 'keeps' : left < 0 ? `PAST its date by ${-left} day${left === -1 ? '' : 's'}` : left <= 2 ? `use within ${left} day${left === 1 ? '' : 's'}` : `good ~${left} more days`].filter(Boolean).join(' · ');
+        }),
+        door,
+      };
+    }
+    if (action === 'add') {
+      const raw = Array.isArray(input.items) ? input.items as Record<string, unknown>[] : [];
+      const isDate = (v: unknown) => /^\d{4}-\d{2}-\d{2}$/.test(String(v ?? ''));
+      const ins = raw.slice(0, 80).map((it) => {
+        const nm = String(it.name ?? '').trim().slice(0, 120);
+        const cat = CATS.includes(String(it.category)) ? String(it.category) : 'other';
+        const got = isDate(it.got_on) && String(it.got_on) <= t ? String(it.got_on) : t;
+        const useBy = isDate(it.use_by) ? String(it.use_by) : (KEEP[cat] > 0 ? day(got, KEEP[cat]) : null);
+        return { profile_id: me, name: nm, qty: String(it.qty ?? '').trim().slice(0, 40) || null, category: cat, got_on: got, use_by: useBy, source: 'ai' };
+      }).filter((r) => r.name);
+      if (!ins.length) return { ok: false, error: 'No item names to add.' };
+      const r = await sb('pantry_items', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(ins) });
+      if (!r.ok) return { ok: false, error: 'Couldn’t add those to the pantry.' };
+      return { ok: true, added: ins.map((x) => x.name), note: 'Each has a guessed "good until" date from its kind; they can change it in My pantry.', door };
+    }
+    if (action === 'used' || action === 'remove') {
+      const names = (Array.isArray(input.names) ? input.names : []).map((x) => String(x).trim().toLowerCase()).filter(Boolean);
+      const rows = await open();
+      const hit = rows.filter((r) => names.some((n) => r.name.toLowerCase() === n || r.name.toLowerCase().includes(n)));
+      if (!hit.length) return { ok: false, error: `None of those are in their pantry. It holds: ${rows.slice(0, 40).map((r) => r.name).join(', ') || 'nothing yet'}.` };
+      const ids = hit.map((r) => r.id).join(',');
+      const verb = action === 'used' ? 'PATCH' : 'DEL' + 'ETE';
+      const r = await sb(`pantry_items?id=in.(${ids})&profile_id=eq.${me}`, action === 'used'
+        ? { method: verb, headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ used_at: new Date().toISOString() }) }
+        : { method: verb });
+      if (!r.ok) return { ok: false, error: 'Couldn’t change the pantry.' };
+      return { ok: true, [action === 'used' ? 'used_up' : 'removed']: hit.map((x) => x.name), door };
+    }
+    if (action === 'grocery_month' || action === 'set_grocery_budget') {
+      const first = `${t.slice(0, 8)}01`;
+      const bl = await (await sb(`budget_items?profile_id=eq.${me}&bucket=eq.expense&cadence=eq.monthly&post_id=is.null&label=ilike.*grocer*&select=id,amount_cents&order=created_at&limit=1`)).json();
+      const line = Array.isArray(bl) ? bl[0] as { id: string; amount_cents: number | null } | undefined : undefined;
+      if (action === 'set_grocery_budget') {
+        const cents = Math.round(Number(input.budget_usd) * 100);
+        if (!(cents > 0)) return { ok: false, error: 'Give the monthly amount in dollars.' };
+        const r = line
+          ? await sb(`budget_items?id=eq.${line.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ amount_cents: cents }) })
+          : await sb('budget_items', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ profile_id: me, label: 'Groceries', amount_cents: cents, bucket: 'expense', direction: 'out', cadence: 'monthly' }) });
+        if (!r.ok) return { ok: false, error: 'Couldn’t save the grocery budget.' };
+        return { ok: true, grocery_budget: `$${(cents / 100).toFixed(2)} a month`, previous: line?.amount_cents ? `$${(line.amount_cents / 100).toFixed(2)}` : 'none', door: { label: 'Open your budget in Exchange', path: '/currentcy#budget' } };
+      }
+      const rc = await (await sb(`food_receipts?profile_id=eq.${me}&bought_on=gte.${first}&select=store,bought_on,total_cents&order=bought_on.desc`)).json();
+      const list = Array.isArray(rc) ? rc as { store: string | null; bought_on: string; total_cents: number | null }[] : [];
+      const spent = list.reduce((a, r) => a + (r.total_cents ?? 0), 0);
+      return {
+        ok: true,
+        spent_this_month: `$${(spent / 100).toFixed(2)} from ${list.length} receipt${list.length === 1 ? '' : 's'}`,
+        receipts: list.map((r) => `${r.bought_on} · ${r.store ?? 'store'} · ${r.total_cents ? `$${(r.total_cents / 100).toFixed(2)}` : '?'}`),
+        budget: line?.amount_cents ? `$${(line.amount_cents / 100).toFixed(2)} a month · $${((line.amount_cents - spent) / 100).toFixed(2)} left` : 'no monthly grocery budget yet (offer set_grocery_budget)',
+        door,
+      };
+    }
+    return { ok: false, error: 'Unknown pantry action.' };
   }
 
   if (name === 'rsvp') {

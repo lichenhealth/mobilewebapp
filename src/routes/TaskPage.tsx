@@ -9,6 +9,7 @@ import {
   shareTaskWith, unshareTask, leaveReminder,
   type Reminder, type TaskItem, type Recipient,
 } from '../lib/remindersApi';
+import ShoppingHelp, { looksLikeShopping } from '../components/food/ShoppingHelp';
 import './TaskPage.css';
 
 // A TASK'S CHECKLIST (founder 2026-11-26: "a shopping list that's attached to
@@ -270,6 +271,8 @@ export default function TaskPage() {
           <button className="btn btn-primary" onClick={add} disabled={!draft.trim()}>Add</button>
         </div>
       )}
+      {/* Food's helper on a shopping list (pantry, local, coupons, prices). */}
+      {me && task && looksLikeShopping(task.title) && items.length > 0 && <ShoppingHelp items={items} me={me} />}
     </div>
   );
 }

@@ -225,7 +225,7 @@ export default function BudgetCard() {
   ];
 
   return (
-    <section className="budg">
+    <section className="budg" id="budget">
       <div className="budg__head">
         <h2 className="budg__h2">Budget</h2>
         <div className="budg__view" role="tablist">

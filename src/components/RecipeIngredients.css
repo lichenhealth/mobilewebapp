@@ -17,3 +17,6 @@
   font: inherit; font-size: 15px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .recipe__step:disabled { opacity: .4; cursor: default; }
 .recipe__scaled { margin: -6px 0 var(--s-3); font-size: 13px; color: var(--ink-muted); }
+/* What you already have (pantry, 2026-12-05). */
+.recipe__have { color: var(--green-deep, #4f7a4a); font-size: 13px; }
+.recipe__haveopt { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-soft); margin: 6px 0; }

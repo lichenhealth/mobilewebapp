@@ -86,6 +86,8 @@ export type IconName =
   | 'rent'
   | 'clock'
   | 'salary'
+  | 'barcode'
+  | 'receipt'
   | 'drive'
   | 'pulse'
   | 'chip'
@@ -767,6 +769,18 @@ const ICONS: Record<IconName, IconEntry> = {
     viewBox: '0 0 24 24',
     strokeWidth: 1.6,
     content: <><rect x="2.75" y="6.5" width="18.5" height="11" rx="1.5" /><circle cx="12" cy="12" r="2.6" /><path d="M6 9.5v5M18 9.5v5" /></>,
+  },
+  'barcode': {
+    // SCAN A PRODUCT — the pantry's barcode door (Food, 2026-12-05).
+    viewBox: '0 0 24 24',
+    strokeWidth: 1.6,
+    content: <><path d="M3.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2M17 3.5h2A1.5 1.5 0 0 1 20.5 5v2M20.5 17v2a1.5 1.5 0 0 1-1.5 1.5h-2M7 20.5H5A1.5 1.5 0 0 1 3.5 19v-2" /><path d="M7.5 8v8M10 8v8M12.5 8v8M15.5 8v8M17 8v8" /></>,
+  },
+  'receipt': {
+    // A RECEIPT — snap it and the pantry + grocery spend fill themselves (Food).
+    viewBox: '0 0 24 24',
+    strokeWidth: 1.6,
+    content: <><path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z" /><path d="M9 8h6M9 11h6M9 14h3.5" /></>,
   },
 };
 

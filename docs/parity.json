@@ -1092,5 +1092,38 @@
  "courseGuestApi:removeCourseGuest": {
   "gap": "3",
   "why": "removes a person's access — a confirm-card act"
+ },
+ "pantryApi:addPantryItems": {
+  "tool": "pantry (add)"
+ },
+ "pantryApi:updatePantryItem": {
+  "gap": "1",
+  "note": "change an item's good-until date / name — pantry tool has add/used/remove, not edit"
+ },
+ "pantryApi:markPantryUsed": {
+  "tool": "pantry (used)"
+ },
+ "pantryApi:deletePantryItem": {
+  "tool": "pantry (remove)"
+ },
+ "pantryApi:scanReceipt": {
+  "tool": "pantry (add — the AI Partner reads a shared receipt photo itself)"
+ },
+ "pantryApi:saveReceipt": {
+  "gap": "1",
+  "note": "recording a receipt's TOTAL as grocery spend is the pantry screen's; the AI adds the items only"
+ },
+ "pantryApi:deleteReceipt": {
+  "gap": "1",
+  "note": "no screen calls it yet; a receipt-history list is next"
+ },
+ "pantryApi:lookupBarcode": {
+  "exempt": "a read (product lookup), nothing written"
+ },
+ "pantryApi:setGroceriesBudget": {
+  "tool": "pantry (set_grocery_budget)"
+ },
+ "pantryApi:pricesFor": {
+  "exempt": "a read (store prices), nothing written"
  }
 }

@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from './Icon';
 import { createShoppingList } from '../lib/remindersApi';
 import { baseServings, formatQty, scaleLine } from '../lib/recipeScale';
+import { inPantry, listPantry, type PantryItem } from '../lib/pantryApi';
 import './RecipeIngredients.css';
 
 export type Recipe = { serves?: string; time?: string; ingredients: string[] };
@@ -36,13 +37,21 @@ export default function RecipeIngredients({ recipe, title, me }: { recipe: Recip
   const [serves, setServes] = useState<number | null>(base);
   const factor = base && serves ? serves / base : 1;
   const lines = recipe.ingredients.map((t) => scaleLine(t, factor));
+  // WHAT YOU ALREADY HAVE (2026-12-05): lines the member's pantry covers are
+  // marked, and the shopping list leaves them off unless they say otherwise.
+  const [pantry, setPantry] = useState<PantryItem[]>([]);
+  const [includeHave, setIncludeHave] = useState(false);
+  useEffect(() => { if (me) listPantry().then(setPantry); }, [me]);
+  const have = lines.map((t) => inPantry(t, pantry));
+  const haveCount = have.filter(Boolean).length;
   const step = (d: number) => setServes((n) => Math.max(1, Math.min(100, Math.round((n ?? base ?? 1) + d))));
 
   async function addList() {
     if (!me || busy) return;
     setBusy(true); setErr('');
     try {
-      const id = await createShoppingList(me, factor === 1 ? `Shopping: ${title}` : `Shopping: ${title} (serves ${formatQty(serves ?? 1)})`, tomorrowIso(), lines);
+      const toBuy = includeHave ? lines : lines.filter((_, i) => !have[i]);
+      const id = await createShoppingList(me, factor === 1 ? `Shopping: ${title}` : `Shopping: ${title} (serves ${formatQty(serves ?? 1)})`, tomorrowIso(), toBuy.length ? toBuy : lines);
       setMade(id);
     } catch (e) {
       setErr((e as Error).message || 'Couldn\'t make the list.');
@@ -66,16 +75,22 @@ export default function RecipeIngredients({ recipe, title, me }: { recipe: Recip
       {recipe.ingredients.length > 0 && (<>
         <h2 className="recipe__h">Ingredients</h2>
         <ul className="recipe__list">
-          {lines.map((t, i) => <li key={i}>{t}</li>)}
+          {lines.map((t, i) => <li key={i}>{t}{have[i] && <span className="recipe__have"> · in your pantry</span>}</li>)}
         </ul>
         {factor !== 1 && <p className="recipe__scaled">Amounts scaled from serves {recipe.serves}.{' '}
           <button className="recipe__go link-cue" onClick={() => setServes(base)}>Back to the original</button></p>}
         {me && (made
           ? <p className="recipe__done">On your calendar for tomorrow ✓{' '}
               <button className="recipe__go link-cue" onClick={() => navigate(`/tasks/${made}`)}>Open the list ›</button></p>
-          : <button className="recipe__add" onClick={addList} disabled={busy}>
+          : <>{haveCount > 0 && (
+              <label className="recipe__haveopt">
+                <input type="checkbox" checked={includeHave} onChange={(e) => setIncludeHave(e.target.checked)} />
+                You have {haveCount} of these already — {includeHave ? 'they’ll go on the list too' : 'they’ll stay off the list'}
+              </label>
+            )}
+            <button className="recipe__add" onClick={addList} disabled={busy}>
               <Icon name="check" size={14} /> {busy ? 'Making the list…' : 'Add to a shopping list ›'}
-            </button>)}
+            </button></>)}
         {err && <p className="recipe__err">{err}</p>}
       </>)}
     </section>

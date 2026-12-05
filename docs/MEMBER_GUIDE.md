@@ -168,6 +168,20 @@ A recipe can carry serves, time and its ingredients; its page then offers
 offered as a gift, trade or sale has the same exchange door as Marketplace
 and an optional "pick up by" date. The AI Partner finds recipes by
 ingredient or food being shared now (find_food) and drafts recipe posts.
+**My pantry** (Food → My pantry, private) is what's in your fridge and when
+you got it. Snap a grocery receipt and every item goes in, dated, and the
+total counts toward this month's groceries in your Exchange budget (set a
+monthly grocery budget right there). Scan a product's barcode, or add by
+hand. Items near or past their date show under Use soon. A recipe's page
+marks what you already have and leaves it off the shopping list. **Market**
+(Food → Market) gathers food neighbours and growers are offering now,
+matched to your shopping lists first; growers can post this week's
+harvest. A shopping list's page has **Find these locally, with coupons and
+prices**: what's already in your pantry, local offers, grocery coupons
+you've saved, and prices at the nearest Kroger-family store (once that's
+switched on). The AI Partner reads and fills your pantry (pantry tool),
+cooks from the oldest food first, checks local offers before the store,
+and can set your grocery budget. Wish-list watches now include Food posts.
 
 **Work** — help wanted and help offered, as job-board rows with All · Help
 wanted · Offering tabs (help wanted = In search of). A work post can say its
