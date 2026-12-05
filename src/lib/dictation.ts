@@ -1,4 +1,5 @@
 import { isStandaloneApp } from './topWindow';
+import { askMicAllow } from './micTip';
 import { vlog, cut } from './voiceLog';
 import { cloudSpeechOn, startCloudListening } from './cloudSpeech';
 import { localSpeechAgreed, localSpeechStatusNow, localSpeechOnly, localSpeechSupported, LOCAL_SPEECH_MB, startLocalListening } from './localSpeech';
@@ -150,6 +151,7 @@ export function startDictation(opts: {
   onSound?: (on: boolean) => void;
 }): DictationSession | null {
   if (opts.background && foreground > 0) return null;
+  if (!opts.background) askMicAllow(); // the one-time Allow step (2026-12-05)
   // DEEPGRAM (2026-12-03): anything a person starts listens through the
   // cloud engine when it's set up — real loudness for the ticker, words as
   // you speak, the iPhone home-screen app included. The always-on wake

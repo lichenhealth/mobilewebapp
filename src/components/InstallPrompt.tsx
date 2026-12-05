@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { loadPrompts, markPrompt, promptSeen } from '../lib/promptsApi';
+import { MIC_ALLOW_TOPIC, micAllowWords, micGranted } from '../lib/micTip';
 import { Icon } from './Icon';
 import { useAuth } from '../auth/AuthProvider';
 import './InstallPrompt.css';
@@ -135,6 +137,20 @@ export default function InstallPrompt() {
 /** The walkthrough sheet — mounted once app-wide, opened by openInstallGuide(). */
 export function InstallGuide() {
   const [open, setOpen] = useState(false);
+  // The one-time microphone step rides the walkthrough too (founder 2026-12-05).
+  const { user } = useAuth();
+  const [micStep, setMicStep] = useState(false);
+  useEffect(() => {
+    if (!open || !user) return;
+    let gone = false;
+    void (async () => {
+      await loadPrompts(user.id);
+      if (promptSeen(MIC_ALLOW_TOPIC) || await micGranted() || gone) return;
+      setMicStep(true);
+      void markPrompt(user.id, MIC_ALLOW_TOPIC);
+    })();
+    return () => { gone = true; };
+  }, [open, user]);
   const [which, setWhich] = useState<Platform>(detect());
   const deferred = useDeferred();
   useEffect(() => {
@@ -254,6 +270,13 @@ export function InstallGuide() {
           ))}
         </div>
         {steps[which]}
+        {micStep && (() => { const w = micAllowWords(); return (
+          <div className="install-sheet__mic">
+            <p className="install-sheet__mic-title">One more: set your microphone to Allow</p>
+            <p className="install-sheet__mic-steps">{w.steps}</p>
+            <p className="install-sheet__note">{w.ifNot}{w.appNote ? ' ' + w.appNote : ''}</p>
+          </div>
+        ); })()}
         <p className="install-sheet__already">
           It's the same Lichen — same account, same everything — just in its own
           window. The browser can't switch over for you, so once it's installed,

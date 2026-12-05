@@ -101,6 +101,7 @@ import AccountMismatch from './components/AccountMismatch';
 import TopBar from './components/TopBar';
 import SideMenu from './components/SideMenu';
 import { InstallGuide } from './components/InstallPrompt';
+import MicAllowStep from './components/MicAllowStep';
 import { useAuth } from './auth/AuthProvider';
 import { supabase } from './lib/supabase';
 import { CollectPromptProvider } from './collections/CollectPrompt';
@@ -637,6 +638,7 @@ export default function App() {
           doors land here — Sign in, or Request to join. */}
       {!isAuth && !isGuest && !isEmbed && <GuestGate />}
       {!isEmbed && <InstallGuide />}
+      {!isEmbed && !isAuth && <MicAllowStep />}
       {!isEmbed && !isGuest && <GlobalWake />}
       {/* The panel's frame needs the voice choice too — without it, voice there waited forever. */}
       {(!isEmbed || companionFrame) && <LocalSpeechChoice />}

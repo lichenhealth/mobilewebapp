@@ -44,3 +44,55 @@ export function micDeniedWords(again = 'tap the mic again'): string {
   if (/Android/.test(ua)) return `Your browser blocked the microphone for Lichen. Tap the icon left of the address → Permissions → Microphone → Allow, then ${again}.`;
   return `Your browser blocked the microphone for Lichen. Click the icon left of the address → Microphone → Allow, then ${again}.`;
 }
+
+/** THE ONE-TIME "SET YOUR MICROPHONE TO ALLOW" STEP (founder 2026-12-05: meet it
+ *  once up front instead of being asked every session). Shown the first time a
+ *  member taps any mic, and inside the install walkthrough — once per MEMBER
+ *  (member_prompts topic 'mic-allow'), never once permission reads 'granted'. */
+export const MIC_ALLOW_TOPIC = 'mic-allow';
+
+export interface MicAllowWords { steps: string; ifNot: string; appNote?: string }
+
+export function micAllowWords(): MicAllowWords {
+  const ua = navigator.userAgent;
+  const ifNot = 'If you leave it on Ask, your phone will ask each time you open Lichen.';
+  if (isIosDevice()) {
+    if (isStandaloneApp()) return {
+      steps: 'Settings → Apps → Safari → Microphone → Allow',
+      ifNot,
+      appNote: 'iPhone may still ask once each time you open the Home Screen app — that’s Apple’s rule.',
+    };
+    if (/CriOS|FxiOS|EdgiOS/.test(ua)) {
+      const app = /CriOS/.test(ua) ? 'Chrome' : /FxiOS/.test(ua) ? 'Firefox' : 'Edge';
+      return { steps: `Settings → Apps → ${app} → Microphone → Allow`, ifNot };
+    }
+    return { steps: 'In Safari, tap aA in the address bar → Website Settings → Microphone → Allow', ifNot };
+  }
+  if (/Android/.test(ua)) return {
+    steps: 'Tap the icon left of the address → Permissions → Microphone → Allow (choose “While visiting the site”, not “Only this time”)',
+    ifNot,
+  };
+  const safari = /Safari/.test(ua) && !/Chrome|Chromium|Edg\//.test(ua);
+  return {
+    steps: safari
+      ? 'Safari menu → Settings for lichen.health → Microphone → Allow'
+      : 'Click the icon left of the address → Microphone → Allow',
+    ifNot: 'If you leave it on Ask, your browser will ask each time you open Lichen.',
+  };
+}
+
+/** True when the browser already remembers "Allow" for the microphone. */
+export async function micGranted(): Promise<boolean> {
+  try {
+    const st = await navigator.permissions?.query({ name: 'microphone' as PermissionName });
+    return st?.state === 'granted';
+  } catch { return false; }
+}
+
+let askedThisLoad = false;
+/** Any mic tap calls this; MicAllowStep decides whether this member still needs it. */
+export function askMicAllow() {
+  if (askedThisLoad) return;
+  askedThisLoad = true;
+  try { window.dispatchEvent(new Event('lichen:mic-allow')); } catch { /* */ }
+}

@@ -70,6 +70,9 @@ ask once per visit to see the tab itself — that picture is used for one reply
 and deleted. The bubble shows one line; its arrow opens the last few exchanges
 (and folds back). The × hides the words only — it keeps listening; tap the mic
 to stop.
+The first time you tap any mic, a small card says where to set the microphone
+to Allow on your device, so it stops asking — once, and you can skip it. The
+install steps include it too.
 If the microphone was blocked, the note says how to allow it on that exact
 device (iPhone app: close Lichen fully and reopen it so it asks again, else Settings →
 Apps → Safari → Microphone; Safari: aA →

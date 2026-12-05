@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { supabase } from './supabase';
-import { micDeniedWords } from './micTip';
+import { askMicAllow, micDeniedWords } from './micTip';
 import { postToAssistantFeed, type ScreenCtx } from './assistantFeedApi';
 import { cloudSpeechOn, startCloudListening, setAudioSession, type CloudSession } from './cloudSpeech';
 import { foregroundListening, type DictationSession } from './dictation';
@@ -378,6 +378,7 @@ async function resume() {
 
 /** The mic above the floating partner. Call inside the tap. */
 export async function startConversationMode() {
+  askMicAllow();
   if (!cloudSpeechOn() && !canListen()) {
     set('error', 'This app can’t listen on this phone — open Lichen in Safari to talk with your AI Partner.');
     return;

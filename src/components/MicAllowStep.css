@@ -1,0 +1,22 @@
+.micallow {
+  position: fixed; z-index: 90;
+  left: 50%; transform: translateX(-50%);
+  top: calc(var(--top-h, 110px) + 10px);
+  width: min(380px, calc(100vw - 28px)); box-sizing: border-box;
+  padding: 14px 40px 14px 16px; border-radius: 16px;
+  background: var(--bone-warm, #fff); border: 1px solid var(--peach);
+  box-shadow: 0 12px 32px rgba(40, 30, 20, 0.2);
+  color: var(--ink); font-size: 14px; line-height: 1.45;
+  animation: micallow-in 0.18s ease-out;
+}
+@keyframes micallow-in { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .micallow { animation: none; } }
+.micallow__x {
+  position: absolute; top: 6px; right: 8px; width: 28px; height: 28px; padding: 0;
+  border: 0; background: none; color: var(--ink-muted); font-size: 19px; line-height: 1; cursor: pointer;
+}
+.micallow__title { margin: 0 0 6px; font-weight: 600; }
+.micallow__steps { margin: 0 0 6px; color: var(--peach-deep); font-weight: 500; }
+.micallow__fine { margin: 0 0 10px; color: var(--ink-muted); font-size: 13px; }
+.micallow__ok { padding: 6px 16px; }
+@media (min-width: 1024px) { .micallow { top: calc(var(--top-h, 128px) + 16px); } }

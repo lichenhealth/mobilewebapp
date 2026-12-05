@@ -107,3 +107,7 @@
 .install-sheet__pick.is-on { background: var(--peach-tint); border-color: var(--peach); color: var(--peach-deep); }
 .install-sheet__oneclick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; font-size: 13px; color: var(--ink-muted); }
 .install-sheet__note { font-size: 12px; color: var(--ink-muted); }
+/* The one-time microphone step inside the walkthrough (2026-12-05). */
+.install-sheet__mic { margin: 12px 0 4px; padding: 10px 12px; border-radius: 12px; background: var(--peach-tint); border: 1px solid var(--peach); }
+.install-sheet__mic-title { margin: 0 0 4px; font-weight: 600; font-size: 14px; }
+.install-sheet__mic-steps { margin: 0 0 4px; color: var(--peach-deep); font-size: 14px; }
