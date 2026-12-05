@@ -102,6 +102,7 @@ Section agents: build these, then delete your line. (Written by the nightly upgr
 
 ## Active claims
 
+- AI Partner agent · wants & rewards piece 4 (the "now it's doable" plan) · supabase/functions/_shared/lifeTools.ts (two new tools, separate hunks), supabase/functions/assistant-feed/index.ts (a rule + PREP_TOOLS line), docs/WANTS_AND_REWARDS.md (my checklist line) · 2026-12-05 11:10 Denver
 - Courses agent · course room for signed-in guests · new migration *_course_room.sql (also a one-line guest refusal in ensure_direct_chat), src/routes/GuestCourse.tsx, src/lib/courseGuestApi.ts, src/routes/CollectionPage.tsx (room door), src/lib/chatApi.ts (one kind label) · 2026-12-05 11:00 Denver
 
 
