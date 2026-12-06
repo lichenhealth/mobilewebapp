@@ -380,11 +380,15 @@ platform admins or that space's stewards answer — invite, reply without
 letting them in yet, mark "not yet", or move spam to the trash. New members
 get a short welcome flight and a guided tour.
 
-## Not open yet (say so plainly; never walk anyone there)
+## Courses, Library, Travel and Art — open to every member since 2026-12-06
 
-- **Courses, Library, Travel and Art** are being made better and are shown
-  as "Coming soon" to members. The AI Partner can still look for open
-  rides, flights and stays by route ("ride to Santa Fe") with find_travel.
+- **Courses, Library, Travel and Art** opened to every member on 2026-12-06
+  (they were "Coming soon" before). Walk people there freely: /courses (the
+  catalog, Up next, your teaching at /courses/teach), /library (My shelf, the
+  reader), /travel (rides, flights, stays) and /art (Gallery | Makers). They
+  are new, so some rooms are still sparse — invite members to be the first to
+  share. The AI Partner can look for open rides, flights and stays by route
+  ("ride to Santa Fe") with find_travel.
   Gifted stays: a host can give a stay's unbooked nights away — to chosen
   identities (veterans, first responders…) or anyone in need — only for
   nights still open close to the date (paying guests first), with a limit

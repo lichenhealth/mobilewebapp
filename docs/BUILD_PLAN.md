@@ -299,7 +299,7 @@ Woven card; (f) Provider Studio `/courses/teach`; (g) AI tools for all of it.
 
 **Status:** Audit, Translate, Integrate done 2026-12-04. Build in progress: (a) lesson estimates + card time line DONE (preview tag deferred — lessons are already readable by anyone who can read the course, so a tag would promise nothing; revisit if lessons ever gate on enrollment). NOTE for (d): `details.aiReadable` already exists as the course-level AI promise (2026-08-15 split) — (d) is about checking every assistant read path honours it, not a new field. (b) Up next card DONE (catalog top: next lesson + live session within 7 days). (c) This week strip DONE (course page, enrolled learners: next lesson + sessions in 7 days). (d) DONE: search_my_lichen + the course briefing honour a closed course (my_courses reads the teacher's own titles only — left as is). (e) Woven card DONE (course page, all lessons ticked; saving into the course folder deferred). (f) Provider Studio DONE (`/courses/teach`, `course_learners` RPC). (g) AI tools DONE (`my_learning`, `course_learners`). **Build complete** — suggested pace per module deferred (needs a design pass; not in the a–g order's required pieces). Next: Verify.
 
-**READY FOR THE FOUNDER — 2026-12-04 (bell rung; opens to members 2026-12-06 ~03:00 Denver unless she says "hold").**
+**READY FOR THE FOUNDER — 2026-12-04 (bell rung; opens to members 2026-12-06 ~03:00 Denver unless she says "hold").** **OPENED TO MEMBERS 2026-12-06** (curtain lifted, no hold).
 What's new, in plain words:
 - **Up next** at the top of Courses: the one next lesson across your courses, and any live class this week.
 - **Time estimates**: each lesson can say "~12 min"; modules and courses add them up. Teachers set them in a course's Admin view.
@@ -376,7 +376,7 @@ lists; the AI Partner reading what the member's AI switch allows.
 
 **Status:** Audit, Translate, Integrate done 2026-12-04. Build done 2026-12-04: (a) My shelf — `library_shelf` table (owner-only), Want to / In progress / Finished on a Library piece's page, `my_shelf` AI tool; (b) Library home — AreaFeed + `topSlot` band (Library | My shelf toggle, Pick up where you left off), `/library?view=shelf`; (c) Reader view for 250+ word pieces; (d) lend a real copy — ExchangePanel on Library pieces with an exchange manner; (e) Made here · Found lenses. (f) recommended-by-your-web shelf DEFERRED to a later pass (needs the endorsement overlay wired into AreaFeed tiles first). Verify passed, Ready bell rung 2026-12-04 ~02:20 Denver (see Log).
 
-**READY FOR THE FOUNDER — 2026-12-04 (bell rung 02:20 Denver; opens to members 2026-12-06 ~02:20 Denver unless she says "hold").**
+**READY FOR THE FOUNDER — 2026-12-04 (bell rung 02:20 Denver; opens to members 2026-12-06 ~02:20 Denver unless she says "hold").** **OPENED TO MEMBERS 2026-12-06** (curtain lifted, no hold).
 What's new, in plain words:
 - **My shelf**: on any Library piece, tap Want to · In progress · Finished. Only you see it — no counts, the author never knows.
 - **Library home**: a Library | My shelf switch under the tools, and "Pick up where you left off" showing what you're in the middle of.
@@ -450,7 +450,7 @@ place categories on place spaces (needs her call — note, don't build).
 
 **Build order:** (a) route search on /travel + `find_travel` AI tool; (b) trip facts as icon chips on the post page; (c) Add to calendar on an accepted ride/stay; (d) a stay linked to a bookable resource (Compose picker + "See open dates" door + `draft_post` field); (e) trust lens on /travel.
 
-**Status:** READY FOR THE FOUNDER (2026-12-04, Ready bell rung ~03:50 Denver). Curtain may lift after 2026-12-06 ~03:50 Denver if no hold.
+**Status:** READY FOR THE FOUNDER (2026-12-04, Ready bell rung ~03:50 Denver). Curtain may lift after 2026-12-06 ~03:50 Denver if no hold. **OPENED TO MEMBERS 2026-12-06** (curtain lifted, no hold).
 
 **Ready for the founder — what to test (/travel):**
 - Tap the search circle on /travel and type a trip the way you'd say it — "ride to Santa Fe", "from Denver to Taos", "stay in Taos". A line under the box says how Lichen read it ("Rides to Santa Fe"); plain words still search as before.
@@ -517,7 +517,7 @@ Instagram's grid, Are.na.
 
 **Build order:** (a) Art.tsx: Gallery | Makers toggle + the Makers view; (b) exchange door on art pieces; (c) Compose art facts + Open to commissions + fact chips + Commission door on the piece's page; (d) `find_art` + `draft_post` art fields.
 
-**Status:** READY FOR THE FOUNDER (2026-12-04, Ready bell rung ~05:00 Denver). Curtain may lift after 2026-12-06 ~05:00 Denver if no hold.
+**Status:** READY FOR THE FOUNDER (2026-12-04, Ready bell rung ~05:00 Denver). Curtain may lift after 2026-12-06 ~05:00 Denver if no hold. **OPENED TO MEMBERS 2026-12-06** (curtain lifted, no hold).
 
 **Ready for the founder — what to test (/art):**
 - Under the tools: **Gallery | Makers**. Makers lists everyone who has shared art, each with up to four of their pieces; tap a name to walk through just their work.
@@ -683,5 +683,6 @@ TaskRabbit, Wellfound.
 - 2026-12-04 — Food next step: scale a recipe's servings (− Serves N + on the recipe card, leading quantities rescaled as fractions, shopping list uses the scaled amounts; `src/lib/recipeScale.ts`). Harness 390+1280 clean, TEST post removed. Skipped trust lenses on /art and /food: the new Your-network circle (afff2e1) is replacing word-chip trust lenses, folding Travel/Work in waits on the founder.
 - 2026-12-04 — Work next step: Add the work to my calendar after an accepted exchange (TripToCalendar `work` mode — pick a day + optional time, private event or outside calendar). tsc/vite/parity clean; NOT clicked through in the harness (needs a two-account accepted exchange) — next run may verify. Curtain lifts still not due until 2026-12-06.
 - 2026-12-04 12:20 Denver — No build work taken: all six sections are Ready, and since 2026-12-04 each section has its own section agent (AGENT_LANES.md) doing further polish, so the builder no longer takes "written next steps" inside a section. Remaining builder job: lift the Courses/Library/Travel/Art curtains after their 48 hours (earliest 2026-12-06 ~02:20 Denver) if no hold, build clean, then the Alpha Tester bell.
+- 2026-12-06 05:40 Denver — Curtain lift (one-time task): Courses, Library, Travel and Art OPENED to every member — no hold found (plan, AGENT_LANES, dev_reports), all four past 48h since Ready. Gates removed from App.tsx (incl. /courses/teach + vanity routes) and CollectionPage.tsx; build clean; verified as a non-admin in the harness at 390+1280. Alpha Testers belled.
 - 2026-12-05 — Food agent: the pantry (receipt photo / barcode / by hand, dated, use-soon), groceries in the Exchange budget, recipes skip what you have, Help with this list (pantry · local · coupons · Kroger prices), the Market view, the `pantry` AI tool, wish watch reads Food. Harness 360/700/1024/1440 clean. Waiting on Galyn: Kroger developer key (prices) + OK to deploy the `food` and `assistant-watch` functions.
 - 2026-12-05 — Food: `food` + `assistant-watch` deployed on the founder's yes; barcode + receipt reading verified live. Kroger key: founder creating it now.

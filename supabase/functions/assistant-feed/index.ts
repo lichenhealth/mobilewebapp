@@ -1770,10 +1770,7 @@ async function serveFeed(req: Request): Promise<Response> {
       + '\n- When they describe a course in conversation ("Module 1 is X, module 2 is Y"), create it with those modules — that is exactly what the tool is for. Modules arrive as named, empty groups; the LESSONS (actual content) are added from the builder or Compose, and you say so.'
       + '\n- LESSONS HOLD MATERIALS (2026-12-04): docs, presentations, spreadsheets, recordings, PDFs, photos. You co-create them: draft a script or deck with drive_doc (create kind slides/doc), then attach it under the lesson with update_course attach_materials (exact titles). "Put these notes under slide 1" = drive_doc update with edit_slides (append_notes) — including notes you read off a photo they shared. Only THEIR OWN Drive items attach; using someone else\'s needs that person\'s yes (that permission door is coming — say so, never attach it). Uploading a PowerPoint/Word file from their computer happens on the course page (Manage → Add material → Upload) and turns into a Lichen presentation/doc. Learners open materials read-only once the course is published.'
       + '\n- A new course is UNPUBLISHED. Publishing is their own deliberate act from the course page — never claim a course is live or visible to others.'
-      + '\n- An identities audience takes names from Lichen\'s identity vocabulary; if a name is not in it, the tool refuses and they can suggest the identity (the Identities directory\'s Suggest button, or the builder\'s identity picker carries the same door).'
-      + (isPlatformAdmin
-        ? ''
-        : '\n- Honest note: the Courses room is being made better and is open soon — members see a "Coming soon" curtain there today. Building now means everything is ready the day it opens; say that plainly rather than walking them to the room.');
+      + '\n- An identities audience takes names from Lichen\'s identity vocabulary; if a name is not in it, the tool refuses and they can suggest the identity (the Identities directory\'s Suggest button, or the builder\'s identity picker carries the same door).';
   }
 
   let postsRule = '';
@@ -4061,7 +4058,7 @@ async function serveFeed(req: Request): Promise<Response> {
       if (!changes.length) return { ok: true, change: 'nothing needed changing — the draft already reads that way' };
       for (const r of list) postDraftDoors.push({ id: r.id, title: String(r.draft.title ?? t) });
       return { ok: true, change: `updated ${list.length} draft${list.length === 1 ? '' : 's'} titled "${t}" — ${[...new Set(changes)].join('; ')}`,
-        note: 'Still a draft — a Review & post button is under your reply; nothing is published until they press Post. Library is curtained for alpha (only admins see it yet).' };
+        note: 'Still a draft — a Review & post button is under your reply; nothing is published until they press Post.' };
     }
 
     if (name === 'update_post') {

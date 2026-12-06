@@ -116,7 +116,6 @@ import FrontDoor from './routes/FrontDoor';
 import { hostSpaceHandle } from './lib/customDomain';
 import ReminderAlerts from './components/ReminderAlerts';
 import { PullToRefresh } from './components/PullToRefresh';
-import ComingSoon, { AdminGateNote } from './components/ComingSoon';
 import { nakedSiteView } from './lib/siteView';
 
 // Reachable without a membership: auth flows, the paywall itself, and Help
@@ -333,43 +332,23 @@ export default function App() {
       <Work />
     ),
     art: (
-      !isAdmin
-            ? <ComingSoon icon="palette" title="Art." line="Images, sound, words, and crafts from members' own hands — the gallery is being tended before it opens. Check back soon." />
-            : <>
-              <AdminGateNote />
-              <Art />
-            </>
+      <Art />
     ),
     food: (
       <Food />
     ),
     travel: (
-      !isAdmin
-            ? <ComingSoon icon="plane" title="Travel." line="Rides, hauls, flights and stays — exchanged between people your web knows. The road is being paved before it opens. Check back soon." />
-            : <>
-              <AdminGateNote />
-              <AreaFeed area="travel" icon="plane" crumb="Travel"
+      <AreaFeed area="travel" icon="plane" crumb="Travel"
                 title="Lichen" italic="Travel."
                 sub="Rides, hauls, flights and stays — exchanged between people your web knows."
                 addLabel="Offer or seek" emptyHint="Be the first — offer a stay, a ride, or say where you're headed." browse travelLenses
                 topSlot={<TravelGifts />} />
-            </>
     ),
     courses: (
-      !isAdmin
-            ? <ComingSoon icon="graduation-cap" title="Courses." line="Trainings, workshops and apprenticeships are being tended before they open — taught by people your web can vouch for. Check back soon." />
-            : <>
-              <AdminGateNote />
-              <Courses />
-            </>
+      <Courses />
     ),
     library: (
-      !isAdmin
-            ? <ComingSoon icon="book" title="Library." line="Essays, field guides, and zines on land, food, and care — being gathered and tended before the doors open. Check back soon." />
-            : <>
-              <AdminGateNote />
-              <Library />
-            </>
+      <Library />
     ),
     market: (
       <Marketplace />
@@ -585,9 +564,7 @@ export default function App() {
           <Route path="/food/:param/:slug" element={<VanityRoute area="food" />} />
           <Route path="/travel/:param" element={<VanityRoute area="travel" scoped={SECTION_EL.travel} />} />
           <Route path="/travel/:param/:slug" element={<VanityRoute area="travel" />} />
-          <Route path="/courses/teach" element={!isAdmin
-            ? <ComingSoon icon="graduation-cap" title="Courses." line="Trainings, workshops and apprenticeships are being tended before they open — taught by people your web can vouch for. Check back soon." />
-            : <><AdminGateNote /><CourseStudio /></>} />
+          <Route path="/courses/teach" element={<CourseStudio />} />
           <Route path="/courses/:param" element={<VanityRoute area="courses" scoped={SECTION_EL.courses} />} />
           <Route path="/courses/:param/:slug" element={<VanityRoute area="courses" />} />
           <Route path="/library/:param" element={<VanityRoute area="library" scoped={SECTION_EL.library} />} />
