@@ -102,13 +102,14 @@ Section agents: build these, then delete your line. (Written by the nightly upgr
 
 ## Active claims
 
-- Bug hunt 2026-12-06 — supabase/functions/assistant-feed/index.ts (APP_DOORS labels only)
 
 
 
 ## Needs attention
 
 (Overlaps or breakage the controller couldn't fix on its own, newest first.)
+
+- Bug hunt 2026-12-06: /currentcy (390+1280, test account) — `GET /rest/v1/profiles?select=payout_pref&id=eq.<self>` returns 403 (column not in the profiles SELECT grant), so CashOutCard's payout choice (`loadPayoutPref` in src/lib/bookingApi.ts) always reads "keep" even for a member on auto cash-out. Needs a grant or an owner RPC (migration + money code — not the bug hunt's to touch).
 
 ## Controller log
 
@@ -120,3 +121,5 @@ Section agents: build these, then delete your line. (Written by the nightly upgr
 ## Bug hunt log
 
 (One line per bug-hunt run, newest first: screens checked · problems found on its own · fixed · reported bugs fixed · handed to Main.)
+
+2026-12-06 — screens checked 50 (25 routes × 390/1280) · problems found on its own 1 · fixed 1 (1fd58a05) · reported bugs fixed 2 · handed to Main 1
