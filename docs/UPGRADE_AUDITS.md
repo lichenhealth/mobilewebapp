@@ -4,3 +4,7 @@ The nightly "Lichen recommended upgrades" task audits the four sections audited 
 
 | Section | Last audited | Ideas added |
 |---|---|---|
+| Profile | 2026-12-06 | 3 |
+| Communities & places | 2026-12-06 | 3 |
+| Home & My-celium | 2026-12-06 | 3 |
+| Events | 2026-12-06 | 3 |
