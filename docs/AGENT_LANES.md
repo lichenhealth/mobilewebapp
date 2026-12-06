@@ -102,6 +102,7 @@ Section agents: build these, then delete your line. (Written by the nightly upgr
 
 ## Active claims
 
+- Bug hunt 2026-12-06 — supabase/functions/assistant-feed/index.ts (APP_DOORS labels only)
 
 
 
