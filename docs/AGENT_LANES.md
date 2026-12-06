@@ -102,6 +102,7 @@ Section agents: build these, then delete your line. (Written by the nightly upgr
 
 ## Active claims
 
+- 2026-12-06 05:32 MST — Curtain lift (one-time task): src/App.tsx (Courses/Library/Travel/Art gates), src/routes/CollectionPage.tsx (course gate), CLAUDE.md offline entry, docs/MEMBER_GUIDE.md, docs/BUILD_PLAN.md.
 
 
 
