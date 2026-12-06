@@ -464,7 +464,9 @@ const APP_DOORS: Record<string, { path: string; label: string }> = {
   practice: { path: '/practice', label: 'Open your Practice' },
   practice_streams: { path: '/practice#streams', label: 'Open your services & who pays' },
   contacts: { path: '/contacts', label: 'Open your Contacts' },
-  mail: { path: '/mail', label: 'Open Mail' },
+  // "All inboxes" means their EMAIL — Mail's All-inboxes view, never the chat Inbox
+  // (dev report 7d7bb9e8: an all-inboxes ask landed on chats).
+  mail: { path: '/mail', label: 'Open Mail — all your email inboxes' },
   google_drive_import: { path: '/drive/import', label: 'Open Google Drive import' },
   calendar: { path: '/calendar', label: 'Open your Calendar' },
   calendar_settings: { path: '/calendar/settings', label: 'Open Calendar settings' },
@@ -474,13 +476,13 @@ const APP_DOORS: Record<string, { path: string; label: string }> = {
   drive: { path: '/drive', label: 'Open your Drive' },
   marketplace: { path: '/market', label: 'Open the Marketplace' },
   events: { path: '/events', label: 'Open Events' },
-  chat: { path: '/chat', label: 'Open your messages' },
+  chat: { path: '/chat', label: 'Open your Inbox chats' },
   invite: { path: '/invite', label: 'Open Invite to Lichen' },
   general_thread: { path: '/assistant/feed?thread=general', label: 'Open the General room' },
 };
 const SEND_APP_DOOR_TOOL = {
   name: 'send_app_door',
-  description: 'Hand the member a BUTTON that opens a part of Lichen — it renders under your reply and walks them there in one tap. Always pick the MOST SPECIFIC door — a Profile section’s own door (connections, privacy…) over profile_settings — so they land with that part already open. Use it whenever they would otherwise get navigation directions ("go to Profile → …"): hand the door instead. Prefer DOING the work with your own tools when you can; the door is for when they want the manual screen, or for a surface you cannot act on.',
+  description: 'Hand the member a BUTTON that opens a part of Lichen — it renders under your reply and walks them there in one tap. Always pick the MOST SPECIFIC door — a Profile section’s own door (connections, privacy…) over profile_settings — so they land with that part already open. Use it whenever they would otherwise get navigation directions ("go to Profile → …"): hand the door instead. Prefer DOING the work with your own tools when you can; the door is for when they want the manual screen, or for a surface you cannot act on. "Mail" / "all my inboxes" / "my email" = mail (their email inboxes); chat = Lichen messages only.',
   input_schema: {
     type: 'object',
     properties: { destination: { type: 'string', enum: Object.keys(APP_DOORS), description: 'Which door to hand them.' } },
